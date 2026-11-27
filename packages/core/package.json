@@ -1,0 +1,11 @@
+{
+  "name": "@diamond/core",
+  "version": "1.0.0",
+  "description": "Diamond Game rules, engine and backend functions. No dependencies; runs in Node 18+ and the browser.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js", "./*": "./src/*" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "license": "UNLICENSED",
+  "private": true
+}

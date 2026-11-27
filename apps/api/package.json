@@ -1,0 +1,21 @@
+{
+  "name": "@diamond/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=src --watch-path=../../packages/core/src src/server.js",
+    "start": "node src/server.js",
+    "build:function": "node build-function.mjs"
+  },
+  "dependencies": {
+    "@diamond/core": "1.0.0",
+    "express": "^4.21.2"
+  },
+  "optionalDependencies": {
+    "zcatalyst-sdk-node": "^2.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

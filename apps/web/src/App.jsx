@@ -1,0 +1,126 @@
+// The shell: who is signed in, the role's navigation and the routes. Every screen gets its data through call().
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { call, getTransport, ApiError } from './lib/api.js';
+import { useRoute, ToastCtx } from './lib/hooks.js';
+import { icons } from './components/icons.jsx';
+import { Mark } from './components/SealPath.jsx';
+import { Loading, Problem } from './components/ui.jsx';
+import { MemberHome } from './screens/member/Home.jsx';
+import { Steps } from './screens/member/Steps.jsx';
+import { Board, Profile } from './screens/member/Board.jsx';
+import { ScreenPage } from './screens/Screen.jsx';
+import { NprPage } from './screens/Npr.jsx';
+import { CoachHome } from './screens/coach/CoachHome.jsx';
+import { Review } from './screens/coach/Review.jsx';
+import { Gate, ReadinessTable } from './screens/coach/Gate.jsx';
+import { MemberFile, Reports } from './screens/coach/MemberFile.jsx';
+import { PartnerHome } from './screens/partner/PartnerHome.jsx';
+import { AdminHome, People, Holding, IntegrityCases, Settings, Audit } from './screens/admin/Admin.jsx';
+import { CaUpload, SignIn } from './screens/public/Public.jsx';
+
+const NAV = {
+  member: [['', 'Home', 'home'], ['steps', 'Steps', 'steps'], ['npr', 'NPR', 'npr'], ['board', 'Board', 'board'], ['profile', 'Profile', 'profile']],
+  coach: [['', 'Dashboard', 'queue'], ['readiness', 'Members', 'members'], ['reports', 'Measures', 'reports'], ['board', 'Board', 'board']],
+  partner: [['', 'Members', 'members'], ['witness', 'To confirm', 'witness']],
+  admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['holding', 'CA statements', 'file', 'CA'], ['integrity', 'Integrity', 'shield'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit'], ['reports', 'Measures', 'reports'], ['board', 'Board', 'board']]
+};
+const ROLE_NAME = { member: 'Member', coach: 'Coach', partner: 'Cluster partner', admin: 'Admin' };
+
+function routeFor(me, parts) {
+  const [a, b, c] = parts;
+  const role = me.role;
+  if (role === 'member') {
+    if (!a) return <MemberHome />;
+    if (a === 'steps') return <Steps />;
+    if (a === 'screen' && b) return b === 'npr' ? <NprPage viewer="member" /> : <ScreenPage key={b} screenId={b} viewer="member" />;
+    if (a === 'npr') return <NprPage viewer="member" />;
+    if (a === 'board') return <Board viewer="member" />;
+    if (a === 'profile') return <Profile />;
+  }
+  if (role === 'coach' || role === 'admin') {
+    if (a === 'member' && b) return <MemberFile key={b} memberId={b} viewer={role} />;
+    if (a === 'screen' && b && c) return <ScreenPage key={b + c} screenId={b} memberId={c} viewer={role} />;
+    if (a === 'npr' && b) return <NprPage key={b} viewer={role} memberId={b} />;
+    if (a === 'reports') return <Reports />;
+    if (a === 'board') return <Board viewer={role} />;
+  }
+  if (role === 'coach') {
+    if (!a) return <CoachHome />;
+    if (a === 'review' && b) return <Review key={b} id={b} />;
+    if (a === 'gate' && b) return <Gate key={b} id={b} />;
+    if (a === 'readiness') return <ReadinessTable />;
+  }
+  if (role === 'partner') {
+    if (!a) return <PartnerHome key="m" />;
+    if (a === 'witness') return <PartnerHome key="w" tab="witness" />;
+  }
+  if (role === 'admin') {
+    if (!a) return <AdminHome />;
+    if (a === 'people') return <People />;
+    if (a === 'holding') return <Holding />;
+    if (a === 'integrity') return <IntegrityCases />;
+    if (a === 'settings') return <Settings demoClock={me.demoClock} />;
+    if (a === 'audit') return <Audit />;
+  }
+  return <div className="empty"><p>There is no such page for your role.</p><a href="#/">Go to your home</a></div>;
+}
+
+export default function App() {
+  const route = useRoute();
+  const [me, setMe] = useState(undefined); // undefined: checking, null: signed out
+  const [err, setErr] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [more, setMore] = useState(false);
+  const timer = useRef(null);
+  const showToast = useCallback((text, bad) => { clearTimeout(timer.current); setToast({ text, bad }); timer.current = setTimeout(() => setToast(null), bad ? 7000 : 4500); }, []);
+
+  const whoami = useCallback(async () => {
+    setErr(null);
+    try { setMe(await call('me', {})); }
+    catch (e) { if (e instanceof ApiError && e.code === 'auth') setMe(null); else { setErr(e); setMe(null); } }
+  }, []);
+  useEffect(() => { whoami(); }, [whoami]);
+  useEffect(() => { setMore(false); }, [route]);
+
+  const parts = route.split('/').filter(Boolean);
+  const signOut = async () => { const t = await getTransport(); await t.logout(); location.hash = '/'; setMe(null); };
+  const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.text}</div>;
+
+  if (parts[0] === 'ca') return <ToastCtx.Provider value={showToast}><main className="bare"><CaUpload /></main>{toastEl}</ToastCtx.Provider>;
+  if (me === undefined) return <main className="bare"><Loading what="the Diamond Game" /></main>;
+  if (!me) return <ToastCtx.Provider value={showToast}><main className="bare">{err && <Problem error={err} retry={whoami} />}<SignIn onIn={whoami} /></main>{toastEl}</ToastCtx.Provider>;
+
+  const nav = NAV[me.role];
+  const current = '/' + (parts[0] || '');
+  const isOn = path => (path === '' ? !parts[0] : parts[0] === path) || (path === 'readiness' && ['member', 'screen', 'npr'].includes(parts[0]) && me.role === 'coach') || (path === '' && ['gate', 'review'].includes(parts[0]) && me.role === 'coach') || (path === 'people' && ['member', 'npr', 'screen'].includes(parts[0]) && me.role === 'admin') || (path === 'steps' && parts[0] === 'screen' && me.role === 'member');
+  const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
+  return (
+    <ToastCtx.Provider value={showToast}>
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main').focus(); }}>Skip to content</a>
+      <header className="top">
+        <a className="brand" href="#/"><Mark /> Diamond Game</a>
+        <div className="who">
+          <span className="tag">{ROLE_NAME[me.role]}</span>
+          <span className="uname">{me.name}</span>
+          <button className="btn sm" onClick={signOut}>Sign out</button>
+        </div>
+      </header>
+      <div className="shell">
+        <nav className="rail" aria-label="Main">
+          {nav.map(([p, l, i]) => <a key={p} href={'#/' + p} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
+        </nav>
+        <main id="main" tabIndex={-1} key={current}>{routeFor(me, parts)}</main>
+      </div>
+      <nav className="tabs" aria-label="Main" style={{ gridTemplateColumns: `repeat(${phone.length + (nav.length > 5 ? 1 : 0)}, minmax(0, 1fr))` }}>
+        {phone.map(([p, l, i, short]) => <a key={p} href={'#/' + p} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}<span>{short || l}</span></a>)}
+        {nav.length > 5 && <button onClick={() => setMore(true)} aria-haspopup="dialog">{icons.more}<span>More</span></button>}
+      </nav>
+      {more && (
+        <div className="sheet" onClick={e => { if (e.target === e.currentTarget) setMore(false); }}>
+          <div role="dialog" aria-label="More pages">{nav.slice(4).map(([p, l, i]) => <a key={p} href={'#/' + p} className="row">{icons[i]} {l}</a>)}</div>
+        </div>
+      )}
+      {toastEl}
+    </ToastCtx.Provider>
+  );
+}
