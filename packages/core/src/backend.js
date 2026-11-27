@@ -1,5 +1,5 @@
 // The one door. Every request from any screen arrives here as call(functionName, userId, args).
-//   Check 1, who are you: the caller's identity was established by the host (Catalyst Authentication in
+//   Check 1, who are you: the caller's identity was established by the host (password sign-in in
 //            production, a signed dev session locally); here the user row must exist and be active.
 //   Check 2, your role: each function lists the roles allowed to call it.
 //   Check 3, assignment: each function checks the record is yours or assigned to you (engine/core.js reach()).

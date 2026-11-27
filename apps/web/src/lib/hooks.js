@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, createContext, useContext } from 'react';
 import { call, ApiError } from './api.js';
 
-// Hash routing: works on static hosting (Slate) with no rewrite rules.
+// Hash routing: works on static hosting (Vercel) with no rewrite rules.
 export function useRoute() {
   const read = () => (location.hash || '#').slice(1).replace(/^\//, '');
   const [route, setRoute] = useState(read());

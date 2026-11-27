@@ -45,10 +45,64 @@ export async function enrolMember(ctx, a) {
   return { memberId: member.id, userId: user.id, baselineFy: lastCompletedFy(a.startDate), warning: m >= 4 && m <= 6 ? null : 'Starts outside April to June. The baseline is FY ' + lastCompletedFy(a.startDate) + ', so its CA statement will need the books closed early.' };
 }
 
+// Passwords: PBKDF2-SHA256 through Web Crypto, so the core still runs in Node and in the browser.
+// The credentials table (one row per user, id = user id) is never returned by any function and is not exported.
+const ITERATIONS = 600000, LINK_DAYS = 7, LOCK_MS = 15 * 60000;
+const enc = s => new TextEncoder().encode(s);
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const sha256 = async s => b64(await crypto.subtle.digest('SHA-256', enc(s)));
+const randomToken = () => b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pbkdf2(password, salt, iterations) {
+  const key = await crypto.subtle.importKey('raw', enc(password), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc(salt), iterations }, key, 256));
+}
+
 export function register(def) {
   /* ---------- public ---------- */
-  def('caInfo', 'public', async () => ({ wording: CA_WORDING, maxMb: 10, bases: ['Audited accounts', 'Books of account (unaudited)', 'Provisional accounts'] }));
+  def('caInfo', 'public', async () => ({ wording: CA_WORDING, maxMb: N.MAX_UPLOAD / 1048576, bases: ['Audited accounts', 'Books of account (unaudited)', 'Provisional accounts'] }));
   def('caUpload', 'public', async (ctx, a) => N.caUpload(ctx, a, (id, data) => ctx.blobs.put(id, data)));
+
+  /* ---------- password sign-in (the API turns the returned userId into a session) ---------- */
+  // ponytail: lockout is per email only; add per-IP limits (Vercel Firewall) if the sign-in page is attacked.
+  def('signIn', 'public', async (ctx, a) => {
+    const email = String(a.email || '').trim().toLowerCase(), now = ctx.now(), key = 'login:' + email;
+    const th = await ctx.store.get('throttle', key);
+    if (th && th.lockUntil > now) refuse('rate', 'Too many wrong passwords. Wait 15 minutes and try again.');
+    const user = email ? await ctx.store.one('users', { email }) : null;
+    const cred = user ? await ctx.store.get('credentials', user.id) : null;
+    // Hash even when there is no account, so the time taken does not reveal who has one.
+    const hash = await pbkdf2(String(a.password || ''), cred && cred.salt ? cred.salt : 'no-account', cred && cred.iterations ? cred.iterations : ITERATIONS);
+    if (!user || user.active === false || !cred || !cred.hash || hash !== cred.hash) {
+      const fails = (th ? th.fails : []).filter(t => t > now - LOCK_MS).concat(now);
+      const patch = { fails, lockUntil: fails.length >= 5 ? now + LOCK_MS : 0 };
+      if (th) await ctx.store.update('throttle', key, patch); else await ctx.store.insert('throttle', Object.assign({ id: key }, patch));
+      refuse('auth', 'That email and password do not match.');
+    }
+    if (th && th.fails.length) await ctx.store.update('throttle', key, { fails: [], lockUntil: 0 });
+    return { userId: user.id };
+  });
+  def('setPassword', 'public', async (ctx, a) => {
+    const password = String(a.password || '');
+    if (password.length < 10 || password.length > 200) refuse('input', 'Use a password of at least 10 characters.');
+    const cred = a.token ? await ctx.store.one('credentials', { linkHash: await sha256(String(a.token)) }) : null;
+    const user = cred && cred.linkUntil > ctx.now() ? await ctx.store.get('users', cred.id) : null;
+    if (!user || user.active === false) refuse('auth', 'This link has expired or was already used. Ask the Hub for a new one.');
+    const salt = randomToken();
+    await ctx.store.update('credentials', cred.id, { salt, iterations: ITERATIONS, hash: await pbkdf2(password, salt, ITERATIONS), linkHash: null, linkUntil: null, setAt: E.nowIso(ctx) });
+    await E.audit(ctx, 'Set password', user.name, user.memberId);
+    return { userId: user.id };
+  });
+  // Admin makes a one-time link and sends it by hand. It works for 7 days, and a new link stops the old one.
+  // The same link resets a forgotten password: the old password keeps working until the new one is set.
+  def('passwordLink', ['admin'], async (ctx, a) => {
+    const user = await ctx.store.get('users', a.userId);
+    if (!user || user.active === false) refuse('input', 'No such person.');
+    const token = randomToken(), patch = { linkHash: await sha256(token), linkUntil: ctx.now() + LINK_DAYS * 86400000 };
+    if (await ctx.store.get('credentials', user.id)) await ctx.store.update('credentials', user.id, patch);
+    else await ctx.store.insert('credentials', Object.assign({ id: user.id }, patch));
+    await E.audit(ctx, 'Made sign-in link', user.name, user.memberId);
+    return { path: '#/set-password/' + token, days: LINK_DAYS };
+  });
 
   /* ---------- admin home and people ---------- */
   def('adminHome', ['admin'], async ctx => {
@@ -72,7 +126,7 @@ export function register(def) {
     for (const m of await ctx.store.find('members', {})) {
       const e = await E.currentEngagement(ctx, m.id);
       const chain = await N.currentChain(ctx, m.id);
-      out.push({ id: m.id, name: m.name, business: m.business, city: m.city, status: m.status, consent: m.consent.leaderboard, cohortId: m.cohortId, year: e.no, label: ENG_LABEL(e), engStatus: e.status,
+      out.push({ id: m.id, userId: (users.find(u => u.memberId === m.id) || {}).id, name: m.name, business: m.business, city: m.city, status: m.status, consent: m.consent.leaderboard, cohortId: m.cohortId, year: e.no, label: ENG_LABEL(e), engStatus: e.status,
         startDate: e.startDate, coachId: e.coachId, partnerId: e.partnerId, coach: (users.find(u => u.id === e.coachId) || {}).name, partner: (users.find(u => u.id === e.partnerId) || {}).name, displayNo: e.displayNo, chain: chain ? chain.status : '' });
     }
     return { members: out.sort((a, b) => a.name.localeCompare(b.name)), users: users.map(u => ({ id: u.id, name: u.name, email: u.email, role: u.role, active: u.active !== false })),

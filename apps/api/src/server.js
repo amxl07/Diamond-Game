@@ -8,7 +8,7 @@ import { createBackend, buildSeed } from '@diamond/core';
 import { createApp } from './app.js';
 import { FileStore } from './stores/file-store.js';
 import { LocalBlobs } from './blobs/blobs.js';
-import { devAuth } from './auth/dev-auth.js';
+import { sessions } from './auth/sessions.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.DATA_DIR || path.join(here, '..', '.data');
@@ -24,8 +24,8 @@ if (store.empty && process.env.SEED !== '0') {
 }
 
 const backend = createBackend({ store, blobs, allowDevLogin: true, allowClock: process.env.ALLOW_CLOCK === '1' });
-const auth = devAuth({ secret: process.env.DEV_SESSION_SECRET || 'local-dev-secret-change-me' });
+const auth = sessions({ secret: process.env.DEV_SESSION_SECRET || 'local-dev-secret-change-me' });
 const webDist = path.join(here, '..', '..', 'web', 'dist');
-const app = createApp({ backendFor: async () => backend, auth, devAuth: auth, jobSecret: process.env.JOB_SECRET || 'local-job', staticDir: fs.existsSync(webDist) ? webDist : null });
+const app = createApp({ withBackend: (req, fn) => fn(backend), auth, devLogin: true, jobSecret: process.env.JOB_SECRET || 'local-job', staticDir: fs.existsSync(webDist) ? webDist : null });
 const port = Number(process.env.PORT || 8787);
 app.listen(port, () => console.log(`Diamond Game API on http://localhost:${port}`));

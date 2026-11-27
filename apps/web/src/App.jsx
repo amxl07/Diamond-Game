@@ -16,7 +16,7 @@ import { Gate, ReadinessTable } from './screens/coach/Gate.jsx';
 import { MemberFile, Reports } from './screens/coach/MemberFile.jsx';
 import { PartnerHome } from './screens/partner/PartnerHome.jsx';
 import { AdminHome, People, Holding, IntegrityCases, Settings, Audit } from './screens/admin/Admin.jsx';
-import { CaUpload, SignIn } from './screens/public/Public.jsx';
+import { CaUpload, SignIn, SetPassword } from './screens/public/Public.jsx';
 
 const NAV = {
   member: [['', 'Home', 'home'], ['steps', 'Steps', 'steps'], ['npr', 'NPR', 'npr'], ['board', 'Board', 'board'], ['profile', 'Profile', 'profile']],
@@ -87,6 +87,7 @@ export default function App() {
   const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.text}</div>;
 
   if (parts[0] === 'ca') return <ToastCtx.Provider value={showToast}><main className="bare"><CaUpload /></main>{toastEl}</ToastCtx.Provider>;
+  if (parts[0] === 'set-password' && parts[1]) return <main className="bare"><SetPassword link={parts[1]} onIn={whoami} /></main>;
   if (me === undefined) return <main className="bare"><Loading what="the Diamond Game" /></main>;
   if (!me) return <ToastCtx.Provider value={showToast}><main className="bare">{err && <Problem error={err} retry={whoami} />}<SignIn onIn={whoami} /></main>{toastEl}</ToastCtx.Provider>;
 

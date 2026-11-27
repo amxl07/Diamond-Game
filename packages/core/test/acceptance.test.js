@@ -1,5 +1,5 @@
 // The acceptance tests from Mission 01, Phase 4. Each must pass before real member data goes in.
-// On Catalyst, run tests 1–8 again against the deployed function with real test logins.
+// On Vercel, run tests 1–8 again against the deployed site with real test logins.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBackend } from '../src/backend.js';

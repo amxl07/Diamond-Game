@@ -13,7 +13,7 @@ import { randomCode, clone } from '../lib/util.js';
 
 export const TABLES = ['users', 'cohorts', 'members', 'engagements', 'assignmentLog', 'artefacts', 'reviews', 'gates', 'gateDecisions',
   'seals', 'items', 'ledger', 'notes', 'files', 'chains', 'readings', 'caStatements', 'points', 'weeks', 'council', 'integrity',
-  'viewLog', 'audit', 'settings', 'lists', 'certificates', 'throttle'];
+  'viewLog', 'audit', 'settings', 'lists', 'certificates', 'throttle', 'credentials'];
 
 export const newId = table => table.slice(0, 3) + '_' + Date.now().toString(36) + randomCode(5).toLowerCase();
 

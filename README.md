@@ -7,8 +7,8 @@ This repository has three parts. All of the rules live in one of them.
 | Part | Folder | What it is |
 |---|---|---|
 | Rules engine and functions | `packages/core` | Every rule in the Specification, the "one door" dispatcher, and every function the screens call. Plain JavaScript with no dependencies. It runs in Node and in the browser. |
-| API | `apps/api` | A thin Express layer. It works out who is calling, passes the call to the one door, and returns the answer. It deploys as a Zoho Catalyst Advanced I/O function. Locally it runs with a JSON file and a test sign-in. |
-| Web app | `apps/web` | React 18 and Vite. Four roles: member, coach, Cluster partner and Hub admin, plus a public page for CA statements. It deploys to Catalyst Slate as a static React/Vite app. |
+| API | `apps/api` | A thin Express layer. It works out who is calling, passes the call to the one door, and returns the answer. On Vercel it runs as one function, with Supabase Postgres for data, Supabase Storage for files and email and password sign-in. Locally it runs with a JSON file and a test sign-in. |
+| Web app | `apps/web` | React 18 and Vite. Four roles: member, coach, Cluster partner and Hub admin, plus a public page for CA statements. Vercel serves it as static files from the same site as the API. |
 
 ## Run it
 
@@ -16,7 +16,8 @@ You need Node 20 or later.
 
 ```bash
 npm install
-npm test                 # 28 tests: the Mission 01 acceptance tests, NPR arithmetic, the ladder, gates, habits
+npm test                 # 30 tests: the Mission 01 acceptance tests, NPR arithmetic, the ladder, gates, habits, sign-in
+npm run test:pg          # the same 30 tests against Postgres (PGlite, in-process), through the store Vercel uses
 npm run build            # builds the web app into apps/web/dist
 npm run dev              # API and web app on http://localhost:8787, loaded with sample members
 ```
@@ -60,9 +61,9 @@ packages/core/src/engine/     access checks, ledger, ladder, reviews, gates and 
 packages/core/src/functions/  member, coach, partner and admin functions (each checks role and assignment)
 packages/core/src/backend.js  the one door
 packages/core/test/           acceptance and rule tests
-apps/api/src/                 Express app, dev and Catalyst sign-in, file and Catalyst stores, Stratus files
+apps/api/src/                 Express app, sessions, file and Postgres stores, local and Supabase file storage, setup script
+api/index.js, vercel.json     the Vercel function and project settings
 apps/web/src/                 shell, screens per role, components, design system (styles/app.css)
-functions/diamond_api/        the Catalyst function folder (npm run build:function bundles the API into it)
 docs/                         plan, data model, rules, acceptance tests, deployment, change log
 ```
 
@@ -74,4 +75,4 @@ Three things are marked as placeholders because the documents supplied did not d
 2. The retrieval question bank (`packages/core/src/config/habits.js`, `RETRIEVAL`).
 3. The wording of the three Monday bandwidth questions (`BANDWIDTH_QUESTIONS` in the same file).
 
-`docs/deploy-catalyst.md` lists every Catalyst detail to confirm in a real project; each one is marked VERIFY. `docs/rules.md` records where the Specification left a choice open and what this build chose.
+`docs/deploy-vercel.md` walks through deploying on Vercel with Supabase, step by step. `docs/rules.md` records where the Specification left a choice open and what this build chose.

@@ -4,11 +4,15 @@ import { createBackend } from '../src/backend.js';
 import { MemoryStore } from '../src/store/memory-store.js';
 import { MemoryBlobs } from '../src/store/memory-blobs.js';
 
+// DIAMOND_TEST_STORE names a module whose makeStore(data) returns another store, so the same tests run
+// against Postgres (see apps/api/test). By default the tests use the in-memory store.
+const makeStore = process.env.DIAMOND_TEST_STORE ? (await import(process.env.DIAMOND_TEST_STORE)).makeStore : async data => new MemoryStore(data);
+
 export const NOW = Date.parse('2026-11-27T12:00:00+05:30');
 let base = null;
 export async function world(nowMs = NOW) {
   if (!base) { const s = await buildSeed(NOW); base = { data: s.store.dump(), blobs: s.blobs.dump(), startDates: s.startDates }; }
-  const store = new MemoryStore(base.data), blobs = new MemoryBlobs(base.blobs);
+  const store = await makeStore(base.data), blobs = new MemoryBlobs(base.blobs);
   let clock = nowMs;
   const B = createBackend({ store, blobs, now: () => clock });
   const users = await store.find('users', {});

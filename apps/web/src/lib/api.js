@@ -2,8 +2,7 @@
 //   http: POST {API_BASE}/call/{fn} with the session token. The browser never touches the database.
 //   demo: the same @diamond/core backend running in the page with sample data (demo build only).
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
-const AUTH_MODE = import.meta.env.VITE_AUTH_MODE || 'dev';
-export const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || '/__catalyst/auth/login';
+const AUTH_MODE = import.meta.env.VITE_AUTH_MODE || 'dev'; // dev: test-account picker (local); password: email and password (Vercel)
 
 export class ApiError extends Error { constructor(msg, code, details) { super(msg); this.code = code; this.details = details; } }
 
@@ -22,6 +21,8 @@ function httpTransport() {
     call: (fn, args) => post('/call/' + fn, args),
     accounts: async () => { const r = await fetch(API_BASE + '/dev/accounts'); return r.json(); },
     login: async userId => { const r = await post('/dev/login', { userId }); if (r.ok) saveToken(r.data.token); return r; },
+    signIn: async (email, password) => { const r = await post('/auth/login', { email, password }); if (r.ok) saveToken(r.data.token); return r; },
+    setPassword: async (link, password) => { const r = await post('/auth/set-password', { token: link, password }); if (r.ok) saveToken(r.data.token); return r; },
     logout: async () => { saveToken(null); }
   };
 }

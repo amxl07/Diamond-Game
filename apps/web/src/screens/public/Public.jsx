@@ -1,6 +1,7 @@
-// Public pages: the CA statement upload (no sign-in; a single-use code ties it to a reading) and sign-in.
+// Public pages: the CA statement upload (no sign-in; a single-use code ties it to a reading), sign-in,
+// and choosing a password from the link the Hub sends.
 import { useEffect, useState } from 'react';
-import { call, getTransport, LOGIN_URL } from '../../lib/api.js';
+import { call, getTransport } from '../../lib/api.js';
 import { useCall } from '../../lib/hooks.js';
 import { readFile } from '../../lib/format.js';
 import { Load, Field, useBusy } from '../../components/ui.jsx';
@@ -58,6 +59,66 @@ export function CaUpload() {
 }
 
 const ROLE = { member: 'Members', coach: 'Coaches', partner: 'Cluster partners', admin: 'Hub admin' };
+const OFFLINE = 'The server is not answering. Check your connection and try again.';
+
+function Band({ title }) {
+  return (
+    <div className="signin-band" style={{ marginTop: 0 }}>
+      <p className="row" style={{ gap: 10, margin: 0 }}><Mark /> <span className="serif" style={{ fontSize: 20, color: '#fff' }}>Diamond Game</span></p>
+      <h1 style={{ color: '#fff', marginTop: 16, maxWidth: '20ch' }}>{title}</h1>
+      <p>A twelve-month programme for owner-operators: seven seals, one evidence ledger, and a Business NPR that only counts what a CA has seen.</p>
+    </div>
+  );
+}
+
+function PasswordSignIn({ t, onIn }) {
+  const [v, setV] = useState({ email: '', password: '' });
+  const [err, setErr] = useState('');
+  const [busy, run] = useBusy();
+  const submit = e => {
+    e.preventDefault(); setErr('');
+    run(async () => { try { const r = await t.signIn(v.email, v.password); if (r.ok) onIn(); else setErr(r.error); } catch (x) { setErr(OFFLINE); } });
+  };
+  return (
+    <form onSubmit={submit} className="box" style={{ maxWidth: 480 }}>
+      <h2>Sign in</h2>
+      <div className="formgrid">
+        <Field label="Email" id="em" wide><input id="em" type="email" autoComplete="username" value={v.email} onChange={e => setV(Object.assign({}, v, { email: e.target.value }))} required /></Field>
+        <Field label="Password" id="pw" wide><input id="pw" type="password" autoComplete="current-password" value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required /></Field>
+      </div>
+      {err && <p className="err" role="alert">{err}</p>}
+      <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <p className="help" style={{ marginTop: 12 }}>First time, or forgotten your password? Ask the Hub to send you a sign-in link.</p>
+    </form>
+  );
+}
+
+// Opened from the link the Hub sends (#/set-password/<link>). The link works once, for 7 days.
+export function SetPassword({ link, onIn }) {
+  const [v, setV] = useState({ password: '', again: '' });
+  const [err, setErr] = useState('');
+  const [busy, run] = useBusy();
+  const submit = e => {
+    e.preventDefault(); setErr('');
+    if (v.password !== v.again) { setErr('The two passwords are different.'); return; }
+    run(async () => {
+      try { const r = await (await getTransport()).setPassword(link, v.password); if (r.ok) { location.hash = '/'; onIn(); } else setErr(r.error); } catch (x) { setErr(OFFLINE); }
+    });
+  };
+  return (
+    <div className="public">
+      <Band title="Choose your password" />
+      <form onSubmit={submit} className="box" style={{ maxWidth: 480 }}>
+        <div className="formgrid">
+          <Field label="New password (at least 10 characters)" id="np" wide><input id="np" type="password" autoComplete="new-password" minLength={10} value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required /></Field>
+          <Field label="The same password again" id="na" wide><input id="na" type="password" autoComplete="new-password" value={v.again} onChange={e => setV(Object.assign({}, v, { again: e.target.value }))} required /></Field>
+        </div>
+        {err && <p className="err" role="alert">{err}</p>}
+        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save password and sign in'}</button>
+      </form>
+    </div>
+  );
+}
 
 export function SignIn({ onIn }) {
   const [t, setT] = useState(null);
@@ -65,28 +126,18 @@ export function SignIn({ onIn }) {
   const [err, setErr] = useState('');
   useEffect(() => { (async () => {
     const tr = await getTransport(); setT(tr);
-    if (tr.mode === 'catalyst') return;
+    if (tr.mode === 'password') return;
     try { const r = await tr.accounts(); if (r.ok) setAccts(r.data); else setErr(r.error); } catch (e) { setErr('The server is not answering. Start it with npm run dev.'); }
   })(); }, []);
   const pick = async id => { const r = await t.login(id); if (r.ok) onIn(); else setErr(r.error); };
   return (
     <div className="public">
-      <div className="signin-band" style={{ marginTop: 0 }}>
-        <p className="row" style={{ gap: 10, margin: 0 }}><Mark /> <span className="serif" style={{ fontSize: 20, color: '#fff' }}>Diamond Game</span></p>
-        <h1 style={{ color: '#fff', marginTop: 16, maxWidth: '20ch' }}>The Freedom Sequence</h1>
-        <p>A twelve-month programme for owner-operators: seven seals, one evidence ledger, and a Business NPR that only counts what a CA has seen.</p>
-      </div>
-      {t && t.mode === 'catalyst' && (
-        <section className="box" style={{ maxWidth: 560 }}>
-          <h2>Sign in</h2>
-          <p>Use the email the Hub enrolled you with.</p>
-          <a className="btn" href={LOGIN_URL}>Sign in</a>
-        </section>
-      )}
-      {t && t.mode !== 'catalyst' && (
+      <Band title="The Freedom Sequence" />
+      {t && t.mode === 'password' && <PasswordSignIn t={t} onIn={onIn} />}
+      {t && t.mode !== 'password' && (
         <section>
           <h2>{t.mode === 'demo' ? 'Choose who to be' : 'Choose a test account'}</h2>
-          <p className="sub" style={{ marginBottom: 18 }}>{t.mode === 'demo' ? 'This demo runs entirely in your browser on invented sample data. Changes stay in this browser until you reset.' : 'Development sign-in. Production uses Catalyst Authentication.'}</p>
+          <p className="sub" style={{ marginBottom: 18 }}>{t.mode === 'demo' ? 'This demo runs entirely in your browser on invented sample data. Changes stay in this browser until you reset.' : 'Development sign-in. The live site uses email and password.'}</p>
           {err && <p className="err">{err}</p>}
           {accts && Object.keys(ROLE).map(role => {
             const list = accts.filter(a => a.role === role);

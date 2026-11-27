@@ -2,15 +2,17 @@
   "name": "diamond-game",
   "version": "1.0.0",
   "private": true,
-  "description": "The Freedom Sequence Diamond Game: rules engine, API (Catalyst Advanced I/O) and React web app (Catalyst Slate).",
+  "type": "module",
+  "description": "The Freedom Sequence Diamond Game: rules engine, API and React web app, hosted on Vercel with Supabase.",
   "workspaces": ["packages/core", "apps/api", "apps/web"],
   "scripts": {
     "test": "npm test -w packages/core",
+    "test:pg": "npm test -w apps/api",
     "dev": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
     "build:demo": "npm run build:demo -w apps/web",
-    "build:function": "npm run build:function -w apps/api",
+    "setup": "node --env-file=.env apps/api/src/setup.js",
     "start": "npm run build && npm run dev"
   },
   "engines": { "node": ">=20" }

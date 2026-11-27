@@ -4,10 +4,10 @@ Last updated 27 November 2026.
 
 ## Done
 
-- **Rules engine and functions** (`packages/core`). All 28 tests pass: the Mission 01 acceptance tests 1 to 11, plus NPR, the ladder, gates, integrity, habits and the web-app functions.
+- **Rules engine and functions** (`packages/core`). All 30 tests pass (the same tests also pass on Postgres with `npm run test:pg`): the Mission 01 acceptance tests 1 to 11, plus NPR, the ladder, gates, integrity, habits and the web-app functions and password sign-in.
 - **API** (`apps/api`).
   - Runs locally with sample data.
-  - Bundles to `functions/diamond_api/dist/app.cjs` (about 220 KB), and the bundle loads as a Catalyst Advanced I/O function module.
+  - Deploys to Vercel as one function, with Supabase Postgres for data, Supabase Storage for files and email and password sign-in (`docs/deploy-vercel.md`).
 - **Web app** (`apps/web`).
   - Every route for every role opens without errors in headless Chrome, at 390 px and 1280 px, against both the API server and the demo build.
   - Scripted flows pass for:
@@ -26,6 +26,6 @@ Last updated 27 November 2026.
 ## Open
 
 1. Replace the placeholders: the six structural absences (P1 manual), the retrieval bank and the bandwidth question wording.
-2. Confirm the Catalyst VERIFY items on a real project (`docs/deploy-catalyst.md`): Text column limit, ZCQL paging, the Stratus stream, `getCurrentUser`, the sign-in URL, and whether Slate and the function share the sign-in cookie.
+2. Deploy to Vercel and Supabase (`docs/deploy-vercel.md`), then upload and open a file to prove the Storage bucket and key.
 3. Re-run the acceptance tests by hand on the deployed project.
 4. Later: public holidays in working-day counts; notifications (email or WhatsApp) for the coach alerts; a printable seal certificate.

@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "targets": ["diamond_api"],
-    "ignore": [],
-    "source": "functions"
-  }
-}

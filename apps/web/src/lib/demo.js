@@ -17,6 +17,7 @@ export async function demoTransport() {
     mode: 'demo',
     call: async (fn, args) => { const r = await backend.call(fn, fn === 'accounts' ? null : user, args); persist(); return r; },
     accounts: () => backend.call('accounts', null, {}),
+    setPassword: async () => ({ ok: false, error: 'The demo has no passwords. Go back and choose who to be.' }),
     login: async id => { user = id; try { sessionStorage.setItem('dg_demo_user', id); } catch (e) { /* ignore */ } return { ok: true }; },
     logout: async () => { user = null; try { sessionStorage.removeItem('dg_demo_user'); } catch (e) { /* ignore */ } },
     reset: async () => { try { localStorage.removeItem(KEY); sessionStorage.removeItem('dg_demo_user'); } catch (e) { /* ignore */ } location.hash = ''; location.reload(); }

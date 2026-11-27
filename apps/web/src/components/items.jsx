@@ -33,7 +33,7 @@ export function FileChips({ files, opener = 'openFile' }) {
   );
 }
 
-// Upload control: each chosen file is sent at once and checked by the backend (type, real content, 10 MB).
+// Upload control: each chosen file is sent at once and checked by the backend (type, real content, 3 MB).
 export function Uploader({ files, onChange, screen, required, upload = 'uploadFile' }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export function Uploader({ files, onChange, screen, required, upload = 'uploadFi
   return (
     <div className="field wide">
       <span className="f">Evidence {required ? '(required)' : '(optional)'}</span>
-      <p className="help">PDF, JPG or PNG, up to 10 MB each. A photo of the register or a screenshot is fine.</p>
+      <p className="help">PDF, JPG or PNG, up to 3 MB each. A photo of the register or a screenshot is fine.</p>
       {files.length > 0 && (
         <ul className="ruled" style={{ marginBottom: 8 }}>
           {files.map(f => (

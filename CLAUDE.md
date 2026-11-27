@@ -19,7 +19,9 @@ Read `README.md` first. This file holds the rules you must not break when you ch
 npm test                      # must stay green
 npm run dev                   # API and built web app, port 8787
 npm run dev:web               # Vite with hot reload, port 5173 (needs npm run dev running)
-npm run build && npm run build:demo && npm run build:function
+npm run test:pg               # the same tests against Postgres; run it after touching a store
+npm run build && npm run build:demo
+npm run setup -- you@example.com "Your Name"   # new Supabase database: table and first admin
 ```
 
 ## Adding a function
@@ -32,6 +34,7 @@ npm run build && npm run build:demo && npm run build:function
 ## Web app conventions
 
 - Hash routes (`#/screen/interviews`) work on static hosting with no rewrites.
+- Deployment is Vercel plus Supabase (`docs/deploy-vercel.md`). Uploads are capped at 3 MB (`MAX_UPLOAD`) because Vercel accepts 4.5 MB per request.
 - `lib/api.js` picks the transport: HTTP to `VITE_API_BASE`, or the in-browser demo when built with `--mode demo`.
 - Item forms are generated from `ITEM_TYPES` field definitions. A new field in `config/items.js` appears in the form, the detail view and the ledger summary without screen changes.
 - Copy is plain, sentence case and in the member's terms. A button says what it does ("Submit for review"), and its toast uses the same verb ("Submitted").

@@ -152,14 +152,14 @@ export async function tryPost(ctx, readingId) {
 /* ---------- CA statements ---------- */
 const MAGIC = { 'application/pdf': 'JVBER', 'image/png': 'iVBORw0KGgo', 'image/jpeg': '/9j/' };
 const EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
-export const MAX_UPLOAD = 10 * 1024 * 1024;
+export const MAX_UPLOAD = 3 * 1024 * 1024; // Vercel accepts 4.5 MB per request; 3 MB is about 4 MB as base64
 export function checkUpload(file, allowImages = true) {
   const name = String(file.name || ''), type = String(file.type || ''), b64 = String(file.data || '');
   const ext = (name.split('.').pop() || '').toLowerCase();
   if (!EXT[ext] || EXT[ext] !== type || (!allowImages && type !== 'application/pdf')) return 'Only PDF, JPG or PNG files.';
   if (!b64.startsWith(MAGIC[type])) return 'The file is not a real ' + ext.toUpperCase() + '.';
   const bytes = Math.floor(b64.length * 3 / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
-  if (bytes > MAX_UPLOAD || Number(file.size) > MAX_UPLOAD) return 'The file is larger than 10 MB.';
+  if (bytes > MAX_UPLOAD || Number(file.size) > MAX_UPLOAD) return 'The file is larger than ' + MAX_UPLOAD / 1048576 + ' MB.';
   if (bytes < 8) return 'The file is empty.';
   return '';
 }

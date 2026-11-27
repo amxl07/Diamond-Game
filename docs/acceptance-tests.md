@@ -7,7 +7,7 @@
 | 1 | Member A cannot see Member B's data | `acceptance.test.js` | Every member function refuses another member's records (check 3), and the refusal is audited |
 | 2 | A coach sees only assigned members | `acceptance.test.js` | Dashboard, member file, screens and NPR refuse an unassigned member |
 | 3 | A Cluster partner cannot open a financial row or file, even with a direct link | `acceptance.test.js` | The financial wall on `openFile`, `npr` and the screens; raw logs only for co-run interviews |
-| 4 | The CA upload reads nothing back, rejects bad codes and files, and slows repeated tries | `acceptance.test.js` | Single-use codes, type and magic-byte checks, a 10 MB limit, throttling, the holding list |
+| 4 | The CA upload reads nothing back, rejects bad codes and files, and slows repeated tries | `acceptance.test.js` | Single-use codes, type and magic-byte checks, a 3 MB limit, throttling, the holding list |
 | 5 | No role, Admin included, can set a status | `acceptance.test.js` | No function takes a status; the ladder moves only through its actions |
 | 6 | No role can delete anything | `acceptance.test.js` | No delete function exists; the store has no delete method |
 | 7 | The store cannot be read directly | `acceptance.test.js` | Unknown functions are refused; the browser has only `call()` |

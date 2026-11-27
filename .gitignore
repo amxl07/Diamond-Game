@@ -1,9 +1,7 @@
 node_modules/
 dist/
 apps/api/.data/
-functions/diamond_api/dist/
-functions/diamond_api/node_modules/
 .env
 *.log
-.catalystrc
 dist-demo/
+.vercel/

@@ -46,6 +46,13 @@ export function People() {
   const act = useAct();
   const [busy, run] = useBusy();
   const [dlg, setDlg] = useState(null);
+  const [link, setLink] = useState(null);
+  const toast = useToast();
+  const makeLink = (userId, name) => run(async () => {
+    const r = await act('passwordLink', { userId }, { ok: 'Link made.' });
+    if (r) setLink({ name, days: r.days, url: location.origin + location.pathname + r.path });
+  });
+  const copy = () => navigator.clipboard.writeText(link.url).then(() => toast('Copied.'), () => toast('Select the link and copy it.', true));
   return (
     <>
       <Head title="People">
@@ -67,8 +74,8 @@ export function People() {
                     <td data-l="Board" className="small">{m.consent === 'Yes' ? 'Named' : 'Member ' + m.displayNo}</td>
                     <td data-l="Chain"><a href={'#/npr/' + m.id}><Pill>{m.chain || 'None'}</Pill></a></td>
                     <td>{m.status === 'Active' && m.engStatus === 'Active' && (
-                      <select aria-label={'Action for ' + m.name} value="" onChange={e => setDlg({ kind: e.target.value, m })} style={{ width: 'auto', minHeight: 36 }}>
-                        <option value="">Actions…</option><option value="reassign">Reassign</option>{m.year < 3 && <option value="renew">Renew for next year</option>}<option value="notRenewed">Record not renewed</option>
+                      <select aria-label={'Action for ' + m.name} value="" onChange={e => (e.target.value === 'link' ? makeLink(m.userId, m.name) : setDlg({ kind: e.target.value, m }))} style={{ width: 'auto', minHeight: 36 }}>
+                        <option value="">Actions…</option><option value="link">Make sign-in link</option><option value="reassign">Reassign</option>{m.year < 3 && <option value="renew">Renew for next year</option>}<option value="notRenewed">Record not renewed</option>
                       </select>)}</td>
                   </tr>
                 ))}
@@ -76,10 +83,17 @@ export function People() {
             </table>
           </div>
           <h2 className="sect">Staff</h2>
-          <ul className="ruled">{d.users.filter(u => u.role !== 'member').map(u => <li key={u.id}><span className="grow">{u.name}<div className="tiny mute">{u.email}</div></span><Pill>{u.role === 'partner' ? 'Cluster partner' : u.role === 'coach' ? 'Coach' : 'Admin'}</Pill></li>)}</ul>
+          <ul className="ruled">{d.users.filter(u => u.role !== 'member').map(u => <li key={u.id}><span className="grow">{u.name}<div className="tiny mute">{u.email}</div></span><Pill>{u.role === 'partner' ? 'Cluster partner' : u.role === 'coach' ? 'Coach' : 'Admin'}</Pill>{u.active && <button className="btn sm quiet" disabled={busy} onClick={() => makeLink(u.id, u.name)}>Make sign-in link</button>}</li>)}</ul>
           <h2 className="sect">Cohorts</h2>
           <ul className="ruled">{d.cohorts.map(c => <li key={c.id}><span className="grow">{c.name}</span><span className="small mute">Intake {c.intakeYear}{c.pilot ? ', pilot' : ''}</span></li>)}</ul>
           {dlg && <PeopleDialog dlg={dlg} d={d} busy={busy} onClose={() => setDlg(null)} submit={(fn, args, ok) => run(async () => { if (await act(fn, args, { ok })) { setDlg(null); q.reload(); } })} />}
+          {link && (
+            <Dialog title={'Sign-in link for ' + link.name} onClose={() => setLink(null)}>
+              <p>Send this link to {link.name}. They open it to choose a password. It works once, for {link.days} days, and making a new link stops this one.</p>
+              <input type="text" readOnly value={link.url} onFocus={e => e.target.select()} aria-label="Sign-in link" />
+              <div className="row" style={{ marginTop: 12 }}><button className="btn" onClick={copy}>Copy link</button><button className="btn quiet" onClick={() => setLink(null)}>Close</button></div>
+            </Dialog>
+          )}
         </>
       )}</Load>
     </>
