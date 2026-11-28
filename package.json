@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "description": "The Freedom Sequence Diamond Game: rules engine, API and React web app, hosted on Vercel with Supabase.",
-  "workspaces": ["packages/core", "apps/api", "apps/web"],
+  "workspaces": [
+    "packages/core",
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
     "test": "npm test -w packages/core",
     "test:pg": "npm test -w apps/api",
@@ -13,7 +17,10 @@
     "build": "npm run build -w apps/web",
     "build:demo": "npm run build:demo -w apps/web",
     "setup": "node --env-file=.env apps/api/src/setup.js",
-    "start": "npm run build && npm run dev"
+    "start": "npm run build && npm run dev",
+    "seed:sample": "node --env-file=.env apps/api/src/seed-sample.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
