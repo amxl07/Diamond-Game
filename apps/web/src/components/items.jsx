@@ -168,7 +168,7 @@ export function ItemForm({ type, item, lists, screen, extra, hide, onDone, onCan
       case 'refs': {
         const opts = refs[f.ref] || [];
         input = opts.length ? (
-          <div className="stack" style={{ maxHeight: 260, overflow: 'auto', border: '1px solid var(--rule)', borderRadius: 8, padding: '8px 12px' }}>
+          <div className="stack" style={{ maxHeight: 260, overflow: 'auto', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 12px' }}>
             {opts.map(o => (
               <label key={o.id} className="check" style={{ marginTop: 8 }}>
                 <input type="checkbox" checked={val.includes(o.id)} onChange={e => set(f.k, e.target.checked ? val.concat(o.id) : val.filter(x => x !== o.id))} />
@@ -245,11 +245,11 @@ export function ItemStatus({ it, sensitivity }) {
     <span className="row" style={{ gap: 6 }}>
       {it.status === 'Superseded' && <Pill t="gone">Superseded</Pill>}
       {it.locked && <Pill t="ink">Locked</Pill>}
-      {it.late && <Pill t="ochre">Late{it.lagHours ? ', ' + Math.round(it.lagHours) + ' h' : ''}</Pill>}
-      {it.witness && (it.witness.confirmed ? <Pill t="brass">Witnessed{it.witness.byName ? ' by ' + it.witness.byName : ''}</Pill> : <Pill t="ochre">{it.witness.required === 'partner_review' ? 'Partner review pending' : 'Witness pending'}</Pill>)}
-      {sensitivity && <Pill t={sensitivity === 'CRITICAL' || sensitivity === 'HIGH' ? 'red' : ''}>Sensitivity {sensitivity}</Pill>}
-      {it.spotCheck && <Pill t={it.spotCheck.result === 'Concern' ? 'red' : it.spotCheck.result ? 'brass' : 'ochre'}>{it.spotCheck.result ? 'Spot-check ' + it.spotCheck.result.toLowerCase() : 'Picked for spot-check'}</Pill>}
-      {it.integrity && it.integrity !== 'None' && <Pill t="red">{it.integrity}</Pill>}
+      {it.late && <Pill t="wait">Late{it.lagHours ? ', ' + Math.round(it.lagHours) + ' h' : ''}</Pill>}
+      {it.witness && (it.witness.confirmed ? <Pill t="good">Witnessed{it.witness.byName ? ' by ' + it.witness.byName : ''}</Pill> : <Pill t="wait">{it.witness.required === 'partner_review' ? 'Partner review pending' : 'Witness pending'}</Pill>)}
+      {sensitivity && <Pill t={sensitivity === 'CRITICAL' || sensitivity === 'HIGH' ? 'bad' : ''}>Sensitivity {sensitivity}</Pill>}
+      {it.spotCheck && <Pill t={it.spotCheck.result === 'Concern' ? 'bad' : it.spotCheck.result ? 'good' : 'wait'}>{it.spotCheck.result ? 'Spot-check ' + it.spotCheck.result.toLowerCase() : 'Picked for spot-check'}</Pill>}
+      {it.integrity && it.integrity !== 'None' && <Pill t="bad">{it.integrity}</Pill>}
       {it.reviewResult && <Pill>{it.reviewResult}</Pill>}
     </span>
   );
@@ -284,7 +284,7 @@ export function ItemCard({ it, viewer, editable, lists, onChanged, sensitivity, 
         {viewer === 'member' && editable && def.lockable && !it.locked && it.status !== 'Superseded' && <button type="button" className="btn sm alt" onClick={() => setMode('lock')}>Lock</button>}
         {viewer === 'member' && editable && it.status !== 'Superseded' && !def.single && <button type="button" className="btn sm quiet" onClick={() => setMode('replace')}>Replace</button>}
         {(viewer === 'member' || viewer === 'coach') && it.status !== 'Superseded' && <button type="button" className="btn sm quiet" onClick={() => setMode('note')}>Add correction note</button>}
-        {canWitness && <button type="button" className="btn sm brass" onClick={() => setMode('witness')}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'Confirm I witnessed this'}</button>}
+        {canWitness && <button type="button" className="btn sm good" onClick={() => setMode('witness')}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'Confirm I witnessed this'}</button>}
       </div>
       {open && <div style={{ marginTop: 12 }}><KV rows={rows} />{it.spotCheck && it.spotCheck.note ? <p className="small" style={{ marginTop: 8 }}>Spot-check note: {it.spotCheck.note}</p> : null}</div>}
       <FileChips files={it.files} />
@@ -294,7 +294,7 @@ export function ItemCard({ it, viewer, editable, lists, onChanged, sensitivity, 
         </ul>
       )}
       {mode === 'lock' && (
-        <div className="note red" style={{ marginTop: 12 }}>
+        <div className="note bad" style={{ marginTop: 12 }}>
           <p>Locking is final. After this, changes are correction notes, or a replacement entry.</p>
           <div className="row"><button className="btn" disabled={busy} onClick={() => run(async () => { if (await act('lockItem', { id: it.id }, { ok: 'Locked.' })) done(); })}>Lock it</button><button className="btn quiet" onClick={() => setMode(null)}>Cancel</button></div>
         </div>

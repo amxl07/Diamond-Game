@@ -41,7 +41,7 @@ function GateBody({ d, reload }) {
             </section>
           ) : (
             <section className="box">
-              <div className="row between"><h2 style={{ margin: 0 }}>Readiness</h2>{ready ? <Pill t="brass">READY</Pill> : <Pill t="red">NOT_READY</Pill>}</div>
+              <div className="row between"><h2 style={{ margin: 0 }}>Readiness</h2>{ready ? <Pill t="good">READY</Pill> : <Pill t="bad">NOT_READY</Pill>}</div>
               <Checks list={d.readiness.checks} />
               {g.blindCall && <p className="small mute" style={{ marginTop: 8 }}>Your blind call was {g.blindCall}. {(g.blindCall === 'READY') === ready ? 'It matches the system.' : 'It differs from the system.'}</p>}
             </section>
@@ -64,7 +64,7 @@ function GateBody({ d, reload }) {
             </form>
           )}
           {d.seal && (
-            <section className="note brass">
+            <section className="note gold">
               <h3>{d.seal.name} seal</h3>
               <p className="small">Earned {fmtDate(d.seal.earnedOn)}. What was checked:</p>
               <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{d.seal.checked.map((c, i) => <li key={i}>{c}</li>)}</ul>
@@ -95,8 +95,8 @@ export function ReadinessTable() {
               {d.rows.map(r => (
                 <tr key={r.memberId}>
                   <td><a href={'#/member/' + r.memberId} style={{ fontWeight: 600 }}>{r.name}</a><div className="tiny mute">Year {r.year}</div></td>
-                  {r.cells.map((c, i) => <td key={i}>{!c ? <span className="mute">–</span> : c.status === 'Certified' ? <Pill t="brass">Earned</Pill>
-                    : c.status === 'Ready for review' ? <a href={'#/gate/' + c.id}><Pill t="ochre">Ready</Pill></a>
+                  {r.cells.map((c, i) => <td key={i}>{!c ? <span className="mute">–</span> : c.status === 'Certified' ? <Pill t="gold">Earned</Pill>
+                    : c.status === 'Ready for review' ? <a href={'#/gate/' + c.id}><Pill t="wait">Ready</Pill></a>
                       : <span className="small" title={c.failing.join('\n')}>{c.failing.length} open</span>}</td>)}
                 </tr>
               ))}

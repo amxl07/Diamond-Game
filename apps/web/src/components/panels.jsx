@@ -12,7 +12,7 @@ export function FlowPanel({ flow, screen }) {
       {screen === 'flowmap' && (flow.groups.length ? (
         <div className="scroll"><table>
           <thead><tr><th>Group</th><th className="r">Events</th><th className="r">Different days</th><th>Enough to map</th></tr></thead>
-          <tbody>{flow.groups.map(g => <tr key={g.name}><td>{g.name}</td><td className="r num">{g.events}</td><td className="r num">{g.days}</td><td>{g.ok ? <Pill t="brass">Yes</Pill> : <Pill t="ochre">Needs 3 events on 2+ days</Pill>}</td></tr>)}</tbody>
+          <tbody>{flow.groups.map(g => <tr key={g.name}><td>{g.name}</td><td className="r num">{g.events}</td><td className="r num">{g.days}</td><td>{g.ok ? <Pill t="good">Yes</Pill> : <Pill t="wait">Needs 3 events on 2+ days</Pill>}</td></tr>)}</tbody>
         </table></div>
       ) : <p className="mute">Groups appear as you log breakdown events.</p>)}
       <KV rows={[
@@ -50,7 +50,7 @@ export function ReadinessPanel({ r }) {
     <section className="panel">
       <h3>The five conditions</h3>
       <Checks list={r.checks} />
-      <p style={{ marginTop: 10 }}>{r.ready ? <Pill t="brass">READY if checked now</Pill> : <Pill t="red">NOT_READY if checked now</Pill>}</p>
+      <p style={{ marginTop: 10 }}>{r.ready ? <Pill t="good">READY if checked now</Pill> : <Pill t="bad">NOT_READY if checked now</Pill>}</p>
       {r.last && <p className="small mute">Last check: {r.last.result}, {fmtWhen(r.last.at)}.</p>}
       {r.recheckFrom && <p className="note">The re-check opens on {fmtDate(r.recheckFrom)}, 14 days after a NOT_READY.</p>}
     </section>
@@ -87,7 +87,7 @@ export function CardCoverage({ steps, cards }) {
     <section className="panel">
       <h3>Seats by flow step</h3>
       <ul className="ruled">
-        {steps.map(s => { const c = seat(s); return <li key={s}><span className="grow">{s}</span>{c ? <strong>{c.data.seat}</strong> : <Pill t="red">No card yet</Pill>}</li>; })}
+        {steps.map(s => { const c = seat(s); return <li key={s}><span className="grow">{s}</span>{c ? <strong>{c.data.seat}</strong> : <Pill t="bad">No card yet</Pill>}</li>; })}
       </ul>
     </section>
   );

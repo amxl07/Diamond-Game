@@ -100,8 +100,8 @@ function Statements({ interview, list, d, editable, viewer, reload }) {
   const [adding, setAdding] = useState(false);
   const active = list.filter(s => s.status !== 'Superseded');
   return (
-    <div style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid var(--rule)' }}>
-      {active.map(s => <blockquote key={s.id} style={{ margin: '6px 0', fontStyle: 'italic' }}>“{s.data.sentence}” {s.late ? <Pill t="ochre">Late</Pill> : null}</blockquote>)}
+    <div style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid var(--line)' }}>
+      {active.map(s => <blockquote key={s.id} style={{ margin: '6px 0', fontStyle: 'italic' }}>“{s.data.sentence}” {s.late ? <Pill t="wait">Late</Pill> : null}</blockquote>)}
       {!active.length && <p className="small mute">No verbatim sentence yet. Log at least one before locking.</p>}
       {editable && !interview.locked && (adding
         ? <ItemForm type="statement" lists={d.lists} screen="interviews" extra={{ interview: interview.id }} hide={['interview']} title="Log a verbatim sentence" onDone={() => { setAdding(false); reload(); }} onCancel={() => setAdding(false)} />
@@ -121,8 +121,8 @@ function ArtefactPanel({ d, viewer, reload, memberId }) {
       <h3>{a ? a.name : 'This screen’s work'}</h3>
       {sc.sharesArtefactWith && <p className="small mute">Reviewed together with “Costs, decisions, report gaps”.</p>}
       <Ladder status={a ? a.status : 'In progress'} round={a ? a.round : 1} result={a && a.result} />
-      {a && a.result === 'Not Yet' && a.status === 'In progress' && <div className="note red" style={{ marginTop: 12 }}><strong>Not Yet, from your coach.</strong> {a.coachNote}</div>}
-      {a && a.status === 'Certified' && <p className="note brass" style={{ marginTop: 12 }}>Certified {a.result}{a.certifiedAt ? ' on ' + fmtDate(a.certifiedAt.slice(0, 10)) : ''}. Changes now go in as correction notes.</p>}
+      {a && a.result === 'Not Yet' && a.status === 'In progress' && <div className="note bad" style={{ marginTop: 12 }}><strong>Not Yet, from your coach.</strong> {a.coachNote}</div>}
+      {a && a.status === 'Certified' && <p className="note gold" style={{ marginTop: 12 }}>Certified {a.result}{a.certifiedAt ? ' on ' + fmtDate(a.certifiedAt.slice(0, 10)) : ''}. Changes now go in as correction notes.</p>}
       {(!a || a.status === 'In progress') && (
         <>
           <p className="f" style={{ marginTop: 14 }}>Before you submit</p>

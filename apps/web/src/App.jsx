@@ -2,9 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call, getTransport, ApiError } from './lib/api.js';
 import { useRoute, ToastCtx } from './lib/hooks.js';
-import { icons } from './components/icons.jsx';
-import { Mark } from './components/SealPath.jsx';
-import { Loading, Problem } from './components/ui.jsx';
+import { icons, Mark } from './components/icons.jsx';
+import { Loading, Problem, initials } from './components/ui.jsx';
 import { MemberHome } from './screens/member/Home.jsx';
 import { Steps } from './screens/member/Steps.jsx';
 import { Board, Profile } from './screens/member/Board.jsx';
@@ -84,7 +83,7 @@ export default function App() {
 
   const parts = route.split('/').filter(Boolean);
   const signOut = async () => { const t = await getTransport(); await t.logout(); location.hash = '/'; setMe(null); };
-  const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.text}</div>;
+  const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.bad ? icons.alert : icons.check}<span>{toast.text}</span></div>;
 
   if (parts[0] === 'ca') return <ToastCtx.Provider value={showToast}><main className="bare"><CaUpload /></main>{toastEl}</ToastCtx.Provider>;
   if (parts[0] === 'set-password' && parts[1]) return <main className="bare"><SetPassword link={parts[1]} onIn={whoami} /></main>;
@@ -95,21 +94,24 @@ export default function App() {
   const current = '/' + (parts[0] || '');
   const isOn = path => (path === '' ? !parts[0] : parts[0] === path) || (path === 'readiness' && ['member', 'screen', 'npr'].includes(parts[0]) && me.role === 'coach') || (path === '' && ['gate', 'review'].includes(parts[0]) && me.role === 'coach') || (path === 'people' && ['member', 'npr', 'screen'].includes(parts[0]) && me.role === 'admin') || (path === 'steps' && parts[0] === 'screen' && me.role === 'member');
   const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
+  const brand = <a className="brand" href="#/"><span className="brand-mark"><Mark /></span><span><b>Diamond Game</b><small>The Freedom Sequence</small></span></a>;
+  const meRow = <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{ROLE_NAME[me.role]}</span></span></div>;
   return (
     <ToastCtx.Provider value={showToast}>
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main').focus(); }}>Skip to content</a>
-      <header className="top">
-        <a className="brand" href="#/"><Mark /> Diamond Game</a>
-        <div className="who">
-          <span className="tag">{ROLE_NAME[me.role]}</span>
-          <span className="uname">{me.name}</span>
-          <button className="btn sm" onClick={signOut}>Sign out</button>
-        </div>
-      </header>
-      <div className="shell">
-        <nav className="rail" aria-label="Main">
-          {nav.map(([p, l, i]) => <a key={p} href={'#/' + p} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
-        </nav>
+      <div className="app">
+        <aside className="side">
+          {brand}
+          <nav className="nav" aria-label="Main">
+            {nav.map(([p, l, i]) => <a key={p} href={'#/' + p} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
+          </nav>
+          <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{ROLE_NAME[me.role]}</span></span>
+            <button className="iconbtn" onClick={signOut} aria-label="Sign out" title="Sign out">{icons.logout}</button></div>
+        </aside>
+        <header className="appbar">
+          {brand}
+          <button onClick={() => setMore(true)} aria-haspopup="dialog" aria-label={'Account: ' + me.name}><span className="avatar">{initials(me.name)}</span></button>
+        </header>
         <main id="main" tabIndex={-1} key={current}>{routeFor(me, parts)}</main>
       </div>
       <nav className="tabs" aria-label="Main" style={{ gridTemplateColumns: `repeat(${phone.length + (nav.length > 5 ? 1 : 0)}, minmax(0, 1fr))` }}>
@@ -118,7 +120,12 @@ export default function App() {
       </nav>
       {more && (
         <div className="sheet" onClick={e => { if (e.target === e.currentTarget) setMore(false); }}>
-          <div role="dialog" aria-label="More pages">{nav.slice(4).map(([p, l, i]) => <a key={p} href={'#/' + p} className="row">{icons[i]} {l}</a>)}</div>
+          <div role="dialog" aria-label="Account and more pages">
+            <div className="grab" />
+            {meRow}
+            {nav.length > 5 && nav.slice(4).map(([p, l, i]) => <a key={p} href={'#/' + p}>{icons[i]} {l}</a>)}
+            <button className="row" onClick={signOut}>{icons.logout} Sign out</button>
+          </div>
         </div>
       )}
       {toastEl}

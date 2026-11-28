@@ -18,8 +18,8 @@ export function AdminHome() {
         <div className="stack">
           <div className="g3">
             <a className="box stat" href="#/people" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Members</span><span className="big">{d.active}</span><span className="small mute">active, of {d.members} enrolled</span></a>
-            <a className="box stat" href="#/holding" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Unmatched CA statements</span><span className="big" style={d.holding ? { color: 'var(--red)' } : null}>{d.holding}</span><span className="small mute">{d.overdue} CA statements overdue</span></a>
-            <a className="box stat" href="#/integrity" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Falsified findings for you</span><span className="big" style={d.falsified ? { color: 'var(--red)' } : null}>{d.falsified}</span><span className="small mute">Decide about the NPR chain</span></a>
+            <a className="box stat" href="#/holding" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Unmatched CA statements</span><span className="big" style={d.holding ? { color: 'var(--bad)' } : null}>{d.holding}</span><span className="small mute">{d.overdue} CA statements overdue</span></a>
+            <a className="box stat" href="#/integrity" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Falsified findings for you</span><span className="big" style={d.falsified ? { color: 'var(--bad)' } : null}>{d.falsified}</span><span className="small mute">Decide about the NPR chain</span></a>
           </div>
           <section className="box">
             <h2>Witness Leader</h2>
@@ -29,7 +29,7 @@ export function AdminHome() {
                 {d.eligible.map(e => (
                   <li key={e.chainId}>
                     <span className="grow"><strong>{e.name}</strong><div className="small mute">{e.cycles} Cycle Closed seals, {e.consecutive ? 'consecutive years' : 'a renewal was skipped'}</div></span>
-                    <button className="btn sm brass" disabled={busy || !e.ok} onClick={() => run(async () => { if (await act('issueWitnessLeader', { chainId: e.chainId }, { ok: 'Certificate issued.' })) q.reload(); })}>Issue certificate</button>
+                    <button className="btn sm gold" disabled={busy || !e.ok} onClick={() => run(async () => { if (await act('issueWitnessLeader', { chainId: e.chainId }, { ok: 'Certificate issued.' })) q.reload(); })}>Issue certificate</button>
                   </li>
                 ))}
               </ul>
@@ -163,7 +163,7 @@ export function Holding() {
             {d.readings.length ? (
               <table className="stack-t">
                 <thead><tr><th>Member</th><th>Reading</th><th>Code</th><th>Due</th></tr></thead>
-                <tbody>{d.readings.map(r => <tr key={r.id}><td data-l="Member"><a href={'#/npr/' + r.memberId}>{r.member}</a></td><td data-l="Reading">FY {r.fy}, {r.role}</td><td data-l="Code" className="num">{r.code || '–'}</td><td data-l="Due">{r.overdue ? <Pill t="red">Overdue since {fmtDate(r.due)}</Pill> : fmtDate(r.due)}</td></tr>)}</tbody>
+                <tbody>{d.readings.map(r => <tr key={r.id}><td data-l="Member"><a href={'#/npr/' + r.memberId}>{r.member}</a></td><td data-l="Reading">FY {r.fy}, {r.role}</td><td data-l="Code" className="num">{r.code || '–'}</td><td data-l="Due">{r.overdue ? <Pill t="bad">Overdue since {fmtDate(r.due)}</Pill> : fmtDate(r.due)}</td></tr>)}</tbody>
               </table>
             ) : <Empty>None.</Empty>}
           </section>
@@ -219,11 +219,11 @@ export function Settings({ demoClock }) {
             <section className="box">
               <h2>Pilot settings</h2>
               <div className="field"><label className="f" htmlFor="rs">Reason for the change log</label><input id="rs" type="text" value={reason} onChange={e => setReason(e.target.value)} placeholder="Required for any change" /></div>
-              <div className="row between" style={{ borderTop: '1px solid var(--rule)', paddingTop: 12 }}>
+              <div className="row between" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                 <span className="grow"><strong>Blind call before gate checklists</strong><div className="small mute">Coaches record their own call before they see the system’s.</div></span>
                 <Choices name="bc" value={s.blindCall ? 'On' : 'Off'} options={['On', 'Off']} onChange={x => run(async () => { if (await act('setSetting', { key: 'blindCall', value: x === 'On', reason }, { ok: 'Saved.' })) q.reload(); })} />
               </div>
-              <form className="row between" style={{ borderTop: '1px solid var(--rule)', paddingTop: 12, marginTop: 12 }} onSubmit={e => { e.preventDefault(); run(async () => { if (await act('setSetting', { key: 'capacityHours', value: Number(cap), reason }, { ok: 'Saved.' })) { setCap(''); q.reload(); } }); }}>
+              <form className="row between" style={{ borderTop: '1px solid var(--line)', paddingTop: 12, marginTop: 12 }} onSubmit={e => { e.preventDefault(); run(async () => { if (await act('setSetting', { key: 'capacityHours', value: Number(cap), reason }, { ok: 'Saved.' })) { setCap(''); q.reload(); } }); }}>
                 <span className="grow"><strong>Coach capacity, hours a week</strong><div className="small mute">Now {s.capacityHours}. Used by the load meter.</div></span>
                 <input type="number" aria-label="Capacity hours" min="1" max="80" value={cap} onChange={e => setCap(e.target.value)} style={{ width: 110 }} />
                 <button className="btn sm" disabled={busy || !cap}>Save</button>

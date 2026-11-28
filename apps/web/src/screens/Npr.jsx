@@ -46,7 +46,7 @@ function NprBody({ d, viewer, reload, memberId }) {
       {[...d.readings].reverse().map(r => <Reading key={r.id} r={r} chain={d.chains.find(c => c.id === r.chainId)} viewer={viewer} reload={reload} />)}
 
       {viewer === 'admin' && cur && !['Ended', 'Completed'].includes(cur.status) && (
-        <section className="note red">
+        <section className="note bad">
           <p><strong>End the chain for falsified evidence.</strong> Use only after an integrity finding. The chain ends; a new one starts from a fresh baseline.</p>
           <button className="btn sm" onClick={() => setEnding(true)}>End the chain</button>
           {ending && <ReasonDialog title="End the chain" label="The falsification finding" onClose={() => setEnding(false)} onSubmit={reason => run(async () => { if (await act('endChainFalsified', { memberId, reason }, { ok: 'Chain ended.' })) { setEnding(false); reload(); } })} busy={busy} />}
@@ -95,7 +95,7 @@ function Reading({ r, chain, viewer, reload }) {
       </div>
       {r.changeText && r.changeText !== '–' && <p className="small mute">Change on the previous reading: {r.changeText} points.</p>}
       {a && <div style={{ margin: '10px 0' }}><Ladder status={a.status} round={a.round} result={a.result} /></div>}
-      {a && a.result === 'Not Yet' && a.status === 'In progress' && <p className="note red"><strong>Not Yet.</strong> {a.coachNote}</p>}
+      {a && a.result === 'Not Yet' && a.status === 'In progress' && <p className="note bad"><strong>Not Yet.</strong> {a.coachNote}</p>}
       {r.guidance && r.guidance.map((g, i) => <p key={i} className="warn">{g}</p>)}
       {edit ? <ReadingForm r={r} onDone={() => { setEdit(false); reload(); }} onCancel={() => setEdit(false)} /> : (
         <div className="split" style={{ marginTop: 12 }}>

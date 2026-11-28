@@ -15,10 +15,15 @@ export function Steps() {
       <Head title="Steps" sub="Orientation, then six steps in order. Each step ends at a gate, and each gate gives a seal." />
       <Load q={q} what="your steps">{list => (
         <ol style={{ listStyle: 'none', margin: 0, padding: 0 }} className="stack">
-          {list.map(st => (
-            <li key={st.step.id} className="box">
+          {list.map((st, i) => {
+            const earned = st.gate && st.gate.status === 'Certified';
+            const current = !earned && list.slice(0, i).every(x => x.gate && x.gate.status === 'Certified');
+            return (
+            <li key={st.step.id} className={'box stepcard' + (earned ? ' earned' : current ? ' current' : '')}>
+              <span className="stepno" aria-hidden="true">{st.step.no === 0 ? 'O' : st.step.no}</span>
+              <div>
               <div className="row between" style={{ alignItems: 'baseline' }}>
-                <h2 style={{ margin: 0 }}><span className="mute" style={{ marginRight: 10 }}>{st.step.no === 0 ? 'O' : st.step.no}</span>{st.step.name}</h2>
+                <h2>{st.step.name}</h2>
                 <span className="small mute">Months {st.step.months[0]}{st.step.months[1] !== st.step.months[0] ? '–' + st.step.months[1] : ''}</span>
               </div>
               <p className="sub" style={{ marginTop: 4 }}>{st.step.blurb}</p>
@@ -34,11 +39,13 @@ export function Steps() {
                       </li>
                     ))}
                   </ul>
-                  {st.gate && <p className="small" style={{ marginTop: 10 }}>Gate: <strong>{st.gate.seal}</strong>, not before {fmtDate(st.gate.earliestDate)}. <Pill>{st.gate.status}</Pill></p>}
+                  {st.gate && <p className="small row" style={{ marginTop: 12, gap: 8 }}><span>Gate: <strong>{st.gate.seal}</strong>, not before {fmtDate(st.gate.earliestDate)}</span><Pill>{st.gate.status === 'Certified' ? 'Earned' : st.gate.status}</Pill></p>}
                 </>
               )}
+              </div>
             </li>
-          ))}
+            );
+          })}
         </ol>
       )}</Load>
     </>

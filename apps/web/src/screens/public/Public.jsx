@@ -4,8 +4,29 @@ import { useEffect, useState } from 'react';
 import { call, getTransport } from '../../lib/api.js';
 import { useCall } from '../../lib/hooks.js';
 import { readFile } from '../../lib/format.js';
-import { Load, Field, useBusy } from '../../components/ui.jsx';
-import { Mark } from '../../components/SealPath.jsx';
+import { Load, Field, useBusy, initials } from '../../components/ui.jsx';
+import { icons, Mark } from '../../components/icons.jsx';
+
+const Brand = () => <a className="brand" href="#/"><span className="brand-mark"><Mark /></span><span><b>Diamond Game</b><small>The Freedom Sequence</small></span></a>;
+
+// The sign-in frame: a blue side that says what this is, and the form beside it (stacked on a phone).
+function AuthFrame({ title, children }) {
+  return (
+    <div className="auth">
+      <aside className="auth-side">
+        <Brand />
+        <h1>{title}</h1>
+        <p>A twelve-month programme for owner-operators. Your business, running without you.</p>
+        <ul className="facts">
+          <li><span>{icons.award}</span>Seven seals, earned at gates your coach decides</li>
+          <li><span>{icons.ledger}</span>One evidence ledger that nothing can delete</li>
+          <li><span>{icons.rupee}</span>A Business NPR that only counts what a CA has confirmed</li>
+        </ul>
+      </aside>
+      <div className="auth-main">{children}</div>
+    </div>
+  );
+}
 
 export function CaUpload() {
   const q = useCall('caInfo', {});
@@ -27,14 +48,12 @@ export function CaUpload() {
   };
   return (
     <div className="public">
-      <div className="signin-band" style={{ marginTop: 0 }}>
-        <p className="row" style={{ gap: 10, margin: 0 }}><Mark /> <span className="serif" style={{ fontSize: 20, color: '#fff' }}>Diamond Game</span></p>
-        <h1 style={{ color: '#fff', marginTop: 16 }}>Upload a CA statement</h1>
-        <p>For chartered accountants. The business owner gave you a reference code. It works once and ties your statement to one financial year’s reading.</p>
-      </div>
-      {msg && msg.ok ? <div className="note brass" role="status"><p><strong>{msg.text}</strong></p></div> : (
+      <Brand />
+      <h1>Upload a CA statement</h1>
+      <p className="sub" style={{ marginBottom: 24 }}>For chartered accountants. The business owner gave you a reference code. It works once and ties your statement to one financial year’s reading.</p>
+      {msg && msg.ok ? <div className="note good" role="status"><p><strong>{msg.text}</strong></p></div> : (
         <Load q={q} what="the form">{info => (
-          <form onSubmit={submit} className="box" style={{ maxWidth: 720 }}>
+          <form onSubmit={submit} className="box">
             <div className="formgrid">
               <Field label="Reference code" id="cc"><input id="cc" type="text" value={v.code} onChange={e => set('code', e.target.value.toUpperCase())} placeholder="CA-XXXX-XXXX" autoComplete="off" required /></Field>
               <Field label="Statement date" id="sd"><input id="sd" type="date" value={v.statementDate} onChange={e => set('statementDate', e.target.value)} required /></Field>
@@ -61,16 +80,6 @@ export function CaUpload() {
 const ROLE = { member: 'Members', coach: 'Coaches', partner: 'Cluster partners', admin: 'Hub admin' };
 const OFFLINE = 'The server is not answering. Check your connection and try again.';
 
-function Band({ title }) {
-  return (
-    <div className="signin-band" style={{ marginTop: 0 }}>
-      <p className="row" style={{ gap: 10, margin: 0 }}><Mark /> <span className="serif" style={{ fontSize: 20, color: '#fff' }}>Diamond Game</span></p>
-      <h1 style={{ color: '#fff', marginTop: 16, maxWidth: '20ch' }}>{title}</h1>
-      <p>A twelve-month programme for owner-operators: seven seals, one evidence ledger, and a Business NPR that only counts what a CA has seen.</p>
-    </div>
-  );
-}
-
 function PasswordSignIn({ t, onIn }) {
   const [v, setV] = useState({ email: '', password: '' });
   const [err, setErr] = useState('');
@@ -80,15 +89,16 @@ function PasswordSignIn({ t, onIn }) {
     run(async () => { try { const r = await t.signIn(v.email, v.password); if (r.ok) onIn(); else setErr(r.error); } catch (x) { setErr(OFFLINE); } });
   };
   return (
-    <form onSubmit={submit} className="box" style={{ maxWidth: 480 }}>
+    <form onSubmit={submit}>
       <h2>Sign in</h2>
-      <div className="formgrid">
+      <p className="sub">Use the email the Hub enrolled you with.</p>
+      <div>
         <Field label="Email" id="em" wide><input id="em" type="email" autoComplete="username" value={v.email} onChange={e => setV(Object.assign({}, v, { email: e.target.value }))} required /></Field>
         <Field label="Password" id="pw" wide><input id="pw" type="password" autoComplete="current-password" value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required /></Field>
       </div>
       {err && <p className="err" role="alert">{err}</p>}
-      <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      <p className="help" style={{ marginTop: 12 }}>First time, or forgotten your password? Ask the Hub to send you a sign-in link.</p>
+      <button className="btn block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <p className="help" style={{ marginTop: 14 }}>First time, or forgotten your password? Ask the Hub to send you a sign-in link.</p>
     </form>
   );
 }
@@ -106,17 +116,18 @@ export function SetPassword({ link, onIn }) {
     });
   };
   return (
-    <div className="public">
-      <Band title="Choose your password" />
-      <form onSubmit={submit} className="box" style={{ maxWidth: 480 }}>
-        <div className="formgrid">
+    <AuthFrame title="Welcome to the Diamond Game">
+      <form onSubmit={submit}>
+        <h2>Choose your password</h2>
+        <p className="sub">You’ll use it with your email to sign in from now on.</p>
+        <div>
           <Field label="New password (at least 10 characters)" id="np" wide><input id="np" type="password" autoComplete="new-password" minLength={10} value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required /></Field>
           <Field label="The same password again" id="na" wide><input id="na" type="password" autoComplete="new-password" value={v.again} onChange={e => setV(Object.assign({}, v, { again: e.target.value }))} required /></Field>
         </div>
         {err && <p className="err" role="alert">{err}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save password and sign in'}</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Saving…' : 'Save password and sign in'}</button>
       </form>
-    </div>
+    </AuthFrame>
   );
 }
 
@@ -131,28 +142,27 @@ export function SignIn({ onIn }) {
   })(); }, []);
   const pick = async id => { const r = await t.login(id); if (r.ok) onIn(); else setErr(r.error); };
   return (
-    <div className="public">
-      <Band title="The Freedom Sequence" />
+    <AuthFrame title="The Freedom Sequence">
       {t && t.mode === 'password' && <PasswordSignIn t={t} onIn={onIn} />}
       {t && t.mode !== 'password' && (
         <section>
           <h2>{t.mode === 'demo' ? 'Choose who to be' : 'Choose a test account'}</h2>
-          <p className="sub" style={{ marginBottom: 18 }}>{t.mode === 'demo' ? 'This demo runs entirely in your browser on invented sample data. Changes stay in this browser until you reset.' : 'Development sign-in. The live site uses email and password.'}</p>
+          <p className="sub">{t.mode === 'demo' ? 'This demo runs entirely in your browser on invented sample data. Changes stay in this browser until you reset.' : 'Development sign-in. The live site uses email and password.'}</p>
           {err && <p className="err">{err}</p>}
           {accts && Object.keys(ROLE).map(role => {
             const list = accts.filter(a => a.role === role);
             if (!list.length) return null;
             return (
-              <div key={role} style={{ marginBottom: 20 }}>
+              <div key={role} className="accts-group">
                 <h3>{ROLE[role]}</h3>
-                <div className="accts">{list.map(a => <button key={a.id} onClick={() => pick(a.id)}><strong>{a.name}</strong><span>{a.label || a.email}</span></button>)}</div>
+                <div className="accts">{list.map(a => <button key={a.id} onClick={() => pick(a.id)}><span className="avatar">{initials(a.name)}</span><span><strong>{a.name}</strong><span className="l">{a.label || a.email}</span></span>{icons.next}</button>)}</div>
               </div>
             );
           })}
-          {t.mode === 'demo' && <button className="btn sm quiet" onClick={() => t.reset()}>Reset the demo data</button>}
+          {t.mode === 'demo' && <p style={{ marginTop: 20 }}><button className="btn sm quiet" onClick={() => t.reset()}>Reset the demo data</button></p>}
         </section>
       )}
-      <p className="small" style={{ marginTop: 26 }}>Chartered accountant with a reference code? <a href="#/ca">Upload a CA statement</a>.</p>
-    </div>
+      <p className="auth-foot">Chartered accountant with a reference code? <a href="#/ca">Upload a CA statement</a>.</p>
+    </AuthFrame>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { tone, fmtDate } from '../lib/format.js';
+import { icons } from './icons.jsx';
 
 export const Pill = ({ children, t }) => <span className={'pill ' + (t ?? tone(children))}>{children}</span>;
 
@@ -7,7 +8,7 @@ export function Head({ title, sub, children, back }) {
   return (
     <div className="head">
       <div className="grow">
-        {back && <p className="eyebrowless"><a href={'#/' + back[0]}>{back[1]}</a></p>}
+        {back && <a className="back" href={'#/' + back[0]}>{icons.back}{back[1]}</a>}
         <h1>{title}</h1>
         {sub && <p className="sub">{sub}</p>}
       </div>
@@ -16,13 +17,21 @@ export function Head({ title, sub, children, back }) {
   );
 }
 
-export const Loading = ({ what }) => <p className="mute" role="status">Opening {what || 'the page'}…</p>;
+// Loading: the shape of a page, shimmering, with the words for screen readers.
+export const Loading = ({ what }) => (
+  <div className="skel-wrap" role="status" aria-live="polite">
+    <span className="sr">Opening {what || 'the page'}…</span>
+    <div className="skel h1" /><div className="skel line" />
+    <div className="skel-row"><div className="skel card" /><div className="skel card" /><div className="skel card" /></div>
+    <div className="skel card" style={{ height: 220 }} />
+  </div>
+);
 
 export function Problem({ error, retry }) {
   return (
-    <div className="note red" role="alert">
+    <div className="note bad" role="alert">
       <p><strong>{error && error.code === 'auth' ? 'You are signed out.' : 'This could not be opened.'}</strong> {error ? error.message : ''}</p>
-      {retry && <button className="btn sm quiet" onClick={retry}>Try again</button>}
+      {retry && <p><button className="btn sm quiet" onClick={retry}>Try again</button></p>}
     </div>
   );
 }
@@ -39,7 +48,7 @@ export function Checks({ list, compact }) {
   return (
     <ul className="checks" style={compact ? { fontSize: 14 } : null}>
       {list.map((c, i) => (
-        <li key={i}><span className={c.ok ? 'y' : 'n'} aria-hidden="true">{c.ok ? '✓' : '✗'}</span><span>{c.text}<span className="sr">{c.ok ? ' (met)' : ' (not met)'}</span></span></li>
+        <li key={i} className={c.ok ? 'yes' : 'no'}><span className={c.ok ? 'y' : 'n'}>{c.ok ? icons.check : icons.circle}</span><span>{c.text}<span className="sr">{c.ok ? ' (met)' : ' (not met)'}</span></span></li>
       ))}
     </ul>
   );
@@ -64,7 +73,7 @@ export function Dialog({ title, onClose, children, wide }) {
   const ref = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
-    const el = ref.current; if (el) { const f = el.querySelector('input, select, textarea, button'); if (f) f.focus(); }
+    const el = ref.current; if (el) { const f = el.querySelector('input, select, textarea, button:not(.iconbtn)'); if (f) f.focus(); }
     const key = e => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', key);
     return () => { window.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus(); };
@@ -72,7 +81,7 @@ export function Dialog({ title, onClose, children, wide }) {
   return (
     <div className="dialog" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} style={wide ? { width: 'min(820px, 100%)' } : null}>
-        <div className="row between" style={{ marginBottom: 12 }}><h2 style={{ margin: 0 }}>{title}</h2><button className="btn sm quiet" onClick={onClose}>Close</button></div>
+        <div className="dhead"><h2>{title}</h2><button className="iconbtn" onClick={onClose} aria-label="Close">{icons.x}</button></div>
         {children}
       </div>
     </div>
@@ -120,14 +129,23 @@ export function Field({ label, help, children, wide, id }) {
 
 export const When = ({ d }) => <span className="nowrap">{fmtDate(d)}</span>;
 
+// Tabs as a segmented control.
 export function Tabs({ tabs, value, onChange }) {
   return (
-    <div className="row" role="tablist" style={{ gap: 6, marginBottom: 16 }}>
+    <div className="seg" role="tablist">
       {tabs.map(([k, l, n]) => (
-        <button key={k} role="tab" aria-selected={value === k} className={'btn sm ' + (value === k ? '' : 'quiet')} onClick={() => onChange(k)}>
-          {l}{n ? <span className="count" style={{ marginLeft: 4, background: value === k ? '#fff' : undefined, color: value === k ? 'var(--red)' : undefined }}>{n}</span> : null}
+        <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}>
+          {l}{n ? <span className="count">{n}</span> : null}
         </button>
       ))}
     </div>
   );
+}
+
+// "Ravi Varma" → "RV"
+export const initials = name => String(name || '').replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+// Greeting by the time of day in India.
+export function greeting() {
+  const h = Number(new Date().toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }));
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }

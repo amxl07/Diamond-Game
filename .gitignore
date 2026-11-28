@@ -5,3 +5,4 @@ apps/api/.data/
 *.log
 dist-demo/
 .vercel/
+.playwright-mcp/

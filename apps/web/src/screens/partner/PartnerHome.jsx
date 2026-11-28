@@ -24,7 +24,7 @@ export function PartnerHome({ tab: initial }) {
                 {d.witness.map(w => (
                   <li key={w.id + (w.readOnly ? 'r' : '')}>
                     <div className="grow"><strong>{w.kind}</strong>: {w.summary}<div className="small mute">{w.member}{w.date ? ', ' + fmtDate(w.date) : ''}</div></div>
-                    <button className={'btn sm ' + (w.readOnly ? 'quiet' : 'brass')} onClick={() => setOpen(w)}>{w.readOnly ? 'Read' : 'Open and confirm'}</button>
+                    <button className={'btn sm ' + (w.readOnly ? 'quiet' : 'good')} onClick={() => setOpen(w)}>{w.readOnly ? 'Read' : 'Open and confirm'}</button>
                   </li>
                 ))}
               </ul>
@@ -42,7 +42,7 @@ function Card({ c }) {
     <article className="box">
       <div className="row between" style={{ alignItems: 'baseline' }}><h2 style={{ margin: 0 }}>{c.name}</h2><span className="small mute">Year {c.year}</span></div>
       <p className="small mute">{c.business}. Working on {c.stage}. {c.points} points.</p>
-      {c.seals.length > 0 && <div className="row" style={{ gap: 6, margin: '8px 0' }}>{c.seals.map(s => <Pill key={s.seal} t="brass">{s.seal}</Pill>)}</div>}
+      {c.seals.length > 0 && <div className="row" style={{ gap: 6, margin: '8px 0' }}>{c.seals.map(s => <Pill key={s.seal} t="gold">{s.seal}</Pill>)}</div>}
       <KV rows={[
         ['Anchor', c.anchor ? <span key="a"><em>{c.anchor.phrase}</em>{c.anchor.locked ? '' : ' (not locked yet)'}{c.anchor.issues.length ? <span className="small mute"> Explains: {c.anchor.issues.join('; ')}</span> : null}</span> : null],
         ['Workflow', c.flow ? c.flow.workflow + (c.flow.frozen ? ', frozen' : '') : null],
@@ -73,7 +73,7 @@ function ItemDialog({ w, onClose, reload }) {
                 <p className="small">{it.witness.required === 'partner_review' ? 'Confirm you reviewed this loop summary with the member.' : 'Confirm you saw this run happen as logged.'}</p>
                 <label className="f" htmlFor="wn">Note (optional)</label>
                 <input id="wn" type="text" value={note} onChange={e => setNote(e.target.value)} />
-                <div className="row" style={{ marginTop: 10 }}><button className="btn brass" disabled={busy}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'I witnessed this'}</button></div>
+                <div className="row" style={{ marginTop: 10 }}><button className="btn good" disabled={busy}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'I witnessed this'}</button></div>
               </form>
             )}
           </>

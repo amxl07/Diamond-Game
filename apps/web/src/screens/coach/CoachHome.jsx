@@ -20,7 +20,7 @@ export function CoachHome() {
               <span className="lbl">This week’s load</span>
               <span className="big" style={{ fontSize: 34 }}>{d.load.hours}<span className="mute" style={{ fontSize: '.5em' }}> of {d.load.capacity} h</span></span>
               <span className={'meter' + (over ? ' over' : '')} title={`${d.load.hours} hours estimated, capacity ${d.load.capacity}`}><i style={{ width: Math.min(100, d.load.hours / d.load.capacity * 100) + '%' }} /></span>
-              {over && <span className="small" style={{ color: 'var(--red)' }}>Over capacity. Ask Admin to rebalance.</span>}
+              {over && <span className="small" style={{ color: 'var(--bad)' }}>Over capacity. Ask Admin to rebalance.</span>}
             </div>
           </Head>
 
@@ -28,7 +28,7 @@ export function CoachHome() {
             <section className="box" style={{ marginBottom: 22 }}>
               <h2>Alerts</h2>
               <ul className="ruled">
-                {d.alerts.map((a, i) => <li key={i}><span className={'dot ' + (a.tone === 'flag' ? 'red' : 'ochre')} aria-hidden="true" /><span className="grow">{a.text}</span><a className="btn sm quiet" href={'#/' + a.go}>Open</a></li>)}
+                {d.alerts.map((a, i) => <li key={i}><span className={'dot ' + (a.tone === 'flag' ? 'bad' : 'wait')} aria-hidden="true" /><span className="grow">{a.text}</span><a className="btn sm quiet" href={'#/' + a.go}>Open</a></li>)}
               </ul>
             </section>
           )}
@@ -43,8 +43,8 @@ export function CoachHome() {
                   {list.map(x => (
                     <li key={x.id}>
                       <div className="grow"><a href={'#/review/' + x.id} style={{ fontWeight: 600 }}>{x.name}</a><div className="small mute">{x.member}, round {x.round}</div></div>
-                      {x.started ? <Pill t="ochre">Started</Pill> : null}
-                      <span className={'small nowrap' + (x.waitingDays > 5 ? '' : ' mute')} style={x.waitingDays > 5 ? { color: 'var(--red)' } : null}>{x.waitingDays ? x.waitingDays + (x.waitingDays === 1 ? ' day' : ' days') + ' waiting' : 'Today'}</span>
+                      {x.started ? <Pill t="wait">Started</Pill> : null}
+                      <span className={'small nowrap' + (x.waitingDays > 5 ? '' : ' mute')} style={x.waitingDays > 5 ? { color: 'var(--bad)' } : null}>{x.waitingDays ? x.waitingDays + (x.waitingDays === 1 ? ' day' : ' days') + ' waiting' : 'Today'}</span>
                     </li>
                   ))}
                 </ul>
@@ -53,7 +53,7 @@ export function CoachHome() {
               <h2 className="sect">Gates ready for your decision</h2>
               {d.gates.length ? (
                 <ul className="ruled">
-                  {d.gates.map(g => <li key={g.id}><div className="grow"><a href={'#/gate/' + g.id} style={{ fontWeight: 600 }}>{g.seal}</a><div className="small mute">{g.member}</div></div>{g.timeLocked ? <Pill t="">Pass opens {fmtDate(g.earliestDate)}</Pill> : <Pill t="ochre">Ready</Pill>}</li>)}
+                  {d.gates.map(g => <li key={g.id}><div className="grow"><a href={'#/gate/' + g.id} style={{ fontWeight: 600 }}>{g.seal}</a><div className="small mute">{g.member}</div></div>{g.timeLocked ? <Pill t="">Pass opens {fmtDate(g.earliestDate)}</Pill> : <Pill t="wait">Ready</Pill>}</li>)}
                 </ul>
               ) : <Empty>No gate is READY yet.</Empty>}
 
@@ -103,7 +103,7 @@ function SpotChecks({ list, reload }) {
           <li key={s.ledgerId}>
             <div className="grow"><strong>{s.item}</strong>: {s.summary}<div className="small mute">{s.member}, {s.step}{s.eventDate ? ', ' + fmtDate(s.eventDate) : ''}. <a href={'#/member/' + s.memberId}>Member file</a></div></div>
             <div className="row" style={{ gap: 6 }}>
-              <button className="btn sm brass" disabled={busy} onClick={() => run(async () => { if (await act('spotCheck', { ledgerId: s.ledgerId, result: 'Confirmed' }, { ok: 'Confirmed.' })) reload(); })}>Confirmed</button>
+              <button className="btn sm good" disabled={busy} onClick={() => run(async () => { if (await act('spotCheck', { ledgerId: s.ledgerId, result: 'Confirmed' }, { ok: 'Confirmed.' })) reload(); })}>Confirmed</button>
               <button className="btn sm alt" onClick={() => { setConcern(s); setNote(''); }}>Concern</button>
             </div>
           </li>

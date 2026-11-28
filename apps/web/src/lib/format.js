@@ -8,12 +8,14 @@ export const fmtWhen = s => (s ? new Date(s).toLocaleString('en-IN', { day: 'num
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 export const paiseToInput = p => (p == null ? '' : (p < 0 ? '-' : '') + Math.floor(Math.abs(p) / 100).toLocaleString('en-IN') + '.' + String(Math.abs(p) % 100).padStart(2, '0'));
 
-// Status word → tone. Red marks what needs someone; brass marks what is earned; ochre is waiting.
+// Status word → tone. gold: earned (seals, certified work). good: met or confirmed. bad: needs someone.
+// wait: in someone's hands. gone: superseded.
 export function tone(word) {
   const w = String(word || '');
-  if (/^(Certified|Strong|Meets standard|Baseline|Improved|Confirmed|Cleared|Completed|READY)$/.test(w) || /Seal$/.test(w)) return 'brass';
-  if (/^(Not Yet|Not yet|Declined|Overdue|Late|Concern raised|Concern|Falsified|NOT_READY|Ended|Reset|Missed)/.test(w) || /overdue/i.test(w)) return 'red';
-  if (/^(Ready for review|Under review|Waiting|Running|Held|In progress|Witness pending)/.test(w)) return 'ochre';
+  if (/^(Certified|Strong|Earned)$/.test(w) || /Seal$/.test(w)) return 'gold';
+  if (/^(Meets standard|Baseline|Improved|Confirmed|Cleared|Completed|READY|Accepted|Witnessed)$/.test(w)) return 'good';
+  if (/^(Not Yet|Not yet|Declined|Overdue|Late|Concern raised|Concern|Falsified|NOT_READY|Ended|Reset|Missed)/.test(w) || /overdue/i.test(w)) return 'bad';
+  if (/^(Ready for review|Under review|Waiting|Running|Held|In progress|Witness pending)/.test(w)) return 'wait';
   if (/^(Superseded)$/.test(w)) return 'gone';
   return '';
 }

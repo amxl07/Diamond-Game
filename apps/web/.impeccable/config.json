@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-28T13:14:07.802Z",
+        "reason": "agent decision: user picked the category-standard direction (Groww/Kite/Razorpay bar) for an Operate app; Inter chosen as the workhorse UI face for legibility and tabular figures"
+      }
+    ]
+  }
+}

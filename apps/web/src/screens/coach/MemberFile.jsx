@@ -94,10 +94,10 @@ function Ledger({ d, viewer, reload }) {
                   <td data-l="Flags"><span className="row" style={{ gap: 4 }}>
                     {r.status === 'Superseded' && <Pill t="gone">Superseded</Pill>}
                     {r.locked && <Pill t="ink">Locked</Pill>}
-                    {r.late && <Pill t="ochre">Late</Pill>}
-                    {r.witnessRequired && <Pill t={r.witnessConfirmed ? 'brass' : 'ochre'}>{r.witnessConfirmed ? 'Witnessed' : 'Witness pending'}</Pill>}
-                    {r.spotCheck && <Pill t={r.spotCheck.result === 'Concern' ? 'red' : r.spotCheck.result ? 'brass' : 'ochre'}>{r.spotCheck.result ? 'Spot-check ' + r.spotCheck.result.toLowerCase() : 'Spot-check'}</Pill>}
-                    {r.integrity && r.integrity !== 'None' && <Pill t="red">{r.integrity}</Pill>}
+                    {r.late && <Pill t="wait">Late</Pill>}
+                    {r.witnessRequired && <Pill t={r.witnessConfirmed ? 'good' : 'wait'}>{r.witnessConfirmed ? 'Witnessed' : 'Witness pending'}</Pill>}
+                    {r.spotCheck && <Pill t={r.spotCheck.result === 'Concern' ? 'bad' : r.spotCheck.result ? 'good' : 'wait'}>{r.spotCheck.result ? 'Spot-check ' + r.spotCheck.result.toLowerCase() : 'Spot-check'}</Pill>}
+                    {r.integrity && r.integrity !== 'None' && <Pill t="bad">{r.integrity}</Pill>}
                     {r.reviewResult && <Pill>{r.reviewResult}</Pill>}
                   </span></td>
                   {viewer === 'coach' && <td>{(!r.integrity || r.integrity === 'None') && <button className="btn sm quiet" onClick={() => setRaise(r)}>Raise concern</button>}</td>}
@@ -118,7 +118,7 @@ function Habit({ d }) {
   return (
     <table>
       <thead><tr><th>Week of</th><th>Bandwidth</th><th className="r">Habit points</th><th>Status</th></tr></thead>
-      <tbody>{d.weeks.map(w => <tr key={w.weekStart}><td>{fmtDate(w.weekStart)}</td><td>{w.bandwidth ? <Pill t={w.bandwidth === 'Overloaded' ? 'red' : w.bandwidth === 'Stretched' ? 'ochre' : ''}>{w.bandwidth}</Pill> : <span className="mute">–</span>}</td><td className="r num">{w.habitCount}</td><td className="small">{w.pause ? 'Pause week' : w.closed ? (w.habitCount ? 'Closed' : 'Missed') : 'This week'}</td></tr>)}</tbody>
+      <tbody>{d.weeks.map(w => <tr key={w.weekStart}><td>{fmtDate(w.weekStart)}</td><td>{w.bandwidth ? <Pill t={w.bandwidth === 'Overloaded' ? 'bad' : w.bandwidth === 'Stretched' ? 'wait' : ''}>{w.bandwidth}</Pill> : <span className="mute">–</span>}</td><td className="r num">{w.habitCount}</td><td className="small">{w.pause ? 'Pause week' : w.closed ? (w.habitCount ? 'Closed' : 'Missed') : 'This week'}</td></tr>)}</tbody>
     </table>
   );
 }
