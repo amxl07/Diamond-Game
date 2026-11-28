@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch-path=src --watch-path=../../packages/core/src src/server.js",
-    "start": "node src/server.js",
+    "dev": "node --watch-path=src --watch-path=../../packages/core/src src/dev-server.js",
+    "start": "node src/dev-server.js",
     "test": "node test/run-core-on-pg.js"
   },
   "dependencies": {
