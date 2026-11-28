@@ -9,13 +9,14 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | Data | Supabase Postgres, one table `diamond.rows` | `apps/api/src/stores/pg-store.js` |
 | Files | Supabase Storage, private bucket `evidence` | `SupabaseBlobs` in `apps/api/src/blobs/blobs.js` |
 | Sign-in | Email and password, checked by the core | `signIn`, `setPassword`, `passwordLink` in `packages/core/src/functions/admin.js` |
-| Daily job | Vercel Cron, 01:00 IST | `crons` in `vercel.json` → `GET /api/jobs/daily` |
+| Daily job | Vercel Schedules, 01:00 IST | `schedules` in `vercel.json` → `GET /api/jobs/daily` |
 
 ## 1. Create the Supabase project
 
-1. Create a project in the **South Asia (Mumbai)** region and keep the database password.
-   The API runs in Vercel's Mumbai region (`bom1` in `vercel.json`). If you choose another Supabase region, change `regions` to the Vercel region nearest to it, or every query crosses the world.
+1. Create a project and keep the database password. Set `regions` in `vercel.json` to the Vercel region nearest the database, or every query crosses the world.
+   The DiamondGame project is in Tokyo (`ap-northeast-1`), so `regions` is `hnd1`. Mumbai (`ap-south-1`, Vercel `bom1`) would be closer to members in India.
 2. **Storage**, New bucket: name it `evidence`, leave **Public** off. Leave the allowed file types empty and the size limit at 3 MB or more.
+   (Done for DiamondGame: the table is migration `diamond_rows`, and the bucket has a 5 MB limit.)
 3. Collect three values:
    - **Connect**, **Transaction pooler** (port 6543): the connection string, with your database password in it. This is `DATABASE_URL`.
    - **Project Settings**, **Data API**: the project URL. This is `SUPABASE_URL`.
@@ -32,7 +33,7 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | the secret key |
 | `SESSION_SECRET` | a random string of 32 characters or more (signs sign-in sessions) |
-| `CRON_SECRET` | another random string (Vercel Cron sends it to the daily job) |
+| `CRON_SECRET` | another random string (Vercel Schedules sends it to the daily job) |
 | `DATABASE_CA` | recommended: the text of Supabase's certificate (**Database settings**, **SSL configuration**, Download certificate). With it, the API checks it is talking to your database. Without it, the connection is still encrypted. |
 
    Make the random strings with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
@@ -58,7 +59,7 @@ In **People**, add staff and enrol members as before. To let someone sign in, ch
 
 - Upload a file as a member and open it as their coach. This proves the Storage bucket and key.
 - Run the acceptance tests 1 to 8 by hand on the deployed site with real test logins (`docs/acceptance-tests.md`).
-- After a day, check **Settings**, **Cron Jobs** in Vercel for the daily job's last run. Cron runs only on the production deployment.
+- After a day, open **Schedules** in the Vercel project to see the daily job's last run. It runs only on the production deployment.
 - Use Vercel's Pro plan. The Hobby plan is for non-commercial use only.
 
 ## Limits

@@ -2,7 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "VITE_AUTH_MODE=password npm run build",
   "outputDirectory": "apps/web/dist",
-  "regions": ["bom1"],
+  "regions": ["hnd1"],
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
-  "crons": [{ "path": "/api/jobs/daily", "schedule": "30 19 * * *" }]
+  "schedules": {
+    "daily-job": { "schedule": "0 1 * * *", "timezone": "Asia/Kolkata", "path": "/api/jobs/daily", "requestMethod": "GET" }
+  }
 }

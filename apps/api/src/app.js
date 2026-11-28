@@ -31,7 +31,7 @@ export function createApp({ withBackend, auth, jobSecret, staticDir, devLogin })
   app.post('/api/auth/login', session('signIn'));
   app.post('/api/auth/set-password', session('setPassword'));
 
-  // Daily job: close habit weeks, refresh gate readiness, raise reminders. Vercel Cron calls it with
+  // Daily job: close habit weeks, refresh gate readiness, raise reminders. Vercel Schedules calls it with
   // GET and "Authorization: Bearer <CRON_SECRET>".
   app.get('/api/jobs/daily', (req, res) => {
     if (!jobSecret || req.get('authorization') !== 'Bearer ' + jobSecret) return res.status(403).json({ ok: false, error: 'Forbidden' });
