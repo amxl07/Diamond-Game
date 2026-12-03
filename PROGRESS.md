@@ -42,8 +42,23 @@ Branch `hackathon`. The build kit is in `docs/hackathon/`, `prompts/hackathon/` 
 - `npm run hk:matrix` writes `docs/hackathon/RULE-MATRIX.md`: 112 rule IDs (82 app rules, K1 to K11, E1 to E9, scorecard S1 to S10). 49 of them block, and none has a test yet.
 - `packages/hackathon/src/config/settings.js` holds every open decision from `DECISIONS.md`. A test keeps the two in step.
 
+### Phase 1: worksheet engine (4 December 2026)
+
+Pure functions in `packages/hackathon/src/engine/`, with no store yet. 98 Hackathon tests pass.
+
+- `fields.js` checks each field kind and returns the value the app stores. It covers text in any language (V12), choices, multi-select (DEC-5), tick boxes, numbers in range, real dates (A6), links and row tables. It also holds the Yes/No word table (G15). The table maps by the words, so "No" passes for the Anchor mistakes.
+- `blocking.js` reports what stops a worksheet (P14): required fields, row minimums and maximums, required columns, number ranges, and each worksheet's own completeness rule. It also returns the worksheet's non-blocking notes.
+- `flags.js` runs the shared flags (verdict words, money figures, private names) and each worksheet's custom flags, only on fields marked for scanning (F2, F3, F7, F8). Flags never block (F1).
+- `flags-custom/` holds the ten worksheets' JavaScript, ported to pure functions with the client's messages word for word. A test checks every message against the spec.
+- `calcs.js` holds the five worksheet calculations: Anchor lock date, rescue count, bottleneck count, test result and freeze date. The test result follows DEC-2: escalated rescues don't count, and a run not held as designed is not a break on its own. It also derives the contradiction test result, distinct people per issue and chain completeness.
+- The importer marks M3-C `real_date` as the one field that accepts "not proven" (DEF-3).
+- New defaults: HK-9 (the value for a pair that is not a contradiction) and HK-10 (the Fix the Flow worksheet's unattached warning checks).
+
 ### Open
 
 - 27 APP_DERIVED and GAP fields have no client label, for example M2-A `person_ref_a` and M4-E `entry_timestamp`. The screens will need wording for them in Phase 5, and the client should approve it.
 - The Hackathon tests don't use a store yet, so `npm run test:pg` doesn't run them. Phase 2 adds them.
-- Next: Phase 1, the worksheet engine (`prompts/hackathon/02-phase-1-worksheet-engine.md`).
+- L4 and L5 are only partly covered. The engine has the calculation (L4) and the owner's readiness check (L5). Blocking a chain row at save comes in Phase 2, and the coach's four-question test in Phase 3.
+- Not ported yet: warnings the worksheets raise when a choice changes, rather than from a flag. Examples are "Memory only", a rescue and an escalation both ticked, and a scenario that doesn't match the log. These are F9's coach prompts (Phases 3 and 4).
+- The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
+- Next: Phase 2, records, links and versions (`prompts/hackathon/03-phase-2-records-links-versions.md`).

@@ -51,6 +51,9 @@ function kindFor(dataType, srcKind) {
   return KIND[dataType];
 }
 
+// DEF-3 (A6): a date picker everywhere; 'not proven' only where the Mission allows it. M6-D joins when Mission 6 arrives.
+const NOT_PROVEN = ['M3-C.real_date'];
+
 // Records specified in Deliverable 3 or 4 take their field details from there, not from a worksheet.
 const DIRECT = { 'M1-E': 'D3', 'M3-G': 'D3', 'M1-F': 'D4', 'M2-G': 'D4', 'M3-H': 'D4', 'M4-H': 'D4' };
 
@@ -133,6 +136,7 @@ export function build() {
           decision_ref: xf.decision_ref || null,
           table,
           targets,
+          not_proven: NOT_PROVEN.includes(`${r.record}.${name}`),
           hidden: xf.status === 'DIAMOND_ONLY', // Diamond only: stored empty and never shown in Silver (V6)
           note: xf.note || null,
         };

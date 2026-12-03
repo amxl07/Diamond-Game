@@ -36,6 +36,7 @@ export const RECORDS = [
         "targets": [
           "B1L1:fires.fire_no"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet stores 1 to 5 as auto-filled text in row order."
       },
@@ -66,6 +67,7 @@ export const RECORDS = [
         "targets": [
           "B1L1:fires.original_complaint"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Not checked for verdict words by design (owner's first wording)."
       },
@@ -97,6 +99,7 @@ export const RECORDS = [
         "targets": [
           "B1L1:fires.date_observed"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet takes free text and accepts 'not proven'. Mission says a real date. App: date picker plus a 'not proven' option."
       },
@@ -128,6 +131,7 @@ export const RECORDS = [
         "targets": [
           "B1L1:fires.seat_involved"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flag if it matches a name in the Person Register. Worksheet flags only against its own private_staff_names. Cross-worksheet check is an app rule."
       },
@@ -160,6 +164,7 @@ export const RECORDS = [
         "targets": [
           "B1L1:fires.what_happened"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -190,6 +195,7 @@ export const RECORDS = [
         "targets": [
           "B1L1:fires.verdict_words_removed"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / Not yet."
       }
@@ -234,6 +240,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:business_in_scope"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -265,6 +272,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:operational_scope"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -296,6 +304,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:exclusions"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -336,6 +345,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:register.person_ref"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto-filled P1 to P8."
       },
@@ -368,6 +378,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:register.function"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet adds a warning for job-title words."
       },
@@ -402,6 +413,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:register.step_in_chain"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Same six stages."
       },
@@ -433,6 +445,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:register.what_they_touch"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -460,6 +473,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:register.name_private"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Private: owner and coach only. Also feeds the staff-name flag."
       },
@@ -489,6 +503,7 @@ export const RECORDS = [
         "targets": [
           "B1L2:register.almost_forgotten"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet is a one-choice select ('Yes'). At most one row; the worksheet blocks a second tick."
       }
@@ -525,6 +540,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "No worksheet. Specified in Deliverable 3."
       },
@@ -553,6 +569,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Must exist in M1-C."
       },
@@ -582,6 +599,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Agreed, declined, not yet asked. Declined stores no reason."
       },
@@ -607,6 +625,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Must be Agreed before a scan record can be created."
       },
@@ -632,6 +651,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Phone voice note, kept private."
       }
@@ -672,6 +692,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:scan_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -699,6 +720,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:person_ref"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: from M1-E. Worksheet: owner picks P1 to P8. Link to M1-E is an app rule."
       },
@@ -726,6 +748,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:scan_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet takes free text. App: date picker."
       },
@@ -753,6 +776,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:length_minutes"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet allows 1 to 240. Mission says typically 15 to 20 and sets no limit."
       },
@@ -780,6 +804,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:consent_given"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Renamed. Tick box. Required, so the worksheet cannot be completed without it."
       },
@@ -810,6 +835,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:how_recorded"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet is a choice: 'Voice note, with their permission' or 'Written notes only'."
       },
@@ -840,6 +866,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:written_up_within_hour"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -870,6 +897,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:why_question_used"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -900,6 +928,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:solution_offered"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -930,6 +959,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:silence_used"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -963,6 +993,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:hardest_rule"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Same five rules, capitalised."
       },
@@ -990,6 +1021,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:reflection"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1015,6 +1047,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       },
@@ -1040,6 +1073,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       }
@@ -1080,6 +1114,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:entries.entry_code"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto from scan_id and row number: S1-01 pattern."
       },
@@ -1107,6 +1142,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:scan_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "One worksheet per scan, so the entry belongs to that worksheet's scan_id."
       },
@@ -1138,6 +1174,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:entries.layer"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet labels: 'Say (what they say the problem is)', 'Feel (...)', 'Do (...)'. Mission: Say, feel, do. Store the short value."
       },
@@ -1169,6 +1206,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:entries.verbatim_text"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns on more than one statement and on management language. Not checked for verdict words."
       },
@@ -1196,6 +1234,7 @@ export const RECORDS = [
         "targets": [
           "B1L3:owner_confirmed"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet has one tick for all entries. Mission has one per entry. Mission 2 reuses only confirmed entries. Decided: per entry, as in the Mission."
       }
@@ -1235,6 +1274,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1263,6 +1303,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1291,6 +1332,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1319,6 +1361,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1347,6 +1390,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1375,6 +1419,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1404,6 +1449,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1429,6 +1475,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -1469,6 +1516,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.contradiction_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto C1, C2."
       },
@@ -1500,6 +1548,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.entry_code_a"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet checks the S#-NN pattern only. Mission: must exist in M1-D2 and be owner-confirmed. App rule."
       },
@@ -1531,6 +1580,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.entry_code_b"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet blocks identical codes and warns when both come from the same scan."
       },
@@ -1556,6 +1606,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Derived from M1-D1 and M1-C."
       },
@@ -1581,6 +1632,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Derived from M1-D1 and M1-C."
       },
@@ -1606,6 +1658,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Function from M1-C. Worksheet shows the two statements instead (statement_a, statement_b)."
       },
@@ -1631,6 +1684,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1661,6 +1715,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.same_subject"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -1691,6 +1746,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.both_can_be_true"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -1719,6 +1775,7 @@ export const RECORDS = [
           "B1L4:contradictions.same_subject",
           "B1L4:contradictions.both_can_be_true"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet treats a pair as a contradiction only when same_subject = Yes AND both_can_be_true = No. The Mission record rule says only 'Contradiction if false'. The Mission 2 script supports the worksheet. Use the worksheet rule."
       },
@@ -1750,6 +1807,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.conflict_restated"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1777,6 +1835,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.intensity"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet is a 1 to 10 choice. Required, with the other five, when the pair is a contradiction (blocking)."
       },
@@ -1808,6 +1867,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.frequency"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Low, Medium, High."
       },
@@ -1840,6 +1900,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.stakes"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet is a single choice: Time, Money, Reputation, Peace of mind, 'More than one of these'. Mission allows several. App: multi-select. Decided: multi-select, as in the Mission."
       },
@@ -1871,6 +1932,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.overall_emotional_cost"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1903,6 +1965,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.missing_condition"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns on solution words and recommendations."
       },
@@ -1934,6 +1997,7 @@ export const RECORDS = [
         "targets": [
           "B1L4:contradictions.economic_pull"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -1959,6 +2023,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       },
@@ -1984,6 +2049,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       }
@@ -2024,6 +2090,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:issues.issue_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto SI1, SI2."
       },
@@ -2056,6 +2123,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:issues.issue_line"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns on solution words, recommendations and person-descriptions."
       },
@@ -2083,6 +2151,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:issues.distinct_people_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: counted from linked entries. Worksheet: owner picks 1 to 8. App: derive and ignore the manual entry."
       },
@@ -2114,6 +2183,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:issues.distinct_situations"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -2144,6 +2214,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:issues.recurrence_confirmed"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / Not yet. Mission: the coach decides."
       },
@@ -2169,6 +2240,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       }
@@ -2209,6 +2281,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:chain.chain_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto CH1, CH2."
       },
@@ -2236,6 +2309,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:chain.issue_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Choice SI1 to SI5."
       },
@@ -2267,6 +2341,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:chain.contradiction_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: test result must be Contradiction. Worksheet cannot check this; it has no link to B1L4. App rule."
       },
@@ -2298,6 +2373,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:chain.entry_code_a"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: from M2-A. Worksheet: typed by the owner and checked against its own entries list. App: derive from the contradiction."
       },
@@ -2329,6 +2405,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:chain.entry_code_b"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "As above."
       },
@@ -2354,6 +2431,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Derivable from the entry code prefix."
       },
@@ -2379,6 +2457,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -2404,6 +2483,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet checks completeness inside the lock rule but does not store it."
       },
@@ -2434,6 +2514,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:stranger_could_follow"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet: one answer for the whole chain. Mission: per row."
       }
@@ -2478,6 +2559,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:symptom"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: links to a fire in M1-A. Worksheet: free text."
       },
@@ -2509,6 +2591,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:old_assumptions"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -2540,6 +2623,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:first_principles"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -2571,6 +2655,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:revised_statement"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -2611,6 +2696,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:surface_fire_no"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choice 1 to 5. Worksheet also holds surface_complaint (text), not in the Mission record."
       },
@@ -2638,6 +2724,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:whys.rung_no"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto 1 to 5."
       },
@@ -2669,6 +2756,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:whys.answer"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -2699,6 +2787,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:points_same_way_as_draft"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       }
@@ -2737,6 +2826,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet has one state. App saves a new version on each edit."
       },
@@ -2769,6 +2859,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:anchor_draft"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Renamed. One sentence typed by the owner. The Anchor is never named by AI or the coach."
       },
@@ -2796,6 +2887,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:typed_by_me"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -2823,6 +2915,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:anchor_draft"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet shows a warning, not a stored value. Mission list: improve, fix, communication, training, leadership, discipline, culture. Worksheet list also has culture/leadership and recommendation words."
       },
@@ -2850,6 +2943,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:anchor_draft"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet flags names from private_staff_names. Mission: compare with M1-C names."
       },
@@ -2880,6 +2974,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:q1_issue_contradictions"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices Yes / Not yet. Map Yes to pass, Not yet to fix."
       },
@@ -2910,6 +3005,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:q2_explains_most"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "As above."
       },
@@ -2940,6 +3036,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:q3_structure"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "As above."
       },
@@ -2970,6 +3067,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:q4_everyone_changes"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "As above."
       },
@@ -3000,6 +3098,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:mistake_one_dramatic_conversation"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices No / Yes. 'No' is the passing answer."
       },
@@ -3030,6 +3129,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:mistake_describes_person"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3060,6 +3160,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:mistake_missing_links"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3090,6 +3191,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:mistake_secret_recommendation"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3120,6 +3222,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:mistake_too_broad"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3150,6 +3253,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:mistake_opinions_as_contradictions"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3177,6 +3281,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:truth_check_done"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3208,6 +3313,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:truth_check_note"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "No staff names or figures: the shared flags apply."
       },
@@ -3238,6 +3344,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:lock_status"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Draft / Locked. Worksheet blocks 'Locked' unless its readiness conditions pass."
       },
@@ -3265,6 +3372,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:locked_declaration"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: owner types 'I name this Anchor in my own words.' Worksheet: a tick box. Decided: a typed declaration field (owner types the sentence)."
       },
@@ -3292,6 +3400,7 @@ export const RECORDS = [
         "targets": [
           "B1_D2V2:lock_timestamp"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet stamps a date only. App stores a full timestamp."
       }
@@ -3331,6 +3440,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3359,6 +3469,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3387,6 +3498,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3415,6 +3527,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3443,6 +3556,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3471,6 +3585,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3499,6 +3614,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3527,6 +3643,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3555,6 +3672,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3583,6 +3701,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3611,6 +3730,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3640,6 +3760,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3665,6 +3786,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3690,6 +3812,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -3735,6 +3858,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:flow_name"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet warns on 'whole business' wording."
       },
@@ -3766,6 +3890,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:starts_at"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3797,6 +3922,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:ends_at"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3825,6 +3951,7 @@ export const RECORDS = [
           "B2L1:anchor_text",
           "B2L1:typed_by_owner"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet holds a typed copy of the Anchor plus a tick, not a link. App: link to the locked M2-F version. Link to the locked Anchor rather than retyping."
       },
@@ -3857,6 +3984,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:why_anchor_points_here"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3888,6 +4016,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:decision_that_returns"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -3919,6 +4048,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:gap_type"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Missing information, Missing boundary, Habit."
       },
@@ -3949,6 +4079,7 @@ export const RECORDS = [
         "targets": [
           "B2L1:flow_chosen_by_urgency"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: 'No, my Anchor points here' / 'Yes, at least partly it is urgency'."
       }
@@ -3989,6 +4120,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:order_no"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4020,6 +4152,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:order_ref"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "No customer names in public views."
       },
@@ -4047,6 +4180,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:real_order"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Must be true."
       },
@@ -4078,6 +4212,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:trace_method"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Memory only shows a warning, and the Mission says the system flags it for the coach. App rule."
       },
@@ -4109,6 +4244,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:start_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet text."
       },
@@ -4140,6 +4276,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:end_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet text; accepts 'not proven' or 'not finished yet'."
       },
@@ -4170,6 +4307,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:had_friction"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Order 1 should be true. Worksheet warns, does not block."
       },
@@ -4201,6 +4339,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:differs_from_order_1"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet adds a third choice: 'Not applicable (this is order 1)'. Blocking for orders 2 and 3."
       }
@@ -4241,6 +4380,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:order_no"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Held once on the worksheet header, not per row."
       },
@@ -4275,6 +4415,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.stage"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet adds 'Other step' to the six stages. Mission: use only the six. Decided: six stages only."
       },
@@ -4306,6 +4447,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.seat"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flag if not on the M1-C register. Cross-worksheet app rule."
       },
@@ -4337,6 +4479,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.trigger"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4368,6 +4511,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.tool"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4399,6 +4543,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.output"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4431,6 +4576,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.handoff"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns when the handoff sounds verbal ('told', 'phone', 'remember')."
       },
@@ -4462,6 +4608,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.real_date"
         ],
+        "not_proven": true,
         "hidden": false,
         "note": "Worksheet text; accepts 'not proven'."
       },
@@ -4492,6 +4639,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.date_proven"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Yes / No. Worksheet warns if Yes is chosen with 'not proven'."
       },
@@ -4522,6 +4670,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.owner_pulled_in"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4552,6 +4701,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.fails_first_if_absent"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4583,6 +4733,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:map.fail_note"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -4623,6 +4774,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.event_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: E1, E2. Worksheet: O1-E1 (order, event), per your earlier decision. Use the worksheet format."
       },
@@ -4650,6 +4802,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:order_no"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Header-level on the worksheet. Encoded in event_id."
       },
@@ -4684,6 +4837,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.stage"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Includes 'Other step'. Same decision as M3-C. Decided: six stages only."
       },
@@ -4715,6 +4869,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.event_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet text."
       },
@@ -4746,6 +4901,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.seat_involved"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flag if it matches a private name in M1-C. App rule."
       },
@@ -4778,6 +4934,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.what_happened"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns on more than one event, fixes, 'because' and interpretation words."
       },
@@ -4808,6 +4965,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.owner_pulled_in"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4838,6 +4996,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.defensiveness_test"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Choices: Yes / 'Not sure, I will rewrite it'."
       },
@@ -4865,6 +5024,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.what_happened"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet shows a warning; shared verdict list."
       },
@@ -4892,6 +5052,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.what_happened"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet shows a warning; solution list."
       },
@@ -4922,6 +5083,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:events.one_event_only"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -4947,6 +5109,7 @@ export const RECORDS = [
         "decision_ref": "DEF-4",
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Optional link to M1-A. No worksheet field. Default: build the optional link."
       }
@@ -4985,6 +5148,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet has no pair id; rows are numbered."
       },
@@ -5012,6 +5176,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:pairs.event_id_a"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet checks the ID is in its own events_compared list."
       },
@@ -5039,6 +5204,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:pairs.event_id_b"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5069,6 +5235,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:pairs.same_weakness"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5101,6 +5268,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:pairs.reason"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns on frustration words and fixes."
       },
@@ -5128,6 +5296,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:pairs.failure_group_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Renamed to failure_group_id (Mission 4 decision). Values G1, G2. Required when same_weakness = Yes."
       },
@@ -5155,6 +5324,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:stray_events"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet lists strays at note level (event IDs in no matching pair). Mission: a flag per event."
       }
@@ -5198,6 +5368,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:bottleneck_status"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Named / Not yet clustered. Worksheet requires next_step when Not yet clustered."
       },
@@ -5230,6 +5401,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:bottleneck_sentence"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Warns on fixes and more than one sentence."
       },
@@ -5257,6 +5429,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:bottleneck_group_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Value is a Failure Group (failure_group_id). Worksheet field name keeps 'bottleneck'."
       },
@@ -5284,6 +5457,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:incident_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5311,6 +5485,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:distinct_orders"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5338,6 +5513,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:incident_dates"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Calculated."
       },
@@ -5365,6 +5541,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:minimum_met"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet stores Yes / No text. True if incident_count is at least 2. Named status is blocked when No."
       },
@@ -5396,6 +5573,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:everything_waiting_on"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5426,6 +5604,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:connects_to_anchor"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices: Yes / No."
       },
@@ -5457,6 +5636,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:anchor_connection"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: link to a Structural Issue in M2-B. Worksheet: free text. App: link. Link to the Structural Issue rather than retyping."
       },
@@ -5488,6 +5668,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:other_groups_noted"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5515,6 +5696,7 @@ export const RECORDS = [
         "targets": [
           "B2L2:owner_rescue_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Sum across the traced orders. Each B2L2 worksheet counts one order."
       },
@@ -5542,6 +5724,7 @@ export const RECORDS = [
         "targets": [
           "B2L3:forced_pattern_check"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5567,6 +5750,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       },
@@ -5592,6 +5776,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": true,
         "note": "Diamond only."
       }
@@ -5635,6 +5820,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Deliverable 3. One reusable scorecard for Checkpoints 1, 2 and 3."
       },
@@ -5660,6 +5846,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "No source. Day 1 six parameter scores are not in any worksheet (see gap G1)."
       },
@@ -5685,6 +5872,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5710,6 +5898,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5735,6 +5924,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5760,6 +5950,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5789,6 +5980,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5816,6 +6008,7 @@ export const RECORDS = [
         "targets": [
           "D1V3:owner_only_fires"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "D1V3 holds the Day 1 count only. Weekly values at each checkpoint need a field."
       },
@@ -5843,6 +6036,7 @@ export const RECORDS = [
         "targets": [
           "D1V3:owner_overrides_total"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "As above."
       }
@@ -5882,6 +6076,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5910,6 +6105,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5938,6 +6134,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5966,6 +6163,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -5994,6 +6192,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6022,6 +6221,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6050,6 +6250,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6078,6 +6279,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6106,6 +6308,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6135,6 +6338,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6160,6 +6364,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -6198,6 +6403,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet has one state. App saves a new version per change."
       },
@@ -6225,6 +6431,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:vb_bottleneck"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Link to M3-F. Worksheet holds typed text."
       },
@@ -6250,6 +6457,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "From M3-E (renamed field)."
       },
@@ -6281,6 +6489,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:vb_bottleneck"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: copied from M3-F, editable only to fix a typo."
       },
@@ -6312,6 +6521,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:vb_change"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flag more than three sentences."
       },
@@ -6343,6 +6553,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:vb_role"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "A role, never a name."
       },
@@ -6370,6 +6581,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:change_traces_to_bottleneck"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6401,6 +6613,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:vb_version_a"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6432,6 +6645,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:vb_why_set_aside"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6462,6 +6676,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:touches_costs_or_margins"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet choices No / Yes. Must be No."
       },
@@ -6487,6 +6702,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "From M3-A."
       }
@@ -6534,6 +6750,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.step"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet adds 'Other step'. Decided: six stages only."
       },
@@ -6565,6 +6782,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.q1_owner_one_seat"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flags 'mainly', 'with help from', or two seats."
       },
@@ -6596,6 +6814,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.q2_who_decides"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6627,6 +6846,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.q3_must_exist_before"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6658,6 +6878,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.q4_complete_when"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flags 'probably done', 'usually'."
       },
@@ -6689,6 +6910,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.q5_moves_on_how"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: links to M4-C."
       },
@@ -6719,6 +6941,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:five_questions.answer_depends_on_who"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -6766,6 +6989,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.from_step"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Includes 'Other step'. Decided: six stages only."
       },
@@ -6800,6 +7024,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.to_step"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Decided: six stages only."
       },
@@ -6831,6 +7056,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.what_transferred"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6862,6 +7088,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.receiver_checks"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6893,6 +7120,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.may_reject_when"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -6924,6 +7152,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.escalates_when"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: flags 'if unsure', 'if risky', 'if it feels big'."
       },
@@ -6954,6 +7183,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:handover_checks.relies_on_someone_remembering"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }
@@ -6999,6 +7229,7 @@ export const RECORDS = [
           "B2_D2V3:test_start_date",
           "B2L5:test_start_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Held in two worksheets. Text in both."
       },
@@ -7027,6 +7258,7 @@ export const RECORDS = [
           "B2_D2V3:test_length_days",
           "B2L5:test_length_days"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Both: 7 to 10, default 7."
       },
@@ -7059,6 +7291,7 @@ export const RECORDS = [
           "B2_D2V3:rescue_definition",
           "B2L5:rescue_definition"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Prefilled; the owner may add but not weaken. Held in two worksheets."
       },
@@ -7090,6 +7323,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:run_definition"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Only in B2_D2V3."
       },
@@ -7121,6 +7355,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:extra_effort_definition"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Only in B2_D2V3."
       },
@@ -7152,6 +7387,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:workaround_check_method"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Only in B2_D2V3."
       },
@@ -7184,6 +7420,7 @@ export const RECORDS = [
           "B2_D2V3:seat_holder_seat",
           "B2L5:seat_holder_seat"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheets take the seat as text. Mission: a seat from M1-C. App: link."
       },
@@ -7211,6 +7448,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:one_willing_person"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7238,6 +7476,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:seat_told"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7268,6 +7507,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:seat_told_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet text, required."
       },
@@ -7295,6 +7535,7 @@ export const RECORDS = [
         "targets": [
           "B2_D2V3:no_midweek_edits"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: edits create a new version and restart the test. App rule."
       }
@@ -7335,6 +7576,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.run_id"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Auto R1, R2."
       },
@@ -7366,6 +7608,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.log_date"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet text. Mission: entered as it happens; the system also records the entry timestamp."
       },
@@ -7397,6 +7640,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.order_ref"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7431,6 +7675,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.step"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Includes 'Other step'. Decided: six stages only."
       },
@@ -7461,6 +7706,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.held_as_designed"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7491,6 +7737,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.owner_rescue"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7522,6 +7769,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.rescue_note"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7552,6 +7800,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.escalated_by_condition"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet warns when both rescue and escalated are Yes."
       },
@@ -7582,6 +7831,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.extra_effort"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7613,6 +7863,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.extra_effort_note"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7643,6 +7894,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.workaround_seen"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7674,6 +7926,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.workaround_note"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7704,6 +7957,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.bottleneck_reappeared"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7735,6 +7989,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:test_log.note"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7760,6 +8015,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: system stores it and flags back-dated entries for the coach. Worksheet has none."
       }
@@ -7800,6 +8056,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:runs_logged"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7827,6 +8084,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:owner_rescue_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Excludes rescues escalated by the stated condition."
       },
@@ -7854,6 +8112,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:extra_effort_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7881,6 +8140,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:workaround_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7908,6 +8168,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:bottleneck_reappeared_count"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7939,6 +8200,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:q1_bottleneck_reappeared"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -7970,6 +8232,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:q2_anyone_bypassed"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8001,6 +8264,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:q3_anyone_worked_harder"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8032,6 +8296,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:q4_workaround_appeared"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8063,6 +8328,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:scenario_read"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "A (stable), B (falsely stable), clear fail."
       },
@@ -8090,6 +8356,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:result"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: Held / Did not hold. Worksheet adds 'Too few runs to say' (fewer than 3 runs). Spec uses three values (issue I5). Decided: the Mission four-count rule. A run with held_as_designed = No is not counted as a break by itself. Values: Held, Did not hold, plus 'Too few runs to say' below 3 real runs (minimum-runs rule)."
       }
@@ -8128,6 +8395,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Links to M4-A. Worksheet has no versions."
       },
@@ -8155,6 +8423,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:chain_complete"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet: bottleneck sentence and change filled and at least 3 runs."
       },
@@ -8182,6 +8451,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:freeze_declaration"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Mission: owner types 'This is now my official way of working.' Worksheet: a tick box. Decided: a typed declaration field (owner types the sentence)."
       },
@@ -8209,6 +8479,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:freeze_timestamp"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Worksheet stamps a date, only when result = Held."
       },
@@ -8236,6 +8507,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:decision"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Frozen, read-only. Worksheet decision: Freeze the workflow / Write a failure note."
       },
@@ -8261,6 +8533,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "Later changes as dated decisions. App."
       },
@@ -8292,6 +8565,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:what_broke"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8323,6 +8597,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:where_owner_stepped_in"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8354,6 +8629,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:what_i_would_change"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8379,6 +8655,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": "A new version saved in M4-A. No worksheet field."
       },
@@ -8409,6 +8686,7 @@ export const RECORDS = [
         "targets": [
           "B2L5:retest_planned"
         ],
+        "not_proven": false,
         "hidden": false,
         "note": "Choices: Yes / No."
       }
@@ -8448,6 +8726,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8476,6 +8755,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8504,6 +8784,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8532,6 +8813,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8560,6 +8842,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8588,6 +8871,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8616,6 +8900,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8644,6 +8929,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8672,6 +8958,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8700,6 +8987,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8729,6 +9017,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       },
@@ -8754,6 +9043,7 @@ export const RECORDS = [
         "decision_ref": null,
         "table": null,
         "targets": [],
+        "not_proven": false,
         "hidden": false,
         "note": null
       }

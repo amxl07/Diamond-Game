@@ -17,7 +17,8 @@ const OUT = ROOT + 'docs/hackathon/RULE-MATRIX.md';
 const names = [];
 for (const f of readdirSync(TEST_DIR).filter(f => f.endsWith('.test.js')).sort()) {
   const src = readFileSync(TEST_DIR + f, 'utf8');
-  for (const m of src.matchAll(/\b(?:test|it|describe)\s*\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) names.push(m[2]);
+  // A test written in a loop names its worksheet with ${id}: show it as "each worksheet".
+  for (const m of src.matchAll(/\b(?:test|it|describe)\s*\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) names.push(m[2].replace(/\$\{id\}/g, '(each worksheet)').replace(/\\'/g, "'"));
 }
 // An ID is cited when it stands alone: L5 matches "L5 Anchor" but not "L50" or "SC-L5".
 const cites = id => { const re = new RegExp(`(?<![\\w-])${id}(?![\\w-])`); return names.filter(n => re.test(n)); };
