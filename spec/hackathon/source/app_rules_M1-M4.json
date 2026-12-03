@@ -1,0 +1,1210 @@
+{
+ "version": "1.0",
+ "scope": "Deliverable 5: app rules for Missions 1 to 4",
+ "status_legend": {
+  "Source": "Stated in the project files",
+  "Confirmed": "Your decision",
+  "Default": "My proposal, pending your confirmation",
+  "Developer": "For the developer to propose"
+ },
+ "enforcement_legend": {
+  "block": "Stops the action",
+  "warn": "Shows a warning, never stops",
+  "show": "Shown to the user",
+  "system": "Automatic behaviour",
+  "view": "A report or view"
+ },
+ "roles": [
+  {
+   "role": "owner",
+   "note": "Owner of the business. Writes all Mission records. Types the Anchor and the declarations."
+  },
+  {
+   "role": "coach",
+   "note": "Assigned coach. Writes the coach records, scorecard coach fields and feedback. Sees private fields of assigned owners."
+  },
+  {
+   "role": "administrator",
+   "note": "Not defined in the sources (D5-4)."
+  }
+ ],
+ "decisions_applied": [
+  "DEC-1 to DEC-6",
+  "D3 defaults (Scan Plan refusals, scorecard)",
+  "D4 defaults (pending D4-1 to D4-4)"
+ ],
+ "mission_states": [
+  {
+   "state": "Locked",
+   "meaning": "Previous coach record is not yet Confirmed.",
+   "to": [
+    "Open"
+   ],
+   "guard": "P1, P3, P7, P9, P13"
+  },
+  {
+   "state": "Open",
+   "meaning": "The owner can work. The live session is outside the app. A standby week keeps the mission Open for 7 more days.",
+   "to": [
+    "Submitted"
+   ],
+   "guard": "P4, P5, P8, P10, P11, P14"
+  },
+  {
+   "state": "Submitted",
+   "meaning": "Under review. Owner content is read-only.",
+   "to": [
+    "Confirmed",
+    "Needs resubmission"
+   ],
+   "guard": "Coach record complete (K1 to K3); L15"
+  },
+  {
+   "state": "Needs resubmission",
+   "meaning": "The coach has written feedback. The owner can fix what was marked.",
+   "to": [
+    "Resubmitted"
+   ],
+   "guard": "R1, R2, R5, R7"
+  },
+  {
+   "state": "Resubmitted",
+   "meaning": "Under review for the second and last time.",
+   "to": [
+    "Confirmed",
+    "Needs resubmission (final)"
+   ],
+   "guard": "R3, R4"
+  },
+  {
+   "state": "Confirmed",
+   "meaning": "The next mission opens.",
+   "to": [],
+   "guard": "P13"
+  }
+ ],
+ "prerequisite_matrix": [
+  {
+   "mission": "M1",
+   "opens_when": "Owner enrolled (P1)",
+   "submit_requires": "Five fires, boundary, register of 8, Scan Plan, three Pain Scan records with entries (P14)",
+   "start_gate": "A scan needs consent in the Scan Plan (L1)",
+   "on_confirmed": "Opens M2, with at least two confirmed scans for submitting M2"
+  },
+  {
+   "mission": "M2",
+   "opens_when": "M1-F Confirmed (P3)",
+   "submit_requires": "At least two confirmed scans; contradictions (3 or a note); chain; reframe; 5-Why; draft Anchor (P4, P5, P14)",
+   "start_gate": "Anchor lock needs the coach's four-question test passed (L5)",
+   "on_confirmed": "Opens M3"
+  },
+  {
+   "mission": "M3",
+   "opens_when": "M2-G Confirmed (P7)",
+   "submit_requires": "Anchor locked (P8); flow; order traces; events; pairs; bottleneck or 'not yet clustered'; Checkpoint 1 scorecard (P14)",
+   "start_gate": "None",
+   "on_confirmed": "Opens M4. The test cannot start without a Named bottleneck with minimum_met (P10)"
+  },
+  {
+   "mission": "M4",
+   "opens_when": "M3-H Confirmed (P9)",
+   "submit_requires": "Version B, Five Questions, Handover Checks, Test Rules, test log, four questions, and a Freeze Record or Failure Note (P11)",
+   "start_gate": "Test start needs a Named bottleneck, minimum_met = Yes (P10)",
+   "on_confirmed": "Opens M5 (hook only)"
+  }
+ ],
+ "privacy_matrix": [
+  {
+   "data": "Private staff names (M1-C name_private)",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V2, V6, V8"
+  },
+  {
+   "data": "Seats, roles, order codes",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No (Silver is manual)",
+   "note": "V1, V5, V6"
+  },
+  {
+   "data": "Fires, boundary, register, Pain Scan records and entries",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V1, V6, V7"
+  },
+  {
+   "data": "Contradictions, evidence chain, reframe, 5-Why, Anchor draft and lock",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V1, V6, F10"
+  },
+  {
+   "data": "Flow, order traces, events, bottleneck",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V1, V5"
+  },
+  {
+   "data": "Version B, Five Questions, Handover Checks, Test Rules, test log, freeze or failure note",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V1"
+  },
+  {
+   "data": "Scorecards (baseline and checkpoints)",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V1"
+  },
+  {
+   "data": "Money figures (Day 1 reported NPR inputs; any figure in text)",
+   "owner": "Yes",
+   "coach": "Yes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "Never",
+   "note": "V4"
+  },
+  {
+   "data": "Coach records (checks, status, feedback)",
+   "owner": "Status, feedback and fix/flag checks (default)",
+   "coach": "Writes",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "L16, V10, D4-4"
+  },
+  {
+   "data": "Group patterns (counts, no names)",
+   "owner": "Shown by the coach",
+   "coach": "Yes",
+   "other_owners": "Counts only",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V9"
+  },
+  {
+   "data": "Audio recordings",
+   "owner": "On own phone",
+   "coach": "Not stored",
+   "other_owners": "No",
+   "community_lms": "No",
+   "ai": "No",
+   "note": "V7"
+  },
+  {
+   "data": "Administrator or support access, retention, export, deletion",
+   "owner": "Open",
+   "coach": "Open",
+   "other_owners": "Open",
+   "community_lms": "Open",
+   "ai": "Open",
+   "note": "V13, D5-4"
+  }
+ ],
+ "flag_coverage": [
+  {
+   "spec_id": "B1_D2V2",
+   "mission": "M2",
+   "title": "Step 1: Find Your Anchor",
+   "scanned_fields": 16,
+   "custom_flag_keys": 5,
+   "categories": "id_format: code, cid; other: anchor_draft, issue; vague_or_form: split"
+  },
+  {
+   "spec_id": "B1L1",
+   "mission": "M1",
+   "title": "Fires as Facts",
+   "scanned_fields": 4,
+   "custom_flag_keys": 2,
+   "categories": "date_not_proven: datefact; vague_or_form: fact, datefact"
+  },
+  {
+   "spec_id": "B1L2",
+   "mission": "M1",
+   "title": "Boundary and Person Register",
+   "scanned_fields": 5,
+   "custom_flag_keys": 1,
+   "categories": "vague_or_form: func"
+  },
+  {
+   "spec_id": "B1L3",
+   "mission": "M1",
+   "title": "Pain Scan Record",
+   "scanned_fields": 2,
+   "custom_flag_keys": 1,
+   "categories": "vague_or_form: entry"
+  },
+  {
+   "spec_id": "B1L4",
+   "mission": "M2",
+   "title": "Contradictions and Emotional Cost",
+   "scanned_fields": 6,
+   "custom_flag_keys": 2,
+   "categories": "id_format: code; solution_word: missing"
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "mission": "M4",
+   "title": "Step 2: Fix the Flow",
+   "scanned_fields": 27,
+   "custom_flag_keys": 0,
+   "categories": ""
+  },
+  {
+   "spec_id": "B2L1",
+   "mission": "M3",
+   "title": "Flow Choice",
+   "scanned_fields": 7,
+   "custom_flag_keys": 3,
+   "categories": "solution_word: anchor, nosol; vague_or_form: anchor, flowname"
+  },
+  {
+   "spec_id": "B2L2",
+   "mission": "M3",
+   "title": "Workflow Map and Execution Events",
+   "scanned_fields": 13,
+   "custom_flag_keys": 4,
+   "categories": "cause_word: eventfact; date_not_proven: datefact, dateend, eventfact; solution_word: handoff, eventfact; vague_or_form: datefact, eventfact"
+  },
+  {
+   "spec_id": "B2L3",
+   "mission": "M3",
+   "title": "Bottleneck Note",
+   "scanned_fields": 9,
+   "custom_flag_keys": 6,
+   "categories": "date_not_proven: datefact; id_format: eid, grp; solution_word: anchor, pairreason, bsent; vague_or_form: datefact, anchor, bsent"
+  },
+  {
+   "spec_id": "B2L5",
+   "mission": "M4",
+   "title": "Test Log and Result",
+   "scanned_fields": 18,
+   "custom_flag_keys": 3,
+   "categories": "solution_word: nofix, rescuedef; vague_or_form: datefact"
+  }
+ ],
+ "rules": [
+  {
+   "id": "P1",
+   "area": "prerequisite",
+   "mission": "M1",
+   "rule": "Mission 1 opens when the owner is enrolled in a cohort. No date opens or closes any mission.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Mission files: 'Dates: none fixed'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P2",
+   "area": "prerequisite",
+   "mission": "M1",
+   "rule": "At the start of Mission 1 the app shows whether the four Day 1 items exist: the six parameter scores (baseline scorecard), the reported NPR, the owner-only fire count and the owner override count. Missing items can be added then. It does not block.",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "Mission 1 Block 1: 'If something is missing, add it now.'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P3",
+   "area": "prerequisite",
+   "mission": "M2",
+   "rule": "Mission 2 opens only when the Mission 1 coach record (M1-F) has status = Confirmed.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 2 'Before the session'; worksheet prerequisite",
+   "decision_ref": ""
+  },
+  {
+   "id": "P4",
+   "area": "prerequisite",
+   "mission": "M2",
+   "rule": "A Mission 2 submission needs at least two confirmed Pain Scan records (M1-D1 with M1-D2 entries marked owner_confirmed). With fewer, the owner can work in the session using fires and the sample set, and must finish catch-up scans before submitting.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 2 prerequisite and Block 1",
+   "decision_ref": ""
+  },
+  {
+   "id": "P5",
+   "area": "prerequisite",
+   "mission": "M2",
+   "rule": "Only owner-confirmed Pain Scan entries can be used in the Contradiction Log. Entry codes must exist.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M2-A entry_code_a/b rule; M1-D2 owner_confirmed",
+   "decision_ref": ""
+  },
+  {
+   "id": "P6",
+   "area": "prerequisite",
+   "mission": "M2",
+   "rule": "Catch-up scans follow the Mission 1 rules, including a Scan Plan slot with consent before a scan record is created.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 2 'Practice between sessions'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P7",
+   "area": "prerequisite",
+   "mission": "M3",
+   "rule": "Mission 3 opens only when the Mission 2 coach record (M2-G) has status = Confirmed.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 3 'Before the session'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P8",
+   "area": "prerequisite",
+   "mission": "M3",
+   "rule": "A Mission 3 submission needs the Anchor locked (M2-F lock_status = locked). A ready-to-lock Anchor is enough to work in the session. The coach's lock_verified tick is not required for the submission.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 3 worksheet prerequisite",
+   "decision_ref": ""
+  },
+  {
+   "id": "P9",
+   "area": "prerequisite",
+   "mission": "M4",
+   "rule": "Mission 4 opens only when the Mission 3 coach record (M3-H) has status = Confirmed.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 4 'Before the session'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P10",
+   "area": "prerequisite",
+   "mission": "M4",
+   "rule": "No test can start (no test start date, no test log) unless the Bottleneck Note (M3-F) has status = Named with minimum_met = Yes (at least two incidents). Without it the owner works in the session with the sample set and finishes catch-up tracing before submitting.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 4 'Before the session' and worksheet prerequisite",
+   "decision_ref": ""
+  },
+  {
+   "id": "P11",
+   "area": "prerequisite",
+   "mission": "M4",
+   "rule": "A Mission 4 submission needs one of: a Freeze Record (result = Held); a Failure Note with a revised Version B (result = Did not hold); or a log with too few real runs, after a standby week or with a note to the coach explaining why.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 4 Block 7; M4-G; 'don't invent runs'",
+   "decision_ref": "DEC-2"
+  },
+  {
+   "id": "P12",
+   "area": "prerequisite",
+   "mission": "M5",
+   "rule": "Mission 5 opens when the Mission 4 coach record (M4-H) is Confirmed. A frozen workflow or an honest failure note with a revised version both qualify. (Hook only; Mission 5 is out of scope.)",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 5 'Before the session'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P13",
+   "area": "prerequisite",
+   "mission": "all",
+   "rule": "A mission's next mission stays locked until its coach record has status = Confirmed.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Deliverable 4 rule K6",
+   "decision_ref": ""
+  },
+  {
+   "id": "P14",
+   "area": "prerequisite",
+   "mission": "all",
+   "rule": "Worksheet completeness rules (required fields, row minimums, number ranges, custom consistency rules in the Deliverable 1 spec under blocking_rules) must pass before a submission is accepted. Flags never stop a submission.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your rule: 'flags warn and never block; completeness rules may block'",
+   "decision_ref": ""
+  },
+  {
+   "id": "L1",
+   "area": "lock",
+   "mission": "M1",
+   "rule": "A Pain Scan record (M1-D1, scan S{n}) can be created only when Scan Plan slot n shows consent_status = Agreed and consent_recorded = true. M1-D1 consent_confirmed must also be true to save.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M1-E; M1-D1; Deliverable 3 rule E3",
+   "decision_ref": ""
+  },
+  {
+   "id": "L2",
+   "area": "lock",
+   "mission": "M1",
+   "rule": "Pain Scan entries are confirmed per entry (owner_confirmed). Only confirmed entries can be reused in Mission 2.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Mission 1 M1-D2; DEC-4",
+   "decision_ref": "DEC-4"
+  },
+  {
+   "id": "L3",
+   "area": "lock",
+   "mission": "M1-M2",
+   "rule": "Splitting an entry or restoring its words keeps the original and assigns the next code. Entries are never overwritten.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Mission 2 Block 2",
+   "decision_ref": ""
+  },
+  {
+   "id": "L4",
+   "area": "lock",
+   "mission": "M2",
+   "rule": "An evidence chain row needs a contradiction whose test result is 'Contradiction'. A Structural Issue with an incomplete chain cannot be linked to an Anchor draft.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M2-C and M2-B notes",
+   "decision_ref": ""
+  },
+  {
+   "id": "L5",
+   "area": "lock",
+   "mission": "M2",
+   "rule": "Only the owner can lock the Anchor. Locking needs all of: the coach's four-question test (four_question_test_q1 to q4 in M2-G) all 'pass'; the owner's readiness checks (typed declaration, own four-question and stranger tests, none of the six mistakes, truth check done); and a typed declaration (for example 'I name this Anchor in my own words'). No signature.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "M2-F lock rules; Mission 2 Block 7; DEC-3",
+   "decision_ref": "DEC-3"
+  },
+  {
+   "id": "L6",
+   "area": "lock",
+   "mission": "M2-M3",
+   "rule": "After the Anchor is locked the sentence is read-only. A later change is a new, dated decision with a reason, never a quiet edit. Later records (M3-A anchor_version_ref) link to the locked version.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M2-F; Mission 2 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L7",
+   "area": "lock",
+   "mission": "M2",
+   "rule": "Locking means that for this round the owner stops adding scans and stops looking for alternative Anchors. The app shows this at lock; it does not block.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Mission 2 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L8",
+   "area": "lock",
+   "mission": "M4",
+   "rule": "Version B line 1 is copied from the Bottleneck Note. An edit to line 1 saves a new version and is flagged to the coach (it is allowed only to correct a typo).",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "M4-A line1_bottleneck",
+   "decision_ref": ""
+  },
+  {
+   "id": "L9",
+   "area": "lock",
+   "mission": "M4",
+   "rule": "When the test starts, the current Version B, Five Questions, Handover Checks and Test Rules are pinned. Any later edit creates a new version and restarts the test; the app asks the owner to confirm. Earlier runs stay on record against the earlier version. The rescue definition may be added to but not weakened.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M4-A, M4-D no_midweek_edits; Mission 4 Block 6",
+   "decision_ref": ""
+  },
+  {
+   "id": "L10",
+   "area": "lock",
+   "mission": "M4",
+   "rule": "Test log rows are added as runs happen and are never deleted. An edit to a saved row keeps the earlier text visible to the coach.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Mission 4: 'log as it happens'; 'breaks as well as passes'",
+   "decision_ref": "D5-3"
+  },
+  {
+   "id": "L11",
+   "area": "lock",
+   "mission": "M4",
+   "rule": "A freeze is allowed only when the result = Held (zero rescues, extra effort, workarounds and reappearances, across at least 3 real runs), the chain is complete (proven bottleneck, minimum workflow, real runs), and the owner types the declaration 'This is now my official way of working.' Only the owner freezes. No signature.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "M4-G; DEC-2; DEC-3",
+   "decision_ref": "DEC-2"
+  },
+  {
+   "id": "L12",
+   "area": "lock",
+   "mission": "M4",
+   "rule": "After the freeze the workflow is read-only (status Frozen). A later change is a new, dated decision with a reason (change_log), never a quiet edit.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M4-G",
+   "decision_ref": ""
+  },
+  {
+   "id": "L13",
+   "area": "lock",
+   "mission": "M4",
+   "rule": "A Failure Note is always allowed when the result is 'Did not hold'. It says what broke, where the owner stepped in and what would change. The revised version is saved as a new Version B version, not yet tested. A retest is optional and possible in a standby week.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M4-G failure note; Mission 4 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L14",
+   "area": "lock",
+   "mission": "Baseline, M3",
+   "rule": "A submitted baseline scorecard is read-only. Earlier scores on a later scorecard are read-only. Stage limits (Deliverable 3) apply to the owner's and the agreed score.",
+   "enforcement": "block",
+   "status": "Default",
+   "source": "Deliverable 3, rules S4 and stage limits",
+   "decision_ref": "D3-3"
+  },
+  {
+   "id": "L15",
+   "area": "lock",
+   "mission": "all",
+   "rule": "Submitted content is read-only while the submission is under review. When the status becomes Needs resubmission, the owner can change what the coach marked 'fix'. Locked items (Anchor, freeze) stay locked; test log rows and earlier versions are never overwritten.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Not stated in the sources; needed to protect what the coach reviews",
+   "decision_ref": "D5-3"
+  },
+  {
+   "id": "L16",
+   "area": "lock",
+   "mission": "all",
+   "rule": "Coach records (M1-F, M2-G, M3-H, M4-H) can be written only by the coach. The owner cannot edit them.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Deliverable 4 rule K4",
+   "decision_ref": ""
+  },
+  {
+   "id": "L17",
+   "area": "lock",
+   "mission": "M2, M4",
+   "rule": "If after a lock or freeze the coach finds it is not supported (the Anchor is not in the owner's words; the result does not match the log), the coach directs a reissue. Version 1 stays visible beside version 2, with the reason.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Not stated for Missions 1 to 4. Borrowed from M7-H coach_directed_reissue",
+   "decision_ref": "D5-2"
+  },
+  {
+   "id": "V1",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Every Mission 1 to 4 record is visible to the owner and the assigned coach only. Other owners never see it. There is no peer review and no owner-to-owner view.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Worksheet label 'Confidential: owner and coach only'; your rule: no peer review",
+   "decision_ref": ""
+  },
+  {
+   "id": "V2",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Staff names are stored only in private fields (owner and coach): M1-C name_private. Everywhere else the app uses seats or roles. The app has no public view.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your rule; Mission 1 ground rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "V3",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "The app is standalone. Owners reach it from an embedded link in the LMS/Community. No owner data (names, money figures, evidence, scores) flows from the app to the Community.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your decisions on the LMS link",
+   "decision_ref": ""
+  },
+  {
+   "id": "V4",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Money figures are private (owner and coach) and never sent to AI. Missions 1 to 4 have no money fields except the Day 1 reported NPR inputs. The app warns when a figure appears in free text.",
+   "enforcement": "warn",
+   "status": "Confirmed",
+   "source": "Your rule; Mission 6 to 9 privacy line",
+   "decision_ref": ""
+  },
+  {
+   "id": "V5",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Orders are identified by codes (order_ref). Customer names are not stored in Mission 1 to 4 records.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "M3-B order_ref note",
+   "decision_ref": ""
+  },
+  {
+   "id": "V6",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Silver stays manual: the app sends no owner text to any AI service. Fields marked 'Diamond only' stay empty and hidden. Later, in Diamond, staff names, customer names and all money figures are removed before any text goes to AI, and the owner types the Anchor.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 1 to 4 Diamond notes; your rule: the owner names the Anchor",
+   "decision_ref": ""
+  },
+  {
+   "id": "V7",
+   "area": "privacy",
+   "mission": "M1",
+   "rule": "Recordings stay on the owner's phone, kept private. The app stores typed entries, not audio. (Whether voice-note submissions are accepted is open: D5-6.)",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Mission 1 Block 6",
+   "decision_ref": ""
+  },
+  {
+   "id": "V8",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "A coach sees only the owners assigned to them. The coach can see private name fields where the work needs it.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 1: 'Your coach may see names privately'",
+   "decision_ref": ""
+  },
+  {
+   "id": "V9",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Group patterns ('what your coach saw') show counts of 'fix' and 'flag' per check across the cohort, with no owner names, and nothing from private fields. The coach may show them to the group.",
+   "enforcement": "view",
+   "status": "Source",
+   "source": "Mission 2, 3 and 4 openings",
+   "decision_ref": ""
+  },
+  {
+   "id": "V10",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Coach feedback is plain facts about the evidence. It does not repeat staff names. It is flagged like any other text.",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "Deliverable 4 rule K8",
+   "decision_ref": ""
+  },
+  {
+   "id": "V11",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Everything is confidential by default.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Day 1 ground rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "V12",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Text in any language is accepted. The warning word lists are English, so regional-language text is not scanned for flags; the coach reads it.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Codex accessibility line: regional-language submissions",
+   "decision_ref": ""
+  },
+  {
+   "id": "V13",
+   "area": "privacy",
+   "mission": "all",
+   "rule": "Not covered by the sources: administrator or support access to private data, retention, export and deletion on request. Needs a decision before launch (and legal advice; this is not legal advice).",
+   "enforcement": "show",
+   "status": "Developer",
+   "source": "Gap",
+   "decision_ref": "D5-4"
+  },
+  {
+   "id": "R1",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "One resubmission per mission, only after the coach sets Needs resubmission.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your rule: one resubmission",
+   "decision_ref": ""
+  },
+  {
+   "id": "R2",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "Window: within 7 days after the coach's feedback. Relative, not a fixed date. (The Mission files say 'within the same mission window'; the Codex and the Day 1 script say 7 days. Pending your confirmation.)",
+   "enforcement": "block",
+   "status": "Default",
+   "source": "Codex R1 Hackathon rules; Day 1 Video 5",
+   "decision_ref": "D4-1"
+  },
+  {
+   "id": "R3",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "A resubmission is submission_no 2. It gets its own coach record with resubmission_count = 1. The coach answers every check again.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Deliverable 4: one coach record per submission",
+   "decision_ref": ""
+  },
+  {
+   "id": "R4",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "The owner cannot resubmit a second time. What happens if the coach still finds a 'fix' is open: by default the status stays Needs resubmission and the next mission stays locked.",
+   "enforcement": "block",
+   "status": "Default",
+   "source": "Not stated in the sources",
+   "decision_ref": "D4-2"
+  },
+  {
+   "id": "R5",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "Coach feedback is required before the status can be Needs resubmission.",
+   "enforcement": "block",
+   "status": "Default",
+   "source": "Mission files: 'If your coach gives feedback you may resubmit once'",
+   "decision_ref": ""
+  },
+  {
+   "id": "R6",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "The owner may add a note to the coach (owner_note_to_coach) with a submission or resubmission. In Mission 4 it also carries a note that a case was misclassified.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Mission scripts say 'tell your coach'; M4-F rule",
+   "decision_ref": "D4-3"
+  },
+  {
+   "id": "R7",
+   "area": "resubmission",
+   "mission": "all",
+   "rule": "Resubmission is for fixing evidence the coach marked. It does not change locked items and does not add runs, except through a standby week.",
+   "enforcement": "block",
+   "status": "Default",
+   "source": "Follows L9, L12, L15",
+   "decision_ref": "D5-3"
+  },
+  {
+   "id": "S1",
+   "area": "standby",
+   "mission": "M3, M4",
+   "rule": "A standby week is an extra practice week for an owner whose practice window was thin or was stopped by something outside their control. The sources name it in Mission 3 (fewer orders traced) and Mission 4 (fewer than the minimum runs). Missions 1 and 2 do not mention it, so the app does not offer it there.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Mission 3 Block 7; Mission 4 Block 7; M4-D, M4-E",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "S2",
+   "area": "standby",
+   "mission": "M3, M4",
+   "rule": "The owner asks for it with a short note to the coach saying why. The evidence is never invented: orders and runs must be real.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 3 Block 7; Mission 4 Block 7 ('don't invent runs')",
+   "decision_ref": "D4-3"
+  },
+  {
+   "id": "S3",
+   "area": "standby",
+   "mission": "M3, M4",
+   "rule": "Length: one extra 7-day period, once per mission.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "The sources give no length or limit",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "S4",
+   "area": "standby",
+   "mission": "M4",
+   "rule": "Effect on the test: the end of the practice window moves out by 7 days. The test does not restart, the Version B and the test rules stay pinned, and test_length_days is not edited. Runs go into the same log.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "M4-D: 'Extended by standby week if needed'",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "S5",
+   "area": "standby",
+   "mission": "M3, M4",
+   "rule": "A standby week never changes the minimum of 3 real runs.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your rule: minimum 3 real runs",
+   "decision_ref": ""
+  },
+  {
+   "id": "S6",
+   "area": "standby",
+   "mission": "M3, M4",
+   "rule": "The coach sees that a standby week was used. It is not a penalty ('Standby weeks are there for this').",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Mission 3 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "S7",
+   "area": "standby",
+   "mission": "M4",
+   "rule": "The owner may choose a longer test at the start, 7 to 10 days (the Bonus 2 worksheet's test_length_days). This is separate from the standby week. Choosing 10 days does not use a standby week.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Bonus 2 / B2L5 test_length_days; your rule: default 7, extendable to 10",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "S8",
+   "area": "standby",
+   "mission": "M4",
+   "rule": "If a standby week is used, the Mission 4 submission can still be made with too few runs, with a note to the coach. The result is shown as 'Too few runs to say' and cannot be frozen.",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Mission 4 Block 7; M4-F",
+   "decision_ref": "DEC-2"
+  },
+  {
+   "id": "S9",
+   "area": "standby",
+   "mission": "M3, M4",
+   "rule": "Open: whether a standby week also extends the 7-day resubmission window.",
+   "enforcement": "show",
+   "status": "Developer",
+   "source": "Not stated",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "F1",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Flags warn and never block. They cover vague, verdict, solution and feeling words, money figures and staff names. Only completeness and consistency rules (P14) can block.",
+   "enforcement": "warn",
+   "status": "Confirmed",
+   "source": "Your rule",
+   "decision_ref": ""
+  },
+  {
+   "id": "F2",
+   "area": "flag",
+   "mission": "all",
+   "rule": "A field is scanned only if it is marked scan_for_flags in the Deliverable 1 spec. Scanned fields get the shared flags (verdict_word, money_figure, private_name) plus any custom flag attached to them.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Deliverable 1 spec",
+   "decision_ref": ""
+  },
+  {
+   "id": "F3",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Verdict words are not flagged in the owner's first wording (M1-A original_complaint) or in verbatim Pain Scan entries (M1-D2 verbatim_text). Those must stay raw. Money figures and staff names are still flagged there.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Worksheet design (skip_verdict); Mission 1 'raw, not polished'",
+   "decision_ref": ""
+  },
+  {
+   "id": "F4",
+   "area": "flag",
+   "mission": "all",
+   "rule": "The warning shows under the field soon after the owner stops typing, and again on save. The field stays editable. The owner may leave flags open and still save and submit.",
+   "enforcement": "warn",
+   "status": "Developer",
+   "source": "Worksheet behaviour (Deliverable 1)",
+   "decision_ref": ""
+  },
+  {
+   "id": "F5",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Open flags are stored with each saved version (field, flag, message). The coach sees them as hints in the review. Patterns count them with no names (V9).",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Worksheet export flags_open; Deliverable 4 hints",
+   "decision_ref": ""
+  },
+  {
+   "id": "F6",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Flag messages describe the writing, never the person. Tone follows 'facts, not faults'.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Mission ground rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "F7",
+   "area": "flag",
+   "mission": "M1-M4",
+   "rule": "No money fields exist in Missions 1 to 4, so any money figure in free text is flagged.",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "V4",
+   "decision_ref": ""
+  },
+  {
+   "id": "F8",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Staff-name flag: compares text with the names in the private name fields. Full entries and each word of 3 or more letters are matched as whole words, ignoring case. Short entries are ignored.",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "Deliverable 1 shared flag private_name",
+   "decision_ref": ""
+  },
+  {
+   "id": "F9",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Coach-only prompts the system raises: an order traced from memory only (M3-B); back-dated test log entries (M4-E); a test log with no breaks and no rescues (M4-E, also shown to the owner); a rescue and an escalation both ticked on one run (M4-E, asks the owner which it was).",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "M3-B, M4-E system checks",
+   "decision_ref": ""
+  },
+  {
+   "id": "F10",
+   "area": "flag",
+   "mission": "all",
+   "rule": "The Anchor is typed by the owner. Solution words and staff names in the sentence are flagged; the app suggests nothing and does not rewrite it.",
+   "enforcement": "warn",
+   "status": "Confirmed",
+   "source": "Your rule: the owner names the Anchor",
+   "decision_ref": ""
+  },
+  {
+   "id": "F11",
+   "area": "flag",
+   "mission": "all",
+   "rule": "Self-check answers (why question used, solution offered, written up within the hour, urgency, defensiveness) carry no penalty. They are shown to the coach beside the notes; the coach reads the notes.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Mission 1 and 3 scripts; M1-D1",
+   "decision_ref": ""
+  },
+  {
+   "id": "A1",
+   "area": "system",
+   "mission": "all",
+   "rule": "Every record carries owner_id, cohort_id, mission_id, created_at and updated_at.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Mission worksheet headers",
+   "decision_ref": ""
+  },
+  {
+   "id": "A2",
+   "area": "system",
+   "mission": "M2, M4",
+   "rule": "Where the Mission says versions are allowed (Anchor draft M2-F, Version B M4-A), every edit saves a new version. Nothing is overwritten.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M2-F, M4-A",
+   "decision_ref": ""
+  },
+  {
+   "id": "A3",
+   "area": "system",
+   "mission": "M4",
+   "rule": "Test log entries get a system timestamp. An entry saved on a later day than its log_date is flagged to the coach as back-dated.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M4-E 'System checks'",
+   "decision_ref": ""
+  },
+  {
+   "id": "A4",
+   "area": "system",
+   "mission": "all",
+   "rule": "Records link to each other (links, not copies). Mission 3 facts are linked, where possible, rather than retyped. Mission 1 facts may be typed twice.",
+   "enforcement": "system",
+   "status": "Confirmed",
+   "source": "DEC-6",
+   "decision_ref": "DEC-6"
+  },
+  {
+   "id": "A5",
+   "area": "system",
+   "mission": "all",
+   "rule": "Stage list is the six stages only: enquiry, quotation, approval, delivery, invoicing, payment.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "DEC-1",
+   "decision_ref": "DEC-1"
+  },
+  {
+   "id": "A6",
+   "area": "system",
+   "mission": "all",
+   "rule": "Dates use a date picker. A 'not proven' option appears only where the Mission allows it (M3-C real date; M6-D).",
+   "enforcement": "system",
+   "status": "Default",
+   "source": "Deliverable 2 default DEF-3",
+   "decision_ref": ""
+  },
+  {
+   "id": "A7",
+   "area": "system",
+   "mission": "all",
+   "rule": "Not specified in the sources: how owners sign in from the embedded LMS link, notifications to owners and coaches, and accessibility accommodations (voice notes, scribe, extended time) and how they fit with 'typed by the owner'. See open points.",
+   "enforcement": "show",
+   "status": "Developer",
+   "source": "Gap",
+   "decision_ref": "D5-5"
+  },
+  {
+   "id": "U1",
+   "area": "copy",
+   "mission": "all",
+   "rule": "Say 'Community', never 'Hub'. 'App' may be used where the Mission files say 'LMS'.",
+   "enforcement": "show",
+   "status": "Confirmed",
+   "source": "Your rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "U2",
+   "area": "copy",
+   "mission": "all",
+   "rule": "Use the approved names exactly: Seat Cards, Loop Control Record, Failure Group, Pain Scan, Goal Card, Person Register, Engagement Boundary, 5-Why Ladder, Workflow Map, Execution Event, Minimum Viable Workflow, Version A/B, Five Questions, Handover Checks, Test Log, Owner Rescue, Freeze Record, Failure Note and the others on your list. Ask before adding a new named concept.",
+   "enforcement": "show",
+   "status": "Confirmed",
+   "source": "Your rule",
+   "decision_ref": ""
+  },
+  {
+   "id": "U3",
+   "area": "copy",
+   "mission": "all",
+   "rule": "Illustrative cases (Raghav, Rekha, Ganesh, Ramesh and others) are always labelled illustrative. No fees, and no profit or date promises, appear in the app.",
+   "enforcement": "show",
+   "status": "Confirmed",
+   "source": "Your rule; Codex",
+   "decision_ref": ""
+  },
+  {
+   "id": "U4",
+   "area": "copy",
+   "mission": "all",
+   "rule": "Checkpoints are 1, 2 and 3 only. 'Day 90' is an award name only. No Day 180, no fixed dates, no peer review.",
+   "enforcement": "show",
+   "status": "Confirmed",
+   "source": "Your rule",
+   "decision_ref": ""
+  }
+ ],
+ "open_points": [
+  {
+   "id": "D5-1",
+   "topic": "Standby week",
+   "sources": "Named in Missions 3 to 9 and in M4-D ('Extended by standby week if needed'). Never defined: no length, no limit, no owner of the decision. Bonus 2's test_length_days allows 7 to 10 days, which is not a whole extra week.",
+   "default": "One extra 7-day period, once per mission, requested by the owner with a note to the coach (S1 to S9). The test does not restart and test_length_days is not edited. The 7 to 10 day test choice is separate. Whether it extends the 7-day resubmission window is left open (S9).",
+   "needs": "Your confirmation."
+  },
+  {
+   "id": "D5-2",
+   "topic": "Fixing a lock or freeze the coach finds unsupported",
+   "sources": "Not stated for Missions 1 to 4. Mission 7 has coach_directed_reissue (version 1 stays visible beside version 2).",
+   "default": "Use the Mission 7 mechanism (L17).",
+   "needs": "Your approval."
+  },
+  {
+   "id": "D5-3",
+   "topic": "Read-only while under review; test log history",
+   "sources": "Not stated. Needed so the coach reviews what the owner submitted.",
+   "default": "Submitted content is read-only until Needs resubmission; log rows and earlier versions are never overwritten (L10, L15, R7).",
+   "needs": "Your approval."
+  },
+  {
+   "id": "D5-4",
+   "topic": "Administrator access, retention, export, deletion",
+   "sources": "Not in any source.",
+   "default": "None assumed. Needs your decision and legal advice. I am not giving legal advice.",
+   "needs": "Your decision."
+  },
+  {
+   "id": "D5-5",
+   "topic": "Sign-in from the embedded LMS link",
+   "sources": "You confirmed an embedded link. Whether the link carries the owner's identity or the owner signs in separately is not decided.",
+   "default": "The developer proposes options and effort; you approve any that put owner identity in the link.",
+   "needs": "Developer proposal."
+  },
+  {
+   "id": "D5-6",
+   "topic": "Accessibility",
+   "sources": "Codex and Day 1: voice notes, a scribe, regional-language submissions, extended time, on request. Mission 2 says the owner types the Anchor, and the Silver app stores no audio.",
+   "default": "Regional-language text is accepted (V12). Extended time can use a standby week. Voice-note upload and scribe entry are not designed; they conflict with 'typed by the owner' and need your decision.",
+   "needs": "Your decision."
+  }
+ ],
+ "carried_open_points": [
+  {
+   "id": "D4-1",
+   "topic": "Resubmission window",
+   "default": "7 days after feedback (R2)"
+  },
+  {
+   "id": "D4-2",
+   "topic": "After the one resubmission",
+   "default": "Status stays Needs resubmission; next mission locked (R4)"
+  },
+  {
+   "id": "D4-3",
+   "topic": "Owner's note to the coach",
+   "default": "Add owner_note_to_coach (R6, S2)"
+  },
+  {
+   "id": "D4-4",
+   "topic": "What the owner sees",
+   "default": "Status, feedback, fix/flag checks"
+  }
+ ],
+ "corrections": [
+  {
+   "id": "X1",
+   "where": "Deliverable 4, M2-G lock_verified and the Mission 3 unlock",
+   "was": "Said the coach's lock_verified tick is needed before the Mission 3 submission.",
+   "now": "Mission 3 requires M2-F lock_status = locked, not the coach's tick (P8). Deliverable 4 files are corrected."
+  },
+  {
+   "id": "X2",
+   "where": "Developer brief (first drafts)",
+   "was": "'AI: at most it helps with layout' and 'Once signed, the Anchor and the frozen workflow become read-only'.",
+   "now": "Silver stays manual: the app uses no AI (V6). Locks use a typed declaration, no signature (DEC-3). 'Resubmission within the same mission window' awaits D4-1. The final brief (Deliverable 6) will carry the corrected wording."
+  }
+ ]
+}

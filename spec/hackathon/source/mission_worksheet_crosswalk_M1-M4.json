@@ -1,0 +1,4010 @@
+{
+ "version": "1.0",
+ "scope": "Missions 1 to 4",
+ "source_spec": "freedom_sequence_worksheet_spec.json",
+ "status_codes": {
+  "MATCH": "Same meaning and same name in the worksheet. No work beyond storing it.",
+  "RENAMED": "Same meaning, different name. Map the name; no behaviour change.",
+  "TYPE_DIFF": "Same meaning, different data type or format (e.g. boolean vs Yes/No choice, date vs text, typed text vs tick box). Developer maps it.",
+  "CHOICES_DIFF": "Same meaning, different choice list. A decision may be needed on which list the app uses.",
+  "GRANULARITY_DIFF": "Same meaning, held at a different level (e.g. one tick for the worksheet vs one per row).",
+  "WS_CALC": "The worksheet calculates and shows this value. The app recomputes it from the stored rows.",
+  "APP_DERIVED": "No worksheet field. The app derives it from other records or fields (links, counts, system flags).",
+  "GAP": "Neither a worksheet field nor derivable. The app must add the field or rule.",
+  "DIAMOND_ONLY": "Diamond only. Stays empty in Silver. No worksheet field.",
+  "NEW_RECORD": "New record. Specified in Deliverable 3 (M1-E, M3-G) or 4 (coach confirmations).",
+  "DROPPED": "Mission field removed by a decision from Manoj. Not built."
+ },
+ "status_counts": {
+  "TYPE_DIFF": 57,
+  "MATCH": 97,
+  "NEW_RECORD": 53,
+  "RENAMED": 18,
+  "DIAMOND_ONLY": 7,
+  "APP_DERIVED": 21,
+  "CHOICES_DIFF": 9,
+  "GRANULARITY_DIFF": 5,
+  "GAP": 9,
+  "DROPPED": 2,
+  "WS_CALC": 11
+ },
+ "records": [
+  {
+   "record": "M1-A",
+   "mission": "M1",
+   "title": "Fires as Facts",
+   "cardinality": "5 rows per owner",
+   "worksheets": [
+    "B1L1"
+   ],
+   "fields": [
+    {
+     "mission_field": "fire_no",
+     "mission_type": "integer 1-5",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L1:fires.fire_no"
+     ],
+     "note": "Worksheet stores 1 to 5 as auto-filled text in row order.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "original_complaint",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L1:fires.original_complaint"
+     ],
+     "note": "Not checked for verdict words by design (owner's first wording).",
+     "action": "none"
+    },
+    {
+     "mission_field": "date_observed",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L1:fires.date_observed"
+     ],
+     "note": "Worksheet takes free text and accepts 'not proven'. Mission says a real date. App: date picker plus a 'not proven' option.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "seat_involved",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L1:fires.seat_involved"
+     ],
+     "note": "Mission: flag if it matches a name in the Person Register. Worksheet flags only against its own private_staff_names. Cross-worksheet check is an app rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_happened",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L1:fires.what_happened"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "verdict_words_removed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L1:fires.verdict_words_removed"
+     ],
+     "note": "Worksheet choices: Yes / Not yet.",
+     "action": "dev"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M1-B",
+   "mission": "M1",
+   "title": "Engagement Boundary",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B1L2"
+   ],
+   "fields": [
+    {
+     "mission_field": "business_in_scope",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:business_in_scope"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "operational_scope",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:operational_scope"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "exclusions",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:exclusions"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M1-C",
+   "mission": "M1",
+   "title": "Person Register",
+   "cardinality": "8 rows",
+   "worksheets": [
+    "B1L2"
+   ],
+   "fields": [
+    {
+     "mission_field": "person_ref",
+     "mission_type": "text P1-P8",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:register.person_ref"
+     ],
+     "note": "Auto-filled P1 to P8.",
+     "action": "none"
+    },
+    {
+     "mission_field": "function",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:register.function"
+     ],
+     "note": "Worksheet adds a warning for job-title words.",
+     "action": "none"
+    },
+    {
+     "mission_field": "step_in_chain",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:register.step_in_chain"
+     ],
+     "note": "Same six stages.",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_they_touch",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:register.what_they_touch"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "name_private",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L2:register.name_private"
+     ],
+     "note": "Private: owner and coach only. Also feeds the staff-name flag.",
+     "action": "none"
+    },
+    {
+     "mission_field": "almost_forgotten",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L2:register.almost_forgotten"
+     ],
+     "note": "Worksheet is a one-choice select ('Yes'). At most one row; the worksheet blocks a second tick.",
+     "action": "dev"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M1-E",
+   "mission": "M1",
+   "title": "Scan Plan",
+   "cardinality": "3 rows",
+   "worksheets": [],
+   "fields": [
+    {
+     "mission_field": "scan_no",
+     "mission_type": "integer 1-3",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "No worksheet. Specified in Deliverable 3.",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "person_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "Must exist in M1-C.",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "consent_status",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "Agreed, declined, not yet asked. Declined stores no reason.",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "consent_recorded",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "Must be Agreed before a scan record can be created.",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "recording_planned",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "Phone voice note, kept private.",
+     "action": "later deliverable"
+    }
+   ],
+   "note": "No worksheet exists for the plan. B1L3 holds the consent and recording answers for each scan after it has happened."
+  },
+  {
+   "record": "M1-D1",
+   "mission": "M1",
+   "title": "Pain Scan Record",
+   "cardinality": "3 records (one worksheet per scan)",
+   "worksheets": [
+    "B1L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "scan_id",
+     "mission_type": "text S1-S3",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:scan_id"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "person_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:person_ref"
+     ],
+     "note": "Mission: from M1-E. Worksheet: owner picks P1 to P8. Link to M1-E is an app rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "scan_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L3:scan_date"
+     ],
+     "note": "Worksheet takes free text. App: date picker.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "length_minutes",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:length_minutes"
+     ],
+     "note": "Worksheet allows 1 to 240. Mission says typically 15 to 20 and sets no limit.",
+     "action": "none"
+    },
+    {
+     "mission_field": "consent_confirmed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1L3:consent_given"
+     ],
+     "note": "Renamed. Tick box. Required, so the worksheet cannot be completed without it.",
+     "action": "none"
+    },
+    {
+     "mission_field": "recording_used",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L3:how_recorded"
+     ],
+     "note": "Worksheet is a choice: 'Voice note, with their permission' or 'Written notes only'.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "written_up_within_hour",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L3:written_up_within_hour"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "why_question_used",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L3:why_question_used"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "solution_offered",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L3:solution_offered"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "silence_used",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L3:silence_used"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "hardest_rule",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:hardest_rule"
+     ],
+     "note": "Same five rules, capitalised.",
+     "action": "none"
+    },
+    {
+     "mission_field": "reflection",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:reflection"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "transcript_source",
+     "mission_type": "enum",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_confirmed_split",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M1-D2",
+   "mission": "M1",
+   "title": "Pain Scan Entries",
+   "cardinality": "many per scan",
+   "worksheets": [
+    "B1L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "entry_code",
+     "mission_type": "text S1-01",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:entries.entry_code"
+     ],
+     "note": "Auto from scan_id and row number: S1-01 pattern.",
+     "action": "none"
+    },
+    {
+     "mission_field": "scan_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B1L3:scan_id"
+     ],
+     "note": "One worksheet per scan, so the entry belongs to that worksheet's scan_id.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "layer",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B1L3:entries.layer"
+     ],
+     "note": "Worksheet labels: 'Say (what they say the problem is)', 'Feel (...)', 'Do (...)'. Mission: Say, feel, do. Store the short value.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "verbatim_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L3:entries.verbatim_text"
+     ],
+     "note": "Warns on more than one statement and on management language. Not checked for verdict words.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_confirmed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B1L3:owner_confirmed"
+     ],
+     "note": "Worksheet has one tick for all entries. Mission has one per entry. Mission 2 reuses only confirmed entries. Decided: per entry, as in the Mission.",
+     "action": "dev",
+     "decision_ref": "DEC-4"
+    }
+   ],
+   "note": "Worksheet requires at least 3 entries covering say, feel and do (blocking). Minimum 3, maximum 40 rows."
+  },
+  {
+   "record": "M1-F",
+   "mission": "M1",
+   "title": "Coach Confirmation",
+   "cardinality": "1 per submission",
+   "worksheets": [],
+   "fields": [
+    {
+     "mission_field": "notes_verbatim",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "three_layers_present",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "fires_are_observations",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "rules_kept",
+     "mission_type": "pass / flag",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "consent_complete",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "coach_feedback",
+     "mission_type": "text",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "resubmission_count",
+     "mission_type": "integer 0-1",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    }
+   ],
+   "note": "Coach records are not in any worksheet. Deliverable 4."
+  },
+  {
+   "record": "M2-A",
+   "mission": "M2",
+   "title": "Contradiction Log",
+   "cardinality": "3 or more rows",
+   "worksheets": [
+    "B1L4"
+   ],
+   "fields": [
+    {
+     "mission_field": "contradiction_id",
+     "mission_type": "text C1..",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.contradiction_id"
+     ],
+     "note": "Auto C1, C2.",
+     "action": "none"
+    },
+    {
+     "mission_field": "entry_code_a",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.entry_code_a"
+     ],
+     "note": "Worksheet checks the S#-NN pattern only. Mission: must exist in M1-D2 and be owner-confirmed. App rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "entry_code_b",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.entry_code_b"
+     ],
+     "note": "Worksheet blocks identical codes and warns when both come from the same scan.",
+     "action": "none"
+    },
+    {
+     "mission_field": "person_ref_a",
+     "mission_type": "text",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Derived from M1-D1 and M1-C.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "person_ref_b",
+     "mission_type": "text",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Derived from M1-D1 and M1-C.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "seat_a",
+     "mission_type": "text",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Function from M1-C. Worksheet shows the two statements instead (statement_a, statement_b).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "seat_b",
+     "mission_type": "text",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "same_subject",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L4:contradictions.same_subject"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "both_can_be_true",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L4:contradictions.both_can_be_true"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "test_result",
+     "mission_type": "enum auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B1L4:contradictions.same_subject",
+      "B1L4:contradictions.both_can_be_true"
+     ],
+     "note": "Worksheet treats a pair as a contradiction only when same_subject = Yes AND both_can_be_true = No. The Mission record rule says only 'Contradiction if false'. The Mission 2 script supports the worksheet. Use the worksheet rule.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "conflict_restated",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.conflict_restated"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "intensity",
+     "mission_type": "integer 1-10",
+     "mission_required": "If contradiction",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L4:contradictions.intensity"
+     ],
+     "note": "Worksheet is a 1 to 10 choice. Required, with the other five, when the pair is a contradiction (blocking).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "frequency",
+     "mission_type": "enum",
+     "mission_required": "If contradiction",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.frequency"
+     ],
+     "note": "Low, Medium, High.",
+     "action": "none"
+    },
+    {
+     "mission_field": "stakes",
+     "mission_type": "multi-enum",
+     "mission_required": "If contradiction",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1L4:contradictions.stakes"
+     ],
+     "note": "Worksheet is a single choice: Time, Money, Reputation, Peace of mind, 'More than one of these'. Mission allows several. App: multi-select. Decided: multi-select, as in the Mission.",
+     "action": "dev",
+     "decision_ref": "DEC-5"
+    },
+    {
+     "mission_field": "overall_emotional_cost",
+     "mission_type": "enum",
+     "mission_required": "If contradiction",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.overall_emotional_cost"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "missing_condition",
+     "mission_type": "text",
+     "mission_required": "If contradiction",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.missing_condition"
+     ],
+     "note": "Warns on solution words and recommendations.",
+     "action": "none"
+    },
+    {
+     "mission_field": "economic_pull",
+     "mission_type": "enum",
+     "mission_required": "If contradiction",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1L4:contradictions.economic_pull"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "ai_suggested",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_decision",
+     "mission_type": "enum",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    }
+   ],
+   "note": "Worksheet extras: statement_a and statement_b (the two statements, restated). Not in the Mission record."
+  },
+  {
+   "record": "M2-B",
+   "mission": "M2",
+   "title": "Structural Issues",
+   "cardinality": "1 or more rows (worksheet 1 to 5)",
+   "worksheets": [
+    "B1_D2V2"
+   ],
+   "fields": [
+    {
+     "mission_field": "issue_id",
+     "mission_type": "text SI1..",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:issues.issue_id"
+     ],
+     "note": "Auto SI1, SI2.",
+     "action": "none"
+    },
+    {
+     "mission_field": "issue_line",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:issues.issue_line"
+     ],
+     "note": "Warns on solution words, recommendations and person-descriptions.",
+     "action": "none"
+    },
+    {
+     "mission_field": "distinct_people_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:issues.distinct_people_count"
+     ],
+     "note": "Mission: counted from linked entries. Worksheet: owner picks 1 to 8. App: derive and ignore the manual entry.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "distinct_situations",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:issues.distinct_situations"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "recurrence_confirmed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:issues.recurrence_confirmed"
+     ],
+     "note": "Worksheet choices: Yes / Not yet. Mission: the coach decides.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "ai_suggested",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    }
+   ],
+   "note": "Worksheet B1_D2V2 is the Day 2 'Step 1' sheet extended in Bonus 1. It carries M2-B to M2-F in one worksheet."
+  },
+  {
+   "record": "M2-C",
+   "mission": "M2",
+   "title": "Evidence Chain",
+   "cardinality": "many rows (worksheet 1 to 15)",
+   "worksheets": [
+    "B1_D2V2"
+   ],
+   "fields": [
+    {
+     "mission_field": "chain_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:chain.chain_id"
+     ],
+     "note": "Auto CH1, CH2.",
+     "action": "none"
+    },
+    {
+     "mission_field": "issue_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:chain.issue_id"
+     ],
+     "note": "Choice SI1 to SI5.",
+     "action": "none"
+    },
+    {
+     "mission_field": "contradiction_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:chain.contradiction_id"
+     ],
+     "note": "Mission: test result must be Contradiction. Worksheet cannot check this; it has no link to B1L4. App rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "entry_code_a",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:chain.entry_code_a"
+     ],
+     "note": "Mission: from M2-A. Worksheet: typed by the owner and checked against its own entries list. App: derive from the contradiction.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "entry_code_b",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:chain.entry_code_b"
+     ],
+     "note": "As above.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "scan_id_a",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Derivable from the entry code prefix.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "scan_id_b",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "chain_complete",
+     "mission_type": "boolean auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Worksheet checks completeness inside the lock rule but does not store it.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "stranger_could_follow",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:stranger_could_follow"
+     ],
+     "note": "Worksheet: one answer for the whole chain. Mission: per row.",
+     "action": "decision"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M2-D",
+   "mission": "M2",
+   "title": "First Principle Reframe",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B1_D2V2"
+   ],
+   "fields": [
+    {
+     "mission_field": "symptom",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:symptom"
+     ],
+     "note": "Mission: links to a fire in M1-A. Worksheet: free text.",
+     "action": "none"
+    },
+    {
+     "mission_field": "old_assumptions",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:old_assumptions"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "first_principles",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:first_principles"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "revised_statement",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:revised_statement"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M2-E",
+   "mission": "M2",
+   "title": "5-Why Ladder",
+   "cardinality": "1 record, 5 rungs",
+   "worksheets": [
+    "B1_D2V2"
+   ],
+   "fields": [
+    {
+     "mission_field": "surface_fire_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:surface_fire_no"
+     ],
+     "note": "Worksheet choice 1 to 5. Worksheet also holds surface_complaint (text), not in the Mission record.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "rung_no",
+     "mission_type": "integer 1-5",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:whys.rung_no"
+     ],
+     "note": "Auto 1 to 5.",
+     "action": "none"
+    },
+    {
+     "mission_field": "answer",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:whys.answer"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "points_same_way_as_draft",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:points_same_way_as_draft"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M2-F",
+   "mission": "M2",
+   "title": "Anchor Draft and Lock",
+   "cardinality": "versions allowed",
+   "worksheets": [
+    "B1_D2V2"
+   ],
+   "fields": [
+    {
+     "mission_field": "version_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Worksheet has one state. App saves a new version on each edit.",
+     "action": "build"
+    },
+    {
+     "mission_field": "anchor_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1_D2V2:anchor_draft"
+     ],
+     "note": "Renamed. One sentence typed by the owner. The Anchor is never named by AI or the coach.",
+     "action": "none"
+    },
+    {
+     "mission_field": "typed_by_owner",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1_D2V2:typed_by_me"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "solution_words_found",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B1_D2V2:anchor_draft"
+     ],
+     "note": "Worksheet shows a warning, not a stored value. Mission list: improve, fix, communication, training, leadership, discipline, culture. Worksheet list also has culture/leadership and recommendation words.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "names_found",
+     "mission_type": "boolean auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B1_D2V2:anchor_draft"
+     ],
+     "note": "Worksheet flags names from private_staff_names. Mission: compare with M1-C names.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "q1_every_issue_has_contradictions",
+     "mission_type": "pass / fix",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1_D2V2:q1_issue_contradictions"
+     ],
+     "note": "Worksheet choices Yes / Not yet. Map Yes to pass, Not yet to fix.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q2_explains_most_recurring",
+     "mission_type": "pass / fix",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1_D2V2:q2_explains_most"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q3_structure_not_symptom",
+     "mission_type": "pass / fix",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1_D2V2:q3_structure"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q4_survives_everyone_changing",
+     "mission_type": "pass / fix",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B1_D2V2:q4_everyone_changes"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "mistake_one_dramatic_conversation",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:mistake_one_dramatic_conversation"
+     ],
+     "note": "Worksheet choices No / Yes. 'No' is the passing answer.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "mistake_describes_person",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:mistake_describes_person"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "mistake_missing_links",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:mistake_missing_links"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "mistake_secret_recommendation",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:mistake_secret_recommendation"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "mistake_too_broad",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:mistake_too_broad"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "mistake_opinions_as_contradictions",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:mistake_opinions_as_contradictions"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "truth_check_done",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:truth_check_done"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "truth_check_note",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:truth_check_note"
+     ],
+     "note": "No staff names or figures: the shared flags apply.",
+     "action": "none"
+    },
+    {
+     "mission_field": "lock_status",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B1_D2V2:lock_status"
+     ],
+     "note": "Draft / Locked. Worksheet blocks 'Locked' unless its readiness conditions pass.",
+     "action": "none"
+    },
+    {
+     "mission_field": "locked_declaration",
+     "mission_type": "text",
+     "mission_required": "If locked",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B1_D2V2:locked_declaration"
+     ],
+     "note": "Mission: owner types 'I name this Anchor in my own words.' Worksheet: a tick box. Decided: a typed declaration field (owner types the sentence).",
+     "action": "dev",
+     "decision_ref": "DEC-3"
+    },
+    {
+     "mission_field": "locked_signature",
+     "mission_type": "text",
+     "mission_required": "If locked",
+     "status": "DROPPED",
+     "worksheet_targets": [],
+     "note": "Typed name. No worksheet field. Decided: no signature field.",
+     "action": "none",
+     "decision_ref": "DEC-3"
+    },
+    {
+     "mission_field": "lock_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B1_D2V2:lock_timestamp"
+     ],
+     "note": "Worksheet stamps a date only. App stores a full timestamp.",
+     "action": "none"
+    }
+   ],
+   "note": "Mission rule: locking is blocked until the coach's four-question test passes (M2-G). The worksheet has only owner-side readiness checks. The coach condition is an app rule. After lock the sentence is read-only."
+  },
+  {
+   "record": "M2-G",
+   "mission": "M2",
+   "title": "Coach Confirmation",
+   "cardinality": "1 per submission",
+   "worksheets": [],
+   "fields": [
+    {
+     "mission_field": "contradictions_genuine",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "emotional_cost_scored",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "issues_recur",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "chain_complete",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "first_principle_and_5_why_done",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "four_question_test_q1_to_q4",
+     "mission_type": "pass / fix each",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "anchor_is_owners_words",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "coach_feedback",
+     "mission_type": "text",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "lock_verified",
+     "mission_type": "boolean",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "resubmission_count",
+     "mission_type": "integer 0-1",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    }
+   ],
+   "note": "Deliverable 4."
+  },
+  {
+   "record": "M3-A",
+   "mission": "M3",
+   "title": "Flow Choice",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B2L1"
+   ],
+   "fields": [
+    {
+     "mission_field": "flow_name",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L1:flow_name"
+     ],
+     "note": "Worksheet warns on 'whole business' wording.",
+     "action": "none"
+    },
+    {
+     "mission_field": "starts_at",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L1:starts_at"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "ends_at",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L1:ends_at"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "anchor_version_ref",
+     "mission_type": "link auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B2L1:anchor_text",
+      "B2L1:typed_by_owner"
+     ],
+     "note": "Worksheet holds a typed copy of the Anchor plus a tick, not a link. App: link to the locked M2-F version. Link to the locked Anchor rather than retyping.",
+     "action": "dev",
+     "decision_ref": "DEC-6"
+    },
+    {
+     "mission_field": "why_anchor_points_here",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L1:why_anchor_points_here"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "decision_that_returns",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L1:decision_that_returns"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "gap_type",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L1:gap_type"
+     ],
+     "note": "Missing information, Missing boundary, Habit.",
+     "action": "none"
+    },
+    {
+     "mission_field": "flow_chosen_by_urgency",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L1:flow_chosen_by_urgency"
+     ],
+     "note": "Worksheet choices: 'No, my Anchor points here' / 'Yes, at least partly it is urgency'.",
+     "action": "dev"
+    }
+   ],
+   "note": "Worksheet extra: orders_planned (3 rows of order_ref and trace_method). These repeat M3-B fields. Store once."
+  },
+  {
+   "record": "M3-B",
+   "mission": "M3",
+   "title": "Order Trace Header",
+   "cardinality": "3 records (one worksheet per order)",
+   "worksheets": [
+    "B2L2"
+   ],
+   "fields": [
+    {
+     "mission_field": "order_no",
+     "mission_type": "integer 1-3",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:order_no"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "order_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:order_ref"
+     ],
+     "note": "No customer names in public views.",
+     "action": "none"
+    },
+    {
+     "mission_field": "real_order",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:real_order"
+     ],
+     "note": "Must be true.",
+     "action": "none"
+    },
+    {
+     "mission_field": "trace_method",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:trace_method"
+     ],
+     "note": "Memory only shows a warning, and the Mission says the system flags it for the coach. App rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "start_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:start_date"
+     ],
+     "note": "Worksheet text.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "end_date",
+     "mission_type": "date",
+     "mission_required": "If complete",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:end_date"
+     ],
+     "note": "Worksheet text; accepts 'not proven' or 'not finished yet'.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "had_friction",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:had_friction"
+     ],
+     "note": "Order 1 should be true. Worksheet warns, does not block.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "differs_from_order_1",
+     "mission_type": "boolean",
+     "mission_required": "Orders 2 and 3",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2L2:differs_from_order_1"
+     ],
+     "note": "Worksheet adds a third choice: 'Not applicable (this is order 1)'. Blocking for orders 2 and 3.",
+     "action": "decision"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M3-C",
+   "mission": "M3",
+   "title": "Workflow Map Steps",
+   "cardinality": "up to 6 rows per order (worksheet 3 to 8)",
+   "worksheets": [
+    "B2L2"
+   ],
+   "fields": [
+    {
+     "mission_field": "order_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B2L2:order_no"
+     ],
+     "note": "Held once on the worksheet header, not per row.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "stage",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2L2:map.stage"
+     ],
+     "note": "Worksheet adds 'Other step' to the six stages. Mission: use only the six. Decided: six stages only.",
+     "action": "dev",
+     "decision_ref": "DEC-1"
+    },
+    {
+     "mission_field": "seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:map.seat"
+     ],
+     "note": "Mission: flag if not on the M1-C register. Cross-worksheet app rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "trigger",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:map.trigger"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "tool",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:map.tool"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "output",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:map.output"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "handoff",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:map.handoff"
+     ],
+     "note": "Warns when the handoff sounds verbal ('told', 'phone', 'remember').",
+     "action": "none"
+    },
+    {
+     "mission_field": "real_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:map.real_date"
+     ],
+     "note": "Worksheet text; accepts 'not proven'.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "date_proven",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:map.date_proven"
+     ],
+     "note": "Yes / No. Worksheet warns if Yes is chosen with 'not proven'.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "owner_pulled_in",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:map.owner_pulled_in"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "fails_first_if_absent",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:map.fails_first_if_absent"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "fail_note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:map.fail_note"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ],
+   "note": "Row count differs: Mission up to 6 (one per stage). Worksheet 3 to 8. Decide with the 'Other step' question."
+  },
+  {
+   "record": "M3-D",
+   "mission": "M3",
+   "title": "Execution Events",
+   "cardinality": "5 or more rows overall (worksheet 5 to 10 per order)",
+   "worksheets": [
+    "B2L2"
+   ],
+   "fields": [
+    {
+     "mission_field": "event_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2L2:events.event_id"
+     ],
+     "note": "Mission: E1, E2. Worksheet: O1-E1 (order, event), per your earlier decision. Use the worksheet format.",
+     "action": "none"
+    },
+    {
+     "mission_field": "order_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B2L2:order_no"
+     ],
+     "note": "Header-level on the worksheet. Encoded in event_id.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "stage",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2L2:events.stage"
+     ],
+     "note": "Includes 'Other step'. Same decision as M3-C. Decided: six stages only.",
+     "action": "dev",
+     "decision_ref": "DEC-1"
+    },
+    {
+     "mission_field": "event_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:events.event_date"
+     ],
+     "note": "Worksheet text.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "seat_involved",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:events.seat_involved"
+     ],
+     "note": "Mission: flag if it matches a private name in M1-C. App rule.",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_happened",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L2:events.what_happened"
+     ],
+     "note": "Warns on more than one event, fixes, 'because' and interpretation words.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_pulled_in",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:events.owner_pulled_in"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "defensiveness_test",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:events.defensiveness_test"
+     ],
+     "note": "Choices: Yes / 'Not sure, I will rewrite it'.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "verdict_words_found",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B2L2:events.what_happened"
+     ],
+     "note": "Worksheet shows a warning; shared verdict list.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "solution_words_found",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B2L2:events.what_happened"
+     ],
+     "note": "Worksheet shows a warning; solution list.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "one_event_only",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L2:events.one_event_only"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "linked_fire_no",
+     "mission_type": "integer",
+     "mission_required": "N",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Optional link to M1-A. No worksheet field. Default: build the optional link.",
+     "action": "build",
+     "decision_ref": "DEF-4"
+    }
+   ],
+   "note": "Worksheet also calculates owner_rescue_count (events with the owner pulled in). Mission M3-F reports it across orders."
+  },
+  {
+   "record": "M3-E",
+   "mission": "M3",
+   "title": "Event Pairs and Groups",
+   "cardinality": "as many as needed (worksheet 1 to 25)",
+   "worksheets": [
+    "B2L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "pair_id",
+     "mission_type": "text auto",
+     "mission_required": "Y",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Worksheet has no pair id; rows are numbered.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "event_id_a",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:pairs.event_id_a"
+     ],
+     "note": "Worksheet checks the ID is in its own events_compared list.",
+     "action": "none"
+    },
+    {
+     "mission_field": "event_id_b",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:pairs.event_id_b"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "same_weakness",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L3:pairs.same_weakness"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "reason",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:pairs.reason"
+     ],
+     "note": "Warns on frustration words and fixes.",
+     "action": "none"
+    },
+    {
+     "mission_field": "group_id",
+     "mission_type": "text",
+     "mission_required": "If same",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2L3:pairs.failure_group_id"
+     ],
+     "note": "Renamed to failure_group_id (Mission 4 decision). Values G1, G2. Required when same_weakness = Yes.",
+     "action": "none"
+    },
+    {
+     "mission_field": "stray",
+     "mission_type": "boolean auto",
+     "mission_required": "auto",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B2L3:stray_events"
+     ],
+     "note": "Worksheet lists strays at note level (event IDs in no matching pair). Mission: a flag per event.",
+     "action": "dev"
+    }
+   ],
+   "note": "Worksheet extra: events_compared (5 to 15 rows of event_id, event_date, what_happened). It copies M3-D. App: link to the events, do not retype them."
+  },
+  {
+   "record": "M3-F",
+   "mission": "M3",
+   "title": "Bottleneck Note",
+   "cardinality": "1 record, plus a status",
+   "worksheets": [
+    "B2L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "status",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2L3:bottleneck_status"
+     ],
+     "note": "Named / Not yet clustered. Worksheet requires next_step when Not yet clustered.",
+     "action": "none"
+    },
+    {
+     "mission_field": "bottleneck_sentence",
+     "mission_type": "text",
+     "mission_required": "If named",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:bottleneck_sentence"
+     ],
+     "note": "Warns on fixes and more than one sentence.",
+     "action": "none"
+    },
+    {
+     "mission_field": "group_id",
+     "mission_type": "text",
+     "mission_required": "If named",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2L3:bottleneck_group_id"
+     ],
+     "note": "Value is a Failure Group (failure_group_id). Worksheet field name keeps 'bottleneck'.",
+     "action": "none"
+    },
+    {
+     "mission_field": "incident_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L3:incident_count"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "distinct_orders",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L3:distinct_orders"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "dates",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2L3:incident_dates"
+     ],
+     "note": "Calculated.",
+     "action": "none"
+    },
+    {
+     "mission_field": "minimum_met",
+     "mission_type": "boolean auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L3:minimum_met"
+     ],
+     "note": "Worksheet stores Yes / No text. True if incident_count is at least 2. Named status is blocked when No.",
+     "action": "none"
+    },
+    {
+     "mission_field": "everything_waiting_on",
+     "mission_type": "text",
+     "mission_required": "If named",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:everything_waiting_on"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "connects_to_anchor",
+     "mission_type": "boolean",
+     "mission_required": "If named",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L3:connects_to_anchor"
+     ],
+     "note": "Worksheet choices: Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "anchor_issue_ref",
+     "mission_type": "link",
+     "mission_required": "If connected",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L3:anchor_connection"
+     ],
+     "note": "Mission: link to a Structural Issue in M2-B. Worksheet: free text. App: link. Link to the Structural Issue rather than retyping.",
+     "action": "dev",
+     "decision_ref": "DEC-6"
+    },
+    {
+     "mission_field": "other_groups_noted",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:other_groups_noted"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_rescue_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B2L2:owner_rescue_count"
+     ],
+     "note": "Sum across the traced orders. Each B2L2 worksheet counts one order.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "forced_pattern_check",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L3:forced_pattern_check"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "ai_suggested",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_decision",
+     "mission_type": "enum",
+     "mission_required": "N",
+     "status": "DIAMOND_ONLY",
+     "worksheet_targets": [],
+     "note": "Diamond only.",
+     "action": "none"
+    }
+   ],
+   "note": "Worksheet extras: anchor_text (copy of the Anchor), next_step, stray_events (calculated)."
+  },
+  {
+   "record": "M3-G",
+   "mission": "M3",
+   "title": "Checkpoint 1 Scorecard",
+   "cardinality": "6 rows",
+   "worksheets": [],
+   "fields": [
+    {
+     "mission_field": "parameter",
+     "mission_type": "enum P1-P6",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "Deliverable 3. One reusable scorecard for Checkpoints 1, 2 and 3.",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "baseline_score",
+     "mission_type": "integer 0-5 auto",
+     "mission_required": "auto",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "No source. Day 1 six parameter scores are not in any worksheet (see gap G1).",
+     "action": "build"
+    },
+    {
+     "mission_field": "checkpoint_score",
+     "mission_type": "integer 0-5",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "evidence_links",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "coach_score",
+     "mission_type": "integer 0-5",
+     "mission_required": "Coach",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "agreed_score",
+     "mission_type": "integer 0-5",
+     "mission_required": "Coach",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "next_improvement",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "owner_only_fires_this_week",
+     "mission_type": "integer",
+     "mission_required": "outcome measure",
+     "status": "GAP",
+     "worksheet_targets": [
+      "D1V3:owner_only_fires"
+     ],
+     "note": "D1V3 holds the Day 1 count only. Weekly values at each checkpoint need a field.",
+     "action": "build"
+    },
+    {
+     "mission_field": "owner_overrides_this_week",
+     "mission_type": "integer",
+     "mission_required": "outcome measure",
+     "status": "GAP",
+     "worksheet_targets": [
+      "D1V3:owner_overrides_total"
+     ],
+     "note": "As above.",
+     "action": "build"
+    }
+   ],
+   "note": "System rule: block a P2 score above 2 at Checkpoint 1."
+  },
+  {
+   "record": "M3-H",
+   "mission": "M3",
+   "title": "Coach Confirmation",
+   "cardinality": "1 per submission",
+   "worksheets": [],
+   "fields": [
+    {
+     "mission_field": "flow_matches_anchor",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "map_is_real",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "orders_traced",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "events_are_facts",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "bottleneck_backed",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "bottleneck_links_to_anchor",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "no_fixes_proposed",
+     "mission_type": "pass / flag",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "scorecard_confirmed",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "coach_feedback",
+     "mission_type": "text",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "resubmission_count",
+     "mission_type": "integer 0-1",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    }
+   ],
+   "note": "Deliverable 4."
+  },
+  {
+   "record": "M4-A",
+   "mission": "M4",
+   "title": "MVW Design (Version B)",
+   "cardinality": "versions allowed",
+   "worksheets": [
+    "B2_D2V3"
+   ],
+   "fields": [
+    {
+     "mission_field": "version_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Worksheet has one state. App saves a new version per change.",
+     "action": "build"
+    },
+    {
+     "mission_field": "bottleneck_ref",
+     "mission_type": "link auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B2_D2V3:vb_bottleneck"
+     ],
+     "note": "Link to M3-F. Worksheet holds typed text.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "failure_group_id",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "From M3-E (renamed field).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "line1_bottleneck",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2_D2V3:vb_bottleneck"
+     ],
+     "note": "Mission: copied from M3-F, editable only to fix a typo.",
+     "action": "none"
+    },
+    {
+     "mission_field": "line2_smallest_change",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2_D2V3:vb_change"
+     ],
+     "note": "Mission: flag more than three sentences.",
+     "action": "none"
+    },
+    {
+     "mission_field": "line3_owning_role",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2_D2V3:vb_role"
+     ],
+     "note": "A role, never a name.",
+     "action": "none"
+    },
+    {
+     "mission_field": "change_traces_to_bottleneck",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:change_traces_to_bottleneck"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "version_a_tempting",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2_D2V3:vb_version_a"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "why_set_aside",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2_D2V3:vb_why_set_aside"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "touches_costs_or_margins",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:touches_costs_or_margins"
+     ],
+     "note": "Worksheet choices No / Yes. Must be No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "flow_ref",
+     "mission_type": "link auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "From M3-A.",
+     "action": "dev"
+    }
+   ],
+   "note": "Worksheet B2_D2V3 is the Day 2 'Step 2' sheet extended in Bonus 2. Extras (not Mission records): order_ref, real_order, flow table (3 to 8 rows) and events table (3 to 5 rows) for the Day 2 practice trace, same_a, same_b, same_kind."
+  },
+  {
+   "record": "M4-B",
+   "mission": "M4",
+   "title": "Five Questions",
+   "cardinality": "one row per step, 2 to 3 steps",
+   "worksheets": [
+    "B2_D2V3"
+   ],
+   "fields": [
+    {
+     "mission_field": "step",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.step"
+     ],
+     "note": "Worksheet adds 'Other step'. Decided: six stages only.",
+     "action": "dev",
+     "decision_ref": "DEC-1"
+    },
+    {
+     "mission_field": "q1_owner_one_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.q1_owner_one_seat"
+     ],
+     "note": "Mission: flags 'mainly', 'with help from', or two seats.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q2_who_decides",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.q2_who_decides"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q3_must_exist_before",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.q3_must_exist_before"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q4_complete_when",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.q4_complete_when"
+     ],
+     "note": "Mission: flags 'probably done', 'usually'.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q5_moves_on_how",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.q5_moves_on_how"
+     ],
+     "note": "Mission: links to M4-C.",
+     "action": "none"
+    },
+    {
+     "mission_field": "answer_depends_on_who",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:five_questions.answer_depends_on_who"
+     ],
+     "note": "",
+     "action": "dev"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M4-C",
+   "mission": "M4",
+   "title": "Handover Checks",
+   "cardinality": "one row per handover (worksheet 1 to 3)",
+   "worksheets": [
+    "B2_D2V3"
+   ],
+   "fields": [
+    {
+     "mission_field": "from_step",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.from_step"
+     ],
+     "note": "Includes 'Other step'. Decided: six stages only.",
+     "action": "dev",
+     "decision_ref": "DEC-1"
+    },
+    {
+     "mission_field": "to_step",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.to_step"
+     ],
+     "note": "Decided: six stages only.",
+     "action": "dev",
+     "decision_ref": "DEC-1"
+    },
+    {
+     "mission_field": "what_transferred",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.what_transferred"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "receiver_checks",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.receiver_checks"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "may_reject_when",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.may_reject_when"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalates_when",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.escalates_when"
+     ],
+     "note": "Mission: flags 'if unsure', 'if risky', 'if it feels big'.",
+     "action": "none"
+    },
+    {
+     "mission_field": "relies_on_someone_remembering",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:handover_checks.relies_on_someone_remembering"
+     ],
+     "note": "",
+     "action": "dev"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M4-D",
+   "mission": "M4",
+   "title": "Test Rules",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B2_D2V3",
+    "B2L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "test_start_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:test_start_date",
+      "B2L5:test_start_date"
+     ],
+     "note": "Held in two worksheets. Text in both.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "test_length_days",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:test_length_days",
+      "B2L5:test_length_days"
+     ],
+     "note": "Both: 7 to 10, default 7.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rescue_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:rescue_definition",
+      "B2L5:rescue_definition"
+     ],
+     "note": "Prefilled; the owner may add but not weaken. Held in two worksheets.",
+     "action": "none"
+    },
+    {
+     "mission_field": "run_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:run_definition"
+     ],
+     "note": "Only in B2_D2V3.",
+     "action": "none"
+    },
+    {
+     "mission_field": "extra_effort_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:extra_effort_definition"
+     ],
+     "note": "Only in B2_D2V3.",
+     "action": "none"
+    },
+    {
+     "mission_field": "workaround_check_method",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:workaround_check_method"
+     ],
+     "note": "Only in B2_D2V3.",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_holder_ref",
+     "mission_type": "link to M1-C",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:seat_holder_seat",
+      "B2L5:seat_holder_seat"
+     ],
+     "note": "Worksheets take the seat as text. Mission: a seat from M1-C. App: link.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "one_willing_person_chosen",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B2_D2V3:one_willing_person"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_told",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:seat_told"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_told_date",
+     "mission_type": "date",
+     "mission_required": "If told",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2_D2V3:seat_told_date"
+     ],
+     "note": "Worksheet text, required.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "no_midweek_edits",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2_D2V3:no_midweek_edits"
+     ],
+     "note": "Mission: edits create a new version and restart the test. App rule.",
+     "action": "none"
+    }
+   ],
+   "note": "This resolves open issue I7: the Test Rules are in B2_D2V3, not missing. B2L5 repeats 4 of the 11 fields. Store the record once."
+  },
+  {
+   "record": "M4-E",
+   "mission": "M4",
+   "title": "Test Log",
+   "cardinality": "one row per run (worksheet 3 to ?)",
+   "worksheets": [
+    "B2L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "run_id",
+     "mission_type": "text R1..",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:test_log.run_id"
+     ],
+     "note": "Auto R1, R2.",
+     "action": "none"
+    },
+    {
+     "mission_field": "log_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.log_date"
+     ],
+     "note": "Worksheet text. Mission: entered as it happens; the system also records the entry timestamp.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "order_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:test_log.order_ref"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "step",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.step"
+     ],
+     "note": "Includes 'Other step'. Decided: six stages only.",
+     "action": "dev",
+     "decision_ref": "DEC-1"
+    },
+    {
+     "mission_field": "held_as_designed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.held_as_designed"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "owner_rescue",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.owner_rescue"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "rescue_note",
+     "mission_type": "text",
+     "mission_required": "If rescue",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:test_log.rescue_note"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalated_by_condition",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.escalated_by_condition"
+     ],
+     "note": "Worksheet warns when both rescue and escalated are Yes.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "extra_effort",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.extra_effort"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "extra_effort_note",
+     "mission_type": "text",
+     "mission_required": "If yes",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:test_log.extra_effort_note"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "workaround_seen",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.workaround_seen"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "workaround_note",
+     "mission_type": "text",
+     "mission_required": "If yes",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:test_log.workaround_note"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "bottleneck_reappeared",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:test_log.bottleneck_reappeared"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:test_log.note"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "entry_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "system",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Mission: system stores it and flags back-dated entries for the coach. Worksheet has none.",
+     "action": "build"
+    }
+   ],
+   "note": "System checks (Mission): prompt when a log has no breaks, flag back-dated entries, ask which it was when rescue and escalated are both true. The first and third exist in the worksheet as messages; the second needs timestamps."
+  },
+  {
+   "record": "M4-F",
+   "mission": "M4",
+   "title": "Four Honest Questions and Result",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B2L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "runs_logged",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:runs_logged"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_rescue_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:owner_rescue_count"
+     ],
+     "note": "Excludes rescues escalated by the stated condition.",
+     "action": "none"
+    },
+    {
+     "mission_field": "extra_effort_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:extra_effort_count"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "workaround_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:workaround_count"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "bottleneck_reappeared_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:bottleneck_reappeared_count"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q1_bottleneck_reappeared",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:q1_bottleneck_reappeared"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q2_anyone_bypassed",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:q2_anyone_bypassed"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q3_anyone_worked_harder",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:q3_anyone_worked_harder"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q4_workaround_appeared",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:q4_workaround_appeared"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "scenario_read",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:scenario_read"
+     ],
+     "note": "A (stable), B (falsely stable), clear fail.",
+     "action": "none"
+    },
+    {
+     "mission_field": "result",
+     "mission_type": "enum auto",
+     "mission_required": "auto",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B2L5:result"
+     ],
+     "note": "Mission: Held / Did not hold. Worksheet adds 'Too few runs to say' (fewer than 3 runs). Spec uses three values (issue I5). Decided: the Mission four-count rule. A run with held_as_designed = No is not counted as a break by itself. Values: Held, Did not hold, plus 'Too few runs to say' below 3 real runs (minimum-runs rule).",
+     "action": "dev",
+     "decision_ref": "DEC-2"
+    }
+   ],
+   "note": "Rule difference: the Mission rule counts four things (rescues, extra effort, workarounds, reappearances). The worksheet also counts any run with held_as_designed = No (not_as_designed_count), so it is stricter. Decide which rule the app uses."
+  },
+  {
+   "record": "M4-G",
+   "mission": "M4",
+   "title": "Freeze Record or Failure Note",
+   "cardinality": "one of two",
+   "worksheets": [
+    "B2L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "frozen_version_no",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Links to M4-A. Worksheet has no versions.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "chain_complete",
+     "mission_type": "boolean auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:chain_complete"
+     ],
+     "note": "Worksheet: bottleneck sentence and change filled and at least 3 runs.",
+     "action": "none"
+    },
+    {
+     "mission_field": "freeze_declaration",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:freeze_declaration"
+     ],
+     "note": "Mission: owner types 'This is now my official way of working.' Worksheet: a tick box. Decided: a typed declaration field (owner types the sentence).",
+     "action": "dev",
+     "decision_ref": "DEC-3"
+    },
+    {
+     "mission_field": "freeze_signature",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "DROPPED",
+     "worksheet_targets": [],
+     "note": "Typed name. No worksheet field. Decided: no signature field.",
+     "action": "none",
+     "decision_ref": "DEC-3"
+    },
+    {
+     "mission_field": "freeze_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B2L5:freeze_timestamp"
+     ],
+     "note": "Worksheet stamps a date, only when result = Held.",
+     "action": "none"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B2L5:decision"
+     ],
+     "note": "Frozen, read-only. Worksheet decision: Freeze the workflow / Write a failure note.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "change_log",
+     "mission_type": "list",
+     "mission_required": "N",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Later changes as dated decisions. App.",
+     "action": "build"
+    },
+    {
+     "mission_field": "what_broke",
+     "mission_type": "text",
+     "mission_required": "Y (failure note)",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:what_broke"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "where_owner_stepped_in",
+     "mission_type": "text",
+     "mission_required": "Y (failure note)",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:where_owner_stepped_in"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_i_would_change",
+     "mission_type": "text",
+     "mission_required": "Y (failure note)",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B2L5:what_i_would_change"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "revised_version_no",
+     "mission_type": "integer",
+     "mission_required": "Y (failure note)",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "A new version saved in M4-A. No worksheet field.",
+     "action": "build"
+    },
+    {
+     "mission_field": "retest_planned",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B2L5:retest_planned"
+     ],
+     "note": "Choices: Yes / No.",
+     "action": "dev"
+    }
+   ],
+   "note": "Freeze only on Held. A failure note is always allowed."
+  },
+  {
+   "record": "M4-H",
+   "mission": "M4",
+   "title": "Coach Confirmation",
+   "cardinality": "1 per submission",
+   "worksheets": [],
+   "fields": [
+    {
+     "mission_field": "version_b_traceable",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "five_questions_complete",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "handovers_defined",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "seat_told_before_test",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "rescue_log_honest",
+     "mission_type": "pass / flag",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "runs_were_real",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "four_questions_answered",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "result_matches_log",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "freeze_or_failure_valid",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "coach_feedback",
+     "mission_type": "text",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "resubmission_count",
+     "mission_type": "integer 0-1",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    }
+   ],
+   "note": "Deliverable 4."
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "title": "No source for the Day 1 six parameter scores",
+   "detail": "Mission 1 Block 1 and M3-G (baseline_score) assume six 0-5 parameter scores out of 30 captured on Day 1. No worksheet holds them. D1V3 holds fires, overrides and the reported NPR only. D2V1 holds the six owner skills (out of 30), which is a different thing.",
+   "affects": "M3-G, M1 prerequisites",
+   "action": "Build: add a Day 1 baseline scorecard to the reusable scorecard record (Deliverable 3).",
+   "resolution": "Resolved in Deliverable 3",
+   "resolution_note": "Day 1 baseline becomes the first stage of the reusable scorecard (pending your approval of that record)."
+  },
+  {
+   "id": "G2",
+   "title": "Weekly outcome measures at checkpoints",
+   "detail": "M3-G records owner-only fires and owner overrides 'this week' at each checkpoint. D1V3 holds the Day 1 values only.",
+   "affects": "M3-G",
+   "action": "Build: add two fields to the scorecard record (Deliverable 3).",
+   "resolution": "Resolved in Deliverable 3",
+   "resolution_note": "Two outcome-measure fields on the scorecard."
+  },
+  {
+   "id": "G3",
+   "title": "Versioning",
+   "detail": "M2-F and M4-A save a new version on each edit. Worksheets hold one state.",
+   "affects": "M2-F, M4-A, M4-G",
+   "action": "Build: app versioning.",
+   "resolution": "Build",
+   "resolution_note": "App versioning. No decision needed."
+  },
+  {
+   "id": "G4",
+   "title": "Typed declarations and signatures",
+   "detail": "M2-F, M4-G need a typed declaration and typed name. Worksheets use a tick box and no signature field.",
+   "affects": "M2-F, M4-G",
+   "action": "Build the typed fields. Decision: typed declaration text or tick box.",
+   "resolution": "Decided (DEC-3)",
+   "resolution_note": "Typed declaration, no signature."
+  },
+  {
+   "id": "G5",
+   "title": "Per-entry confirmation",
+   "detail": "M1-D2 owner_confirmed is per entry. Worksheet B1L3 has one tick for all entries. Mission 2 reuses only confirmed entries.",
+   "affects": "M1-D2, M2-A",
+   "action": "Decision.",
+   "resolution": "Decided (DEC-4)",
+   "resolution_note": "Per entry."
+  },
+  {
+   "id": "G6",
+   "title": "Entry timestamps and back-dating",
+   "detail": "M4-E system stores the entry timestamp and flags back-dated entries. Worksheets have no timestamp.",
+   "affects": "M4-E, M4-H",
+   "action": "Build.",
+   "resolution": "Build",
+   "resolution_note": "App stores entry timestamps. No decision needed."
+  },
+  {
+   "id": "G7",
+   "title": "Cross-record links",
+   "detail": "Mission records link to each other (anchor_version_ref, bottleneck_ref, failure_group_id, flow_ref, seat_holder_ref, anchor_issue_ref, person_ref from M1-E, entry codes from M1-D2). Worksheets copy text or ask the owner to type IDs.",
+   "affects": "M2-C, M3-A, M3-F, M4-A, M4-D",
+   "action": "Build: app stores links, not copies.",
+   "resolution": "Build",
+   "resolution_note": "App stores links. DEC-6 limits where links are required."
+  },
+  {
+   "id": "G8",
+   "title": "Stakes is multi-select in the Mission, single choice in the worksheet",
+   "detail": "M2-A stakes may hold several of Time, Money, Reputation, Peace of mind. B1L4 has one choice plus 'More than one of these'.",
+   "affects": "M2-A",
+   "action": "Decision.",
+   "resolution": "Decided (DEC-5)",
+   "resolution_note": "Multi-select."
+  },
+  {
+   "id": "G9",
+   "title": "linked_fire_no missing",
+   "detail": "M3-D has an optional link to M1-A. B2L2 has no field.",
+   "affects": "M3-D",
+   "action": "Build (optional).",
+   "resolution": "Default (DEF-4)",
+   "resolution_note": "Build the optional link."
+  },
+  {
+   "id": "G10",
+   "title": "Test Rules held in two worksheets",
+   "detail": "B2_D2V3 holds all 11 M4-D fields. B2L5 repeats 4 (start date, length, rescue definition, seat). Risk of two different answers.",
+   "affects": "M4-D",
+   "action": "Decision: one record in the app.",
+   "resolution": "Default (DEF-1)",
+   "resolution_note": "One Test Rules record."
+  },
+  {
+   "id": "G11",
+   "title": "'Other step' stage",
+   "detail": "Worksheets add 'Other step' to the six stages in the map, events, flow, five-questions, handover and test-log tables. The Mission records and scripts use the six stages only. B1L2 (register) has six.",
+   "affects": "M3-C, M3-D, M4-B, M4-C, M4-E",
+   "action": "Decision.",
+   "resolution": "Decided (DEC-1)",
+   "resolution_note": "Six stages only."
+  },
+  {
+   "id": "G12",
+   "title": "Row counts differ",
+   "detail": "M3-C: up to 6 rows per order in the Mission, 3 to 8 in B2L2. M3-D: 5 or more overall in the Mission, 5 to 10 per order in B2L2.",
+   "affects": "M3-C, M3-D",
+   "action": "Decision.",
+   "resolution": "Default (DEF-2)",
+   "resolution_note": "Mission row counts."
+  },
+  {
+   "id": "G13",
+   "title": "Result rule differs",
+   "detail": "M4-F: held only if zero rescues, extra effort, workarounds and reappearances. B2L5 also counts any run not held as designed, and adds 'Too few runs to say'.",
+   "affects": "M4-F",
+   "action": "Decision: which rule the app uses.",
+   "resolution": "Decided (DEC-2)",
+   "resolution_note": "Mission four-count rule."
+  },
+  {
+   "id": "G14",
+   "title": "Dates stored as text",
+   "detail": "Worksheets accept text (so 'not proven' is allowed). Mission fields are dates.",
+   "affects": "M1-A, M1-D1, M3-B, M3-C, M3-D, M4-D, M4-E",
+   "action": "Build: date picker with a 'not proven' option where the Mission allows it. Decision: where.",
+   "resolution": "Default (DEF-3)",
+   "resolution_note": "Date picker; 'not proven' only where the Mission allows."
+  },
+  {
+   "id": "G15",
+   "title": "Boolean vs Yes/No choice",
+   "detail": "Most Mission booleans are Yes/No (or Yes/Not yet) choices in the worksheets. 'No' is the passing answer for the six Anchor mistake fields and for touches_costs_or_margins.",
+   "affects": "many",
+   "action": "Build: mapping table in the developer brief.",
+   "resolution": "Build",
+   "resolution_note": "Mapping table in the developer brief."
+  },
+  {
+   "id": "G16",
+   "title": "Cross-worksheet rules",
+   "detail": "Mission checks that cross worksheets: seat must not match a register name (M1-A, M3-D, M4-A), seat must be on the register (M3-C), entries must be confirmed and exist (M2-A), contradiction result must be Contradiction (M2-C).",
+   "affects": "see Notes",
+   "action": "Build: app rules (Deliverable 5).",
+   "resolution": "Build",
+   "resolution_note": "App rules, Deliverable 5."
+  },
+  {
+   "id": "G17",
+   "title": "Same facts captured twice",
+   "detail": "The Day 2 worksheets (B1_D2V2 and B2_D2V3) hold a rehearsal Pain Scan and a practice trace that repeat Mission 1 and Mission 3 fields. B2L1 and B2L3 also repeat order and event data. Retyping creates two versions of the same fact.",
+   "affects": "M1-D1, M1-D2, M3-B to M3-E",
+   "action": "Decision: the app captures each fact once and links to it.",
+   "resolution": "Decided (DEC-6)",
+   "resolution_note": "Mission 1 may be typed twice; Mission 3 linked where possible."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "DEC-1",
+   "topic": "Stage list",
+   "decision": "Use the Mission files: six stages only (enquiry, quotation, approval, delivery, invoicing, payment). The worksheets' 'Other step' is not carried into the app.",
+   "gaps": [
+    "G11"
+   ]
+  },
+  {
+   "id": "DEC-2",
+   "topic": "Test result rule",
+   "decision": "Use the Mission rule: held only with zero owner rescues, zero extra effort, zero workarounds and zero reappearances across the minimum runs. A run not held as designed is not counted as a break on its own.",
+   "gaps": [
+    "G13"
+   ]
+  },
+  {
+   "id": "DEC-3",
+   "topic": "Declarations",
+   "decision": "Use a typed declaration field for the Anchor lock and the freeze. No signature field. locked_signature and freeze_signature are dropped.",
+   "gaps": [
+    "G4"
+   ]
+  },
+  {
+   "id": "DEC-4",
+   "topic": "Pain Scan entry confirmation",
+   "decision": "Follow the Mission: owner_confirmed is held per entry.",
+   "gaps": [
+    "G5"
+   ]
+  },
+  {
+   "id": "DEC-5",
+   "topic": "Stakes",
+   "decision": "Follow the Mission: stakes allows several answers (Time, Money, Reputation, Peace of mind).",
+   "gaps": [
+    "G8"
+   ]
+  },
+  {
+   "id": "DEC-6",
+   "topic": "Facts held twice",
+   "decision": "Mission 1 facts may be typed twice (the Day 2 rehearsal scan and the Mission 1 scans). Mission 3 facts are linked, where possible, rather than retyped.",
+   "gaps": [
+    "G17"
+   ]
+  }
+ ],
+ "defaults": [
+  {
+   "id": "DEF-1",
+   "topic": "Test Rules held in two worksheets",
+   "decision": "Default (Mission files): the app holds one Test Rules record (M4-D).",
+   "gaps": [
+    "G10"
+   ]
+  },
+  {
+   "id": "DEF-2",
+   "topic": "Row counts",
+   "decision": "Default (Mission files): M3-C up to six rows per order, one per stage; M3-D five or more events overall.",
+   "gaps": [
+    "G12"
+   ]
+  },
+  {
+   "id": "DEF-3",
+   "topic": "Dates",
+   "decision": "Default (Mission files): date picker; a 'not proven' option only where the Mission allows it (M3-C real_date, M6-D).",
+   "gaps": [
+    "G14"
+   ]
+  },
+  {
+   "id": "DEF-4",
+   "topic": "Optional fire link",
+   "decision": "Default (Mission files): add the optional linked_fire_no to Execution Events (M3-D).",
+   "gaps": [
+    "G9"
+   ]
+  }
+ ],
+ "context_fields": [
+  {
+   "field": "owner_id",
+   "note": "App-provided. Worksheet exports carry none."
+  },
+  {
+   "field": "cohort_id",
+   "note": "App-provided. Worksheet exports carry none."
+  },
+  {
+   "field": "mission_id",
+   "note": "Set from the Mission (M1 to M4). Worksheet exports carry worksheet_id, not mission_id."
+  },
+  {
+   "field": "created_at / updated_at",
+   "note": "App-provided. Worksheet exports carry exported_at only."
+  },
+  {
+   "field": "worksheet_id / title / level / version",
+   "note": "Worksheet-only export keys. spec_id is the unique key (see I1 in Deliverable 1)."
+  }
+ ],
+ "worksheet_only_fields": [
+  {
+   "spec_id": "B1_D2V2",
+   "field": "person_seat",
+   "label": "The seat of the person I scanned",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "consent_given",
+   "label": "I told the person plainly what I was doing and why, and they agreed",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "how_recorded",
+   "label": "How I recorded it",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "length_minutes",
+   "label": "Length of the conversation (minutes)",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "entries.layer",
+   "label": "Layer",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "entries.verbatim",
+   "label": "Their exact words (one statement)",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "entries.entry_code",
+   "label": "Entry code (for example S1-11)",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "day1_guess",
+   "label": "My Day 1 guess, for comparison",
+   "note": "Day 2 rehearsal scan inside the Step 1 worksheet. Repeats Pain Scan fields held in B1L3 (M1-D1, M1-D2). App: reuse the Mission 1 scans, do not capture them again (gap G17)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "surface_complaint",
+   "label": "The surface complaint, in plain words",
+   "note": "Text of the surface complaint for the 5-Why Ladder. Mission links to M1-A by fire number only."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B1_D2V2",
+   "field": "fact_check",
+   "label": "My notes are raw, not polished: I wrote what was actually said",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B1L1",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B1L1",
+   "field": "fact_check",
+   "label": "Each fire has a date, a seat and an event, and no verdict",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B1L2",
+   "field": "scan_on_me",
+   "label": "I have asked someone I trust to run a Pain Scan on me",
+   "note": "Bonus 1 step: ask someone to run a Pain Scan on you. Not in the Mission record."
+  },
+  {
+   "spec_id": "B1L2",
+   "field": "register_check",
+   "label": "I chose people by the work they do along the chain, not from the organisation chart",
+   "note": "Worksheet confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B1L3",
+   "field": "person_seat",
+   "label": "The seat of the person I scanned",
+   "note": "Seat of the person scanned. Mission derives seat from M1-C via person_ref."
+  },
+  {
+   "spec_id": "B1L3",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B1L3",
+   "field": "fact_check",
+   "label": "My notes are raw, not polished: I wrote what was actually said",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B1L4",
+   "field": "contradictions.statement_a",
+   "label": "Statement A, in their exact words",
+   "note": "The two statements restated in full. The Mission record keeps only the entry codes."
+  },
+  {
+   "spec_id": "B1L4",
+   "field": "contradictions.statement_b",
+   "label": "Statement B, in their exact words",
+   "note": "The two statements restated in full. The Mission record keeps only the entry codes."
+  },
+  {
+   "spec_id": "B1L4",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B1L4",
+   "field": "fact_check",
+   "label": "I tested every pair with the one question, wrote what is absent and not who is at fault, and wrote no blame",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "order_ref",
+   "label": "A short label for the order",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "real_order",
+   "label": "This is one real, recent order that had friction",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "flow.step",
+   "label": "Step",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "flow.date",
+   "label": "Real date, or “not proven”",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "flow.seat",
+   "label": "Seat involved (a role, not a person)",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "flow.pulled_in",
+   "label": "Was I pulled in here?",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "flow.handover",
+   "label": "How the work moved on to the next person",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "flow.fails_first",
+   "label": "If I disappeared for one week, would this fail first here?",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "events.step",
+   "label": "Step",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "events.event",
+   "label": "What happened, in facts",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "same_a",
+   "label": "Two events of the same kind: first",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "same_b",
+   "label": "Two events of the same kind: second",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "same_kind",
+   "label": "The kind of event they share",
+   "note": "Day 2 practice trace inside the Step 2 worksheet. Repeats Mission 3 fields (M3-B to M3-E). App: reuse the Mission 3 records (gap G17)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B2_D2V3",
+   "field": "fact_check",
+   "label": "I traced a real order from my records and wrote events as facts, not opinions",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B2L1",
+   "field": "orders_planned.order_ref",
+   "label": "Order code (not a customer name)",
+   "note": "Plan for the three orders. Repeats order_ref and trace_method held in M3-B (B2L2)."
+  },
+  {
+   "spec_id": "B2L1",
+   "field": "orders_planned.trace_method",
+   "label": "How I will watch it",
+   "note": "Plan for the three orders. Repeats order_ref and trace_method held in M3-B (B2L2)."
+  },
+  {
+   "spec_id": "B2L1",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B2L1",
+   "field": "fact_check",
+   "label": "I chose this flow because my Anchor points there, and I have not started fixing anything",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B2L2",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B2L2",
+   "field": "fact_check",
+   "label": "I traced the real flow from my records, wrote events as facts, and fixed nothing",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B2L3",
+   "field": "anchor_text",
+   "label": "My Anchor, in one sentence",
+   "note": "Typed copy of the locked Anchor. App: link to M2-F."
+  },
+  {
+   "spec_id": "B2L3",
+   "field": "events_compared.event_id",
+   "label": "Event ID from B2L2 (for example O1-E3)",
+   "note": "Copy of the M3-D events for comparison. App: link to the events."
+  },
+  {
+   "spec_id": "B2L3",
+   "field": "events_compared.event_date",
+   "label": "Date (real date, or “not proven”)",
+   "note": "Copy of the M3-D events for comparison. App: link to the events."
+  },
+  {
+   "spec_id": "B2L3",
+   "field": "events_compared.what_happened",
+   "label": "What happened, as a fact",
+   "note": "Copy of the M3-D events for comparison. App: link to the events."
+  },
+  {
+   "spec_id": "B2L3",
+   "field": "next_step",
+   "label": "What I will do next",
+   "note": "Required by the worksheet when the status is Not yet clustered."
+  },
+  {
+   "spec_id": "B2L3",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B2L5",
+   "field": "bottleneck_sentence",
+   "label": "My bottleneck, in one sentence (from B2L3)",
+   "note": "Typed copy of M3-F / M4-A line 2, used for the chain_complete check. App: link."
+  },
+  {
+   "spec_id": "B2L5",
+   "field": "change_being_tested",
+   "label": "The change I am testing (my Version B, line 2)",
+   "note": "Typed copy of M3-F / M4-A line 2, used for the chain_complete check. App: link."
+  },
+  {
+   "spec_id": "B2L5",
+   "field": "not_as_designed_count",
+   "label": "Runs that did not follow the design",
+   "note": "Extra break counter. See gap G13."
+  },
+  {
+   "spec_id": "B2L5",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B2L5",
+   "field": "fact_check",
+   "label": "I logged every run as it happened, including breaks and rescues, and I invented no runs",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  }
+ ]
+}

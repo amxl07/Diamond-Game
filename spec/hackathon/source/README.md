@@ -1,0 +1,17 @@
+# Client source files: the Hackathon specification
+
+These files come from the client's "Hackathon Design" Google Drive folder (shared 29 November 2026, last changed 2 December 2026) and the Master Worksheet List PDF. They are the source of truth for the Hackathon app. **Never edit them by hand.** When the client sends a new version, replace the file, run `npm run hk:import`, and review the diff it reports.
+
+| File | Client name | What it holds |
+| --- | --- | --- |
+| `freedom_sequence_worksheet_spec.json` | Deliverable 1 | All 25 built worksheets (flagship D1V1 to D3V5, Bonus 1 and 2): fields with kind, data type, required, private, rule text, scan_for_flags, skip_verdict; calculations; custom flags (with the original JavaScript in `custom_logic_source`); blocking rules; export format. Shared flags and privacy rules at the top. |
+| `mission_worksheet_crosswalk_M1-M4.json` | Deliverable 2 | The 30 Mission 1 to 4 records, field by field, with their worksheet targets and a status (MATCH, RENAMED, TYPE_DIFF, CHOICES_DIFF, GRANULARITY_DIFF, WS_CALC, APP_DERIVED, GAP, DIAMOND_ONLY, NEW_RECORD, DROPPED). Gaps G1 to G17, decisions DEC-1 to DEC-6, defaults DEF-1 to DEF-4. |
+| `new_record_specs_M1E_scorecard.json` | Deliverable 3 | M1-E Scan Plan (rules E1 to E9) and the reusable scorecard (stages baseline, checkpoint_1 to 3; rules S1 to S10; stage limits; rubric; evidence targets). Open points D3-1 to D3-4. |
+| `coach_confirmation_records_M1-M4.json` | Deliverable 4 | Coach records M1-F, M2-G, M3-H, M4-H: common fields, checks (pass/fix or pass/flag), rules K1 to K11, the submission interface. Open points D4-1 to D4-4. |
+| `app_rules_M1-M4.json` | Deliverable 5 | 82 app rules with IDs (P, L, V, R, S, F, A, U), enforcement (block, warn, show, system, view) and status (Source, Confirmed, Default, Developer). Mission states, prerequisite matrix, privacy matrix. Open points D5-1 to D5-6. |
+| `HANDOVER_Pass2_Bonus2_done.md` | Handover note | Scope (Missions 1 to 4 now), decisions made, the Mission-to-worksheet crosswalk, open conflicts for Missions 5 to 9. |
+| `Master_Worksheet_List.pdf` and `MASTER_WORKSHEET_LIST.md` | Master Worksheet List | Every Hackathon record M1 to M9 and how it maps to the flagship and bonus worksheets. The `.md` is a transcription. |
+
+Not here, and needed before Missions 5 to 9: the client's **Mission 1 to 9 files** (session scripts) and the **Codex R1** (Hackathon rules). The deliverables cite both.
+
+Priority when sources disagree (the client's own order): the client's confirmed decisions, then the Codex R1, then the Mission files and scripts, then the worksheets.

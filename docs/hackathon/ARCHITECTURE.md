@@ -1,0 +1,103 @@
+# Hackathon architecture
+
+The Hackathon is a second programme in the diamondGame repository. It shares the platform (store, sign-in, files, deploy, design system) and has its own rules package. Diamond's behaviour must not change: its tests run green at the end of every Hackathon phase.
+
+## Packages
+
+```
+spec/hackathon/source/            the client's JSON files (never hand-edited)
+scripts/hackathon/import-spec.mjs reads the source files, writes packages/hackathon/src/config/generated/
+packages/hackathon/               "@diamond/hackathon": the Hackathon rules engine and functions (ESM, no dependencies)
+  src/config/generated/           records.js, worksheets.js, flags.js, calcs.js (metadata only), rules.js,
+                                  coach-records.js, scorecard.js, scan-plan.js, spec-hash.js   (DO NOT EDIT)
+  src/config/programme.js         missions M1 to M9, stages, cohort calendar default, record order per mission
+  src/config/settings.js          every open decision as a setting with its default and decision ID
+  src/config/copy.js              user-facing words, flag messages, approved names (U1 to U4)
+  src/engine/fields.js            field kinds, the yes/no mapping (G15), dates with "not proven" (A6), ranges
+  src/engine/flags.js             shared flags (verdict_word, money_figure, private_name) + custom flags
+  src/engine/flags-custom/*.js    one module per worksheet, ported from custom_logic_source, pure functions
+  src/engine/calcs.js             one pure function per spec calculation id
+  src/engine/blocking.js          required fields, row tables, number ranges, custom completeness rules (P14)
+  src/engine/records.js           save, link, entry codes, row history, timestamps (A1, A3, A4, L3, L10)
+  src/engine/versions.js          versioned records (A2), pinning (L9), change log after freeze (L12), reissue (L17)
+  src/engine/missions.js          the mission state machine and prerequisites (P1 to P14, R1 to R7, S1 to S9)
+  src/engine/coach.js             coach confirmation records (K1 to K11), patterns (K9)
+  src/engine/scorecard.js         the reusable scorecard (S1 to S10, stage limits)
+  src/engine/access.js            who may read or write what (V1 to V13)
+  src/functions/{owner,coach,admin,shared}.js   the functions the screens call
+  src/backend.js                  createHackathonBackend({ store, clock }) with the same one-door shape as Diamond
+  src/seed/demo-cohort.js         a demo cohort built through real calls
+  test/                           tests named by rule ID
+apps/api                          adds /api/hk/call/:fn and /api/hk/jobs/daily
+apps/web/src/hackathon/           the Hackathon shell and screens
+```
+
+## Store
+
+Reuse `MemoryStore` (tests, demo) and `PgStore` (Vercel and Supabase, one JSON table). Both currently check a fixed `TABLES` list from `@diamond/core`. Make the table list a constructor option that defaults to Diamond's `TABLES`, with no other change; the Hackathon constructs them with `[...TABLES, ...HK_TABLES]`. No database migration is needed: every table lives in `diamond.rows` under its own `tbl` value.
+
+Hackathon tables (all prefixed `hk_`, all add-only: no delete anywhere):
+
+| Table | One row per | Key fields |
+| --- | --- | --- |
+| hk_people | person in the Hackathon | userId, role (owner, coach, admin), ownerId |
+| hk_cohorts | cohort | name, startDate, calendar [{mission, from, to}], liveCallDay, status |
+| hk_owners | enrolled owner | userId, cohortId, coachId, business, city, status, enrolledAt |
+| hk_missions | owner × mission | ownerId, missionId, state, openedAt, submissionCount, standbyUsedAt, standbyUntil, resubmissionDueAt |
+| hk_records | owner × record × instance | ownerId, cohortId, missionId, recordId ("M1-A"), instance (slot, scan or order number, or null), context ("hackathon"), data, rows {table: [{rowId, code?, data, history[]}]}, flagsOpen [{field, key, message}], status, versionNo, createdAt, updatedAt, lockedAt |
+| hk_versions | saved version of a versioned record | recordId, ownerId, versionNo, data, reason, createdAt, pinnedBy (testId) |
+| hk_submissions | submission | ownerId, missionId, submissionNo (1 or 2), ownerNoteToCoach, submittedAt, recordRefs [{recordId, version}] |
+| hk_coach_records | coach confirmation | submissionId, missionId, recordCode ("M1-F"), checks {name: pass, fix or flag}, status, coachFeedback, resubmissionCount, lockVerified, confirmedAt, minutes |
+| hk_scorecards | owner × stage | ownerId, stage, status (Draft, Submitted, Agreed), rows [6], totals, outcome counts, coachReason |
+| hk_checkins | owner × week | ownerId, weekStart, firesThisWeek, overridesThisWeek, slotDaysKept, needFromCoach |
+| hk_standby | standby request | ownerId, missionId, note, requestedAt, until |
+| hk_awards | award decision | ownerId, award, eligibleAt, issuedAt, issuedBy |
+| hk_day1 | Day 1 carry-in | ownerId, worksheetId (D1V1, D1V3, D1V4, D1V5, D2V1), data, source (import or typed), importedAt |
+
+Reuse Diamond's `audit`, `viewLog` and `users` tables (add `programme: "hackathon"` to rows written by the Hackathon).
+
+## Identity and sign-in
+
+One account per person across programmes. Keep `users` as the login table, and Diamond's password sign-in, sessions and sign-in links exactly as they are. A Hackathon role lives in `hk_people`. A person can be a Hackathon owner and, later, a Diamond member with the same email.
+
+- `/api/auth/login` is unchanged. After sign-in the web app calls Diamond `me` and Hackathon `me` together and shows the programme(s) the person has; a switcher appears only for people in both.
+- Hackathon Admin needs "enrol owner", "add coach" and "make sign-in link". Reuse the password and link code from `@diamond/core`. If it is buried in Diamond functions, move it to a shared module first, behaviour unchanged, Diamond tests green.
+- Entry from the Community (D5-5): for now a plain link to the app. Later, a signed link once the client names their platform.
+
+## One door
+
+`createHackathonBackend({ store, clock })` exposes `call(fn, userId, args)` and returns `{ ok, data }` or `{ ok: false, code, error }`, exactly like Diamond. Each function declares the roles that may call it; every read of another person's records goes through `access.reach()`, which writes the view log. Refusal codes are the same: `auth`, `role`, `assign`, `input`, `rule`, `rate`, `bug`.
+
+## Records and the worksheet engine
+
+1. `import-spec.mjs` merges three sources per Mission record: the crosswalk (the app fields and their meaning), the worksheet spec (labels, rule text, kinds, choices, flags, calculations) and Deliverable 3 or 4 for new records. It writes generated config with a hash of the inputs.
+2. The record form on screen is generated from that config, like Diamond's `ITEM_TYPES`: a new field appears in the form, the detail view and the coach review with no screen change.
+3. Fields marked `DIAMOND_ONLY` in the crosswalk are stored empty and hidden (V6). `DROPPED` fields are not imported.
+4. Row tables keep a stable `rowId` per row, never reuse it, and keep the earlier text of an edited row in `history` (L10).
+5. Codes: Pain Scan entries `S1-01`, contradictions `C1`, structural issues `SI1`, events `O1-E1`, failure groups `G1`, runs `R1`. A split or a restore keeps the original and takes the next code (L3).
+6. Links, not copies (A4, DEC-6): Mission 3 and 4 records link to earlier records by id; Mission 1 facts may be typed twice.
+
+## Flags
+
+- Shared flags from the spec's `shared_flags`: `verdict_word` and `money_figure` regexes, and `private_name`, which matches the names in M1-C `name_private` (whole words, case ignored, entries and each word of 3 letters or more; F8).
+- A field is scanned only if `scan_for_flags` is true. `skip_verdict` fields (M1-A original_complaint, M1-D2 verbatim_text) skip the verdict flag but keep money and names (F3).
+- Custom flags: port each worksheet's `custom_logic_source` JavaScript into a pure function in `engine/flags-custom/<SPEC_ID>.js`. Keep the client's messages word for word.
+- Flags run as the owner types (the web debounces) and again on save. They never block (F1). Open flags are saved with each version and shown to the coach as hints (F5).
+
+## Missions
+
+`engine/missions.js` owns the six states and every guard. Nothing else writes `hk_missions.state`. Guards cite rule IDs in their refusal messages, for example `rule: P3 Mission 2 opens when your coach confirms Mission 1.`
+
+## API
+
+`apps/api/src/app.js` gains `POST /api/hk/call/:fn` (same `auth.resolve`, same `withBackend` transaction, Hackathon backend) and `GET /api/hk/jobs/daily` (same CRON secret): close check-in weeks, expire resubmission windows, end standby weeks, raise coach alerts. Add the second schedule to `vercel.json`.
+
+## Web
+
+`apps/web/src/hackathon/` holds the Hackathon shell, routes under `#/hk/...` and screens. Reuse the shared components and `styles/app.css` tokens; add a Hackathon accent: navy `#16223c` text, indigo `#5457e7` actions, coral `#f28c72` flags (from the client's worksheet kit). The signature element is **the Rod**: a vertical line with nine stations in three month groups and the checkpoints as rings.
+
+## Tests
+
+- `packages/hackathon/test/` runs with `node --test`. Name tests by rule ID: `test('L5 Anchor lock needs the coach four-question test passed', …)`.
+- `scripts/hackathon/rule-matrix.mjs` writes `docs/hackathon/RULE-MATRIX.md`: every rule ID from `app_rules_M1-M4.json`, its enforcement, and the test(s) that cite it. Every `block` rule needs at least one test; `show` and `view` rules need a screen test or a note.
+- Add the Hackathon tests to the Postgres run (`npm run test:pg`).
