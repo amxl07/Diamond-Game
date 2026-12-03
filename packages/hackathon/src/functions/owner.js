@@ -4,6 +4,9 @@ import * as R from '../engine/records.js';
 import * as V from '../engine/versions.js';
 import * as M from '../engine/missions.js';
 import * as S from '../engine/standby.js';
+import * as SC from '../engine/scorecard.js';
+import * as D1 from '../engine/day1.js';
+import * as CI from '../engine/checkin.js';
 import { ownerView } from '../engine/coach.js';
 import { own, ownerFor, seesPrivate } from '../engine/access.js';
 
@@ -31,11 +34,24 @@ export function register(def) {
       openedAt: m.openedAt, submittedAt: m.submittedAt, confirmedAt: m.confirmedAt, standbyUntil: m.standbyUntil }));
     const current = await M.home(ctx, owner);
     const m = await M.missionRow(ctx, owner, current.missionId);
-    return { business: owner.business, missions, current, feedback: ownerView(await M.coachRecordOf(ctx, m.lastSubmissionId)) };
+    return { business: owner.business, missions, current, feedback: ownerView(await M.coachRecordOf(ctx, m.lastSubmissionId)),
+      day1: current.missionId === 'M1' ? await D1.items(ctx, owner) : null, checkins: await CI.status(ctx, owner) }; // P2, HK-1
   });
   def('submitMission', ['owner'], async (ctx, a) => M.submit(ctx, await own(ctx, a), a));       // P4 P5 P8 P10 P11 P14
   def('resubmitMission', ['owner'], async (ctx, a) => M.resubmit(ctx, await own(ctx, a), a));   // R1 R2 R4 R7
   def('requestStandby', ['owner'], async (ctx, a) => S.requestStandby(ctx, await own(ctx, a), a)); // S1 to S9
   def('lockAnchor', ['owner'], async (ctx, a) => M.lockAnchor(ctx, await own(ctx, a), a));      // L5 L7
   def('freezeWorkflow', ['owner'], async (ctx, a) => M.freezeWorkflow(ctx, await own(ctx, a), a)); // L11
+
+  // The scorecard (Deliverable 3): baseline and Checkpoints 1 to 3. The coach's side is scoreScorecard (coach.js).
+  def('getScorecard', READERS, async (ctx, a) => SC.view(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the ' + a.stage + ' scorecard' }), a.stage));
+  def('saveScorecard', ['owner'], async (ctx, a) => SC.save(ctx, await own(ctx, a), a));     // SC-S1 to SC-S5, L14
+  def('submitScorecard', ['owner'], async (ctx, a) => SC.submit(ctx, await own(ctx, a), a)); // SC-S1, L14, SC-S8
+
+  // Day 1 carry-in (HK-4, P2) and the weekly check-in (HK-1).
+  def('getDay1', READERS, async (ctx, a) => D1.read(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the Day 1 inputs' })));
+  def('importDay1', ['owner'], async (ctx, a) => D1.importFile(ctx, await own(ctx, a), a));
+  def('saveDay1', ['owner'], async (ctx, a) => D1.type(ctx, await own(ctx, a), a));
+  def('getCheckins', READERS, async (ctx, a) => CI.status(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the weekly check-ins' })));
+  def('saveCheckin', ['owner'], async (ctx, a) => CI.save(ctx, await own(ctx, a), a));
 }

@@ -2,6 +2,7 @@
 // owner's record (V8). They write the coach confirmation records (K4, L16).
 import * as V from '../engine/versions.js';
 import * as C from '../engine/coach.js';
+import * as SC from '../engine/scorecard.js';
 import { reach } from '../engine/access.js';
 
 export function register(def) {
@@ -14,4 +15,5 @@ export function register(def) {
   def('startReview', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Started a review'); return C.startReview(ctx, owner, sub); });
   def('saveCoachRecord', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Saved a coach record'); return C.saveCoachRecord(ctx, owner, sub, a); }); // K1 to K7
   def('patterns', ['coach', 'admin'], async (ctx, a) => C.patterns(ctx, a)); // K9, V9: counts only
+  def('scoreScorecard', ['coach'], async (ctx, a) => SC.score(ctx, await reach(ctx, a.ownerId, { content: true, what: 'Scored the ' + a.stage + ' scorecard' }), a)); // SC-S5, SC-S7
 }

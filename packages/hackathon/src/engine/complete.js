@@ -109,10 +109,7 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
     if (log && real < 3 && !noted) gap('P14', 'M2-A', `Contradiction Log: three contradictions, or fewer with a note to your coach saying why. You have ${real}.`, { noteResolves: true });
     // L4: every Structural Issue rests on a complete chain, and every chain link is complete.
     const issues = one('M2-B') ? activeRows(one('M2-B'), 'issues') : [], chain = one('M2-C') ? activeRows(one('M2-C'), 'chain') : [];
-    const contradictions = Object.fromEntries(rows.map(r => [r.code, r.data]));
-    const entryCodes = new Set((await ctx.store.find('hk_records', { ownerId: owner.id, recordId: 'M1-D2' }))
-      .flatMap(r => activeRows(r, 'entries')).filter(r => r.data.owner_confirmed).map(r => r.code));
-    const ctxChain = { issueIds: issues.map(r => r.code), contradictions, entryCodes };
+    const ctxChain = await D.chainContext(ctx, owner.id);
     for (const r of chain) if (!chainRowComplete(r.data, ctxChain))
       gap('L4', 'M2-C', `Evidence chain ${r.code}: the link is not complete. It needs one of your Structural Issues and a contradiction whose result is “Contradiction”, with both entries confirmed.`, { rowId: r.rowId });
     for (const i of issues) if (!chain.some(r => r.data.issue_id === i.code && chainRowComplete(r.data, ctxChain)))

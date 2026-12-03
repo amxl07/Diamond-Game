@@ -44,7 +44,14 @@ const CODES = {
 
 // Fields the crosswalk lists on the record that belong to each row: confirmation per entry (DEC-4), the fire an
 // event links to (DEF-4) and the time each run was saved (A3, G6).
-const ROW_FIELDS = { 'M1-D2': { owner_confirmed: 'entries' }, 'M3-D': { linked_fire_no: 'events' }, 'M4-E': { entry_timestamp: 'test_log' } };
+// The app's derived values for each contradiction and chain link belong to the row too (M2-A, M2-C).
+const ROW_FIELDS = {
+  'M1-D2': { owner_confirmed: 'entries' }, 'M3-D': { linked_fire_no: 'events' }, 'M4-E': { entry_timestamp: 'test_log' },
+  'M2-A': { person_ref_a: 'contradictions', person_ref_b: 'contradictions', seat_a: 'contradictions', seat_b: 'contradictions', test_result: 'contradictions' },
+  'M2-C': { scan_id_a: 'chain', scan_id_b: 'chain', chain_complete: 'chain' },
+};
+// HK-26: M3-E's stray is a flag per event (GRANULARITY_DIFF). The app keeps it as the list of stray event codes.
+const KINDS = { 'M3-E.stray': 'link_list' };
 
 // Fields only the app writes. Read-only and Diamond-only fields (V6) are system fields too; anything the owner
 // sends for them is ignored. Lock and freeze fields change only through versions.js.
@@ -58,7 +65,7 @@ const SYSTEM = {
 // `contradiction` needs a contradiction whose test result is "Contradiction" (L4).
 // Links the app fills in itself (derived) are set in records.js, never typed.
 const LINKS = {
-  'M1-E': { person_ref: { row: ['M1-C', 'register'] } },
+  'M1-E': { person_ref: { row: ['M1-C', 'register'], rule: 'E1' } },
   'M1-D1': { person_ref: { row: ['M1-C', 'register'] } },
   'M2-A': {
     'contradictions.entry_code_a': { row: ['M1-D2', 'entries'], confirmed: true, rule: 'P5' },
@@ -90,7 +97,7 @@ function build(r) {
   const tableOf = f => moved[f.name] || f.table || null;
   const system = new Set(SYSTEM[r.record] || []);
   const inst = INSTANCE[r.record] || null;
-  const fields = r.fields.map(f => ({ ...f, table: tableOf(f), system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]) }));
+  const fields = r.fields.map(f => ({ ...f, kind: KINDS[`${r.record}.${f.name}`] || f.kind, table: tableOf(f), system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]) }));
   const tables = {};
   for (const f of fields) if (f.table) (tables[f.table] ||= { name: f.table, columns: [] }).columns.push(f);
   for (const t of Object.values(tables)) {
@@ -122,6 +129,11 @@ export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P12' }; // P13 for the
 // F11: self-check answers. The coach sees them beside the notes; they carry no penalty.
 export const SELF_CHECKS = ['M1-D1.why_question_used', 'M1-D1.solution_offered', 'M1-D1.written_up_within_hour', 'M1-D1.silence_used',
   'M1-D1.hardest_rule', 'M3-A.flow_chosen_by_urgency', 'M3-D.defensiveness_test'];
+
+// The flagship worksheets whose answers come into the app as Day 1 inputs (HK-4), and the scorecard's stages with
+// the mission each belongs to (Deliverable 3: baseline is Day 1, before any mission).
+export const DAY1 = ['D1V1', 'D1V3', 'D1V4', 'D1V5', 'D2V1'];
+export const SCORECARD_STAGES = { baseline: null, checkpoint_1: 'M3', checkpoint_2: 'M6', checkpoint_3: 'M9' };
 
 export const RECORDS = Object.fromEntries(GENERATED.map(r => [r.record, build(r)]));
 export const recordDef = id => RECORDS[id] || null;

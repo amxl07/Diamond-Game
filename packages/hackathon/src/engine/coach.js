@@ -19,6 +19,7 @@ import { find, privateNames } from './records.js';
 import * as M from './missions.js';
 import * as D from './derived.js';
 import * as V from './versions.js';
+import * as CI from './checkin.js';
 
 const DENY = 'Not found, or this owner is not assigned to you.';
 const UNDER_REVIEW = ['Submitted', 'Resubmitted'];
@@ -64,6 +65,10 @@ export async function saveCoachRecord(ctx, owner, sub, a) {
     if (!c) refuse('input', `${def.record} has no check “${name}”.`);
     if (!c.choices.includes(v)) refuse('input', `${c.label}: choose ${c.choices.map(x => outcomeLabel(c, x)).join(' or ')}.`);
     next.checks[name] = v;
+  }
+  if (next.checks.scorecard_confirmed === 'pass' && a.checks?.scorecard_confirmed) { // SC-S10, the M3-H hint: Pass needs the card Agreed
+    const card = await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: 'checkpoint_1' });
+    if (card?.status !== 'Agreed') refuse('rule', 'SC-S10 Set all six agreed scores on the Checkpoint 1 scorecard before you mark it confirmed.');
   }
   if (given('coachFeedback')) { // K8: plain facts; staff names and money are flagged, never blocked (F1)
     if (typeof a.coachFeedback !== 'string') refuse('input', 'Your feedback is text.');
@@ -144,7 +149,7 @@ export async function owners(ctx) {
   for (const o of await ctx.store.find('hk_owners', { coachId: ctx.user.id })) {
     const all = await M.missionsOf(ctx, o);
     const current = all.find(m => IN_SCOPE.includes(m.missionId) && m.state !== 'Confirmed') || null;
-    out.push({ ownerId: o.id, business: o.business, city: o.city, cohortId: o.cohortId, status: o.status,
+    out.push({ ownerId: o.id, business: o.business, city: o.city, cohortId: o.cohortId, status: o.status, checkinAlert: (await CI.status(ctx, o)).alert, // HK-1
       current: current && { missionId: current.missionId, state: current.state, final: !!current.final, standbyUntil: current.standbyUntil },
       missions: all.map(m => ({ missionId: m.missionId, state: m.state, final: !!m.final })) });
   }

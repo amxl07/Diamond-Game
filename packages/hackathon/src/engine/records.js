@@ -6,17 +6,22 @@
 //     flagsOpen, versionNo, lock, pinnedBy, changeLog, reissue, createdAt, updatedAt }            (A1)
 // A row: { rowId, seq?, code?, from?, data, history: [{ data, at, by }], withdrawn: { reason, at, by } | null,
 //   backDated?, createdAt, updatedAt }. Rows are never removed and rowIds never reused (L10).
-import { refuse, clone, istDate } from '@diamond/core/lib/util.js';
+import { Refusal, refuse, clone, istDate } from '@diamond/core/lib/util.js';
 import { newId } from '@diamond/core/store/memory-store.js';
 import { RECORDS, missionRecords, MISSIONS } from '../config/programme.js';
-import { normalise, filled } from './fields.js';
+import { SCAN_PLAN } from '../config/generated/scan-plan.js';
+import { setting } from '../config/settings.js';
+import { COPY } from '../config/copy.js';
+import { normalise, filled, isYes } from './fields.js';
 import { scan } from './flags.js';
 import { CUSTOM } from './flags-custom/index.js';
 import { nextCode, checkGroup, groupNo } from './codes.js';
-import { contradictionResult } from './calcs.js';
+import { contradictionResult, chainRowComplete, distinctPeopleCount } from './calcs.js';
 import { nowIso, reach, seesPrivate } from './access.js';
 import * as V from './versions.js';
 import * as M from './missions.js';
+import * as D from './derived.js';
+import { items as day1Items } from './day1.js';
 
 const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it is split or its words restored
 const RUNS = ['M4-E', 'test_log'];    // L10: a run stays on the log; it is edited, never withdrawn
@@ -162,9 +167,55 @@ export function withdrawRowIn(ctx, rec, def, t, rowId, reason) {
 }
 
 /* ---------------- what the app fills in ---------------- */
+const activeRows = (rec, t) => (rec?.rows?.[t] || []).filter(r => !r.withdrawn);
+const scanOf = code => (filled(code) ? String(code).trim().toUpperCase().split('-')[0] : null); // S1-04 is from scan S1
+const pairOf = c => ({ entry_code_a: c?.entry_code_a ?? null, entry_code_b: c?.entry_code_b ?? null });
+const RESULT = ['runs_logged', 'owner_rescue_count', 'extra_effort_count', 'workaround_count', 'bottleneck_reappeared_count', 'result'];
+
+// Values worked out from other records are written on every save, and again when the records they come from change
+// (DEPENDENTS, below). A withdrawn row stays as it was.
 async function derive(ctx, rec, def) {
   for (const [name, fn] of Object.entries(def.instance?.fields || {})) rec.data[name] = fn(rec.instance);
-  if (def.record === 'M2-F' && !rec.data.lock_status) rec.data.lock_status = 'Draft';
+  const id = def.record, ownerId = rec.ownerId;
+  if (id === 'M2-F' && !rec.data.lock_status) rec.data.lock_status = 'Draft';
+  if (id === 'M1-D1' && !filled(rec.data.person_ref)) { // E3: the scan is with the person in its Scan Plan slot
+    const slot = await find(ctx, ownerId, 'M1-E', rec.instance);
+    if (filled(slot?.data.person_ref)) rec.data.person_ref = slot.data.person_ref;
+  }
+  if (id === 'M2-A') { // each pair's test result (HK-9), and the people and seats behind its two entries
+    const { scanPeople } = await D.chainContext(ctx, ownerId), reg = activeRows(await find(ctx, ownerId, 'M1-C', null), 'register');
+    const seat = p => reg.find(r => r.code === p)?.data.function ?? null;
+    for (const r of activeRows(rec, 'contradictions')) {
+      const a = scanPeople[scanOf(r.data.entry_code_a)] ?? null, b = scanPeople[scanOf(r.data.entry_code_b)] ?? null;
+      r.data = merge(r.data, { test_result: contradictionResult(r.data), person_ref_a: a, person_ref_b: b, seat_a: seat(a), seat_b: seat(b) });
+    }
+  }
+  if (id === 'M2-B') { // distinct people behind each issue, counted from its chain links' entries
+    const c = await D.chainContext(ctx, ownerId);
+    const chain = activeRows(await find(ctx, ownerId, 'M2-C', null), 'chain').map(r => ({ issue_id: r.data.issue_id, ...pairOf(c.contradictions[r.data.contradiction_id]) }));
+    for (const r of activeRows(rec, 'issues')) r.data = merge(r.data, { distinct_people_count: distinctPeopleCount(r.code, chain, c.scanPeople) });
+  }
+  if (id === 'M2-C') { // L4: a link's entries come from its contradiction; it is complete when all of it holds
+    const c = await D.chainContext(ctx, ownerId);
+    for (const r of activeRows(rec, 'chain')) {
+      const pair = pairOf(c.contradictions[r.data.contradiction_id]);
+      r.data = merge(r.data, { ...pair, scan_id_a: scanOf(pair.entry_code_a), scan_id_b: scanOf(pair.entry_code_b), chain_complete: chainRowComplete(r.data, c) });
+    }
+  }
+  if (id === 'M3-E') { // HK-26: events in no matching pair, blank until there is a pair. A stray is not a failure.
+    const pairs = activeRows(rec, 'pairs'), paired = new Set(pairs.filter(r => isYes(r.data.same_weakness)).flatMap(r => [r.data.event_id_a, r.data.event_id_b]));
+    const events = (await findAll(ctx, ownerId, 'M3-D')).sort((x, y) => x.instance - y.instance).flatMap(r => activeRows(r, 'events')).map(r => r.code);
+    rec.data = merge(rec.data, { stray: pairs.length ? events.filter(e => !paired.has(e)) : null });
+  }
+  if (id === 'M3-F') { // the incidents behind the chosen Failure Group (P10), and the owner's rescues across the orders
+    const b = D.bottleneckFrom({ note: rec, pairs: await find(ctx, ownerId, 'M3-E', null), events: await findAll(ctx, ownerId, 'M3-D') });
+    rec.data = merge(rec.data, { incident_count: b.incidentCount, distinct_orders: b.distinctOrders, dates: b.dates,
+      minimum_met: b.incidentCount == null ? null : b.minimumMet, owner_rescue_count: b.ownerRescueCount });
+  }
+  if (id === 'M4-F') { // DEC-2: the four counts and the result, from the latest test's runs
+    const r = await D.testResult(ctx, ownerId);
+    rec.data = merge(rec.data, Object.fromEntries(RESULT.map(k => [k, r[k] ?? null])));
+  }
   if (def.record === 'M3-A') { // L6: link to the locked Anchor version, never a typed copy. With none locked
     const anchor = await find(ctx, rec.ownerId, 'M2-F', null); // (a draft, or out on reissue) a link already made stays.
     const v = anchor?.lock && await V.versionRow(ctx, anchor, anchor.lock.versionNo);
@@ -178,15 +229,46 @@ async function derive(ctx, rec, def) {
   }
 }
 
-// L1, P6: a Pain Scan record S{n}, catch-up scans included, is created only when Scan Plan slot n shows Agreed with
-// consent recorded, and it is saved only with consent confirmed. (E3, the same person in both, comes in Phase 4.)
+// L1, P6, E3: a Pain Scan record S{n}, catch-up scans included, is created only when Scan Plan slot n shows Agreed
+// with consent recorded; it is with the slot's person, and it is saved only with consent confirmed.
 async function consent(ctx, rec, found) {
-  if (!found) {
-    const slot = await find(ctx, rec.ownerId, 'M1-E', rec.instance);
-    if (slot?.data.consent_status !== 'Agreed' || slot.data.consent_recorded !== true)
-      refuse('rule', `L1 Pain Scan S${rec.instance} needs Scan Plan slot ${rec.instance} to show Agreed, with consent recorded, before the scan record is made.`);
-  }
+  const slot = await find(ctx, rec.ownerId, 'M1-E', rec.instance);
+  if (!found && (slot?.data.consent_status !== 'Agreed' || slot.data.consent_recorded !== true))
+    refuse('rule', `L1 E3 Pain Scan S${rec.instance} needs Scan Plan slot ${rec.instance} to show Agreed, with consent recorded, before the scan record is made.`);
+  if (slot && rec.data.person_ref !== slot.data.person_ref)
+    refuse('rule', `E3 Pain Scan S${rec.instance} is with the person in Scan Plan slot ${rec.instance}, ${slot.data.person_ref}.`);
   if (rec.data.consent_confirmed !== true) refuse('rule', `L1 Confirm that they agreed to the scan (consent confirmed) to save Pain Scan S${rec.instance}.`);
+}
+
+// The Scan Plan (M1-E, Deliverable 3). E2: consent is recorded only when they agreed. E4, D3-1: a decline keeps no
+// reason; the attempt is kept and the slot reopens for the next person. HK-30: once Pain Scan S{n} exists, slot n
+// stays as it is.
+async function slotRules(ctx, rec, before) {
+  const d = rec.data, same = k => d[k] === before.data[k];
+  if (!['person_ref', 'consent_status', 'consent_recorded'].every(same) && await find(ctx, rec.ownerId, 'M1-D1', rec.instance))
+    refuse('rule', `E3 Pain Scan S${rec.instance} was made with this person's consent. Scan Plan slot ${rec.instance} stays as it is.`);
+  d.attempt_no ||= 1;
+  if (d.consent_status === 'Declined') {
+    if (setting('scanPlan.keepDeclinedAttempts')) rec.attempts = [...(rec.attempts || []), { attempt_no: d.attempt_no, person_ref: d.person_ref ?? null, consent_status: 'Declined', at: nowIso(ctx) }];
+    rec.data = { scan_no: rec.instance, attempt_no: d.attempt_no + 1, consent_status: 'Not yet asked' };
+    return { notice: COPY.declined }; // E9
+  }
+  d.consent_status ||= 'Not yet asked';
+  if (d.consent_recorded === true && d.consent_status !== 'Agreed') refuse('rule', 'E2 Tick “I have recorded their consent” only when they have agreed.');
+  return {};
+}
+
+// E6 to E8: warnings across the three slots, never a block. The Person Register gives each person's link in the chain.
+const PLAN_FLAG = Object.fromEntries(SCAN_PLAN.custom_flags.map(f => [f.key, f.message]));
+const NO_RECORDING = SCAN_PLAN.behaviours.find(b => b.id === 'E8').text.match(/Message: '(.*)'$/)[1];
+async function planFlags(ctx, rec) {
+  const others = (await findAll(ctx, rec.ownerId, 'M1-E')).filter(r => r.instance !== rec.instance).map(r => r.data);
+  const reg = activeRows(await find(ctx, rec.ownerId, 'M1-C', null), 'register');
+  const link = p => reg.find(r => r.code === p)?.data.step_in_chain ?? null, me = rec.data.person_ref, out = [];
+  if (filled(me) && others.some(o => o.person_ref === me)) out.push({ field: 'person_ref', key: 'same_person', message: PLAN_FLAG.same_person });
+  else if (link(me) && others.some(o => link(o.person_ref) === link(me))) out.push({ field: 'person_ref', key: 'same_chain_link', message: PLAN_FLAG.same_chain_link });
+  if (rec.data.consent_status === 'Agreed' && rec.data.recording_planned !== true) out.push({ field: 'recording_planned', key: 'no_recording', message: NO_RECORDING });
+  return out;
 }
 
 /* ---------------- flags (F1: they are saved, they never block) ---------------- */
@@ -206,6 +288,7 @@ async function flagsFor(ctx, rec, def) {
   const values = { ...rec.data, ...Object.fromEntries(Object.entries(active).map(([t, rows]) => [t, rows.map(r => r.data)])) };
   const out = scan(scanDef(def), values, { privateNames: await privateNames(ctx, rec.ownerId) })
     .map(({ row, ...f }) => (f.table ? { ...f, rowId: active[f.table][row].rowId } : f));
+  if (def.record === 'M1-E') out.push(...await planFlags(ctx, rec));
   if (def.record === 'M4-A') { // L8: a warning to the coach, never a block
     const note = await find(ctx, rec.ownerId, 'M3-F', null);
     const copied = note?.data.bottleneck_sentence;
@@ -225,22 +308,40 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
   const rec = found || blank(ctx, owner, def, instance);
   V.guardLock(rec, def, opts);
   const before = clone({ data: rec.data, rows: rec.rows });
-  const out = await apply(rec);
+  const out = { ...(await apply(rec)) };
   await derive(ctx, rec, def);
+  if (def.record === 'M1-E') Object.assign(out, await slotRules(ctx, rec, before));
   M.guardChange(mission, def, before, rec);
   if (def.record === 'M1-D1') await consent(ctx, rec, found);
   const changed = !sameValue(before, { data: rec.data, rows: rec.rows });
   if (opts.decision && !changed) refuse('input', 'Nothing changed. A decision changes something and says why.');
+  if (changed) await M.guardTest(ctx, owner, def, before, rec); // P10, L9
   let restartsTest = null;
-  if (changed && rec.pinnedBy) { V.guardPin(rec, def, before, opts); restartsTest = rec.pinnedBy; rec.pinnedBy = null; }
-  if (changed || !found) {
-    rec.flagsOpen = await flagsFor(ctx, rec, def);
+  if (changed && rec.pinnedBy) restartsTest = await V.restart(ctx, rec, def, before, opts, (await D.testResult(ctx, owner.id)).result === 'Did not hold');
+  const flagsOpen = await flagsFor(ctx, rec, def);
+  if (changed || !found || !sameValue(flagsOpen, rec.flagsOpen)) {
+    rec.flagsOpen = flagsOpen;
     rec.updatedAt = nowIso(ctx);
     const version = changed && (def.versioned || rec.versionNo != null) ? await V.bump(ctx, rec, def, opts) : null;
     if (found) await ctx.store.update('hk_records', rec.id, rec); else await ctx.store.insert('hk_records', rec);
     if (opts.decision) await V.logDecision(ctx, rec, version, opts.reason);
+    await refresh(ctx, owner, def, opts.depth || 0);
   }
   return { rec, out, restartsTest };
+}
+
+// Records whose derived values or warnings come from another record's values, written again when it changes. A
+// record its mission state or a lock keeps as it is stays as it was: the refusal only means "leave it".
+const DEPENDENTS = {
+  'M1-C': ['M1-E', 'M2-A'], 'M1-D1': ['M2-A', 'M2-B'], 'M1-D2': ['M2-C'], 'M1-E': ['M1-E'],
+  'M2-A': ['M2-B', 'M2-C'], 'M2-B': ['M2-C'], 'M2-C': ['M2-B'], 'M3-D': ['M3-E', 'M3-F'], 'M3-E': ['M3-F'], 'M4-E': ['M4-F'],
+};
+async function refresh(ctx, owner, def, depth) {
+  if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
+  for (const id of DEPENDENTS[def.record] || []) for (const rec of await findAll(ctx, owner.id, id)) {
+    try { await write(ctx, owner, RECORDS[id], rec.instance, async () => ({}), { depth: depth + 1 }); }
+    catch (e) { if (!(e instanceof Refusal)) throw e; }
+  }
 }
 
 // Top-level values and row tables, as a form sends them: a row with a rowId is an edit, one without is new, and a
@@ -319,6 +420,7 @@ export async function mission(ctx, owner, missionId) {
   const row = await M.missionRow(ctx, owner, missionId);
   return {
     missionId, name: m.name, step: m.step, state: row.state, final: !!row.final, standbyUntil: row.standbyUntil,
+    ...(missionId === 'M1' ? { day1: await day1Items(ctx, owner) } : {}), // P2: shown, never a block
     records: missionRecords(missionId).map(def => ({
       recordId: def.record, title: def.title, cardinality: def.cardinality, store: def.store,
       instance: def.instance ? { kind: def.instance.kind, count: def.instance.count } : null,

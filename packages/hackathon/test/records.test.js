@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, ok, refused, register, entries, run, SAY, DO, NOW } from './world.js';
+import { testReady } from './journey.js';
 
 const rowsOf = (rec, table) => rec.rows[table];
 const codes = (rec, table) => rec.rows[table].map(r => r.code);
@@ -92,6 +93,7 @@ test('L10 every row gets a permanent rowId; an edit keeps the earlier values in 
 
 test('L10 a withdrawn row stays, with its reason, and the coach sees it; a run in the test log is never withdrawn', async () => {
   const { as } = await world();
+  await testReady(as('a'));
   const rec = ok(await as('a')('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   const third = rowsOf(rec, 'register')[2];
   refused(await as('a')('withdrawRow', { recordId: 'M1-C', table: 'register', rowId: third.rowId }), 'input', /reason/i);
@@ -168,6 +170,7 @@ test('DEC-4 Pain Scan entries are confirmed one by one', async () => {
 
 test('L3 codes: register P{n}, contradictions C{n}, issues SI{n}, chain CH{n}, events O{order}-E{n}, runs R{n}, fires and rungs by number', async () => {
   const { as } = await world();
+  await testReady(as('a'));
   const c = rec => rec.rows;
   ok(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: entries() } }));
   for (const r of ok(await as('a')('getRecord', { recordId: 'M1-D2', instance: 1 })).rows.entries) ok(await as('a')('confirmEntry', { instance: 1, rowId: r.rowId }));
@@ -208,7 +211,7 @@ test('A4 a link must point to an existing record of the same owner', async () =>
   ok(await as('a')('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   ok(await as('b')('saveRecord', { recordId: 'M1-C', values: { register: register().slice(0, 2) } }));
   ok(await as('a')('saveRecord', { recordId: 'M1-E', instance: 1, values: { person_ref: 'P8', consent_status: 'Not yet asked' } }));
-  refused(await as('b')('saveRecord', { recordId: 'M1-E', instance: 1, values: { person_ref: 'P8' } }), 'input', /A4/); // B has P1 and P2 only
+  refused(await as('b')('saveRecord', { recordId: 'M1-E', instance: 1, values: { person_ref: 'P8' } }), 'input', /^E1 /); // B has P1 and P2 only
   refused(await as('a')('saveRecord', { recordId: 'M4-D', values: { seat_holder_ref: 'P12' } }), 'input', /A4/);
   refused(await as('a')('saveRecord', { recordId: 'M3-F', values: { anchor_issue_ref: 'SI1' } }), 'input', /A4/);
   ok(await as('a')('saveRecord', { recordId: 'M2-B', values: { issues: [{ issue_line: 'No written cut-off' }] } }));
@@ -264,6 +267,7 @@ test('L4 an evidence chain row needs a contradiction whose test result is Contra
 
 test('A3 a run saved on a later day than its log date is marked back-dated, with the system timestamp', async () => {
   const { as, tick } = await world();
+  await testReady(as('a'));
   const rec = ok(await as('a')('saveRecord', { recordId: 'M4-E', values: { test_log: [run('2026-12-04'), run('2026-12-03')] } }));
   const [today, yesterday] = rec.rows.test_log;
   assert.equal(today.data.entry_timestamp, new Date(NOW).toISOString());

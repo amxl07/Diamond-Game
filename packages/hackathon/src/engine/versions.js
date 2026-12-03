@@ -7,7 +7,7 @@
 // A2 records (M2-F, M4-A) are versioned from their first save. Any other record becomes versioned when it is
 // pinned or frozen, so a later change is a new version beside the one the test or the freeze took.
 // lock(), freeze() and pin() are engine steps: the rules that allow them (L5, L11, P10) are checked by their
-// callers, missions.lockAnchor and missions.freezeWorkflow (and the Mission 4 test start in Phase 4).
+// callers, missions.lockAnchor, missions.freezeWorkflow and missions.guardTest.
 import { refuse, istDate } from '@diamond/core/lib/util.js';
 import { RECORDS, WORKFLOW } from '../config/programme.js';
 import { setting } from '../config/settings.js';
@@ -64,6 +64,17 @@ export function guardPin(rec, def, before, opts) {
   }
 }
 
+// L9: a change to a pinned record restarts the test, once the owner confirms. The test's other pins end with it, so
+// the next run starts the next test on the current versions (missions.guardTest). L13: a test that reads Did not hold
+// has ended; a revised version asks for no confirmation and restarts nothing. Returns the test that restarted.
+export async function restart(ctx, rec, def, before, opts, ended) {
+  const testId = rec.pinnedBy;
+  if (!ended) guardPin(rec, def, before, opts);
+  for (const r of await ctx.store.find('hk_records', { ownerId: rec.ownerId, pinnedBy: testId })) if (r.id !== rec.id) await ctx.store.update('hk_records', r.id, { pinnedBy: null });
+  rec.pinnedBy = null;
+  return ended ? null : testId;
+}
+
 // L6, L12: a change after a lock or freeze is a new, dated decision with a reason. The lock moves to it.
 export async function logDecision(ctx, rec, version, reason) {
   rec.lock = { ...rec.lock, versionNo: version.versionNo };
@@ -81,7 +92,8 @@ async function take(ctx, rec, marker) {
   await ctx.store.update('hk_versions', v.id, marker);
 }
 
-// L9: the test starts on these versions. Returns what was pinned; a record not written yet is not pinned.
+// L9: the test starts on these versions (missions.guardTest, at its first run). Returns what was pinned; a record not
+// written yet is not pinned.
 export async function pin(ctx, ownerId, testId, recordIds) {
   const out = [];
   for (const recordId of recordIds) {
@@ -108,7 +120,7 @@ export async function lock(ctx, ownerId, { declaration }) {
 }
 
 // L12: freeze the workflow (Version B, Five Questions, Handover Checks, Test Rules) and the Freeze Record.
-// (L11's conditions are the caller's; Phase 4.)
+// (L11's conditions are the caller's: missions.freezeWorkflow.)
 export async function freeze(ctx, ownerId) {
   const g = await find(ctx, ownerId, 'M4-G', null), b = await find(ctx, ownerId, 'M4-A', null);
   if (!g || !b) refuse('input', 'Write Version B and type the declaration before you freeze.');

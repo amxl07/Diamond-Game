@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { world, ok, refused, register, anchor, versionB, testRules, run, NOW } from './world.js';
 import { engineCtx } from '../src/backend.js';
 import * as V from '../src/engine/versions.js';
+import { named } from './journey.js';
 
 const owner = async (w, who = 'u_a') => engineCtx(w.store, () => NOW, who);
 
@@ -88,6 +89,7 @@ test('L8 Version B line 1 is copied from the Bottleneck Note; an edit to it save
 
 test('L9 starting the test pins the current versions; a later edit asks to confirm, makes a new version and restarts the test', async () => {
   const w = await world(), a = w.as('a');
+  await named(a);
   ok(await a('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   ok(await a('saveRecord', { recordId: 'M4-A', values: versionB('Urgent orders wait for the owner') }));
   ok(await a('saveRecord', { recordId: 'M4-B', values: { five_questions: [{ step: 'Approval', q1_owner_one_seat: 'Dispatch desk' }] } }));
@@ -115,6 +117,7 @@ test('L9 starting the test pins the current versions; a later edit asks to confi
 
 test('L9 a pinned rescue definition may be added to but not weakened', async () => {
   const w = await world(), a = w.as('a');
+  await named(a);
   ok(await a('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   ok(await a('saveRecord', { recordId: 'M4-D', values: testRules() }));
   await V.pin(await owner(w), 'own_a', 'T1', ['M4-D']);
@@ -125,6 +128,7 @@ test('L9 a pinned rescue definition may be added to but not weakened', async () 
 
 test('L12 after the freeze the workflow is read-only; a change is a dated decision with a reason in the change log', async () => {
   const w = await world(), a = w.as('a');
+  await named(a);
   ok(await a('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   ok(await a('saveRecord', { recordId: 'M4-A', values: versionB('Urgent orders wait for the owner') }));
   ok(await a('saveRecord', { recordId: 'M4-C', values: { handover_checks: [{ from_step: 'Approval', to_step: 'Delivery' }] } }));

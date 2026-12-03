@@ -13,7 +13,7 @@
 //   hk_missions: { ownerId, cohortId, missionId, state, final, openedAt, submissionCount, lastSubmissionId,
 //                  submittedAt, feedbackAt, resubmissionDueOn, confirmedAt, standbyUsedAt, standbyUntil, history }
 import { refuse, istDate, addDays } from '@diamond/core/lib/util.js';
-import { MISSIONS, IN_SCOPE, OPENS, RECORDS } from '../config/programme.js';
+import { MISSIONS, IN_SCOPE, OPENS, RECORDS, WORKFLOW } from '../config/programme.js';
 import { COACH_RECORDS } from '../config/generated/coach-records.js';
 import { setting } from '../config/settings.js';
 import { COPY } from '../config/copy.js';
@@ -54,6 +54,12 @@ export async function missionsOf(ctx, owner) {
 export const coachRecordOf = (ctx, submissionId) => (submissionId ? ctx.store.one('hk_coach_records', { submissionId }) : null);
 
 /* ---------------- the one writer of state ---------------- */
+// P1: enrolment opens Mission 1. Its row is written now; every other mission's row at its first change.
+export async function enrolled(ctx, owner) {
+  const { id, ...row } = { ...starting(owner, 'M1'), openedAt: owner.enrolledAt, history: [{ from: null, to: 'Open', at: nowIso(ctx), by: ctx.user.id }] };
+  return ctx.store.insert('hk_missions', row);
+}
+
 async function move(ctx, m, to, set = {}) {
   if (!NEXT[m.state].includes(to)) throw new Error(`Mission ${m.missionId}: ${m.state} cannot move to ${to}`);
   const at = nowIso(ctx);
@@ -119,6 +125,31 @@ export async function markedRecords(ctx, m) {
   for (const c of def.checks) if (['fix', 'flag'].includes(cr.checks[c.name]))
     for (const ref of c.evidence) out.add(ref.startsWith('SCORECARD.') ? 'M3-G' : ref.split('.')[0]);
   return out;
+}
+
+/* ---------------- the Mission 4 test (P10, L9) ---------------- */
+// P10: no test start date and no test log until the Bottleneck Note is Named with at least two incidents.
+// L9, HK-25: the first run of a test starts it. The workflow's current versions are pinned as test T{n}, and every run
+// carries the test it was logged in. A run logged when the workflow is not all pinned by one test (after a restart,
+// or a revised Version B after Did not hold) starts the next test.
+export async function guardTest(ctx, owner, def, before, rec) {
+  const dated = def.record === 'M4-D' && filled(rec.data.test_start_date) && rec.data.test_start_date !== before.data.test_start_date;
+  const fresh = def.record === 'M4-E' ? rec.rows.test_log.filter(r => !r.testId) : [];
+  if (!dated && !fresh.length) return;
+  if (!(await D.bottleneck(ctx, owner.id)).named)
+    refuse('rule', 'P10 No test can start until your Bottleneck Note is Named, with at least two incidents. Work with the sample set in the session, and finish your catch-up tracing first.');
+  if (!fresh.length) return;
+  if (!filled((await find(ctx, owner.id, 'M4-D', null))?.data.test_start_date)) refuse('rule', 'L9 Write your Test Rules, with the test start date, before you log a run.');
+  const recs = (await Promise.all(WORKFLOW.map(id => find(ctx, owner.id, id, null)))).filter(Boolean);
+  const pins = new Set(recs.map(r => r.pinnedBy ?? null));
+  let testId = pins.size === 1 && !pins.has(null) ? [...pins][0] : null;
+  if (!testId) {
+    const no = t => Number(String(t ?? '').slice(1)) || 0;
+    testId = 'T' + (Math.max(0, ...rec.rows.test_log.map(r => no(r.testId)), ...recs.map(r => no(r.pinnedBy))) + 1);
+    for (const r of recs) if (r.pinnedBy) await ctx.store.update('hk_records', r.id, { pinnedBy: null });
+    await V.pin(ctx, owner.id, testId, WORKFLOW);
+  }
+  for (const r of fresh) r.testId = testId;
 }
 
 /* ---------------- submitting ---------------- */
@@ -259,6 +290,8 @@ export async function freezeWorkflow(ctx, owner, { declaration }) {
     const missing = [!r.chain.bottleneck && 'a proven bottleneck (Named, with at least two incidents)', !r.chain.versionB && 'Version B written in full', !r.chain.realRuns && `${r.minRuns} real runs`].filter(Boolean);
     refuse('rule', `L11 The chain is not complete. Missing: ${missing.join('; ')}.`);
   }
+  const workflow = (await Promise.all(WORKFLOW.map(id => find(ctx, owner.id, id, null)))).filter(Boolean);
+  if (workflow.some(x => x.pinnedBy !== r.testId)) refuse('rule', `L11 L9 Your workflow changed after test ${r.testId}, so the test restarted. Log runs on the new version first.`);
   if (!sameSentence(declaration, COPY.freezeDeclaration)) refuse('input', `L11 Type the declaration: “${COPY.freezeDeclaration}”`);
   await write(ctx, owner, RECORDS['M4-G'], null, async rec => { rec.data = { ...rec.data, freeze_declaration: declaration.trim(), chain_complete: true }; return {}; });
   return V.freeze(ctx, owner.id);

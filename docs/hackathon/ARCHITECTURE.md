@@ -26,6 +26,8 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/engine/standby.js           standby weeks and Mission 4's practice window (S1 to S9)
   src/engine/coach.js             coach confirmation records (K1 to K11), the queue, the review data (K10, F9, F11), patterns (K9)
   src/engine/scorecard.js         the reusable scorecard (S1 to S10, stage limits)
+  src/engine/day1.js              Day 1 carry-in from the flagship worksheets' JSON files, and P2's four items
+  src/engine/checkin.js           the weekly check-in and its coach alert (HK-1)
   src/engine/access.js            who may read or write what (V1 to V13)
   src/functions/{owner,coach,admin,shared}.js   the functions the screens call
   src/backend.js                  createHackathonBackend({ store, clock }) with the same one-door shape as Diamond

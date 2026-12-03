@@ -2,7 +2,7 @@
 // P14), read-only under review (L15), resubmission (R1 to R7) and the locks that need the coach (L4, L5, L7, L11, L13).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, ok, refused, run, register, anchor, entries } from './world.js';
+import { world, ok, refused, run, register, anchor, entries, testRules } from './world.js';
 import { doM1, doM2, doM3, doM4, through, review, pending, state, slot, scanRecord, contradiction, confirmEntries, bottleneckNote, FREEZE, DECLARE, PAIRS } from './journey.js';
 
 const states = async w => Object.fromEntries(ok(await w.as('a')('home')).missions.map(m => [m.missionId, m.state]));
@@ -112,7 +112,7 @@ test('L15 submitted work is read-only under review; after Confirmed a change is 
 test('L1 P6 a Pain Scan record needs its Scan Plan slot Agreed with consent recorded, and consent confirmed, also for catch-up scans', async () => {
   const w = await world({ fresh: true }), a = w.as('a');
   ok(await a('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
-  refused(await a('saveRecord', { recordId: 'M1-D1', instance: 1, values: scanRecord(1) }), 'rule', /^L1 Pain Scan S1 needs Scan Plan slot 1/);
+  refused(await a('saveRecord', { recordId: 'M1-D1', instance: 1, values: scanRecord(1) }), 'rule', /^L1 E3 Pain Scan S1 needs Scan Plan slot 1/);
   ok(await a('saveRecord', { recordId: 'M1-E', instance: 1, values: { ...slot(1), consent_status: 'Not yet asked', consent_recorded: false } }));
   refused(await a('saveRecord', { recordId: 'M1-D1', instance: 1, values: scanRecord(1) }), 'rule', /^L1/);
   ok(await a('saveRecord', { recordId: 'M1-E', instance: 1, values: { consent_status: 'Agreed' } }));
@@ -125,7 +125,7 @@ test('L1 P6 a Pain Scan record needs its Scan Plan slot Agreed with consent reco
   const w2 = await world(), b = w2.as('a');
   await w2.store.update('hk_missions', 'hkm_own_a_M1', { state: 'Confirmed' });
   ok(await b('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
-  refused(await b('saveRecord', { recordId: 'M1-D1', instance: 2, values: scanRecord(2) }), 'rule', /^L1 Pain Scan S2/);
+  refused(await b('saveRecord', { recordId: 'M1-D1', instance: 2, values: scanRecord(2) }), 'rule', /^L1 E3 Pain Scan S2/);
   ok(await b('saveRecord', { recordId: 'M1-E', instance: 2, values: slot(2) }));
   ok(await b('saveRecord', { recordId: 'M1-D1', instance: 2, values: scanRecord(2) }));
 });
@@ -232,10 +232,13 @@ test('P10 a Mission 4 submission needs a Bottleneck Note that is Named with at l
   ok(await a('submitMission', { missionId: 'M3' }));
   await review(w, 'M3'); // K7: an honest "Not yet clustered" is not a fix on its own
   assert.equal(await state(w, 'M4'), 'Open');
-  await doM4(a);
-  const r = refused(await a('submitMission', { missionId: 'M4' }), 'rule', /^P14 P10 P11 .*A test needs a Bottleneck Note that is Named, with at least two incidents/);
-  assert.ok(gapRules(r).includes('P10'));
-  refused(await a('freezeWorkflow', { declaration: FREEZE }), 'rule', /^L11 The chain is not complete\. Missing: a proven bottleneck/);
+  // No test start date and no test log (P10); the rest of the session's work goes on.
+  refused(await a('saveRecord', { recordId: 'M4-D', values: testRules() }), 'rule', /^P10 No test can start until your Bottleneck Note is Named, with at least two incidents/);
+  ok(await a('saveRecord', { recordId: 'M4-D', values: { ...testRules(), test_start_date: null } }));
+  refused(await a('addRow', { recordId: 'M4-E', table: 'test_log', values: run('2026-12-07') }), 'rule', /^P10/);
+  const r = refused(await a('submitMission', { missionId: 'M4' }), 'rule', /^P14 P10 /);
+  assert.ok(r.details.gaps.some(g => g.rule === 'P10' && /A test needs a Bottleneck Note that is Named, with at least two incidents/.test(g.message)));
+  refused(await a('freezeWorkflow', { declaration: FREEZE }), 'rule', /^L11 /);
 });
 
 test('P11 L13 Mission 4: Did not hold needs a Failure Note with a revised Version B, and that completes the mission', async () => {

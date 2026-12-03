@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, ok, refused, run, register, versionB, testRules, NOW } from './world.js';
-import { doM3, doM4, through, review, pending, state, FREEZE } from './journey.js';
+import { doM3, doM4, through, review, pending, state, named, FREEZE } from './journey.js';
 import { engineCtx } from '../src/backend.js';
 import * as V from '../src/engine/versions.js';
 import { COPY } from '../src/config/copy.js';
@@ -39,6 +39,7 @@ test('S2 S3 the owner asks with a note to the coach; it is one extra 7-day perio
 
 test('S4 S7 in Mission 4 the end of the practice window moves out by 7 days; the test does not restart and test_length_days stays', async () => {
   const w = await world(), a = w.as('a');
+  await named(a);
   ok(await a('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   ok(await a('saveRecord', { recordId: 'M4-A', values: versionB('Urgent orders wait for the owner') }));
   ok(await a('saveRecord', { recordId: 'M4-D', values: { ...testRules(), test_length_days: 10 } })); // S7: a 10-day test is not a standby week

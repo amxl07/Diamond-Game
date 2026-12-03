@@ -109,17 +109,53 @@ A mission now moves from Locked to Confirmed through the one door, and a coach c
 - The test world opens Missions 1 to 4 for the record tests; `world({ fresh: true })` starts from enrolment. `test/journey.js` drives whole missions through the one door.
 - New defaults: HK-16 to HK-23.
 
+### Phase 4: Mission 1 to 4 logic, Day 1 and the scorecard (4 December 2026)
+
+Each Mission 1 to 4 record now has its own behaviour. Day 1 inputs come in from the flagship worksheets, the scorecard covers the baseline and all three checkpoints, and a demo cohort builds through the one door. Diamond's 30 tests and the Hackathon's 216 tests pass on both stores. Scenarios A to H from `ACCEPTANCE.md` run end to end.
+
+- **Scan Plan (M1-E).**
+  - A slot names a person from the Person Register (E1). Consent is recorded only when the person agreed (E2).
+  - A Pain Scan S{n} needs slot n Agreed with consent recorded, and is with the slot's person, copied when left empty (E3, L1). Once the scan exists, the slot's person and consent stay as they are (HK-30).
+  - A decline keeps no reason. The attempt is kept, and the slot reopens as attempt 2 with E9's words (E4, D3-1).
+  - Warnings for the same person twice, the same link in the chain and no recording planned are saved as flags. They are refreshed on the other slots when one slot or the register changes (E6, E7, E8).
+- **Derived values are written onto the records**, and written again when the records they come from change (a list of dependents in `records.js`):
+  - M2-A: each contradiction's test result, person and seat;
+  - M2-B: distinct people per issue;
+  - M2-C: entry codes, scan ids and `chain_complete` per link (L4);
+  - M3-E: strays (HK-26);
+  - M3-F: incidents, distinct orders, dates, `minimum_met` and the owner rescue count across the orders;
+  - M4-F: the four counts and the result (DEC-2).
+  - A record its mission state or a lock keeps as it is stays as it was.
+- **The Mission 4 test (HK-25).**
+  - A test start date and every run need a Named bottleneck with two incidents (P10). A run needs the Test Rules with a start date.
+  - The first run starts T1 and pins Version B, Five Questions, Handover Checks and Test Rules (L9). Every run carries its test.
+  - A confirmed change restarts the test: all its pins end, and the next run starts T2. Only the latest test's runs count.
+  - A freeze needs the workflow still pinned by the test that held (L11).
+  - After Did not hold, a revised Version B asks for no confirmation (L13). This closes Phase 3's open point.
+- **Day 1 carry-in (`engine/day1.js`, HK-4, HK-24).**
+  - `importDay1` takes the JSON file a flagship worksheet exports (D1V1, D1V3, D1V4, D1V5, D2V1). It checks `worksheet_id` and `version` (1.x), maps the fields and keeps `flags_open`.
+  - `saveDay1` takes typed items and flags them.
+  - Money is whole paise. Reported NPR and the skills total are recalculated. Every save is a new row.
+  - P2: Mission 1 and the owner's home show which of the four Day 1 items exist, and never block.
+- **Scorecard (`engine/scorecard.js`, HK-27).**
+  - Basics: four stages in order (SC-S3), six rows with whole scores 0 to 5 (SC-S1, SC-S2), earlier scores shown read-only (SC-S4), coach-only fields (SC-S5) and totals blank until all six are set (SC-S6).
+  - Counts: baseline counts come from D1V3; later stages enter this week's counts beside Day 1's (SC-S8).
+  - Stage limits, for the owner's and the agreed score (L14): Checkpoint 1 blocks P2 above 2 and warns on P3 to P6 above baseline (D3-4). Checkpoint 2 blocks P4 above 2 and P5 and P6 above baseline. Checkpoint 3 blocks any 5 and an agreed 4 without a coach reason (D3-2). Checkpoints 2 and 3 are refused until Missions 6 and 9 exist.
+  - Evidence: a self score of 3 or more needs an evidence link to an allowed record at checkpoints, and only warns at baseline (D3-3).
+  - The coach scores with `scoreScorecard`, and the card is Agreed when all six agreed scores are set. "Scorecard confirmed" passes only on an Agreed card (SC-S10).
+- **Weekly check-in (`engine/checkin.js`, HK-1, HK-28).** `saveCheckin` takes one per programme week, and a correction keeps the history. Two missed weeks in a row set `checkinAlert` on the coach's owner list.
+- **Admin (HK-29).** `createCohort` sets the default calendar, `addCoach` adds a coach, and `enrolOwner` writes Mission 1's row as Open. An account with the same email is reused.
+- **Demo cohort (`src/seed/demo-cohort.js`).** One admin, two coaches and six invented owners, each at a different point: Day 1 imported; a Scan Plan with a decline; Mission 1 waiting; Mission 2 waiting with the lock refused; Mission 3 at Checkpoint 1; Mission 4 mid-test with a standby week and a back-dated run. It builds in under a second. The record values and mission steps there are also the tests' journey (`test/journey.js` re-exports them).
+- New defaults: HK-24 to HK-30.
+
 ### Open
 
 - 27 APP_DERIVED and GAP fields have no client label, for example M2-A `person_ref_a` and M4-E `entry_timestamp`. The screens will need wording for them in Phase 5, and the client should approve it.
-- Derived values are worked out on demand but not yet written onto the records the owner sees (Phase 4): M2-A person, seat and scan refs and `test_result`; M2-C entry codes; M3-E strays; M3-F counts; M4-F counts and result.
-- **Test start gate (Phase 4).** P10 blocks the Mission 4 submission and the freeze, but saving a test start date or a run is not gated yet. Phase 4's test start pins the workflow (L9) and gates the entries.
-  - Once the test has ended, a revised Version B for a Failure Note should not restart it. Today a pinned Version B asks to confirm a restart.
-- **The scorecard (Phase 4).** Nothing writes the Checkpoint 1 scorecard yet, so a real Mission 3 submission waits for Phase 4 (HK-23). The tests put one in the store. L14 is Phase 4's.
-- **The Scan Plan's other behaviours (Phase 4).** E1 to E9, including the same person in slot and scan (E3), declines and attempts.
-- **Admin functions.** Enrol owner, add coach and sign-in link don't exist yet. The tests seed `hk_people` and `hk_owners` directly.
-  - Until then a mission row is written at its first change. Enrolment should write Mission 1's row when it exists.
+- **Diamond's admin "people" list** shows every account in `users`, so Hackathon coaches and owners enrolled in the shared database will appear there with no Diamond role (HK-29). Hiding them is a Diamond change: ask before making it.
+- **Sign-in links** for Hackathon people come with the API (Phase 5).
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
 - **Worksheet warnings on a choice change** reach the coach as F9 prompts now; the owner-side prompt ("which was it?") is for the Phase 5 screens. "A scenario that does not match the log" is not ported yet.
+- **Checkpoint 3's P6 evidence rule** (links to M9-C to M9-H) waits for Mission 9.
+- **`npm run test:pg` takes about 9 minutes.** PGlite handles every query in-process, and Phase 4 adds queries: derived values and their dependent records are written again on save.
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
-- Next: Phase 4, Mission 1 to 4 specifics, Day 1 and the scorecard (`prompts/hackathon/05-phase-4-m1-m4-day1-scorecard.md`).
+- Next: Phase 5, the API and the web app (`prompts/hackathon/06-phase-5-api-and-web.md`).

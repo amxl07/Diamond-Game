@@ -46,6 +46,9 @@ export async function world({ fresh = false } = {}) {
   return { B, store, as, tick: days => { clock += days * 86400000; } };
 }
 
+// An empty store of the same kind, for the demo cohort and the enrolment scenario.
+export const emptyStore = () => makeStore({}, ALL);
+
 export const ok = r => { if (!r.ok) throw new Error(r.code + ': ' + r.error); return r.data; };
 export const refused = (r, code, re) => {
   if (r.ok) throw new Error('Expected a refusal, got ' + JSON.stringify(r.data).slice(0, 200));
@@ -54,39 +57,5 @@ export const refused = (r, code, re) => {
   return r;
 };
 
-/* ---------- illustrative values for the records the tests use ---------- */
-export const STAGES = ['Enquiry', 'Quotation', 'Approval', 'Delivery', 'Invoicing', 'Payment'];
-export const SAY = 'Say (what they say the problem is)', FEEL = 'Feel (what they feel about it)', DO = 'Do (what they do in response)';
-
-export const register = () => STAGES.concat(['Delivery', 'Payment']).map((s, i) => ({
-  function: 'Prepares the ' + s.toLowerCase() + ' paperwork', step_in_chain: s, what_they_touch: 'Order file',
-  name_private: i === 0 ? 'Suresh Kumar' : i === 1 ? 'Anitha' : '',
-}));
-export const entries = () => [
-  { layer: SAY, verbatim_text: 'I only hear about rush orders when the truck is already waiting' },
-  { layer: FEEL, verbatim_text: 'I feel like the last person to know' },
-  { layer: DO, verbatim_text: 'I keep a second list in my own notebook' },
-];
-export const anchor = (text = 'Urgent orders have no written rule for who sets the dispatch date') => ({
-  anchor_text: text, typed_by_owner: true, q1_every_issue_has_contradictions: 'Yes', q2_explains_most_recurring: 'Yes',
-  q3_structure_not_symptom: 'Yes', q4_survives_everyone_changing: 'Yes', mistake_one_dramatic_conversation: 'No',
-  mistake_describes_person: 'No', mistake_missing_links: 'No', mistake_secret_recommendation: 'No', mistake_too_broad: 'No',
-  mistake_opinions_as_contradictions: 'No', truth_check_done: true, truth_check_note: 'Read it aloud to the dispatch desk',
-});
-export const versionB = (line1) => ({
-  ...(line1 ? { line1_bottleneck: line1 } : {}),
-  line2_smallest_change: 'The dispatch desk sets the date for urgent orders using a written cut-off of 2 pm',
-  line3_owning_role: 'Dispatch desk', change_traces_to_bottleneck: true,
-  version_a_tempting: 'Buy dispatch software', why_set_aside: 'Too big to test in a week', touches_costs_or_margins: 'No',
-});
-export const testRules = () => ({
-  test_start_date: '2026-12-07', test_length_days: 7,
-  rescue_definition: 'Any time I step in to set a dispatch date myself.',
-  run_definition: 'One urgent order from quotation to dispatch', extra_effort_definition: 'Anyone staying late to make it work',
-  workaround_check_method: 'Ask the dispatch desk on Friday', seat_holder_ref: 'P4', one_willing_person_chosen: true,
-  seat_told: true, seat_told_date: '2026-12-05', no_midweek_edits: true,
-});
-export const run = (log_date, extra = {}) => ({
-  log_date, order_ref: 'Order 4501', step: 'Delivery', held_as_designed: 'Yes', owner_rescue: 'No', escalated_by_condition: 'No',
-  extra_effort: 'No', workaround_seen: 'No', bottleneck_reappeared: 'No', ...extra,
-});
+/* ---------- illustrative values for the records the tests use (shared with the demo cohort) ---------- */
+export { STAGES, SAY, FEEL, DO, register, entries, anchor, versionB, testRules, run } from '../src/seed/demo-cohort.js';
