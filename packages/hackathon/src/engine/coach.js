@@ -1,0 +1,263 @@
+// Coach confirmation records (Deliverable 4: K1 to K11), the coach's queue and review data, and the patterns view.
+// One coach record per submission (R3). Only the owner's assigned coach writes it (K4, L16); the owner never does.
+//
+//   hk_coach_records: { submissionId, ownerId, cohortId, coachId, missionId, recordCode, submissionNo, checks,
+//     status, coachFeedback, feedbackFlags, resubmissionCount, lockVerified, minutes, startedAt, decidedAt,
+//     confirmedAt, updatedAt }
+//
+// A status, once saved, is final for that submission (HK-20): the mission has moved on. Afterwards only the minutes
+// and, on M2-G, "lock verified" (ticked after the owner locks the Anchor) can be added.
+import { refuse, istDate, addDays, isWorkingDay, workingDaysBetween } from '@diamond/core/lib/util.js';
+import { COACH_COMMON_FIELDS, COACH_OUTCOME_LABELS, COACH_STATUS_VALUES } from '../config/generated/coach-records.js';
+import { RECORDS, IN_SCOPE, SELF_CHECKS, MISSIONS } from '../config/programme.js';
+import { setting } from '../config/settings.js';
+import { COPY } from '../config/copy.js';
+import { filled, isYes } from './fields.js';
+import { scan } from './flags.js';
+import { nowIso, reach } from './access.js';
+import { find, privateNames } from './records.js';
+import * as M from './missions.js';
+import * as D from './derived.js';
+import * as V from './versions.js';
+
+const DENY = 'Not found, or this owner is not assigned to you.';
+const UNDER_REVIEW = ['Submitted', 'Resubmitted'];
+const outcomeLabel = (c, v) => (c.choices.includes('fix') ? COACH_OUTCOME_LABELS.pass_fix : COACH_OUTCOME_LABELS.pass_flag)[c.choices.indexOf(v)] ?? v;
+
+// The submission a coach call is about, and its owner, reached through access.reach (K4: assigned coach only).
+export async function submissionFor(ctx, submissionId, what) {
+  const sub = submissionId ? await ctx.store.get('hk_submissions', submissionId) : null;
+  if (!sub) refuse('assign', DENY);
+  return { sub, owner: await reach(ctx, sub.ownerId, { content: true, what, ref: sub.id }) };
+}
+
+/* ---------------- writing the coach record ---------------- */
+async function open(ctx, owner, sub) {
+  const found = await M.coachRecordOf(ctx, sub.id);
+  if (found) return found;
+  const m = await M.missionRow(ctx, owner, sub.missionId);
+  if (m.lastSubmissionId !== sub.id || !UNDER_REVIEW.includes(m.state)) refuse('rule', 'This submission is not waiting for a review.');
+  const def = M.coachDef(sub.missionId), at = nowIso(ctx);
+  return ctx.store.insert('hk_coach_records', {
+    submissionId: sub.id, ownerId: owner.id, cohortId: owner.cohortId, coachId: ctx.user.id, missionId: sub.missionId, recordCode: def.record,
+    submissionNo: sub.submissionNo, checks: {}, status: null, coachFeedback: null, feedbackFlags: [],
+    resubmissionCount: sub.submissionNo - 1, // K5, R3: system-managed, never typed
+    lockVerified: def.record === 'M2-G' ? false : null, minutes: 0, startedAt: at, decidedAt: null, confirmedAt: null, updatedAt: at,
+  });
+}
+
+export async function startReview(ctx, owner, sub) {
+  return present(await open(ctx, owner, sub));
+}
+
+const AFTER_STATUS = ['lockVerified', 'minutes'];
+
+export async function saveCoachRecord(ctx, owner, sub, a) {
+  const def = M.coachDef(sub.missionId), cr = await open(ctx, owner, sub);
+  const given = k => a[k] !== undefined && a[k] !== null;
+  if (cr.status && ['checks', 'status', 'coachFeedback'].some(given))
+    refuse('rule', `${def.record} is complete: its status was saved on ${istDate(Date.parse(cr.decidedAt))}. A submission has one coach record.`);
+  const next = { ...cr, checks: { ...cr.checks } };
+
+  for (const [name, v] of Object.entries(a.checks || {})) {
+    const c = def.checks.find(x => x.name === name);
+    if (!c) refuse('input', `${def.record} has no check “${name}”.`);
+    if (!c.choices.includes(v)) refuse('input', `${c.label}: choose ${c.choices.map(x => outcomeLabel(c, x)).join(' or ')}.`);
+    next.checks[name] = v;
+  }
+  if (given('coachFeedback')) { // K8: plain facts; staff names and money are flagged, never blocked (F1)
+    if (typeof a.coachFeedback !== 'string') refuse('input', 'Your feedback is text.');
+    const field = COACH_COMMON_FIELDS.find(f => f.name === 'coach_feedback');
+    next.coachFeedback = a.coachFeedback.trim() || null;
+    next.feedbackFlags = scan({ fields: [field] }, { coach_feedback: a.coachFeedback }, { privateNames: await privateNames(ctx, owner.id) });
+  }
+  if (given('minutes')) {
+    if (!Number.isInteger(a.minutes) || a.minutes < 0 || a.minutes > 600) refuse('input', 'Minutes: a whole number from 0 to 600.');
+    next.minutes = a.minutes;
+  }
+  if (given('lockVerified')) {
+    if (def.record !== 'M2-G') refuse('input', 'Only the Mission 2 coach record has “lock verified”.');
+    const anchor = await find(ctx, owner.id, 'M2-F', null);
+    if (a.lockVerified === true && anchor?.lock?.kind !== 'lock') refuse('rule', 'Tick “lock verified” after the owner locks the Anchor with the typed declaration.');
+    next.lockVerified = a.lockVerified === true;
+  }
+
+  if (given('status')) {
+    if (!COACH_STATUS_VALUES.includes(a.status)) refuse('input', `Status: ${COACH_STATUS_VALUES.join(' or ')}.`);
+    const open = def.checks.filter(c => !next.checks[c.name]);
+    if (open.length) refuse('rule', `K1 Answer every check before you save a status. Not answered: ${open.map(c => c.label).join('; ')}.`);
+    const fixes = def.checks.filter(c => next.checks[c.name] === 'fix'), flags = def.checks.filter(c => next.checks[c.name] === 'flag');
+    if (a.status === 'Confirmed' && fixes.length)
+      refuse('rule', `K2 Confirmed needs no check marked “Needs fixing”. Marked: ${fixes.map(c => c.label).join('; ')}. A flag does not stop a confirmation.`);
+    if (a.status === 'Needs resubmission') {
+      if (!fixes.length && !flags.length) refuse('rule', 'K3 Needs resubmission needs at least one check marked “Needs fixing” or “Flag”.');
+      if (!filled(next.coachFeedback)) refuse('rule', 'K3 R5 Write your feedback to the owner before you ask for a resubmission: plain facts about the evidence.');
+    }
+    const at = nowIso(ctx);
+    Object.assign(next, { status: a.status, decidedAt: at, confirmedAt: a.status === 'Confirmed' ? at : null });
+  }
+  next.updatedAt = nowIso(ctx);
+  const { id, ...patch } = next;
+  await ctx.store.update('hk_coach_records', cr.id, patch);
+  if (given('status')) await M.decided(ctx, owner, sub, a.status); // P13: Confirmed opens the next mission
+  return present({ ...next, id: cr.id });
+}
+
+export const present = cr => cr && { ...cr };
+
+// D4-4: the owner sees the status, the feedback and which checks were marked; coach hints stay with the coach.
+export function ownerView(cr) {
+  if (!cr?.status) return null;
+  const def = M.coachDef(cr.missionId), sees = setting('coachRecord.ownerSees');
+  return {
+    recordCode: cr.recordCode, submissionNo: cr.submissionNo, decidedAt: cr.decidedAt,
+    ...(sees.includes('status') ? { status: cr.status } : {}),
+    ...(sees.includes('feedback') ? { feedback: cr.coachFeedback } : {}),
+    ...(sees.includes('checkOutcomes') ? { marked: def.checks.filter(c => ['fix', 'flag'].includes(cr.checks[c.name]))
+      .map(c => ({ name: c.name, label: c.label, outcome: cr.checks[c.name], outcomeLabel: outcomeLabel(c, cr.checks[c.name]) })) } : {}),
+  };
+}
+
+/* ---------------- the coach's queue (HK-2: a target, shown, never enforced) ---------------- */
+const addWorkingDays = (d, n) => { let c = d, k = 0; while (k < n) { c = addDays(c, 1); if (isWorkingDay(c)) k++; } return c; };
+
+export async function queue(ctx) {
+  const today = istDate(ctx.now()), target = setting('coach.reviewTargetWorkingDays'), items = [];
+  for (const owner of await ctx.store.find('hk_owners', { coachId: ctx.user.id })) {
+    for (const m of await M.missionsOf(ctx, owner)) {
+      if (!UNDER_REVIEW.includes(m.state)) continue;
+      const sub = await ctx.store.get('hk_submissions', m.lastSubmissionId), cr = await M.coachRecordOf(ctx, sub.id);
+      const submittedOn = istDate(Date.parse(sub.submittedAt)), dueBy = addWorkingDays(submittedOn, target);
+      items.push({
+        submissionId: sub.id, ownerId: owner.id, business: owner.business, missionId: m.missionId, missionName: M.missionOf(m.missionId).name,
+        round: sub.submissionNo, submittedAt: sub.submittedAt, submittedOn, workingDaysWaiting: workingDaysBetween(addDays(submittedOn, 1), today),
+        targetWorkingDays: target, dueBy, overdue: today > dueBy, started: !!cr, hasNote: !!sub.ownerNoteToCoach, standby: !!sub.standbyId,
+      });
+    }
+  }
+  return items.sort((a, b) => a.submittedAt.localeCompare(b.submittedAt)); // oldest first
+}
+
+// The coach's owners and where each one is.
+export async function owners(ctx) {
+  const out = [];
+  for (const o of await ctx.store.find('hk_owners', { coachId: ctx.user.id })) {
+    const all = await M.missionsOf(ctx, o);
+    const current = all.find(m => IN_SCOPE.includes(m.missionId) && m.state !== 'Confirmed') || null;
+    out.push({ ownerId: o.id, business: o.business, city: o.city, cohortId: o.cohortId, status: o.status,
+      current: current && { missionId: current.missionId, state: current.state, final: !!current.final, standbyUntil: current.standbyUntil },
+      missions: all.map(m => ({ missionId: m.missionId, state: m.state, final: !!m.final })) });
+  }
+  return out;
+}
+
+/* ---------------- the review screen's data (K10, F5, F9, F11, S6) ---------------- */
+// F9: the coach-only prompts the system raises, from what was submitted. `owner: true` marks the ones the owner
+// also sees on their own screen.
+function prompts(byRecord) {
+  const out = [];
+  for (const v of byRecord['M3-B'] || []) if (v.data.trace_method === 'Memory only')
+    out.push({ key: 'memory_only', recordId: 'M3-B', instance: v.instance, fields: ['trace_method'], message: `Order ${v.instance} was traced from memory only. ${COPY.memoryOnly}` });
+  const runs = (byRecord['M4-E'] || []).flatMap(v => v.rows.test_log || []).filter(r => !r.withdrawn);
+  for (const r of runs) if (r.backDated)
+    out.push({ key: 'back_dated', recordId: 'M4-E', code: r.code, fields: ['log_date', 'entry_timestamp'], message: `${r.code} was saved on ${istDate(Date.parse(r.data.entry_timestamp))}, a later day than its log date, ${r.data.log_date}.` });
+  for (const r of runs) if (isYes(r.data.owner_rescue) && isYes(r.data.escalated_by_condition))
+    out.push({ key: 'rescue_and_escalation', recordId: 'M4-E', code: r.code, owner: true, fields: ['owner_rescue', 'escalated_by_condition'], message: `${r.code}: ${COPY.rescueAndEscalation}` });
+  const broke = r => ['owner_rescue', 'escalated_by_condition', 'extra_effort', 'workaround_seen', 'bottleneck_reappeared'].some(k => isYes(r.data[k]));
+  if (runs.length && !runs.some(broke)) out.push({ key: 'clean_log', recordId: 'M4-E', owner: true, fields: ['owner_rescue'], message: COPY.cleanLog });
+  return out;
+}
+
+export async function reviewView(ctx, owner, sub) {
+  const def = M.coachDef(sub.missionId);
+  const versions = (await Promise.all(sub.recordRefs.map(r => ctx.store.get('hk_versions', r.versionId)))).filter(Boolean);
+  const byRecord = {};
+  for (const v of versions) (byRecord[v.recordId] ||= []).push(v);
+  for (const list of Object.values(byRecord)) list.sort((a, b) => (a.instance ?? 0) - (b.instance ?? 0));
+  const one = id => byRecord[id]?.[0] || null;
+  const card = sub.missionId === 'M3' ? await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: 'checkpoint_1' }) : null;
+
+  // Values the app works out, from what was submitted (Mission 4 reads the bottleneck Mission 3 confirmed).
+  const derived = {};
+  if (sub.missionId === 'M3') {
+    const b = D.bottleneckFrom({ note: one('M3-F'), pairs: one('M3-E'), events: byRecord['M3-D'] || [] });
+    Object.assign(derived, { 'M3-F.incident_count': b.incidentCount, 'M3-F.distinct_orders': b.distinctOrders, 'M3-F.minimum_met': b.minimumMet });
+  }
+  if (sub.missionId === 'M4') {
+    const r = D.testResultFrom({ log: one('M4-E'), versionB: one('M4-A'), bottleneck: await D.bottleneck(ctx, owner.id) });
+    for (const k of ['runs_logged', 'owner_rescue_count', 'extra_effort_count', 'workaround_count', 'bottleneck_reappeared_count', 'result']) derived['M4-F.' + k] = r[k];
+    derived['M4-G.chain_complete'] = r.chainComplete;
+  }
+
+  const evidence = ref => {
+    const [rid, name] = ref.split('.');
+    if (rid === 'SCORECARD') return { ref, recordId: 'M3-G', field: name, label: name, values: card ? [{ value: card[name] ?? (card.rows || []).map(r => r[name] ?? null) }] : [] };
+    const f = RECORDS[rid]?.fields.find(x => x.name === name), list = byRecord[rid] || [];
+    const values = f?.table
+      ? list.flatMap(v => (v.rows[f.table] || []).map(r => ({ instance: v.instance, code: r.code ?? null, rowId: r.rowId, value: r.data[name] ?? null, withdrawn: !!r.withdrawn, ...(r.backDated ? { backDated: true } : {}) })))
+      : list.length ? list.map(v => ({ instance: v.instance, value: v.data[name] ?? derived[ref] ?? null })) : ref in derived ? [{ instance: null, value: derived[ref] }] : [];
+    return { ref, recordId: rid, field: name, label: f?.label ?? name, ...(SELF_CHECKS.includes(ref) ? { selfCheck: true, note: COPY.selfCheck } : {}), values };
+  };
+  const flagsOpen = versions.flatMap(v => (v.flagsOpen || []).map(f => ({ recordId: v.recordId, instance: v.instance, ...f })));
+  const raised = prompts(byRecord);
+  const cr = await M.coachRecordOf(ctx, sub.id);
+  const previousSub = sub.submissionNo > 1 ? await ctx.store.one('hk_submissions', { ownerId: owner.id, missionId: sub.missionId, submissionNo: sub.submissionNo - 1 }) : null;
+  const standby = sub.standbyId ? await ctx.store.get('hk_standby', sub.standbyId) : null;
+
+  return {
+    submission: { id: sub.id, missionId: sub.missionId, missionName: M.missionOf(sub.missionId).name, submissionNo: sub.submissionNo, submittedAt: sub.submittedAt,
+      ownerNoteToCoach: sub.ownerNoteToCoach, noteFlags: sub.noteFlags || [] },
+    owner: { id: owner.id, business: owner.business, city: owner.city },
+    record: { code: def.record, title: def.title, unlocks: def.unlocks, notes: def.notes },
+    standby: standby && { note: standby.note, from: standby.from, until: standby.until, notice: COPY.standbyNotPenalty }, // S6
+    coachRecord: present(cr),
+    previous: previousSub ? present(await M.coachRecordOf(ctx, previousSub.id)) : null,
+    checks: def.checks.map(c => {
+      const refs = new Set(c.evidence);
+      return {
+        name: c.name, label: c.label, choices: c.choices.map(v => ({ value: v, label: outcomeLabel(c, v) })), criterion: c.criterion,
+        hint: c.app_hint, note: c.note || null, answer: cr?.checks[c.name] ?? null, evidence: c.evidence.map(evidence),
+        flags: flagsOpen.filter(f => refs.has(`${f.recordId}.${f.field}`)), // F5: hints, never a verdict
+        prompts: raised.filter(p => p.fields.some(x => refs.has(`${p.recordId}.${x}`))), // F9
+      };
+    }),
+    prompts: raised,
+    records: versions.map(v => V.present(v, true)),
+  };
+}
+
+/* ---------------- patterns (K9, V9) ---------------- */
+// Per check, how many reviews in the cohort marked it fix or flag, and the open flags by kind (F5). No owner names,
+// no ids and nothing from private fields: only counts.
+export async function patterns(ctx, { cohortId, missionId }) {
+  const def = M.coachDef(missionId);
+  if (!def) refuse('input', `There is no coach record for ${missionId}.`);
+  if (!(await ctx.store.get('hk_cohorts', cohortId))) refuse('assign', 'There is no such cohort.');
+  if (ctx.role === 'coach' && !(await ctx.store.find('hk_owners', { coachId: ctx.user.id, cohortId })).length) refuse('assign', 'You coach no one in this cohort.');
+  const decided = (await ctx.store.find('hk_coach_records', { cohortId, missionId })).filter(r => r.status);
+  const flags = {};
+  for (const s of await ctx.store.find('hk_submissions', { cohortId, missionId }))
+    for (const ref of s.recordRefs) for (const f of (await ctx.store.get('hk_versions', ref.versionId))?.flagsOpen || []) flags[f.key] = (flags[f.key] || 0) + 1;
+  const count = (c, v) => decided.filter(r => r.checks[c.name] === v).length;
+  return {
+    cohortId, missionId, missionName: MISSIONS.find(m => m.id === missionId).name, recordCode: def.record, reviews: decided.length,
+    checks: def.checks.map(c => ({ name: c.name, label: c.label, criterion: c.criterion, fix: count(c, 'fix'), flag: count(c, 'flag') })),
+    flags: Object.entries(flags).map(([key, n]) => ({ key, count: n })).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)),
+  };
+}
+
+/* ---------------- for the admin (R2, R4, D4-2) ---------------- */
+// Owners whose mission cannot move on in the app: the one resubmission is used and a fix remains, or the window
+// closed. The programme team handles these outside the app.
+export async function resubmissionCases(ctx) {
+  const today = istDate(ctx.now()), out = [];
+  for (const m of await ctx.store.find('hk_missions', { state: 'Needs resubmission' })) {
+    const due = M.resubmissionDue(m);
+    if (!m.final && today <= due) continue;
+    const o = await ctx.store.get('hk_owners', m.ownerId);
+    out.push({ ownerId: o.id, business: o.business, cohortId: o.cohortId, coachId: o.coachId, missionId: m.missionId,
+      rule: m.final ? 'R4' : 'R2', final: !!m.final, resubmissionDueOn: due, feedbackAt: m.feedbackAt });
+  }
+  return out;
+}
+

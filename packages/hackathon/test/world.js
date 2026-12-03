@@ -30,10 +30,16 @@ const SEED = {
     { id: 'hp_b', userId: 'u_b', role: 'owner', ownerId: 'own_b' },
   ],
 };
-const WHO = { admin: 'u_admin', asha: 'u_asha', ben: 'u_ben', a: 'u_a', b: 'u_b', none: 'u_none' };
+export const WHO = { admin: 'u_admin', asha: 'u_asha', ben: 'u_ben', a: 'u_a', b: 'u_b', none: 'u_none' };
 
-export async function world() {
-  const store = await makeStore(SEED, ALL);
+// The record tests work inside open missions: by default both owners have Missions 1 to 4 Open, written straight
+// into the store as test scaffolding. world({ fresh: true }) starts from enrolment alone (P1: Mission 1 Open, the
+// rest Locked), and only the state machine moves the missions on.
+const OPEN = ['M1', 'M2', 'M3', 'M4'].flatMap(missionId => ['own_a', 'own_b'].map(ownerId => ({ id: `hkm_${ownerId}_${missionId}`,
+  ownerId, cohortId: 'coh_1', missionId, state: 'Open', final: false, openedAt: '2026-11-30', submissionCount: 0, lastSubmissionId: null, history: [] })));
+
+export async function world({ fresh = false } = {}) {
+  const store = await makeStore(fresh ? SEED : { ...SEED, hk_missions: OPEN }, ALL);
   let clock = NOW;
   const B = createHackathonBackend({ store, clock: () => clock });
   const as = who => (fn, args) => B.call(fn, WHO[who], args);

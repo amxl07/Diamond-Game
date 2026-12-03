@@ -1,0 +1,288 @@
+// The mission state machine (Deliverable 5, mission_states). This module is the only writer of hk_missions.state.
+//
+//   Locked --(previous coach record Confirmed: P3, P7, P9, P12, P13)--> Open
+//   Open --(owner submits; complete: P4, P5, P8, P10, P11, P14)--> Submitted
+//   Submitted --(coach: no fix)--> Confirmed (and the next mission opens)
+//   Submitted --(coach: fix or flag, with feedback)--> Needs resubmission
+//   Needs resubmission --(owner fixes what was marked, within the window: R1, R2, R7)--> Resubmitted
+//   Resubmitted --(coach: no fix)--> Confirmed;  --(still a fix)--> Needs resubmission, final (R4, D4-2)
+//
+// Dates never open or close a mission (P1). Mission 1 opens when the owner is enrolled; every other mission starts
+// Locked. A mission's row is written at its first change; until then it reads as its starting state.
+//
+//   hk_missions: { ownerId, cohortId, missionId, state, final, openedAt, submissionCount, lastSubmissionId,
+//                  submittedAt, feedbackAt, resubmissionDueOn, confirmedAt, standbyUsedAt, standbyUntil, history }
+import { refuse, istDate, addDays } from '@diamond/core/lib/util.js';
+import { MISSIONS, IN_SCOPE, OPENS, RECORDS } from '../config/programme.js';
+import { COACH_RECORDS } from '../config/generated/coach-records.js';
+import { setting } from '../config/settings.js';
+import { COPY } from '../config/copy.js';
+import { filled } from './fields.js';
+import { scan } from './flags.js';
+import { nowIso } from './access.js';
+import { lockNotReady } from './flags-custom/B1_D2V2.js';
+import { find, write, privateNames, sameValue } from './records.js';
+import { missionGaps } from './complete.js';
+import * as V from './versions.js';
+import * as D from './derived.js';
+
+export const STATES = ['Locked', 'Open', 'Submitted', 'Needs resubmission', 'Resubmitted', 'Confirmed'];
+const NEXT = { Locked: ['Open'], Open: ['Submitted'], Submitted: ['Confirmed', 'Needs resubmission'], 'Needs resubmission': ['Resubmitted'], Resubmitted: ['Confirmed', 'Needs resubmission'], Confirmed: [] };
+const UNDER_REVIEW = ['Submitted', 'Resubmitted'];
+const Q4 = ['four_question_test_q1', 'four_question_test_q2', 'four_question_test_q3', 'four_question_test_q4'];
+
+export const missionOf = id => MISSIONS.find(m => m.id === id) || refuse('input', `There is no mission ${id}.`);
+const name = id => `Mission ${missionOf(id).no}`;
+export const coachDef = missionId => COACH_RECORDS.find(r => r.mission === missionId) || null;
+
+/* ---------------- reading ---------------- */
+function starting(owner, missionId) { // P1
+  return {
+    id: null, ownerId: owner.id, cohortId: owner.cohortId, missionId, state: missionId === 'M1' ? 'Open' : 'Locked', final: false,
+    openedAt: missionId === 'M1' ? owner.enrolledAt ?? null : null, submissionCount: 0, lastSubmissionId: null, submittedAt: null,
+    feedbackAt: null, resubmissionDueOn: null, confirmedAt: null, standbyUsedAt: null, standbyUntil: null, history: [],
+  };
+}
+export async function missionRow(ctx, owner, missionId) {
+  missionOf(missionId);
+  return (await ctx.store.one('hk_missions', { ownerId: owner.id, missionId })) || starting(owner, missionId);
+}
+export async function missionsOf(ctx, owner) {
+  const saved = await ctx.store.find('hk_missions', { ownerId: owner.id });
+  return MISSIONS.map(m => saved.find(r => r.missionId === m.id) || starting(owner, m.id));
+}
+export const coachRecordOf = (ctx, submissionId) => (submissionId ? ctx.store.one('hk_coach_records', { submissionId }) : null);
+
+/* ---------------- the one writer of state ---------------- */
+async function move(ctx, m, to, set = {}) {
+  if (!NEXT[m.state].includes(to)) throw new Error(`Mission ${m.missionId}: ${m.state} cannot move to ${to}`);
+  const at = nowIso(ctx);
+  const next = { ...m, ...set, state: to, history: [...(m.history || []), { from: m.state, to, at, by: ctx.user.id }] };
+  if (m.id) await ctx.store.update('hk_missions', m.id, next);
+  else { const { id, ...row } = next; Object.assign(next, await ctx.store.insert('hk_missions', row)); }
+  return next;
+}
+
+// A standby week (standby.js) is not a change of state; its dates are kept on the mission row, written here.
+export async function setStandby(ctx, m, standby) {
+  const set = { standbyUsedAt: standby.requestedAt, standbyUntil: standby.until, standbyId: standby.id };
+  if (m.id) { await ctx.store.update('hk_missions', m.id, set); return { ...m, ...set }; }
+  const { id, ...row } = { ...m, ...set };
+  return ctx.store.insert('hk_missions', row);
+}
+
+const lockedMessage = missionId => {
+  const m = missionOf(missionId), prev = MISSIONS[m.no - 2];
+  return `${OPENS[missionId] || 'P13'} ${name(missionId)} opens when your coach confirms ${name(prev.id)}.`;
+};
+const reviewMessage = missionId => `L15 ${name(missionId)} is with your coach for review. What you submitted stays as it is until the review is done.`;
+
+/* ---------------- the guard on every owner write (records.write) ---------------- */
+// Before the change: a Locked mission's records cannot be written (P3, P7, P9, P13); submitted work is read-only
+// under review (L15); after Needs resubmission only the records the coach marked can change (R7), and after the
+// final one nothing can (R4). Confirmed missions stay open to later work: catch-up scans, entry confirmations, and
+// a locked Anchor or frozen workflow changed by a dated decision (HK-19).
+export async function guardWrite(ctx, owner, def) {
+  const m = await missionRow(ctx, owner, def.mission);
+  if (m.state === 'Locked') refuse('rule', lockedMessage(def.mission));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage(def.mission));
+  if (m.state !== 'Needs resubmission') return { m };
+  if (m.final) refuse('rule', `R4 ${name(def.mission)} has had its one resubmission. Your coach and the programme team will talk to you about what happens next.`);
+  const marked = await markedRecords(ctx, m);
+  const standbyActive = !!m.standbyUntil && istDate(ctx.now()) <= m.standbyUntil;
+  if (!marked.has(def.record) && def.record !== 'M4-E' && !(await followsResult(ctx, owner, def))) refuse('rule', markedMessage(def, marked));
+  return { m, marked, standbyActive };
+}
+// L11, L13: the freeze or the Failure Note follows the test result, so it can always be written; on Did not hold,
+// so can the revised Version B the Failure Note names.
+async function followsResult(ctx, owner, def) {
+  if (def.record === 'M4-G') return true;
+  return def.record === 'M4-A' && (await D.testResult(ctx, owner.id)).result === 'Did not hold';
+}
+// After the change (nothing is stored yet): a resubmission adds no runs to the Test Log, except in a standby week (R7).
+export function guardChange(g, def, before, rec) {
+  if (g.m.state !== 'Needs resubmission' || def.record !== 'M4-E') return;
+  const n = before.rows.test_log.length;
+  if (rec.rows.test_log.length > n && !g.standbyActive) refuse('rule', 'R7 A resubmission fixes what your coach marked. It adds no runs to the Test Log, except in a standby week.');
+  const editedRuns = !sameValue(before.rows.test_log, rec.rows.test_log.slice(0, n)) || !sameValue(before.data, rec.data);
+  if (editedRuns && !g.marked.has('M4-E')) refuse('rule', markedMessage(def, g.marked));
+}
+function markedMessage(def, marked) {
+  const titles = [...marked].map(id => RECORDS[id]?.title).filter(Boolean);
+  return `R7 A resubmission fixes what your coach marked. ${def.title} was not marked.` + (titles.length ? ` You can change: ${titles.join(', ')}.` : '');
+}
+
+// The records behind every check the coach marked fix or flag on the latest coach record (R7, L15).
+export async function markedRecords(ctx, m) {
+  const cr = await coachRecordOf(ctx, m.lastSubmissionId), def = coachDef(m.missionId), out = new Set();
+  if (!cr || !def) return out;
+  for (const c of def.checks) if (['fix', 'flag'].includes(cr.checks[c.name]))
+    for (const ref of c.evidence) out.add(ref.startsWith('SCORECARD.') ? 'M3-G' : ref.split('.')[0]);
+  return out;
+}
+
+/* ---------------- submitting ---------------- */
+function inScope(missionId) {
+  missionOf(missionId);
+  if (!IN_SCOPE.includes(missionId)) refuse('rule', `${name(missionId)} is not in the app yet.`); // HK-6, HK-22
+}
+
+// The owner's note to the coach (D4-3, R6): optional, and flagged for staff names and money like any other text.
+async function noteOf(ctx, owner, raw) {
+  if (!filled(raw)) return { note: null, flags: [] };
+  if (typeof raw !== 'string') refuse('input', 'Your note to your coach is text.');
+  if (!setting('submission.ownerNote')) refuse('rule', 'D4-3 Notes to the coach are switched off for this programme.');
+  const def = { fields: [{ name: 'note', scan_for_flags: true, flags: ['money_figure', 'private_name'] }] };
+  return { note: raw.trim(), flags: scan(def, { note: raw }, { privateNames: await privateNames(ctx, owner.id) }) };
+}
+
+function refuseGaps(missionId, gaps) {
+  const rules = [...new Set(gaps.map(g => g.rule))];
+  const shown = gaps.slice(0, 3).map(g => g.message).join(' ');
+  refuse('rule', `${rules.join(' ')} ${name(missionId)} is not ready to submit. ${shown}${gaps.length > 3 ? ` And ${gaps.length - 3} more.` : ''}`, { gaps });
+}
+
+// A submission takes the current version of every record in the mission, so the coach reviews exactly what was
+// sent; a later change is a new version beside it (L15, D5-3).
+async function file(ctx, owner, m, no, rawNote) {
+  const { note, flags } = await noteOf(ctx, owner, rawNote);
+  const gaps = await missionGaps(ctx, owner, m.missionId, { ownerNote: note, standbyUsed: !!m.standbyUsedAt });
+  if (gaps.length) refuseGaps(m.missionId, gaps);
+  const recordRefs = [];
+  for (const rec of await ctx.store.find('hk_records', { ownerId: owner.id, missionId: m.missionId })) {
+    const v = await V.ensureVersion(ctx, rec);
+    recordRefs.push({ recordId: rec.recordId, instance: rec.instance, recordKey: rec.id, versionNo: v.versionNo, versionId: v.id });
+  }
+  const at = nowIso(ctx);
+  const standby = m.standbyUsedAt ? await ctx.store.one('hk_standby', { ownerId: owner.id, missionId: m.missionId }) : null;
+  const sub = await ctx.store.insert('hk_submissions', {
+    ownerId: owner.id, cohortId: owner.cohortId, missionId: m.missionId, submissionNo: no, ownerNoteToCoach: note, noteFlags: flags,
+    submittedAt: at, recordRefs, standbyId: standby?.id ?? null, by: ctx.user.id,
+  });
+  const moved = await move(ctx, m, no === 1 ? 'Submitted' : 'Resubmitted', { submissionCount: no, lastSubmissionId: sub.id, submittedAt: at });
+  return { submission: sub, mission: moved };
+}
+
+export async function submit(ctx, owner, { missionId, ownerNote }) {
+  inScope(missionId);
+  const m = await missionRow(ctx, owner, missionId);
+  if (m.state === 'Locked') refuse('rule', lockedMessage(missionId));
+  if (m.state === 'Needs resubmission') refuse('rule', `R1 Your coach asked for changes to ${name(missionId)}. Fix what was marked, then resubmit.`);
+  if (m.state !== 'Open') refuse('rule', `${name(missionId)} was submitted already.`);
+  return file(ctx, owner, m, 1, ownerNote);
+}
+
+// R2 (D4-1): the window counts from the coach's feedback. A standby week does not extend it (S9), unless the
+// programme switches that on.
+export function resubmissionDue(m) {
+  if (!m.resubmissionDueOn) return null;
+  const extend = setting('standby.extendsResubmission') && m.standbyUsedAt && m.standbyUsedAt >= m.feedbackAt;
+  return extend ? addDays(m.resubmissionDueOn, setting('standby.days')) : m.resubmissionDueOn;
+}
+
+export async function resubmit(ctx, owner, { missionId, ownerNote }) {
+  inScope(missionId);
+  const m = await missionRow(ctx, owner, missionId);
+  if (m.state === 'Needs resubmission' && (m.final || m.submissionCount >= 2))
+    refuse('rule', `R4 You have used your one resubmission for ${name(missionId)}. Your coach and the programme team will talk to you about what happens next.`);
+  if (m.state !== 'Needs resubmission') refuse('rule', `R1 You can resubmit ${name(missionId)} once, after your coach asks for changes.`);
+  const due = resubmissionDue(m);
+  if (istDate(ctx.now()) > due) refuse('rule', `R2 The resubmission window closed on ${due}. It is ${setting('resubmission.windowDays')} days from your coach's feedback.`);
+  return file(ctx, owner, m, 2, ownerNote);
+}
+
+/* ---------------- the coach's decision (called by coach.js) ---------------- */
+export async function decided(ctx, owner, sub, status) {
+  const m = await missionRow(ctx, owner, sub.missionId);
+  if (m.lastSubmissionId !== sub.id || !UNDER_REVIEW.includes(m.state)) throw new Error(`Submission ${sub.id} is not under review`);
+  const at = nowIso(ctx);
+  if (status === 'Confirmed') { // P13: the next mission opens
+    const done = await move(ctx, m, 'Confirmed', { confirmedAt: at, resubmissionDueOn: null });
+    const next = MISSIONS[missionOf(sub.missionId).no];
+    if (next) { const n = await missionRow(ctx, owner, next.id); if (n.state === 'Locked') await move(ctx, n, 'Open', { openedAt: at }); }
+    return done;
+  }
+  const final = sub.submissionNo >= 2; // R4, D4-2: after the one resubmission the next mission stays locked
+  return move(ctx, m, 'Needs resubmission', { final, feedbackAt: at, resubmissionDueOn: final ? null : addDays(istDate(ctx.now()), setting('resubmission.windowDays')) });
+}
+
+/* ---------------- locks that need the coach ---------------- */
+const words = s => String(s ?? '').toLowerCase().replace(/[“”"'‘’.!]/g, '').replace(/\s+/g, ' ').trim();
+export const sameSentence = (typed, sentence) => !!words(typed) && words(typed) === words(sentence); // HK-17
+
+// L5: only the owner locks the Anchor, after the coach's four-question test on the current Mission 2 submission has
+// passed (the coach record's status saved, HK-21) and the owner's own readiness checks pass. L4: every Structural
+// Issue behind it rests on a complete chain. L7: the app says what locking means.
+export async function lockAnchor(ctx, owner, { declaration }) {
+  const m = await missionRow(ctx, owner, 'M2');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M2'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', 'L5 Your coach is reviewing Mission 2. You can lock your Anchor once your coach\'s four-question test has passed.');
+  const cr = await coachRecordOf(ctx, m.lastSubmissionId);
+  if (!cr?.status) refuse('rule', 'L5 Your coach runs the four-question test when you submit Mission 2. You can lock your Anchor once it has passed.');
+  const def = coachDef('M2'), failed = def.checks.filter(c => Q4.includes(c.name) && cr.checks[c.name] !== 'pass');
+  if (failed.length) refuse('rule', `L5 Your coach's four-question test has not passed yet: ${failed.map(c => c.label).join('; ')}. Work on your coach's feedback first.`);
+  if (!sameSentence(declaration, COPY.anchorDeclaration)) refuse('input', `L5 Type the declaration: “${COPY.anchorDeclaration}”`);
+  const rec = await find(ctx, owner.id, 'M2-F', null);
+  if (!rec) refuse('input', 'Write your Anchor before you lock it.');
+  if (rec.lock) refuse('rule', 'Your Anchor is locked already.');
+  const chain = await find(ctx, owner.id, 'M2-C', null), whys = await find(ctx, owner.id, 'M2-E', null), issues = await find(ctx, owner.id, 'M2-B', null);
+  const d = rec.data;
+  const notReady = lockNotReady({
+    locked_declaration: declaration, q1_issue_contradictions: d.q1_every_issue_has_contradictions, q2_explains_most: d.q2_explains_most_recurring,
+    q3_structure: d.q3_structure_not_symptom, q4_everyone_changes: d.q4_survives_everyone_changing,
+    stranger_could_follow: chain?.data.stranger_could_follow, points_same_way_as_draft: whys?.data.points_same_way_as_draft,
+    mistake_one_dramatic_conversation: d.mistake_one_dramatic_conversation, mistake_describes_person: d.mistake_describes_person,
+    mistake_missing_links: d.mistake_missing_links, mistake_secret_recommendation: d.mistake_secret_recommendation,
+    mistake_too_broad: d.mistake_too_broad, mistake_opinions_as_contradictions: d.mistake_opinions_as_contradictions,
+    truth_check_done: d.truth_check_done, issues: (issues?.rows.issues || []).filter(r => !r.withdrawn).map(r => r.data),
+  });
+  if (notReady.length) refuse('rule', `L5 Your Anchor is not ready to lock. Not ready: ${notReady.join('; ')}.`);
+  const l4 = (await missionGaps(ctx, owner, 'M2')).filter(g => g.rule === 'L4');
+  if (l4.length) refuse('rule', `L4 ${l4[0].message}`, { gaps: l4 });
+  const view = await V.lock(ctx, owner.id, { declaration: declaration.trim() });
+  return { ...view, notice: COPY.lockNotice };
+}
+
+// L11: only the owner freezes, only on Held with a complete chain, with the typed declaration. L13: on Did not hold
+// the owner writes a Failure Note instead; that is always allowed.
+export async function freezeWorkflow(ctx, owner, { declaration }) {
+  const m = await missionRow(ctx, owner, 'M4');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M4'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M4'));
+  const r = await D.testResult(ctx, owner.id);
+  if (r.result !== 'Held') {
+    const why = r.result === 'Did not hold' ? ' Your log says “Did not hold”: write a Failure Note instead.'
+      : r.result ? ` Your log says “${r.result}”.` : ' Your Test Log is not complete yet.';
+    refuse('rule', `L11 A freeze needs the result Held: no rescues, extra effort, workarounds or reappearances across at least ${r.minRuns} real runs.${why}`);
+  }
+  if (!r.chainComplete) {
+    const missing = [!r.chain.bottleneck && 'a proven bottleneck (Named, with at least two incidents)', !r.chain.versionB && 'Version B written in full', !r.chain.realRuns && `${r.minRuns} real runs`].filter(Boolean);
+    refuse('rule', `L11 The chain is not complete. Missing: ${missing.join('; ')}.`);
+  }
+  if (!sameSentence(declaration, COPY.freezeDeclaration)) refuse('input', `L11 Type the declaration: “${COPY.freezeDeclaration}”`);
+  await write(ctx, owner, RECORDS['M4-G'], null, async rec => { rec.data = { ...rec.data, freeze_declaration: declaration.trim(), chain_complete: true }; return {}; });
+  return V.freeze(ctx, owner.id);
+}
+
+/* ---------------- the owner's home ---------------- */
+// The mission the owner is working on: the first in scope that is not Confirmed.
+export async function home(ctx, owner) {
+  const all = await missionsOf(ctx, owner);
+  const current = all.find(m => IN_SCOPE.includes(m.missionId) && m.state !== 'Confirmed') || all.find(m => !IN_SCOPE.includes(m.missionId));
+  const out = { missionId: current.missionId, name: missionOf(current.missionId).name, state: current.state, final: !!current.final };
+  const today = istDate(ctx.now());
+  if (!IN_SCOPE.includes(current.missionId)) return { ...out, nextAction: `${name(current.missionId)} is not in the app yet.`, missing: [] };
+  const due = resubmissionDue(current);
+  const missing = ['Open', 'Needs resubmission'].includes(current.state) && !current.final
+    ? await missionGaps(ctx, owner, current.missionId, { standbyUsed: !!current.standbyUsedAt }) : [];
+  const blocking = missing.filter(g => !g.noteResolves); // a note to the coach resolves the rest (D4-3)
+  const nextAction =
+    current.state === 'Open' ? (blocking.length ? `Complete ${name(current.missionId)}: ${blocking.length} to do.` : `Submit ${name(current.missionId)} for review.`)
+    : UNDER_REVIEW.includes(current.state) ? 'Your coach is reviewing your work.'
+    : current.final || today > due ? 'Your coach and the programme team will talk to you about what happens next.'
+    : `Fix what your coach marked and resubmit by ${due}.`;
+  const marked = current.state === 'Needs resubmission' ? [...await markedRecords(ctx, current)].map(id => ({ recordId: id, title: RECORDS[id]?.title ?? id })) : [];
+  return { ...out, nextAction, missing, resubmissionDueOn: due, marked, standbyUntil: current.standbyUntil, canSubmit: current.state === 'Open' && !blocking.length,
+    canResubmit: current.state === 'Needs resubmission' && !current.final && today <= due && !blocking.length };
+}
+

@@ -45,7 +45,9 @@ test('A6 each field kind is checked on save: real dates, listed choices, numbers
   refused(await as('a')('saveRecord', { recordId: 'M1-A', values: fire('not proven') }), 'input', /real date/);
   ok(await as('a')('saveRecord', { recordId: 'M1-A', values: fire('2026-11-03') }));
   refused(await as('a')('saveRecord', { recordId: 'M1-C', values: { register: [{ step_in_chain: 'Other step' }] } }), 'input', /listed/);
-  refused(await as('a')('saveRecord', { recordId: 'M1-D1', instance: 1, values: { length_minutes: 500 } }), 'input', /1 to 240/);
+  ok(await as('a')('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
+  ok(await as('a')('saveRecord', { recordId: 'M1-E', instance: 1, values: { person_ref: 'P3', consent_status: 'Agreed', consent_recorded: true, recording_planned: true } }));
+  refused(await as('a')('saveRecord', { recordId: 'M1-D1', instance: 1, values: { consent_confirmed: true, length_minutes: 500 } }), 'input', /1 to 240/);
   refused(await as('a')('saveRecord', { recordId: 'M1-B', values: { not_a_field: 'x' } }), 'input', /not_a_field/);
   const map = ok(await as('a')('saveRecord', { recordId: 'M3-C', instance: 1, values: { map: [{ stage: 'Enquiry', real_date: 'not proven' }] } }));
   assert.equal(map.rows.map[0].data.real_date, 'not proven', 'M3-C real_date allows "not proven" (DEF-3)');
@@ -237,7 +239,7 @@ test('A4 linked values are read from the target, never copied', async () => {
   assert.ok(!('name_private' in ok(await as('admin')('getRecord', { recordId: 'M1-E', instance: 1, ownerId: 'own_a' })).linked.P1.data));
 });
 
-test('P5 a contradiction can cite only owner-confirmed Pain Scan entries that exist', async () => {
+test('P5 L2 a contradiction can cite only owner-confirmed Pain Scan entries that exist', async () => {
   const { as } = await world();
   const scan = ok(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: entries() } }));
   refused(await as('a')('saveRecord', { recordId: 'M2-A', values: { contradictions: [{ entry_code_a: 'S1-01', entry_code_b: 'S1-02' }] } }), 'input', /P5/);

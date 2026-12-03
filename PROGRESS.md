@@ -68,13 +68,58 @@ Owners save Mission 1 to 4 records through the one door. 130 Hackathon tests pas
 - `engine/versions.js`: the Anchor draft and Version B save a new version on each edit (A2). Version B line 1 is copied from the Bottleneck Note, and editing it raises a coach flag (L8). `pin()` takes the current versions for a test, and a later edit needs `confirmRestart`, makes a new version and returns `restartsTest`. The rescue definition may only be added to (L9). After `lock()` or `freeze()` the records are read-only. `recordChange` saves a new, dated version with a reason and a change log entry (L6, L12, HK-15). `directReissue` (coach) keeps version 1 beside version 2 with the reason (L17).
 - Lock, freeze and pin are engine steps, with no owner function yet. Their guards (L5, L11, P10) come in Phases 3 and 4. Saving `lock_status: Locked` is refused with L5.
 
+### Phase 3: missions, submissions and coach records (4 December 2026)
+
+A mission now moves from Locked to Confirmed through the one door, and a coach confirms each one before the next opens. 173 Hackathon tests pass on both stores. The full journey runs from enrolment to Mission 4 Confirmed and Mission 5 open.
+
+- `engine/missions.js` is the only writer of `hk_missions.state`. It has the six states and their transitions exactly as `mission_states` lists them.
+  - Enrolment opens Mission 1 (P1), and Missions 2 to 9 start Locked. A mission's row is written at its first change; until then it reads as its starting state.
+  - The coach's Confirmed opens the next mission (P3, P7, P9, P12, P13). Dates open and close nothing.
+  - Every owner write passes a guard:
+    - a Locked mission's records can't be written;
+    - submitted work is read-only under review (L15);
+    - after Needs resubmission, only the records behind the checks the coach marked can change (R7), plus the freeze or Failure Note that follows the result (L11, L13);
+    - after the final Needs resubmission, nothing can change (R4, HK-19).
+- **Submit and resubmit.** `submitMission` and `resubmitMission` run `engine/complete.js` and refuse with every gap listed, each with its rule ID. The checks are:
+  - each record's required fields, conditional fields (HK-16) and row minimums, and the worksheets' consistency rules in their own words (P14);
+  - at least two confirmed scans (P4, HK-18);
+  - three contradictions, or a note to the coach (D4-3);
+  - every Structural Issue on a complete chain (L4);
+  - the Anchor locked (P8, not lock verified, X1);
+  - five events across the orders (DEF-2);
+  - the Checkpoint 1 scorecard (HK-23);
+  - a Named bottleneck with two incidents (P10);
+  - a freeze, a Failure Note with a revised Version B, or too few runs with a standby week or a note (P11).
+- **The submitted version.** A submission keeps the version of every record it took, so the coach reviews exactly what was sent. A later change is a new version beside it. Open flags are kept with each version (F5).
+- **Resubmission.** One per mission (R1), within 7 days of the feedback (R2), as submission 2 with its own coach record and `resubmissionCount` 1 (R3, K5). After a second Needs resubmission the next mission stays locked, and `resubmissionCases` lists the owner for the admin, as does a closed window (R4, D4-2).
+- **Anchor lock.** `lockAnchor` needs the coach's four-question checks all Pass on a decided coach record (L5, HK-21), the owner's readiness checks, a complete chain (L4) and the typed sentence (HK-17). It returns L7's notice.
+- **Freeze.** `freezeWorkflow` needs Held, a complete chain and the typed sentence (L11).
+- **Coach records (`engine/coach.js`).**
+  - A record is started and saved as a draft. A status needs every check answered (K1); Confirmed needs no fix, and a flag is allowed (K2); Needs resubmission needs a fix or flag and feedback (K3, R5).
+  - Only the assigned coach writes the record (K4, L16). A saved status is final; afterwards only the minutes and M2-G's lock verified can be added (HK-20).
+  - Coach feedback is flagged for names, money and verdicts, and never refused (K8).
+- **What coaches and owners see.**
+  - `queue`: oldest first, with working days waiting against the 3-day target (HK-2).
+  - `reviewView`: each check's criterion, evidence from the submitted versions, hint, open flags and the F9 prompts. The prompts cover a memory-only trace, back-dated runs, a rescue and an escalation both ticked, and a clean log, in the worksheets' words. Self-checks are marked as no penalty (F11), and a standby week shows as never a penalty (S6).
+  - The owner's `home` has the mission states, the next step, what's missing, the marked records and the coach's decision as D4-4 allows: status, feedback and marked checks, no hints.
+  - `patterns` gives counts of fix and flag per check, and of open flags by kind, with no names (K9, V9).
+- **Standby (`engine/standby.js`).** Missions 3 and 4 only, while being worked on (S1). The owner asks with a note (S2), once, for 7 days (S3). In Mission 4 it moves the practice window's end and leaves the pins and `test_length_days` alone (S4, S7). It never lowers the 3-run minimum (S5) and lets a too-few-runs Mission 4 be submitted (S8). It doesn't extend the resubmission window (S9), and it is the only way a resubmission adds runs (R7).
+- **L1 and P6.** A Pain Scan record needs its Scan Plan slot Agreed with consent recorded, and consent confirmed, also for catch-up scans.
+- **Derived values (`engine/derived.js`).** Confirmed scans, the bottleneck's incidents and the test result, worked out from the records when needed.
+- The test world opens Missions 1 to 4 for the record tests; `world({ fresh: true })` starts from enrolment. `test/journey.js` drives whole missions through the one door.
+- New defaults: HK-16 to HK-23.
+
 ### Open
 
 - 27 APP_DERIVED and GAP fields have no client label, for example M2-A `person_ref_a` and M4-E `entry_timestamp`. The screens will need wording for them in Phase 5, and the client should approve it.
-- L4 and L5 are only partly covered. L4: a chain row is checked at save, but "a Structural Issue with an incomplete chain cannot be linked to an Anchor draft" waits for Phase 4. L5: the owner's readiness check exists; the coach's four-question test and the lock function come in Phase 3.
-- Derived values not filled in yet (Phase 4): M2-A person, seat and scan refs and `test_result`; M2-C entry codes; M3-E strays; M3-F counts; M4-F counts and result. Hidden from the owner's input already, so nothing typed can stand in for them.
-- When a pinned record changes, only that record's pin is cleared. Phase 4's test restart re-pins the set.
-- Hackathon admin functions (enrol owner, add coach, sign-in link) don't exist yet. The tests seed `hk_people` and `hk_owners` directly.
-- Not ported yet: warnings the worksheets raise when a choice changes, rather than from a flag. Examples are "Memory only", a rescue and an escalation both ticked, and a scenario that doesn't match the log. These are F9's coach prompts (Phases 3 and 4).
+- Derived values are worked out on demand but not yet written onto the records the owner sees (Phase 4): M2-A person, seat and scan refs and `test_result`; M2-C entry codes; M3-E strays; M3-F counts; M4-F counts and result.
+- **Test start gate (Phase 4).** P10 blocks the Mission 4 submission and the freeze, but saving a test start date or a run is not gated yet. Phase 4's test start pins the workflow (L9) and gates the entries.
+  - Once the test has ended, a revised Version B for a Failure Note should not restart it. Today a pinned Version B asks to confirm a restart.
+- **The scorecard (Phase 4).** Nothing writes the Checkpoint 1 scorecard yet, so a real Mission 3 submission waits for Phase 4 (HK-23). The tests put one in the store. L14 is Phase 4's.
+- **The Scan Plan's other behaviours (Phase 4).** E1 to E9, including the same person in slot and scan (E3), declines and attempts.
+- **Admin functions.** Enrol owner, add coach and sign-in link don't exist yet. The tests seed `hk_people` and `hk_owners` directly.
+  - Until then a mission row is written at its first change. Enrolment should write Mission 1's row when it exists.
+- **A typed declaration in another language** needs the client's approved wording (HK-17).
+- **Worksheet warnings on a choice change** reach the coach as F9 prompts now; the owner-side prompt ("which was it?") is for the Phase 5 screens. "A scenario that does not match the log" is not ported yet.
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
-- Next: Phase 3, missions, submissions and coach records (`prompts/hackathon/04-phase-3-missions-coach.md`).
+- Next: Phase 4, Mission 1 to 4 specifics, Day 1 and the scorecard (`prompts/hackathon/05-phase-4-m1-m4-day1-scorecard.md`).

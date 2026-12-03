@@ -7,7 +7,7 @@
 // A2 records (M2-F, M4-A) are versioned from their first save. Any other record becomes versioned when it is
 // pinned or frozen, so a later change is a new version beside the one the test or the freeze took.
 // lock(), freeze() and pin() are engine steps: the rules that allow them (L5, L11, P10) are checked by their
-// callers in missions.js (Phase 3) and the Mission 4 functions (Phase 4).
+// callers, missions.lockAnchor and missions.freezeWorkflow (and the Mission 4 test start in Phase 4).
 import { refuse, istDate } from '@diamond/core/lib/util.js';
 import { RECORDS, WORKFLOW } from '../config/programme.js';
 import { setting } from '../config/settings.js';
@@ -21,8 +21,18 @@ async function snapshot(ctx, rec, { reason = null, pinnedBy = null, lockedAt = n
   const at = nowIso(ctx);
   return ctx.store.insert('hk_versions', {
     ownerId: rec.ownerId, cohortId: rec.cohortId, recordId: rec.recordId, recordKey: rec.id, instance: rec.instance,
-    versionNo: rec.versionNo, data: rec.data, rows: rec.rows, reason, on: istDate(ctx.now()), by: ctx.user.id, createdAt: at, pinnedBy, lockedAt,
-  });
+    versionNo: rec.versionNo, data: rec.data, rows: rec.rows, flagsOpen: rec.flagsOpen || [], reason, on: istDate(ctx.now()), by: ctx.user.id, createdAt: at, pinnedBy, lockedAt,
+  }); // F5: the open flags are kept with each version
+}
+
+// L15, D5-3: a submission takes the record's current version, making one if the record has none yet. Every later
+// change is then a new version, and the submitted one stays as it was.
+export async function ensureVersion(ctx, rec) {
+  if (rec.versionNo != null) return versionRow(ctx, rec, rec.versionNo);
+  rec.versionNo = 1;
+  const v = await snapshot(ctx, rec);
+  await ctx.store.update('hk_records', rec.id, { versionNo: 1 });
+  return v;
 }
 
 // A2: called by records.write() when a versioned record changes. A decision after a lock is born locked.
@@ -141,7 +151,7 @@ const strip = (recordId, data, keep) => {
 };
 export const present = (v, keepPrivate) => ({
   id: v.id, recordId: v.recordId, instance: v.instance, versionNo: v.versionNo, reason: v.reason, on: v.on, by: v.by,
-  createdAt: v.createdAt, pinnedBy: v.pinnedBy, lockedAt: v.lockedAt, data: strip(v.recordId, v.data, keepPrivate),
+  createdAt: v.createdAt, pinnedBy: v.pinnedBy, lockedAt: v.lockedAt, flagsOpen: v.flagsOpen || [], data: strip(v.recordId, v.data, keepPrivate),
   rows: Object.fromEntries(Object.entries(v.rows || {}).map(([t, list]) => [t, list.map(r => ({ ...r, data: strip(v.recordId, r.data, keepPrivate),
     history: (r.history || []).map(h => ({ ...h, data: strip(v.recordId, h.data, keepPrivate) })) }))])),
 });

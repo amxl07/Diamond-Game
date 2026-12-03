@@ -80,6 +80,10 @@ export const WORKFLOW = ['M4-A', 'M4-B', 'M4-C', 'M4-D']; // pinned when the tes
 // Row limits come from the worksheet each table is filled from, except where the Mission's counts apply (DEF-2):
 // M3-C up to six rows per order, one per stage; M3-D five or more events overall, so no limit per order.
 const LIMITS = { 'M3-C.map': { max: 6 }, 'M3-D.events': { max: null } };
+// Row minimums come from the worksheet's blocking rules too (P14), except where the Mission counts across records:
+// three contradictions or a note to the coach (D4-3), and five events across the orders (DEF-2). complete.js
+// checks those two for the whole mission.
+const MINIMUMS = { 'M2-A.contradictions': 1, 'M3-D.events': 0 };
 
 function build(r) {
   const moved = ROW_FIELDS[r.record] || {};
@@ -93,10 +97,12 @@ function build(r) {
     const target = t.columns.flatMap(c => c.targets).find(x => x.includes('.'));
     const [ws, path] = target ? target.split(':') : [];
     const wsTable = ws && WORKSHEETS[ws]?.fields.find(x => x.name === path.split('.')[0]);
+    const wsRule = ws && WORKSHEETS[ws]?.blocking_rules?.row_tables?.find(x => x.name === path.split('.')[0]);
     const limits = { ...(wsTable?.row_limits || {}), ...LIMITS[`${r.record}.${t.name}`] };
     t.label = wsTable?.label || r.title;
     t.itemLabel = limits.item_label || 'Row';
     t.max = limits.max ?? null;
+    t.min = MINIMUMS[`${r.record}.${t.name}`] ?? wsRule?.min_complete_rows ?? 0;
     t.code = CODES[r.record]?.[t.name] || null;
   }
   return {
@@ -107,6 +113,15 @@ function build(r) {
     store: COACH_RECORDS.includes(r.record) ? 'coach' : SCORECARD_RECORDS.includes(r.record) ? 'scorecard' : 'records',
   };
 }
+
+// Missions in the app now (HK-6: Missions 5 to 9 wait for the client's Mission files). Each mission after the first
+// opens when the one before it is Confirmed; the rule that says so is cited when it is still locked.
+export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4'];
+export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P12' }; // P13 for the rest; Mission 1 opens on enrolment (P1)
+
+// F11: self-check answers. The coach sees them beside the notes; they carry no penalty.
+export const SELF_CHECKS = ['M1-D1.why_question_used', 'M1-D1.solution_offered', 'M1-D1.written_up_within_hour', 'M1-D1.silence_used',
+  'M1-D1.hardest_rule', 'M3-A.flow_chosen_by_urgency', 'M3-D.defensiveness_test'];
 
 export const RECORDS = Object.fromEntries(GENERATED.map(r => [r.record, build(r)]));
 export const recordDef = id => RECORDS[id] || null;

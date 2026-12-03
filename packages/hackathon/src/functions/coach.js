@@ -1,9 +1,17 @@
-// The coach's functions. Coaches read their assigned owners' records through owner.js's readers; they never
-// write an owner's record (V8). Phase 3 adds the queue and the coach confirmation records.
+// The coach's functions. Coaches read their assigned owners' records through owner.js's readers and never write an
+// owner's record (V8). They write the coach confirmation records (K4, L16).
 import * as V from '../engine/versions.js';
+import * as C from '../engine/coach.js';
 import { reach } from '../engine/access.js';
 
 export function register(def) {
   // L17, D5-2: a lock or freeze the evidence does not support is reissued; version 1 stays beside version 2.
   def('directReissue', ['coach'], async (ctx, a) => V.reissue(ctx, await reach(ctx, a.ownerId, { content: true, what: 'Directed a reissue of ' + a.recordId }), a));
+
+  def('queue', ['coach'], async ctx => C.queue(ctx));   // HK-2: oldest first, against the 3-working-day target
+  def('owners', ['coach'], async ctx => C.owners(ctx));
+  def('reviewView', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Opened a submission for review'); return C.reviewView(ctx, owner, sub); }); // K10
+  def('startReview', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Started a review'); return C.startReview(ctx, owner, sub); });
+  def('saveCoachRecord', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Saved a coach record'); return C.saveCoachRecord(ctx, owner, sub, a); }); // K1 to K7
+  def('patterns', ['coach', 'admin'], async (ctx, a) => C.patterns(ctx, a)); // K9, V9: counts only
 }

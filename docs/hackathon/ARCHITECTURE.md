@@ -20,8 +20,11 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/engine/blocking.js          required fields, row tables, number ranges, custom completeness rules (P14)
   src/engine/records.js           save, link, entry codes, row history, timestamps (A1, A3, A4, L3, L10)
   src/engine/versions.js          versioned records (A2), pinning (L9), change log after freeze (L12), reissue (L17)
-  src/engine/missions.js          the mission state machine and prerequisites (P1 to P14, R1 to R7, S1 to S9)
-  src/engine/coach.js             coach confirmation records (K1 to K11), patterns (K9)
+  src/engine/missions.js          the mission state machine, the write guard, submit and resubmit, the Anchor lock and the freeze (P1 to P14, L5, L11, L15, R1 to R7)
+  src/engine/complete.js          what stops a submission: record completeness and each mission's requirements (P4, P8, P10, P11, P14, L4)
+  src/engine/derived.js           values worked out from the records: confirmed scans, the bottleneck's incidents, the test result
+  src/engine/standby.js           standby weeks and Mission 4's practice window (S1 to S9)
+  src/engine/coach.js             coach confirmation records (K1 to K11), the queue, the review data (K10, F9, F11), patterns (K9)
   src/engine/scorecard.js         the reusable scorecard (S1 to S10, stage limits)
   src/engine/access.js            who may read or write what (V1 to V13)
   src/functions/{owner,coach,admin,shared}.js   the functions the screens call

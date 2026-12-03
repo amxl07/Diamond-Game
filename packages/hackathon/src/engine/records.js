@@ -16,13 +16,14 @@ import { nextCode, checkGroup, groupNo } from './codes.js';
 import { contradictionResult } from './calcs.js';
 import { nowIso, reach, seesPrivate } from './access.js';
 import * as V from './versions.js';
+import * as M from './missions.js';
 
 const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it is split or its words restored
 const RUNS = ['M4-E', 'test_log'];    // L10: a run stays on the log; it is edited, never withdrawn
 const is = (def, t, [r, n]) => def.record === r && t.name === n;
 const label = f => f.label || f.name;
 const stable = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k2 => [k2, v[k2]])) : v));
-const sameValue = (a, b) => stable(a) === stable(b);
+export const sameValue = (a, b) => stable(a) === stable(b);
 
 /* ---------------- finding records ---------------- */
 export function defFor(recordId) {
@@ -177,6 +178,17 @@ async function derive(ctx, rec, def) {
   }
 }
 
+// L1, P6: a Pain Scan record S{n}, catch-up scans included, is created only when Scan Plan slot n shows Agreed with
+// consent recorded, and it is saved only with consent confirmed. (E3, the same person in both, comes in Phase 4.)
+async function consent(ctx, rec, found) {
+  if (!found) {
+    const slot = await find(ctx, rec.ownerId, 'M1-E', rec.instance);
+    if (slot?.data.consent_status !== 'Agreed' || slot.data.consent_recorded !== true)
+      refuse('rule', `L1 Pain Scan S${rec.instance} needs Scan Plan slot ${rec.instance} to show Agreed, with consent recorded, before the scan record is made.`);
+  }
+  if (rec.data.consent_confirmed !== true) refuse('rule', `L1 Confirm that they agreed to the scan (consent confirmed) to save Pain Scan S${rec.instance}.`);
+}
+
 /* ---------------- flags (F1: they are saved, they never block) ---------------- */
 const SHARED = new Set(['verdict_word', 'money_figure', 'private_name']);
 const scanDefs = {};
@@ -205,14 +217,18 @@ async function flagsFor(ctx, rec, def) {
 
 /* ---------------- the one write path ---------------- */
 // write(ctx, owner, def, instance, apply, { confirmRestart, decision, reason }) -> { rec, out, restartsTest }
-// apply(rec) changes rec.data and rec.rows in memory. Nothing is stored if apply or a guard refuses.
+// apply(rec) changes rec.data and rec.rows in memory. Nothing is stored if apply or a guard refuses. The mission's
+// state decides first whether its records can change at all (missions.guardWrite: P3, L15, R4, R7).
 export async function write(ctx, owner, def, instance, apply, opts = {}) {
+  const mission = await M.guardWrite(ctx, owner, def);
   const found = await find(ctx, owner.id, def.record, instance);
   const rec = found || blank(ctx, owner, def, instance);
   V.guardLock(rec, def, opts);
   const before = clone({ data: rec.data, rows: rec.rows });
   const out = await apply(rec);
   await derive(ctx, rec, def);
+  M.guardChange(mission, def, before, rec);
+  if (def.record === 'M1-D1') await consent(ctx, rec, found);
   const changed = !sameValue(before, { data: rec.data, rows: rec.rows });
   if (opts.decision && !changed) refuse('input', 'Nothing changed. A decision changes something and says why.');
   let restartsTest = null;
@@ -300,8 +316,9 @@ export async function mission(ctx, owner, missionId) {
   const m = MISSIONS.find(x => x.id === missionId);
   if (!m) refuse('input', `There is no mission ${missionId}.`);
   const saved = await ctx.store.find('hk_records', { ownerId: owner.id, missionId });
+  const row = await M.missionRow(ctx, owner, missionId);
   return {
-    missionId, name: m.name, step: m.step,
+    missionId, name: m.name, step: m.step, state: row.state, final: !!row.final, standbyUntil: row.standbyUntil,
     records: missionRecords(missionId).map(def => ({
       recordId: def.record, title: def.title, cardinality: def.cardinality, store: def.store,
       instance: def.instance ? { kind: def.instance.kind, count: def.instance.count } : null,

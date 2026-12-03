@@ -8,6 +8,7 @@ import { Refusal, clone } from '@diamond/core/lib/util.js';
 import { register as owner } from './functions/owner.js';
 import { register as coach } from './functions/coach.js';
 import { register as shared } from './functions/shared.js';
+import { register as admin } from './functions/admin.js';
 
 const AUDITED = ['auth', 'role', 'assign', 'nofn', 'rate'];
 
@@ -26,7 +27,7 @@ export async function engineCtx(store, now, userId) {
 export function createHackathonBackend({ store, clock = () => Date.now() }) {
   const FN = {};
   const def = (name, roles, fn) => { if (FN[name]) throw new Error('Duplicate function ' + name); FN[name] = { roles, fn }; };
-  owner(def); coach(def); shared(def);
+  owner(def); coach(def); admin(def); shared(def);
 
   async function call(name, userId, args) {
     const f = FN[name];
