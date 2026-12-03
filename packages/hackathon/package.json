@@ -1,0 +1,12 @@
+{
+  "name": "@diamond/hackathon",
+  "version": "1.0.0",
+  "description": "Be The Rod Hackathon rules, engine and functions. No dependencies outside this repository; runs in Node and the browser.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js", "./*": "./src/*" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "dependencies": { "@diamond/core": "1.0.0" },
+  "license": "UNLICENSED",
+  "private": true
+}

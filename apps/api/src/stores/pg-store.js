@@ -22,8 +22,9 @@ alter table diamond.rows enable row level security;`;
 
 export class PgStore {
   // db: anything with query(sql, params) -> { rows }: a pg pool or client, or PGlite in the tests.
-  constructor(db, table = 'diamond.rows') { this.db = db; this.t = table; }
-  check(t) { if (!TABLES.includes(t)) throw new Error('Unknown table ' + t); }
+  // tables: the tables this store knows. Diamond's by default; the Hackathon adds its own (HK_TABLES).
+  constructor(db, table = 'diamond.rows', tables = TABLES) { this.db = db; this.t = table; this.tables = tables; }
+  check(t) { if (!this.tables.includes(t)) throw new Error('Unknown table ' + t); }
   async get(t, id) {
     this.check(t);
     const { rows } = await this.db.query(`select doc from ${this.t} where tbl = $1 and id = $2`, [t, id]);

@@ -18,13 +18,15 @@ export const TABLES = ['users', 'cohorts', 'members', 'engagements', 'assignment
 export const newId = table => table.slice(0, 3) + '_' + Date.now().toString(36) + randomCode(5).toLowerCase();
 
 export class MemoryStore {
-  constructor(data) {
+  // tables: the tables this store knows. Diamond's by default; the Hackathon adds its own (HK_TABLES).
+  constructor(data, tables = TABLES) {
+    this.tables = tables;
     this.data = {};
-    for (const t of TABLES) this.data[t] = new Map();
+    for (const t of tables) this.data[t] = new Map();
     if (data) this.load(data);
   }
-  load(data) { for (const t of TABLES) for (const r of data[t] || []) this.data[t].set(r.id, clone(r)); }
-  dump() { const o = {}; for (const t of TABLES) o[t] = [...this.data[t].values()]; return clone(o); }
+  load(data) { for (const t of this.tables) for (const r of data[t] || []) this.data[t].set(r.id, clone(r)); }
+  dump() { const o = {}; for (const t of this.tables) o[t] = [...this.data[t].values()]; return clone(o); }
   table(t) { const m = this.data[t]; if (!m) throw new Error('Unknown table ' + t); return m; }
   async get(t, id) { const r = this.table(t).get(id); return r ? clone(r) : null; }
   async find(t, where = {}) {
