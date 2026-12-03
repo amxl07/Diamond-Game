@@ -1,0 +1,153 @@
+// Versions, pins, locks, freezes and reissues (A2, L6, L9, L12, L17). Nothing is overwritten: a version row's
+// data never changes once written; only its markers (pinnedBy, lockedAt) are set when a test or a lock takes it.
+//
+//   hk_versions: { ownerId, cohortId, recordId, recordKey, instance, versionNo, data, rows, reason, on, by,
+//                  createdAt, pinnedBy, lockedAt }
+//
+// A2 records (M2-F, M4-A) are versioned from their first save. Any other record becomes versioned when it is
+// pinned or frozen, so a later change is a new version beside the one the test or the freeze took.
+// lock(), freeze() and pin() are engine steps: the rules that allow them (L5, L11, P10) are checked by their
+// callers in missions.js (Phase 3) and the Mission 4 functions (Phase 4).
+import { refuse, istDate } from '@diamond/core/lib/util.js';
+import { RECORDS, WORKFLOW } from '../config/programme.js';
+import { setting } from '../config/settings.js';
+import { filled } from './fields.js';
+import { nowIso } from './access.js';
+import { find, view, defFor, instanceOf } from './records.js';
+
+export const versionRow = (ctx, rec, versionNo) => ctx.store.one('hk_versions', { recordKey: rec.id, versionNo });
+
+async function snapshot(ctx, rec, { reason = null, pinnedBy = null, lockedAt = null } = {}) {
+  const at = nowIso(ctx);
+  return ctx.store.insert('hk_versions', {
+    ownerId: rec.ownerId, cohortId: rec.cohortId, recordId: rec.recordId, recordKey: rec.id, instance: rec.instance,
+    versionNo: rec.versionNo, data: rec.data, rows: rec.rows, reason, on: istDate(ctx.now()), by: ctx.user.id, createdAt: at, pinnedBy, lockedAt,
+  });
+}
+
+// A2: called by records.write() when a versioned record changes. A decision after a lock is born locked.
+export async function bump(ctx, rec, def, opts) {
+  rec.versionNo = (rec.versionNo || 0) + 1;
+  if (def.fields.some(f => f.name === 'version_no')) rec.data.version_no = rec.versionNo;
+  let reason = opts.reason || null;
+  if (!reason && rec.reissue && rec.reissue.versionNo == null) { // L17: the first version after a reissue says why
+    reason = 'Reissue directed by your coach: ' + rec.reissue.reason;
+    rec.reissue = { ...rec.reissue, versionNo: rec.versionNo };
+  }
+  return snapshot(ctx, rec, { reason, lockedAt: opts.decision ? nowIso(ctx) : null });
+}
+
+export function guardLock(rec, def, opts) {
+  if (opts.decision) { if (!rec.lock) refuse('rule', 'This record is not locked or frozen: save it as usual.'); return; }
+  if (!rec.lock) return;
+  if (rec.lock.kind === 'freeze') refuse('rule', 'L12 Your workflow is frozen. Once frozen, it is changed only by a deliberate decision with a reason, never by a quiet tweak.');
+  refuse('rule', 'L6 Your Anchor is locked. A later change is a new, dated decision with a reason, never a quiet edit.');
+}
+
+// L9: a pinned record changes only when the owner confirms that the test restarts; the rescue definition may be
+// added to but not weakened.
+export function guardPin(rec, def, before, opts) {
+  if (!opts.confirmRestart) refuse('rule', 'L9 Your test is running on this version. A change saves a new version and restarts the test; the runs so far stay on record against this version. Confirm to go ahead.');
+  if (def.record === 'M4-D') {
+    const was = String(before.data.rescue_definition ?? '').trim();
+    if (was && !String(rec.data.rescue_definition ?? '').includes(was)) refuse('rule', 'L9 The rescue definition may be added to, not weakened. Keep what it says and add to it.');
+  }
+}
+
+// L6, L12: a change after a lock or freeze is a new, dated decision with a reason. The lock moves to it.
+export async function logDecision(ctx, rec, version, reason) {
+  rec.lock = { ...rec.lock, versionNo: version.versionNo };
+  rec.changeLog = [...(rec.changeLog || []), { versionNo: version.versionNo, on: version.on, reason, by: ctx.user.id, versionId: version.id }];
+  if (rec.lock.kind !== 'freeze') return;
+  if (rec.recordId === 'M4-G') { rec.data.change_log = [...(rec.data.change_log || []), version.id]; return; }
+  const g = await find(ctx, rec.ownerId, 'M4-G', null);
+  if (g) await ctx.store.update('hk_records', g.id, { data: { ...g.data, change_log: [...(g.data.change_log || []), version.id] } });
+}
+
+// Take the record's current state as a version (pinned or locked), or mark the current version.
+async function take(ctx, rec, marker) {
+  if (rec.versionNo == null) { rec.versionNo = 1; await snapshot(ctx, rec, marker); return; }
+  const v = await versionRow(ctx, rec, rec.versionNo);
+  await ctx.store.update('hk_versions', v.id, marker);
+}
+
+// L9: the test starts on these versions. Returns what was pinned; a record not written yet is not pinned.
+export async function pin(ctx, ownerId, testId, recordIds) {
+  const out = [];
+  for (const recordId of recordIds) {
+    const rec = await find(ctx, ownerId, recordId, null);
+    if (!rec) continue;
+    await take(ctx, rec, { pinnedBy: testId });
+    await ctx.store.update('hk_records', rec.id, { versionNo: rec.versionNo, pinnedBy: testId });
+    out.push({ recordId, versionNo: rec.versionNo });
+  }
+  return out;
+}
+
+// L6: lock the Anchor on its current version. (L5's conditions are the caller's; Phase 3.)
+export async function lock(ctx, ownerId, { declaration }) {
+  const rec = await find(ctx, ownerId, 'M2-F', null);
+  if (!rec) refuse('input', 'Write your Anchor before you lock it.');
+  if (rec.lock) refuse('rule', 'Your Anchor is locked already.');
+  const at = nowIso(ctx);
+  await take(ctx, rec, { lockedAt: at });
+  rec.lock = { kind: 'lock', versionNo: rec.versionNo, at, by: ctx.user.id, declaration };
+  rec.data = { ...rec.data, lock_status: 'Locked', locked_declaration: declaration, lock_timestamp: at };
+  await ctx.store.update('hk_records', rec.id, rec);
+  return view(ctx, rec, RECORDS['M2-F']);
+}
+
+// L12: freeze the workflow (Version B, Five Questions, Handover Checks, Test Rules) and the Freeze Record.
+// (L11's conditions are the caller's; Phase 4.)
+export async function freeze(ctx, ownerId) {
+  const g = await find(ctx, ownerId, 'M4-G', null), b = await find(ctx, ownerId, 'M4-A', null);
+  if (!g || !b) refuse('input', 'Write Version B and type the declaration before you freeze.');
+  if (g.lock) refuse('rule', 'Your workflow is frozen already.');
+  const at = nowIso(ctx);
+  g.data = { ...g.data, status: 'Frozen', freeze_timestamp: at, frozen_version_no: b.versionNo };
+  for (const rec of [...(await Promise.all(WORKFLOW.map(id => find(ctx, ownerId, id, null)))).filter(Boolean), g]) {
+    await take(ctx, rec, { lockedAt: at });
+    rec.lock = { kind: 'freeze', versionNo: rec.versionNo, at, by: ctx.user.id };
+    await ctx.store.update('hk_records', rec.id, rec);
+  }
+  return view(ctx, g, RECORDS['M4-G']);
+}
+
+// L17, D5-2: the coach directs a reissue of an unsupported lock or freeze. The locked version stays as it was;
+// the owner's next save is version n + 1, carrying the coach's reason.
+export async function reissue(ctx, owner, a) {
+  if (!setting('reissue.enabled')) refuse('rule', 'D5-2 Reissue is switched off for this programme.');
+  const def = defFor(a.recordId), instance = instanceOf(def, a.instance);
+  if (!filled(a.reason)) refuse('input', 'Say why it needs a reissue. The owner sees your reason beside both versions.');
+  const rec = await find(ctx, owner.id, def.record, instance);
+  if (!rec?.lock) refuse('rule', 'L17 Only a locked Anchor or a frozen workflow can be reissued.');
+  const at = nowIso(ctx), reason = String(a.reason).trim();
+  const all = rec.lock.kind === 'freeze' ? (await ctx.store.find('hk_records', { ownerId: owner.id })).filter(r => r.lock?.kind === 'freeze') : [rec];
+  for (const r of all) {
+    r.locks = [...(r.locks || []), r.lock];
+    r.lock = null;
+    r.reissue = { reason, by: ctx.user.id, at, fromVersionNo: r.versionNo, versionNo: null };
+    if (r.recordId === 'M2-F') { const { lock_timestamp, locked_declaration, ...d } = r.data; r.data = { ...d, lock_status: 'Draft' }; }
+    if (r.recordId === 'M4-G') { const { status, freeze_timestamp, ...d } = r.data; r.data = d; }
+    await ctx.store.update('hk_records', r.id, r);
+  }
+  return view(ctx, all.find(r => r.id === rec.id), def);
+}
+
+const strip = (recordId, data, keep) => {
+  if (keep || !data) return data;
+  const priv = new Set(RECORDS[recordId].fields.filter(f => f.private).map(f => f.name));
+  return Object.fromEntries(Object.entries(data).filter(([k]) => !priv.has(k)));
+};
+export const present = (v, keepPrivate) => ({
+  id: v.id, recordId: v.recordId, instance: v.instance, versionNo: v.versionNo, reason: v.reason, on: v.on, by: v.by,
+  createdAt: v.createdAt, pinnedBy: v.pinnedBy, lockedAt: v.lockedAt, data: strip(v.recordId, v.data, keepPrivate),
+  rows: Object.fromEntries(Object.entries(v.rows || {}).map(([t, list]) => [t, list.map(r => ({ ...r, data: strip(v.recordId, r.data, keepPrivate),
+    history: (r.history || []).map(h => ({ ...h, data: strip(v.recordId, h.data, keepPrivate) })) }))])),
+});
+
+export async function listVersions(ctx, owner, a, keepPrivate) {
+  const def = defFor(a.recordId), instance = instanceOf(def, a.instance);
+  const rows = await ctx.store.find('hk_versions', { ownerId: owner.id, recordId: def.record, instance });
+  return rows.sort((x, y) => x.versionNo - y.versionNo).map(v => present(v, keepPrivate));
+}
