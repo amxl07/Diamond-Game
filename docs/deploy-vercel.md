@@ -10,6 +10,7 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | Files | Supabase Storage, private bucket `evidence` | `SupabaseBlobs` in `apps/api/src/blobs/blobs.js` |
 | Sign-in | Email and password, checked by the core | `signIn`, `setPassword`, `passwordLink` in `packages/core/src/functions/admin.js` |
 | Daily job | Vercel Schedules, 01:00 IST | `schedules` in `vercel.json` → `GET /api/jobs/daily` |
+| Hackathon | The same function, table, sign-in and secret | `POST /api/hk/call/:fn`; its daily job at 01:30 IST → `GET /api/hk/jobs/daily` |
 
 ## 1. Create the Supabase project
 

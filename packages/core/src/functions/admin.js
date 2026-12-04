@@ -7,6 +7,7 @@ import * as E from '../engine/core.js';
 import * as N from '../engine/npr.js';
 import { closeWeeks } from '../engine/habits.js';
 import { ENG_LABEL } from './shared.js';
+import { ITERATIONS, LOCK_MS, sha256, randomToken, pbkdf2, makeLink } from '../lib/passwords.js';
 
 export const CA_WORDING = 'I have examined the books of account of the business identified by this reference code for the financial year stated. I confirm the revenue (excluding GST) and the after-tax profit shown in them, and the adjusted profit after the one-off items and owner pay adjustment listed by the business. I am independent of the business, its owner and their family, and I have no financial interest in it.';
 
@@ -43,18 +44,6 @@ export async function enrolMember(ctx, a) {
   await E.audit(ctx, 'Enrolled member', name + ', starts ' + a.startDate, member.id);
   const m = Number(a.startDate.slice(5, 7));
   return { memberId: member.id, userId: user.id, baselineFy: lastCompletedFy(a.startDate), warning: m >= 4 && m <= 6 ? null : 'Starts outside April to June. The baseline is FY ' + lastCompletedFy(a.startDate) + ', so its CA statement will need the books closed early.' };
-}
-
-// Passwords: PBKDF2-SHA256 through Web Crypto, so the core still runs in Node and in the browser.
-// The credentials table (one row per user, id = user id) is never returned by any function and is not exported.
-const ITERATIONS = 600000, LINK_DAYS = 7, LOCK_MS = 15 * 60000;
-const enc = s => new TextEncoder().encode(s);
-const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const sha256 = async s => b64(await crypto.subtle.digest('SHA-256', enc(s)));
-const randomToken = () => b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function pbkdf2(password, salt, iterations) {
-  const key = await crypto.subtle.importKey('raw', enc(password), 'PBKDF2', false, ['deriveBits']);
-  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc(salt), iterations }, key, 256));
 }
 
 export function register(def) {
@@ -97,11 +86,9 @@ export function register(def) {
   def('passwordLink', ['admin'], async (ctx, a) => {
     const user = await ctx.store.get('users', a.userId);
     if (!user || user.active === false) refuse('input', 'No such person.');
-    const token = randomToken(), patch = { linkHash: await sha256(token), linkUntil: ctx.now() + LINK_DAYS * 86400000 };
-    if (await ctx.store.get('credentials', user.id)) await ctx.store.update('credentials', user.id, patch);
-    else await ctx.store.insert('credentials', Object.assign({ id: user.id }, patch));
+    const link = await makeLink(ctx, user);
     await E.audit(ctx, 'Made sign-in link', user.name, user.memberId);
-    return { path: '#/set-password/' + token, days: LINK_DAYS };
+    return link;
   });
 
   /* ---------- admin home and people ---------- */

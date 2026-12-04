@@ -21,9 +21,16 @@ export function sessions({ secret }) {
   return {
     issue,
     resolve: async req => verify((req.get('authorization') || '').replace(/^Bearer\s+/i, '')),
-    devRouter(withBackend) {
+    devRouter(withBackend, withHk) {
       const r = express.Router();
-      r.get('/accounts', async (req, res) => res.json(await withBackend(req, b => b.call('accounts', null, {}))));
+      // Every account, with its Hackathon role beside its Diamond role (one account across programmes).
+      r.get('/accounts', async (req, res) => {
+        const d = await withBackend(req, b => b.call('accounts', null, {}));
+        if (!d.ok || !withHk) return res.json(d);
+        const h = await withHk(req, b => b.call('accounts', null, {}));
+        const hk = new Map((h.ok ? h.data : []).map(x => [x.id, x]));
+        res.json({ ok: true, data: d.data.map(u => (hk.has(u.id) ? { ...u, hkRole: hk.get(u.id).hkRole, hkLabel: hk.get(u.id).label } : u)) });
+      });
       r.post('/login', async (req, res) => {
         const list = await withBackend(req, b => b.call('accounts', null, {}));
         const u = list.ok && list.data.find(x => x.id === req.body.userId);

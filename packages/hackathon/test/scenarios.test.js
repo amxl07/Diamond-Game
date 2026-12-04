@@ -23,7 +23,7 @@ test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29 SC-S8)', async () =
   assert.equal((await w.store.find('users', { email: 'owner.c@example.com' })).length, 1, 'one account per person');
 
   const c = (fn, args) => w.B.call(fn, enrolled.userId, args);
-  assert.deepEqual(ok(await c('me')), { id: enrolled.userId, name: 'Owner C (illustrative)', role: 'owner', ownerId: enrolled.ownerId, cohortId: cohort.id });
+  assert.deepEqual(ok(await c('me')), { id: enrolled.userId, name: 'Owner C (illustrative)', role: 'owner', ownerId: enrolled.ownerId, cohortId: cohort.id, business: 'Chandran Prints (illustrative)', diamondRole: null });
   assert.deepEqual(await states(c), { M1: 'Open', M2: 'Locked', M3: 'Locked', M4: 'Locked', M5: 'Locked', M6: 'Locked', M7: 'Locked', M8: 'Locked', M9: 'Locked' });
   assert.equal((await w.store.one('hk_missions', { ownerId: enrolled.ownerId, missionId: 'M1' })).state, 'Open', 'enrolment writes Mission 1\'s row');
   assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, ['scores', 'npr', 'fires', 'overrides'], 'P2 shows them');
@@ -209,8 +209,9 @@ test('Scenario G: privacy (V1 V8 F8 F7 F3 V3 V6)', async () => {
   ok(await a('saveRecord', { recordId: 'M1-D1', instance: 1, values: scanRecord(1) }));
   const said = ok(await a('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [{ layer: FEEL, verbatim_text: 'They say the floor is lazy about the dispatch list' }] } }));
   assert.ok(!said.flagsOpen.some(f => f.key === 'verdict_word'), 'F3: the person\'s own words are not checked for verdicts');
-  // V3, V6: nothing in the Hackathon sends owner text out of the app. No function does it, and no module can reach the network.
-  assert.deepEqual(w.B.functions().filter(n => /^(send|export|post|share|notify|email|publish)/i.test(n)), []);
+  // V3, V6: nothing in the Hackathon sends owner text out of the app. No function does it, and no module can reach the
+  // network. (exportOwner answers the admin inside the app, logged; D5-4.)
+  assert.deepEqual(w.B.functions().filter(n => /^(send|post|share|notify|email|publish|sync)/i.test(n)), []);
   const src = new URL('../src/', import.meta.url);
   const files = dir => readdirSync(dir).flatMap(f => (statSync(new URL(f, dir)).isDirectory() ? files(new URL(f + '/', dir)) : [new URL(f, dir)]));
   for (const f of files(src).filter(u => u.pathname.endsWith('.js')))

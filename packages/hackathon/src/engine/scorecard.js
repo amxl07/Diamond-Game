@@ -86,6 +86,7 @@ export async function view(ctx, owner, stage) {
   const [base, cp1, cp2] = earlier.map(scoresOf);
   const d1 = (await latestDay1(ctx, owner.id, 'D1V3'))?.data || {};
   const links = await Promise.all(card.rows.flatMap(r => r.evidence_links).map(id => ctx.store.get('hk_records', id)));
+  const mine = (await ctx.store.find('hk_records', { ownerId: owner.id })).sort((a, b) => a.recordId.localeCompare(b.recordId) || (a.instance ?? 0) - (b.instance ?? 0));
   const linked = Object.fromEntries(links.filter(Boolean).map(r => [r.id, { id: r.id, recordId: r.recordId, instance: r.instance, title: RECORDS[r.recordId].title }]));
   const counts = stage === 'baseline' && card.status === 'Draft' ? { owner_only_fires_this_week: d1.owner_only_fires ?? null, owner_overrides_this_week: d1.owner_overrides_total ?? null } : {};
   return {
@@ -97,6 +98,9 @@ export async function view(ctx, owner, stage) {
       ...(i >= 3 ? { prior_cp2_score: cp2?.[r.code] ?? null } : {}) })),
     total_self: total(card.rows, 'self_score'), total_coach: total(card.rows, 'coach_score'), total_agreed: total(card.rows, 'agreed_score'),
     evidenceTargets: Object.fromEntries(PARAMS.map(p => [p, TARGETS[p].filter(id => RECORDS[id]).map(id => ({ recordId: id, title: RECORDS[id].title }))])),
+    // The owner's own records each parameter may link to, for the picker.
+    evidenceOptions: Object.fromEntries(PARAMS.map(p => [p, mine.filter(r => TARGETS[p].includes(r.recordId))
+      .map(r => ({ id: r.id, recordId: r.recordId, instance: r.instance, title: RECORDS[r.recordId].title + (r.instance ? ` ${r.instance}` : '') }))])),
   };
 }
 

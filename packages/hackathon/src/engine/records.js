@@ -393,7 +393,45 @@ export async function view(ctx, rec, def) {
   const rows = Object.fromEntries(Object.entries(rec.rows).map(([t, list]) => [t, list.map(r => ({
     ...r, data: strip(def, r.data, keep), history: r.history.map(h => ({ ...h, data: strip(def, h.data, keep) })) }))]));
   const { rowSeq, ...rest } = rec;
-  return { ...rest, title: def.title, data: strip(def, rec.data, keep), rows, linked: await resolve(ctx, def, rec, keep) };
+  return { ...rest, title: def.title, data: strip(def, rec.data, keep), rows, linked: await resolve(ctx, def, rec, keep),
+    ...(ctx.role === 'owner' ? { options: await linkOptions(ctx, rec, def) } : {}) };
+}
+
+// The record's definition as the screens need it to build the form (generated from the config, never hand-written).
+const DEF_KEYS = ['name', 'label', 'kind', 'choices', 'required', 'required_when', 'rule_text', 'table', 'system', 'private', 'min', 'max',
+  'not_proven', 'scan_for_flags', 'skip_verdict', 'flags'];
+export const publicDef = def => ({
+  record: def.record, title: def.title, mission: def.mission, cardinality: def.cardinality, note: def.note || null, specId: def.worksheets[0] || null,
+  instance: def.instance && { kind: def.instance.kind, count: def.instance.count }, versioned: def.versioned,
+  // A field the app works out with no client label (APP_DERIVED, GAP) shows its name in plain words until the client
+  // approves wording for it.
+  fields: def.fields.filter(f => !f.hidden).map(f => ({ ...Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null).map(k => [k, f[k]])),
+    label: f.label || f.name.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) })),
+  tables: Object.values(def.tables).map(t => ({ name: t.name, label: t.label, itemLabel: t.itemLabel, min: t.min, max: t.max, code: t.code?.field || null })),
+  links: Object.fromEntries(Object.entries(def.links).map(([k, x]) => [k, x.derived ? 'derived' : x.newGroup ? 'newGroup' : x.group ? 'group' : x.version ? 'version' : x.record ? 'record' : 'row'])),
+});
+
+// The choices for each link field the owner picks (A4): the target's live rows (confirmed entries only for P5,
+// contradictions only for L4), and the Failure Groups so far.
+const SUMMARY = ['function', 'verbatim_text', 'conflict_restated', 'issue_line', 'what_happened', 'answer', 'original_complaint'];
+const short = s => (s.length > 70 ? s.slice(0, 67) + '…' : s);
+async function linkOptions(ctx, rec, def) {
+  const out = {};
+  for (const [key, spec] of Object.entries(def.links)) {
+    if (spec.derived) continue;
+    if (spec.row) {
+      const [target, table] = spec.row;
+      const rows = (await findAll(ctx, rec.ownerId, target)).sort((a, b) => (a.instance ?? 0) - (b.instance ?? 0)).flatMap(r => r.rows[table] || [])
+        .filter(x => !x.withdrawn && (!spec.confirmed || x.data.owner_confirmed) && (!spec.contradiction || contradictionResult(x.data) === 'Contradiction'));
+      out[key] = rows.map(x => { const k = SUMMARY.find(n => typeof x.data[n] === 'string'); return { value: String(x.code), label: k ? `${x.code}: ${short(x.data[k])}` : String(x.code) }; });
+    } else if (spec.group || spec.newGroup) {
+      const pairs = (await find(ctx, rec.ownerId, 'M3-E', null))?.rows.pairs || [];
+      const ids = [...new Set(pairs.filter(x => !x.withdrawn && x.data.group_id).map(x => x.data.group_id))].sort((a, b) => groupNo(a) - groupNo(b));
+      const next = spec.newGroup ? ['G' + (Math.max(0, ...ids.map(groupNo)) + 1)] : [];
+      out[key] = [...ids, ...next].map(g => ({ value: g, label: ids.includes(g) ? g : `${g} (a new group)` }));
+    }
+  }
+  return out;
 }
 
 export async function getRecord(ctx, args) {
@@ -410,7 +448,7 @@ export async function getRecord(ctx, args) {
     const owner = await reach(ctx, ownerId, { content: true, what: 'Opened ' + def.record });
     rec = (await find(ctx, owner.id, def.record, instance)) || { ...blank(ctx, owner, def, instance), id: null, createdAt: null, updatedAt: null };
   }
-  return view(ctx, rec, def);
+  return { ...(await view(ctx, rec, def)), def: publicDef(def) };
 }
 
 export async function mission(ctx, owner, missionId) {

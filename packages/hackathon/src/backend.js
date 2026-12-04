@@ -24,23 +24,33 @@ export async function engineCtx(store, now, userId) {
   return { store, now, ...(await who(store, userId)) };
 }
 
-export function createHackathonBackend({ store, clock = () => Date.now() }) {
+// roles: a list of Hackathon roles; 'any' for anyone signed in, Hackathon role or not (only `me`, which tells the web
+// app which programmes a person is in); 'public' for no one signed in (the dev account list); 'job' for the
+// scheduled job. `me` is never audited: the web app asks it on every page load.
+export function createHackathonBackend({ store, clock = () => Date.now(), allowDevLogin = false }) {
   const FN = {};
   const def = (name, roles, fn) => { if (FN[name]) throw new Error('Duplicate function ' + name); FN[name] = { roles, fn }; };
-  owner(def); coach(def); admin(def); shared(def);
+  owner(def); coach(def); admin(def); shared(def, { allowDevLogin });
 
   async function call(name, userId, args) {
     const f = FN[name];
     const ctx = { store, now: clock, user: null, person: null, role: null };
     try {
       if (!f) throw new Refusal('nofn', 'No such function. There is no way to do that.');
-      Object.assign(ctx, await who(store, userId));                                   // check 1
-      if (!ctx.role) throw new Refusal('role', 'You are not in the Hackathon.');       // V11
-      if (!f.roles.includes(ctx.role)) throw new Refusal('role', 'Your role cannot do this.'); // check 2
+      if (f.roles === 'job') {
+        if (userId !== '__job__') throw new Refusal('role', 'Only the scheduled job does this.');
+        Object.assign(ctx, { user: { id: 'job', name: 'Scheduled job' }, role: 'job' });
+      } else if (f.roles !== 'public') {
+        Object.assign(ctx, await who(store, userId));                                   // check 1
+        if (f.roles !== 'any') {
+          if (!ctx.role) throw new Refusal('role', 'You are not in the Hackathon.');       // V11
+          if (!f.roles.includes(ctx.role)) throw new Refusal('role', 'Your role cannot do this.'); // check 2
+        }
+      }
       return { ok: true, data: clone(await f.fn(ctx, clone(args || {}))) };
     } catch (e) {
       if (e instanceof Refusal) {
-        if (AUDITED.includes(e.code)) {
+        if (AUDITED.includes(e.code) && name !== 'me') {
           try {
             await store.insert('audit', { userId: ctx.user?.id ?? null, role: ctx.role || 'public', action: 'Refused ' + name, detail: e.code + ': ' + e.message, programme: 'hackathon', at: new Date(clock()).toISOString() });
           } catch (_) { /* the audit must never mask the refusal */ }

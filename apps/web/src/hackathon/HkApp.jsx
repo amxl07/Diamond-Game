@@ -1,0 +1,106 @@
+// The Hackathon shell (Be The Rod, Silver): the role's navigation and the routes under #/hk. It uses Diamond's
+// design system with the Hackathon accent (.hk in styles/app.css). Every screen reaches data through hkCall().
+import { useEffect, useState } from 'react';
+import { icons } from '../components/icons.jsx';
+import { initials } from '../components/ui.jsx';
+import { useRoute } from '../lib/hooks.js';
+import { hkHref } from './parts.jsx';
+import { OwnerHome, MissionPage, Day1Page } from './Owner.jsx';
+import { RecordPage } from './Record.jsx';
+import { Scorecards, ScorecardPage } from './Scorecard.jsx';
+import { Queue, ReviewPage, OwnersPage, OwnerFilePage, PatternsPage } from './Coach.jsx';
+import { AdminHome, PeoplePage, SettingsPage, AuditPage } from './Admin.jsx';
+
+const NAV = {
+  owner: [['', 'Home', 'home'], ['mission', 'Mission', 'steps'], ['scorecards', 'Scorecards', 'target'], ['day1', 'Day 1', 'calendar']],
+  coach: [['', 'Queue', 'queue'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports']],
+  admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit']],
+};
+const ROLE_NAME = { owner: 'Owner', coach: 'Coach', admin: 'Administrator' };
+// Pages under another page in the navigation: a review is part of the queue, an owner's file of Owners.
+const PARENT = { review: '', record: 'mission', scorecard: 'scorecards', owner: 'owners' };
+
+const RodMark = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <path d="M12 3v18" /><circle cx="12" cy="6" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="18" r="2" />
+  </svg>
+);
+
+function page(me, p) {
+  const [a, b, c, d] = p;
+  if (me.role === 'owner') {
+    if (!a) return <OwnerHome />;
+    if (a === 'mission') return <MissionPage key={b || 'current'} missionId={b} />;
+    if (a === 'record' && b) return <RecordPage key={b + c} recordId={b} instance={c ? Number(c) : undefined} viewer="owner" />;
+    if (a === 'day1') return <Day1Page />;
+    if (a === 'scorecards') return <Scorecards />;
+    if (a === 'scorecard' && b) return <ScorecardPage key={b} stage={b} viewer="owner" />;
+  }
+  if (me.role === 'coach' || me.role === 'admin') {
+    if (a === 'owners') return <OwnersPage viewer={me.role} />;
+    if (a === 'owner' && b) return <OwnerFilePage key={b} ownerId={b} viewer={me.role} />;
+    if (a === 'record' && b && c) return <RecordPage key={b + c + d} ownerId={b} recordId={c} instance={d ? Number(d) : undefined} viewer={me.role} />;
+    if (a === 'scorecard' && b && c) return <ScorecardPage key={b + c} ownerId={b} stage={c} viewer={me.role} />;
+    if (a === 'patterns') return <PatternsPage />;
+  }
+  if (me.role === 'coach') {
+    if (!a) return <Queue />;
+    if (a === 'review' && b) return <ReviewPage key={b} submissionId={b} />;
+  }
+  if (me.role === 'admin') {
+    if (!a) return <AdminHome />;
+    if (a === 'people') return <PeoplePage />;
+    if (a === 'settings') return <SettingsPage />;
+    if (a === 'audit') return <AuditPage />;
+  }
+  return <div className="empty"><p>There is no such page for your role.</p><a href={hkHref('')}>Go to your home</a></div>;
+}
+
+export default function HkApp({ me, parts, both, signOut }) {
+  const route = useRoute();
+  const [more, setMore] = useState(false);
+  useEffect(() => { setMore(false); }, [route]);
+  const nav = NAV[me.role];
+  const here = PARENT[parts[0]] ?? parts[0] ?? '';
+  const isOn = path => (path === 'owners' && parts[0] === 'owner') || here === path;
+  const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
+  const sub = me.role === 'owner' ? me.business : ROLE_NAME[me.role];
+  const brand = <a className="brand" href={hkHref('')}><span className="brand-mark"><RodMark /></span><span><b>Be The Rod</b><small>Hackathon</small></span></a>;
+  const switchTo = both && <a className="switch" href="#/">Open the Diamond Game</a>;
+  return (
+    <div className="hk">
+      <a className="skip" href="#hkmain" onClick={e => { e.preventDefault(); document.getElementById('hkmain').focus(); }}>Skip to content</a>
+      <div className="app">
+        <aside className="side">
+          {brand}
+          <nav className="nav" aria-label="Main">
+            {nav.map(([p, l, i]) => <a key={p} href={hkHref(p)} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
+          </nav>
+          {switchTo}
+          <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{sub}</span></span>
+            <button className="iconbtn" onClick={signOut} aria-label="Sign out" title="Sign out">{icons.logout}</button></div>
+        </aside>
+        <header className="appbar">
+          {brand}
+          <button onClick={() => setMore(true)} aria-haspopup="dialog" aria-label={'Account: ' + me.name}><span className="avatar">{initials(me.name)}</span></button>
+        </header>
+        <main id="hkmain" tabIndex={-1} key={parts.join('/')}>{page(me, parts)}</main>
+      </div>
+      <nav className="tabs" aria-label="Main" style={{ gridTemplateColumns: `repeat(${phone.length + (nav.length > 5 ? 1 : 0)}, minmax(0, 1fr))` }}>
+        {phone.map(([p, l, i]) => <a key={p} href={hkHref(p)} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}<span>{l}</span></a>)}
+        {nav.length > 5 && <button onClick={() => setMore(true)} aria-haspopup="dialog">{icons.more}<span>More</span></button>}
+      </nav>
+      {more && (
+        <div className="sheet" onClick={e => { if (e.target === e.currentTarget) setMore(false); }}>
+          <div role="dialog" aria-label="Account and more pages">
+            <div className="grab" />
+            <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{sub}</span></span></div>
+            {nav.length > 5 && nav.slice(4).map(([p, l, i]) => <a key={p} href={hkHref(p)}>{icons[i]} {l}</a>)}
+            {both && <a href="#/">{icons.home} Open the Diamond Game</a>}
+            <button className="row" onClick={signOut}>{icons.logout} Sign out</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

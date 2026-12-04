@@ -104,5 +104,7 @@ export async function items(ctx, owner) {
 
 export async function read(ctx, owner) {
   const latest = await Promise.all(DAY1.map(id => latestDay1(ctx, owner.id, id)));
-  return { worksheets: DAY1.map((id, i) => ({ worksheetId: id, title: WORKSHEETS[id].title, latest: latest[i] && present(ctx, latest[i]) })), ...(await items(ctx, owner)) };
+  const fields = def => def.fields.filter(f => !SKIP.has(f.kind) && (seesPrivate(ctx) || !f.private))
+    .map(f => ({ name: f.name, label: f.label, kind: f.kind, choices: f.choices, private: !!f.private, required: def.blocking_rules?.required_fields?.includes(f.name) || false, money: MONEY.includes(f.name) }));
+  return { worksheets: DAY1.map((id, i) => ({ worksheetId: id, title: WORKSHEETS[id].title, fields: fields(WORKSHEETS[id]), latest: latest[i] && present(ctx, latest[i]) })), ...(await items(ctx, owner)) };
 }

@@ -1,6 +1,8 @@
 // Vercel entry (served by api/index.js): Supabase Postgres for data, Supabase Storage for files, password sign-in.
 // Each request runs in one database transaction, so a function that fails halfway leaves nothing half-written.
-import { createBackend } from '@diamond/core';
+// Diamond and the Hackathon share the table (diamond.rows), the users and the sign-in; each has its own backend.
+import { createBackend, TABLES } from '@diamond/core';
+import { createHackathonBackend, HK_TABLES } from '@diamond/hackathon';
 import { createApp } from './app.js';
 import { PgStore, connect } from './stores/pg-store.js';
 import { SupabaseBlobs } from './blobs/blobs.js';
@@ -9,11 +11,11 @@ import { sessions } from './auth/sessions.js';
 const pool = connect();
 const blobs = new SupabaseBlobs({ url: process.env.SUPABASE_URL, key: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY, bucket: process.env.STORAGE_BUCKET || 'evidence' });
 
-async function withBackend(req, fn) {
+async function inTransaction(make, fn) {
   const client = await pool.connect();
   try {
     await client.query('begin');
-    const out = await fn(createBackend({ store: new PgStore(client), blobs }));
+    const out = await fn(make(client));
     await client.query(out && out.code === 'bug' ? 'rollback' : 'commit'); // refusals commit: they write the audit row
     return out;
   } catch (e) {
@@ -24,4 +26,7 @@ async function withBackend(req, fn) {
   }
 }
 
-export default createApp({ withBackend, auth: sessions({ secret: process.env.SESSION_SECRET }), jobSecret: process.env.CRON_SECRET });
+const withBackend = (req, fn) => inTransaction(client => createBackend({ store: new PgStore(client), blobs }), fn);
+const withHk = (req, fn) => inTransaction(client => createHackathonBackend({ store: new PgStore(client, 'diamond.rows', [...TABLES, ...HK_TABLES]) }), fn);
+
+export default createApp({ withBackend, withHk, auth: sessions({ secret: process.env.SESSION_SECRET }), jobSecret: process.env.CRON_SECRET });

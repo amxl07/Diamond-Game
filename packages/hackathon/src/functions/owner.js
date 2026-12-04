@@ -30,7 +30,7 @@ export function register(def) {
   // coach's latest decision as the owner sees it (D4-4).
   def('home', ['owner'], async ctx => {
     const owner = await own(ctx, {});
-    const missions = (await M.missionsOf(ctx, owner)).map(m => ({ missionId: m.missionId, name: M.missionOf(m.missionId).name, state: m.state, final: !!m.final,
+    const missions = (await M.missionsOf(ctx, owner)).map(m => ({ ...M.stationOf(m.missionId), state: m.state, final: !!m.final,
       openedAt: m.openedAt, submittedAt: m.submittedAt, confirmedAt: m.confirmedAt, standbyUntil: m.standbyUntil }));
     const current = await M.home(ctx, owner);
     const m = await M.missionRow(ctx, owner, current.missionId);

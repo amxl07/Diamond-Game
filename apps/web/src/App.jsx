@@ -1,6 +1,8 @@
 // The shell: who is signed in, the role's navigation and the routes. Every screen gets its data through call().
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { call, getTransport, ApiError } from './lib/api.js';
+// One account across programmes: the Hackathon (routes under #/hk, src/hackathon) is loaded only for its people,
+// and a person in both gets a switch in the account menu.
+import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { call, hkCall, getTransport, ApiError } from './lib/api.js';
 import { useRoute, ToastCtx } from './lib/hooks.js';
 import { icons, Mark } from './components/icons.jsx';
 import { Loading, Problem, initials } from './components/ui.jsx';
@@ -16,6 +18,7 @@ import { MemberFile, Reports } from './screens/coach/MemberFile.jsx';
 import { PartnerHome } from './screens/partner/PartnerHome.jsx';
 import { AdminHome, People, Holding, IntegrityCases, Settings, Audit } from './screens/admin/Admin.jsx';
 import { CaUpload, SignIn, SetPassword } from './screens/public/Public.jsx';
+const HkApp = lazy(() => import('./hackathon/HkApp.jsx'));
 
 const NAV = {
   member: [['', 'Home', 'home'], ['steps', 'Steps', 'steps'], ['npr', 'NPR', 'npr'], ['board', 'Board', 'board'], ['profile', 'Profile', 'profile']],
@@ -73,9 +76,15 @@ export default function App() {
   const timer = useRef(null);
   const showToast = useCallback((text, bad) => { clearTimeout(timer.current); setToast({ text, bad }); timer.current = setTimeout(() => setToast(null), bad ? 7000 : 4500); }, []);
 
+  // The Hackathon's me first: it says whether the person is also in Diamond, so Diamond is asked only for its own
+  // people (and, as before, for someone not signed in).
   const whoami = useCallback(async () => {
     setErr(null);
-    try { setMe(await call('me', {})); }
+    let hk = null;
+    try { hk = await hkCall('me', {}); } catch (e) { hk = null; }
+    const inHk = hk && hk.role ? hk : null;
+    if (hk && !hk.diamondRole) { setMe(inHk ? { name: hk.name, hk: inHk, diamond: false } : null); return; }
+    try { setMe(Object.assign(await call('me', {}), { hk: inHk, diamond: true })); }
     catch (e) { if (e instanceof ApiError && e.code === 'auth') setMe(null); else { setErr(e); setMe(null); } }
   }, []);
   useEffect(() => { whoami(); }, [whoami]);
@@ -89,6 +98,12 @@ export default function App() {
   if (parts[0] === 'set-password' && parts[1]) return <main className="bare"><SetPassword link={parts[1]} onIn={whoami} /></main>;
   if (me === undefined) return <main className="bare"><Loading what="the Diamond Game" /></main>;
   if (!me) return <ToastCtx.Provider value={showToast}><main className="bare">{err && <Problem error={err} retry={whoami} />}<SignIn onIn={whoami} /></main>{toastEl}</ToastCtx.Provider>;
+  if (me.hk && (parts[0] === 'hk' || !me.diamond)) return (
+    <ToastCtx.Provider value={showToast}>
+      <Suspense fallback={<main className="bare"><Loading what="the Hackathon" /></main>}><HkApp me={me.hk} parts={parts[0] === 'hk' ? parts.slice(1) : []} both={me.diamond} signOut={signOut} /></Suspense>
+      {toastEl}
+    </ToastCtx.Provider>
+  );
 
   const nav = NAV[me.role];
   const current = '/' + (parts[0] || '');
@@ -105,6 +120,7 @@ export default function App() {
           <nav className="nav" aria-label="Main">
             {nav.map(([p, l, i]) => <a key={p} href={'#/' + p} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
           </nav>
+          {me.hk && <a className="switch" href="#/hk">Open the Hackathon</a>}
           <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{ROLE_NAME[me.role]}</span></span>
             <button className="iconbtn" onClick={signOut} aria-label="Sign out" title="Sign out">{icons.logout}</button></div>
         </aside>
@@ -124,6 +140,7 @@ export default function App() {
             <div className="grab" />
             {meRow}
             {nav.length > 5 && nav.slice(4).map(([p, l, i]) => <a key={p} href={'#/' + p}>{icons[i]} {l}</a>)}
+            {me.hk && <a href="#/hk">{icons.steps} Open the Hackathon</a>}
             <button className="row" onClick={signOut}>{icons.logout} Sign out</button>
           </div>
         </div>

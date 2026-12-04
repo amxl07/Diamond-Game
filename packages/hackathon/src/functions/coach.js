@@ -10,7 +10,8 @@ export function register(def) {
   def('directReissue', ['coach'], async (ctx, a) => V.reissue(ctx, await reach(ctx, a.ownerId, { content: true, what: 'Directed a reissue of ' + a.recordId }), a));
 
   def('queue', ['coach'], async ctx => C.queue(ctx));   // HK-2: oldest first, against the 3-working-day target
-  def('owners', ['coach'], async ctx => C.owners(ctx));
+  def('owners', ['coach', 'admin'], async ctx => C.owners(ctx));
+  def('ownerFile', ['coach', 'admin'], async (ctx, a) => C.ownerFile(ctx, await reach(ctx, a.ownerId, { content: true, what: 'Opened the owner file' })));
   def('reviewView', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Opened a submission for review'); return C.reviewView(ctx, owner, sub); }); // K10
   def('startReview', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Started a review'); return C.startReview(ctx, owner, sub); });
   def('saveCoachRecord', ['coach'], async (ctx, a) => { const { sub, owner } = await C.submissionFor(ctx, a.submissionId, 'Saved a coach record'); return C.saveCoachRecord(ctx, owner, sub, a); }); // K1 to K7

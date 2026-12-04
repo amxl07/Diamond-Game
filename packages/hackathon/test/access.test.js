@@ -3,20 +3,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, ok, refused, register } from './world.js';
 
-test('me returns the caller\'s Hackathon role and owner id', async () => {
-  const { as } = await world();
-  assert.deepEqual(ok(await as('a')('me')), { id: 'u_a', name: 'Owner A', role: 'owner', ownerId: 'own_a', cohortId: 'coh_1' });
-  assert.deepEqual(ok(await as('asha')('me')), { id: 'u_asha', name: 'Asha', role: 'coach', ownerId: null, cohortId: null });
+test('me returns the caller\'s Hackathon role, owner id and business, and whether they also have a Diamond role', async () => {
+  const { as, store } = await world();
+  assert.deepEqual(ok(await as('a')('me')), { id: 'u_a', name: 'Owner A', role: 'owner', ownerId: 'own_a', cohortId: 'coh_1', business: 'Lakshmi Packaging (illustrative)', diamondRole: null });
+  assert.deepEqual(ok(await as('asha')('me')), { id: 'u_asha', name: 'Asha', role: 'coach', ownerId: null, cohortId: null, business: null, diamondRole: null });
+  await store.update('users', 'u_b', { role: 'member' }); // one account across programmes
+  assert.equal(ok(await as('b')('me')).diamondRole, 'member');
   refused(await as('a')('noSuchFunction'), 'nofn');
+  refused(await as('nobody')('me'), 'auth');
 });
 
-test('V11 a person with no Hackathon role reaches nothing, and the refusal is audited', async () => {
+test('V11 a person with no Hackathon role reaches nothing, and the refusal is audited; me only says they are not in it', async () => {
   const { as, store } = await world();
   refused(await as('none')('getRecord', { recordId: 'M1-C' }), 'role');
-  refused(await as('none')('me'), 'role');
+  assert.equal(ok(await as('none')('me')).role, null);
   const audit = await store.find('audit', { userId: 'u_none' });
-  assert.equal(audit.length, 2);
-  assert.ok(audit.every(r => r.programme === 'hackathon' && /^Refused /.test(r.action)));
+  assert.equal(audit.length, 1, 'me is asked on every page load, so it writes no audit row');
+  assert.match(audit[0].action, /^Refused getRecord/);
+  assert.equal(audit[0].programme, 'hackathon');
 });
 
 test('V1 an owner reads and writes only their own records', async () => {

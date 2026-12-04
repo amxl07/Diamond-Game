@@ -5,3 +5,4 @@ export { SETTINGS, setting } from './config/settings.js';
 // migration is needed. All add-only: there is no delete anywhere. Construct a store with [...TABLES, ...HK_TABLES].
 export const HK_TABLES = ['hk_people', 'hk_cohorts', 'hk_owners', 'hk_missions', 'hk_records', 'hk_versions', 'hk_submissions',
   'hk_coach_records', 'hk_scorecards', 'hk_checkins', 'hk_standby', 'hk_awards', 'hk_day1'];
+export { createHackathonBackend } from './backend.js';

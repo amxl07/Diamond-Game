@@ -148,14 +148,56 @@ Each Mission 1 to 4 record now has its own behaviour. Day 1 inputs come in from 
 - **Demo cohort (`src/seed/demo-cohort.js`).** One admin, two coaches and six invented owners, each at a different point: Day 1 imported; a Scan Plan with a decline; Mission 1 waiting; Mission 2 waiting with the lock refused; Mission 3 at Checkpoint 1; Mission 4 mid-test with a standby week and a back-dated run. It builds in under a second. The record values and mission steps there are also the tests' journey (`test/journey.js` re-exports them).
 - New defaults: HK-24 to HK-30.
 
+### Phase 5: API and web app (4 December 2026)
+
+Owners, coaches and admins use the Hackathon in the same web app as Diamond, on phones and laptops. Diamond's 30 tests and the Hackathon's 223 pass on both stores. The browser walk and the five scripted flows pass against the local server and the demo data.
+
+- **API.**
+  - `POST /api/hk/call/:fn` uses the same sign-in, the same transaction and the same status codes as Diamond, with the Hackathon backend over `PgStore` and `[...TABLES, ...HK_TABLES]`.
+  - `GET /api/hk/jobs/daily` uses the same secret and has its own Vercel schedule at 01:30 IST. It counts check-in alerts, stuck resubmissions and ended standby weeks into the audit log, and changes no state (HK-33).
+  - The dev server seeds the demo cohort beside Diamond's sample data, and the test-account picker lists Hackathon owners, coaches and admin.
+  - The demo build carries the Hackathon too.
+- **Shared code, behaviour unchanged.** Diamond's password and sign-in-link code moved to `packages/core/src/lib/passwords.js`; Diamond's tests are green. Hackathon people sign in with Diamond's own password functions (one account across programmes).
+- **Who sees what (HK-31).**
+  - The web app asks the Hackathon's `me` first. It writes no audit row and says whether the person also has a Diamond role.
+  - Diamond's `me` is asked only for Diamond people and for someone not signed in, so Diamond's audit log is as it was.
+  - A person in one programme goes straight in. A person in both gets a switch in the account menu.
+  - The Hackathon screens are a separate chunk (about 21 KB gzipped), loaded only for Hackathon people.
+- **The look.** It is Diamond's design system with the Hackathon accent scoped to `.hk`: navy text, indigo actions, coral flags. Flag text uses a deeper coral, so it stays readable.
+  - **The Rod:** nine stations in three month groups, with Checkpoints 1 to 3 as rings, words beside every station. It is on the owner home and the coach's owner file.
+- **Owner screens.**
+  - Home: the current mission, its state and the one next step; what is missing, linked to each record; the coach's decision and marked checks (D4-4); Day 1 items (P2); this week's check-in; the Rod.
+  - Mission: the records as cards (complete, to do, flags), submit or resubmit with a note (the refusal lists every gap), and the standby week for Missions 3 and 4.
+  - Record editor, generated from the definition the server sends with each record:
+    - every field kind, with row tables as cards, links picked from the owner's own live rows, and calculated fields read-only;
+    - flags under each field as the owner types (the same flag engine, loaded on demand) and on save;
+    - each field saves on blur, with a local draft kept until the server confirms;
+    - confirm, split and restore for Pain Scan entries; withdraw with a reason;
+    - the L9 restart asked in a dialog; versions; the typed lock and freeze; a dated decision after a lock;
+    - F9's owner-side prompts on the Test Log ("which was it?" and the clean-log question).
+  - Day 1 (upload the worksheet's JSON file or type the items) and the scorecards, with earlier scores beside and evidence picked from the owner's records.
+- **Coach screens.**
+  - Queue: oldest first, working days against the 3-day target.
+  - Review: two panes, the submitted records with open flags and system prompts on one side, the checks with criteria and hints on the other. Confirm is enabled only when K1 and K2 allow, and a resubmission needs a mark and feedback (K3).
+  - Owners against the cohort calendar (standby, resubmission clock, check-in alert) and the owner file with the Rod.
+  - Scorecard agreement and patterns.
+- **Admin screens.** Cohorts with their calendar; enrol owners, add coaches, assign a coach (HK-34) and make sign-in links; owners stuck after a resubmission; settings with each decision ID; one owner's export (HK-32); the audit and view logs.
+- **The walk (`scripts/hackathon/walk.mjs`).** It visits every Hackathon route for three owners, both coaches and the admin, and Diamond's routes for every role, at 390 px and 1280 px: 212 full page loads with no page errors and no console errors. The only exceptions are the sign-in page's expected 401s.
+  - The five flows pass in the browser: a Mission 1 from enrolment to Confirmed, a resubmission, a refused Anchor lock that succeeds after the coach's checks, a Mission 4 test restart after a Version B edit, and a standby week (after the coach agrees the Checkpoint 1 scores).
+  - Part of the first flow goes through the API, because it is long to type: the Person Register, four fires and scans 2 and 3. The admin's enrolment, the picker sign-in, the boundary, slot 1, the submission and the coach's confirmation are clicked through.
+  - Screenshots of the owner home and the coach review at both widths are in `docs/hackathon/screens/`.
+  - The walk found two problems, both fixed. The review's label and value grid wrapped values one word per line, so labels now sit above values. A Confirm clicked straight after the last check could race that check's draft save, so draft saves now queue and the decision waits for them.
+- New defaults: HK-31 to HK-34.
+
 ### Open
 
-- 27 APP_DERIVED and GAP fields have no client label, for example M2-A `person_ref_a` and M4-E `entry_timestamp`. The screens will need wording for them in Phase 5, and the client should approve it.
+- 27 APP_DERIVED and GAP fields have no client label, for example M2-A `person_ref_a` and M4-E `entry_timestamp`. The screens show the field name in plain words ("Person ref a") until the client approves wording.
 - **Diamond's admin "people" list** shows every account in `users`, so Hackathon coaches and owners enrolled in the shared database will appear there with no Diamond role (HK-29). Hiding them is a Diamond change: ask before making it.
-- **Sign-in links** for Hackathon people come with the API (Phase 5).
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
-- **Worksheet warnings on a choice change** reach the coach as F9 prompts now; the owner-side prompt ("which was it?") is for the Phase 5 screens. "A scenario that does not match the log" is not ported yet.
+- **Worksheet warnings on a choice change.** The F9 prompts reach the coach, and the owner sees "which was it?" and the clean-log question on the Test Log. "A scenario that does not match the log" is not ported yet.
 - **Checkpoint 3's P6 evidence rule** (links to M9-C to M9-H) waits for Mission 9.
-- **`npm run test:pg` takes about 9 minutes.** PGlite handles every query in-process, and Phase 4 adds queries: derived values and their dependent records are written again on save.
+- **`npm run test:pg` takes about 11 minutes.** PGlite handles every query in-process, and Phase 4 adds queries: derived values and their dependent records are written again on save.
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
-- Next: Phase 5, the API and the web app (`prompts/hackathon/06-phase-5-api-and-web.md`).
+- **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
+- **The demo data's dates** are fixed (November and December 2026), and the dev server runs on real time.
+- Next: Phase 6, the pilot (`prompts/hackathon/07-phase-6-pilot.md`).

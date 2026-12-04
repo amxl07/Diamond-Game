@@ -15,7 +15,7 @@ import { COPY } from '../config/copy.js';
 import { filled, isYes } from './fields.js';
 import { scan } from './flags.js';
 import { nowIso, reach } from './access.js';
-import { find, privateNames } from './records.js';
+import { find, privateNames, publicDef } from './records.js';
 import * as M from './missions.js';
 import * as D from './derived.js';
 import * as V from './versions.js';
@@ -143,17 +143,37 @@ export async function queue(ctx) {
   return items.sort((a, b) => a.submittedAt.localeCompare(b.submittedAt)); // oldest first
 }
 
-// The coach's owners and where each one is.
+// Each owner against the cohort calendar (HK-7, a pace guide only), with standby used, the resubmission clock and the
+// check-in alert (HK-1). An admin sees every owner.
 export async function owners(ctx) {
-  const out = [];
-  for (const o of await ctx.store.find('hk_owners', { coachId: ctx.user.id })) {
-    const all = await M.missionsOf(ctx, o);
+  const out = [], today = istDate(ctx.now());
+  for (const o of await ctx.store.find('hk_owners', ctx.role === 'admin' ? {} : { coachId: ctx.user.id })) {
+    const all = await M.missionsOf(ctx, o), cohort = await ctx.store.get('hk_cohorts', o.cohortId);
     const current = all.find(m => IN_SCOPE.includes(m.missionId) && m.state !== 'Confirmed') || null;
-    out.push({ ownerId: o.id, business: o.business, city: o.city, cohortId: o.cohortId, status: o.status, checkinAlert: (await CI.status(ctx, o)).alert, // HK-1
-      current: current && { missionId: current.missionId, state: current.state, final: !!current.final, standbyUntil: current.standbyUntil },
+    const window = current && cohort?.calendar?.find(c => c.mission === current.missionId);
+    out.push({ ownerId: o.id, business: o.business, city: o.city, cohortId: o.cohortId, cohort: cohort?.name ?? null, status: o.status, checkinAlert: (await CI.status(ctx, o)).alert,
+      current: current && { missionId: current.missionId, state: current.state, final: !!current.final, standbyUntil: current.standbyUntil, standbyUsed: !!current.standbyUsedAt,
+        resubmissionDueOn: M.resubmissionDue(current), calendar: window ? { from: window.from, to: window.to, behind: today > window.to } : null },
       missions: all.map(m => ({ missionId: m.missionId, state: m.state, final: !!m.final })) });
   }
   return out;
+}
+
+// One owner's file for the coach (and the admin, logged): missions, what is missing, scorecards, check-ins, reviews.
+export async function ownerFile(ctx, owner) {
+  const missions = (await M.missionsOf(ctx, owner)).map(m => ({ ...M.stationOf(m.missionId), state: m.state, final: !!m.final,
+    standbyUntil: m.standbyUntil, resubmissionDueOn: M.resubmissionDue(m), submittedAt: m.submittedAt, confirmedAt: m.confirmedAt }));
+  const subs = await ctx.store.find('hk_submissions', { ownerId: owner.id });
+  const reviews = [];
+  for (const s of subs) { const cr = await M.coachRecordOf(ctx, s.id); reviews.push({ submissionId: s.id, missionId: s.missionId, submissionNo: s.submissionNo, submittedAt: s.submittedAt, status: cr?.status ?? null, decidedAt: cr?.decidedAt ?? null }); }
+  const cohort = await ctx.store.get('hk_cohorts', owner.cohortId);
+  return {
+    owner: { id: owner.id, business: owner.business, city: owner.city, enrolledAt: owner.enrolledAt, status: owner.status },
+    cohort: cohort && { id: cohort.id, name: cohort.name, startDate: cohort.startDate, calendar: cohort.calendar || [] },
+    missions, current: await M.home(ctx, owner), checkins: await CI.status(ctx, owner),
+    scorecards: (await ctx.store.find('hk_scorecards', { ownerId: owner.id })).map(c => ({ stage: c.stage, status: c.status, submittedAt: c.submittedAt })),
+    reviews: reviews.sort((a, b) => (a.submittedAt < b.submittedAt ? 1 : -1)),
+  };
 }
 
 /* ---------------- the review screen's data (K10, F5, F9, F11, S6) ---------------- */
@@ -228,6 +248,7 @@ export async function reviewView(ctx, owner, sub) {
     }),
     prompts: raised,
     records: versions.map(v => V.present(v, true)),
+    defs: Object.fromEntries(Object.keys(byRecord).map(id => [id, publicDef(RECORDS[id])])), // labels for the records, from the config
   };
 }
 

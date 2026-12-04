@@ -99,10 +99,11 @@ One account per person across programmes. Keep `users` as the login table, and D
 
 ## Web
 
-`apps/web/src/hackathon/` holds the Hackathon shell, routes under `#/hk/...` and screens. Reuse the shared components and `styles/app.css` tokens; add a Hackathon accent: navy `#16223c` text, indigo `#5457e7` actions, coral `#f28c72` flags (from the client's worksheet kit). The signature element is **the Rod**: a vertical line with nine stations in three month groups and the checkpoints as rings.
+`apps/web/src/hackathon/` holds the Hackathon shell, routes under `#/hk/...` and screens (`HkApp.jsx` the shell, `Owner.jsx`, `Record.jsx` the record editor generated from the definition the server sends with each record, `Scorecard.jsx`, `Coach.jsx`, `Admin.jsx`, and `parts.jsx` with the Rod). The shell is loaded only for Hackathon people, so Diamond's bundle does not grow. Reuse the shared components and `styles/app.css` tokens; add a Hackathon accent: navy `#16223c` text, indigo `#5457e7` actions, coral `#f28c72` flags (from the client's worksheet kit). The signature element is **the Rod**: a vertical line with nine stations in three month groups and the checkpoints as rings.
 
 ## Tests
 
 - `packages/hackathon/test/` runs with `node --test`. Name tests by rule ID: `test('L5 Anchor lock needs the coach four-question test passed', …)`.
 - `scripts/hackathon/rule-matrix.mjs` writes `docs/hackathon/RULE-MATRIX.md`: every rule ID from `app_rules_M1-M4.json`, its enforcement, and the test(s) that cite it. Every `block` rule needs at least one test; `show` and `view` rules need a screen test or a note.
 - Add the Hackathon tests to the Postgres run (`npm run test:pg`).
+- `scripts/hackathon/walk.mjs` walks every Hackathon route (and Diamond's) in Chrome at 390 px and 1280 px and runs the scripted flows. Playwright is not a dependency: point `PLAYWRIGHT` at an installed copy (see the script's header).

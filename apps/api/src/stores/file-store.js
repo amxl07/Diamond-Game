@@ -4,8 +4,8 @@ import path from 'node:path';
 import { MemoryStore } from '@diamond/core';
 
 export class FileStore extends MemoryStore {
-  constructor(file) {
-    super();
+  constructor(file, tables) {
+    super(null, tables);
     this.file = file;
     if (fs.existsSync(file)) this.load(JSON.parse(fs.readFileSync(file, 'utf8')));
     this.timer = null;

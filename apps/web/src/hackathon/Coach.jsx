@@ -1,0 +1,259 @@
+// The coach's screens: the queue (oldest first, against the 3-working-day target), the review (the owner's records
+// with flags and prompts on one side, the checks on the other), the owners against the cohort calendar, an owner's
+// file with the Rod, and the patterns (counts, no names). The admin opens owners, owner files and patterns too.
+import { useRef, useState } from 'react';
+import { useHk, useHkAct, useToast } from '../lib/hooks.js';
+import { hkCall } from '../lib/api.js';
+import { plural, fmtWhen } from '../lib/format.js';
+import { Head, Load, Pill, Empty, KV, Field, Choices, useBusy } from '../components/ui.jsx';
+import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On } from './parts.jsx';
+import { shown } from './Record.jsx';
+
+/* ---------------- queue ---------------- */
+export function Queue() {
+  const q = useHk('queue', {});
+  return (
+    <>
+      <Head title="Review queue" sub="Oldest first. The target is a review within 3 working days; it is shown, never enforced." />
+      <Load q={q} what="the queue">{list => list.length ? (
+        <div className="scroll"><table className="stack-t">
+          <thead><tr><th>Owner</th><th>Mission</th><th>Submitted</th><th className="r">Working days waiting</th><th /></tr></thead>
+          <tbody>{list.map(i => (
+            <tr key={i.submissionId}>
+              <td data-l="Owner">{i.business}</td>
+              <td data-l="Mission">Mission {i.missionId.slice(1)}. {i.missionName}{i.round > 1 ? ', resubmission' : ''}{i.standby ? ', standby week used' : ''}</td>
+              <td data-l="Submitted">{fmtWhen(i.submittedAt)}</td>
+              <td data-l="Waiting" className="r num">{i.workingDaysWaiting} of {i.targetWorkingDays}{i.overdue ? <> <Pill t="bad">Past the target</Pill></> : null}</td>
+              <td data-l=""><a className="btn sm" href={hkHref('review/' + i.submissionId)}>{i.started ? 'Continue the review' : 'Review it'}</a></td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      ) : <Empty>Nothing is waiting for you.</Empty>}</Load>
+    </>
+  );
+}
+
+/* ---------------- review ---------------- */
+export function ReviewPage({ submissionId }) {
+  const q = useHk('reviewView', { submissionId });
+  return <Load q={q} what="the submission">{d => <Review d={d} reload={q.reload} />}</Load>;
+}
+
+// One saved version of a record, read-only, with its open flags under each field (F5).
+function Version({ v, def }) {
+  const top = def.fields.filter(f => !f.table), flags = (name, rowId) => (v.flagsOpen || []).filter(f => f.field === name && (f.rowId || null) === (rowId || null));
+  return (
+    <section className="box">
+      <div className="card-head"><h3>{def.title}{v.instance ? ` ${v.instance}` : ''}</h3><span>Version {v.versionNo}</span></div>
+      {top.length > 0 && <dl className="kv stacked">{top.flatMap(f => [<dt key={'k' + f.name}>{f.label}</dt>, <dd key={'v' + f.name}>{shown(f, v.data[f.name])}<Flags list={flags(f.name)} /></dd>])}</dl>}
+      {def.tables.map(t => {
+        const cols = def.fields.filter(f => f.table === t.name);
+        const gist = r => { const f = cols.find(c => !c.system && ['long_text', 'short_text'].includes(c.kind) && r.data[c.name]); const x = f ? String(r.data[f.name]) : ''; return x.length > 80 ? x.slice(0, 77) + '…' : x; };
+        return (
+          <div key={t.name} style={{ marginTop: 12 }}>
+            <p className="f">{t.label}</p>
+            {(v.rows[t.name] || []).map((r, i) => (
+              <details key={r.rowId} className={'panel' + (r.withdrawn ? ' strike' : '')} style={{ marginBottom: 8 }}>
+                <summary>{t.itemLabel} {r.code ?? i + 1}{gist(r) ? `: ${gist(r)}` : ''}{r.withdrawn ? ', withdrawn' : ''}{r.backDated ? ', saved after its log date' : ''}{r.testId ? `, test ${r.testId}` : ''}{(v.flagsOpen || []).some(f => f.rowId === r.rowId) ? ', flagged' : ''}</summary>
+                <dl className="kv stacked">{cols.flatMap(f => [<dt key={'k' + f.name}>{f.label}</dt>, <dd key={'v' + f.name}>{shown(f, r.data[f.name])}<Flags list={flags(f.name, r.rowId)} /></dd>])}</dl>
+                {r.withdrawn?.reason && <p className="small mute">Withdrawn: {r.withdrawn.reason}</p>}
+                {r.history?.length > 0 && <p className="small mute">Edited {plural(r.history.length, 'time')}; the earlier text is kept.</p>}
+              </details>
+            ))}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function Review({ d, reload }) {
+  const cr = d.coachRecord, decided = !!cr?.status;
+  const [answers, setAnswers] = useState(() => Object.fromEntries(d.checks.map(c => [c.name, c.answer])));
+  const [feedback, setFeedback] = useState(cr?.coachFeedback || '');
+  const toast = useToast();
+  const act = useHkAct();
+  const [busy, run] = useBusy();
+  // Each answer is kept as a draft as the coach goes. The drafts are saved in order, and a decision waits for them,
+  // so a quick Confirm never races an answer still on its way.
+  const drafts = useRef(Promise.resolve());
+  const answer = (name, value) => {
+    setAnswers(a => Object.assign({}, a, { [name]: value })); // functional: quick answers never overwrite each other
+    drafts.current = drafts.current.then(() => hkCall('saveCoachRecord', { submissionId: d.submission.id, checks: { [name]: value } }))
+      .catch(e => { toast(e.message, true); setAnswers(a => Object.assign({}, a, { [name]: d.checks.find(c => c.name === name).answer })); });
+  };
+  const all = d.checks.every(c => answers[c.name]);                                  // K1
+  const fixes = d.checks.filter(c => answers[c.name] === 'fix'), marked = d.checks.filter(c => ['fix', 'flag'].includes(answers[c.name]));
+  const decide = status => run(async () => { await drafts.current; return act('saveCoachRecord', { submissionId: d.submission.id, checks: answers, status, coachFeedback: feedback },
+    { ok: status === 'Confirmed' ? `Confirmed Mission ${d.submission.missionId.slice(1)}` : 'Asked for a resubmission', after: reload }); });
+  const s = d.submission;
+  return (
+    <>
+      <Head title={`Mission ${s.missionId.slice(1)}. ${s.missionName}`} back={['hk', 'Queue']} sub={<>{d.owner.business}. Submission {s.submissionNo}, {fmtWhen(s.submittedAt)}. <a href={hkHref('owner/' + d.owner.id)}>Owner file</a></>}>
+        {decided ? <Pill>{cr.status}</Pill> : <Pill t="wait">Waiting for you</Pill>}
+      </Head>
+      {s.ownerNoteToCoach && <div className="note" style={{ marginBottom: 12 }}><p><strong>The owner's note:</strong> {s.ownerNoteToCoach}</p><Flags list={s.noteFlags} /></div>}
+      {d.standby && <p className="note" style={{ marginBottom: 12 }}><span>A standby week was used, until <On d={d.standby.until} />: “{d.standby.note}” {d.standby.notice}</span></p>}
+      {d.prompts.length > 0 && <div className="box" style={{ marginBottom: 16 }}><h3>System prompts</h3><Flags list={d.prompts} /></div>}
+      <div className="split">
+        <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} />)}</div>
+        <aside className="stack" id="checks">
+          <section className="box">
+            <h2>{d.record.code}: {d.record.title}</h2>
+            {d.checks.map(c => (
+              <div key={c.name} className="field" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
+                <p className="f" id={'ck-' + c.name}>{c.label}</p>
+                <p className="small">{c.criterion}</p>
+                {c.hint && <p className="help">Hint: {c.hint}</p>}
+                {c.evidence.some(e => e.selfCheck) && <p className="help">A self-check answer carries no penalty. The notes decide.</p>}
+                <Flags list={[...c.flags, ...c.prompts]} />
+                {decided ? <p><Pill>{c.choices.find(x => x.value === cr.checks[c.name])?.label}</Pill></p>
+                  : <Choices name={'ck-' + c.name} value={answers[c.name] || ''} options={c.choices.map(x => x.value)} labels={c.choices.map(x => x.label)} onChange={v => answer(c.name, v)} />}
+              </div>
+            ))}
+          </section>
+          {!decided ? (
+            <section className="box">
+              <Field label="Your feedback to the owner" id="fb" help="Plain facts about the evidence. Needed for a resubmission."><textarea id="fb" value={feedback} onChange={e => setFeedback(e.target.value)} /></Field>
+              {!all && <p className="help">Answer every check to decide (K1).</p>}
+              {all && fixes.length > 0 && <p className="help">Confirmed needs no check marked “Needs fixing” (K2).</p>}
+              <div className="row">
+                <button className="btn good" disabled={busy || !all || fixes.length > 0} onClick={() => decide('Confirmed')}>Confirm Mission {s.missionId.slice(1)}</button>
+                <button className="btn quiet" disabled={busy || !all || !marked.length || !feedback.trim()} onClick={() => decide('Needs resubmission')}>Ask for a resubmission</button>
+              </div>
+            </section>
+          ) : (
+            <section className="box">
+              <h3>Your decision</h3>
+              <KV rows={[['Status', cr.status], ['Decided', fmtWhen(cr.decidedAt)], ['Feedback', cr.coachFeedback]]} />
+              {s.missionId === 'M3' && <p style={{ marginTop: 10 }}><a className="btn sm alt" href={hkHref(`scorecard/${d.owner.id}/checkpoint_1`)}>Open the Checkpoint 1 scorecard</a></p>}
+            </section>
+          )}
+          {!decided && s.missionId === 'M3' && <p className="note"><span>“Scorecard confirmed” passes once all six agreed scores are set. <a href={hkHref(`scorecard/${d.owner.id}/checkpoint_1`)}>Agree the scores</a></span></p>}
+        </aside>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- owners ---------------- */
+export function OwnersPage({ viewer }) {
+  const q = useHk('owners', {});
+  return (
+    <>
+      <Head title="Owners" sub="Each owner against the cohort calendar. The calendar is a pace guide: dates never open or close a mission." />
+      <Load q={q} what="the owners">{list => list.length ? (
+        <div className="scroll"><table className="stack-t">
+          <thead><tr><th>Owner</th><th>Now</th><th>Calendar</th><th>Standby</th><th>Resubmit by</th><th>Check-ins</th></tr></thead>
+          <tbody>{list.map(o => (
+            <tr key={o.ownerId}>
+              <td data-l="Owner"><a href={hkHref('owner/' + o.ownerId)}>{o.business}</a>{viewer === 'admin' && o.cohort ? <div className="tiny mute">{o.cohort}</div> : null}</td>
+              <td data-l="Now">{o.current ? <>Mission {o.current.missionId.slice(1)} <StatePill state={o.current.state} final={o.current.final} /></> : 'Missions 1 to 4 confirmed'}</td>
+              <td data-l="Calendar">{o.current?.calendar ? <><On d={o.current.calendar.from} /> to <On d={o.current.calendar.to} />{o.current.calendar.behind ? <> <Pill t="wait">Past the window</Pill></> : null}</> : '–'}</td>
+              <td data-l="Standby">{o.current?.standbyUsed ? <>Used, until <On d={o.current.standbyUntil} /></> : '–'}</td>
+              <td data-l="Resubmit by">{o.current?.resubmissionDueOn ? <On d={o.current.resubmissionDueOn} /> : '–'}</td>
+              <td data-l="Check-ins">{o.checkinAlert ? <Pill t="bad">Two missed in a row</Pill> : 'On track'}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      ) : <Empty>No owners yet.</Empty>}</Load>
+    </>
+  );
+}
+
+export function OwnerFilePage({ ownerId, viewer }) {
+  const q = useHk('ownerFile', { ownerId });
+  return <Load q={q} what="the owner file">{f => <OwnerFile f={f} viewer={viewer} />}</Load>;
+}
+
+function OwnerFile({ f, viewer }) {
+  const c = f.current;
+  const act = useHkAct();
+  const download = () => act('exportOwner', { ownerId: f.owner.id }, { ok: 'Exported the owner\'s data', after: r => {
+    const url = URL.createObjectURL(new Blob([r.json], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = r.filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } });
+  return (
+    <>
+      <Head title={f.owner.business} back={['hk/owners', 'Owners']} sub={<>{f.owner.city}. {f.cohort?.name}. Enrolled <On d={f.owner.enrolledAt} />.</>}>
+        {viewer === 'admin' && <button className="btn sm quiet" onClick={download}>Export this owner's data</button>}
+      </Head>
+      <div className="home-grid">
+        <div className="stack">
+          <section className="box">
+            <div className="card-head"><h2>Mission {c.missionId.slice(1)}. {c.name}</h2><StatePill state={c.state} final={c.final} /></div>
+            <p>{c.nextAction}</p>
+            {c.missing?.length > 0 && <Gaps gaps={c.missing} ownerId={f.owner.id} limit={8} />}
+          </section>
+          <section className="box">
+            <h2>Reviews</h2>
+            {f.reviews.length ? <ul className="ruled tight">{f.reviews.map(r => <li key={r.submissionId}><span className="grow">Mission {r.missionId.slice(1)}, submission {r.submissionNo}</span>{r.status ? <Pill>{r.status}</Pill> : <Pill t="wait">Waiting</Pill>}{viewer === 'coach' && <a className="btn sm alt" href={hkHref('review/' + r.submissionId)}>Open</a>}</li>)}</ul> : <p className="mute">Nothing submitted yet.</p>}
+          </section>
+          <section className="box">
+            <h2>Scorecards and check-ins</h2>
+            <ul className="ruled tight">
+              {['baseline', 'checkpoint_1'].map(s => { const card = f.scorecards.find(x => x.stage === s); return <li key={s}><span className="grow">{s === 'baseline' ? 'Baseline' : 'Checkpoint 1'}</span><Pill>{card?.status || 'Not started'}</Pill>{card && <a className="btn sm alt" href={hkHref(`scorecard/${f.owner.id}/${s}`)}>Open</a>}</li>; })}
+              <li><span className="grow">Weekly check-ins: {plural(f.checkins.checkins.length, 'week')} in</span>{f.checkins.alert ? <Pill t="bad">Two missed in a row</Pill> : <Pill t="good">On track</Pill>}</li>
+            </ul>
+          </section>
+          <OwnerRecords ownerId={f.owner.id} missions={f.missions.filter(m => m.inApp && m.state !== 'Locked')} />
+        </div>
+        <aside className="box"><div className="card-head"><h2>The Rod</h2></div><Rod missions={f.missions} ownerName={f.owner.business} /></aside>
+      </div>
+    </>
+  );
+}
+// The owner's records, mission by mission, as they wrote them (read-only).
+function OwnerRecords({ ownerId, missions }) {
+  const [missionId, setMission] = useState(missions.at(-1)?.missionId || 'M1');
+  const q = useHk('getMission', { missionId, ownerId });
+  return (
+    <section className="box">
+      <h2>Records</h2>
+      <div className="seg" role="tablist">{missions.map(m => <button key={m.missionId} role="tab" aria-selected={m.missionId === missionId} onClick={() => setMission(m.missionId)}>Mission {m.no}</button>)}</div>
+      <Load q={q} what="the records">{m => (
+        <ul className="ruled tight">
+          {m.records.filter(r => r.store !== 'coach').map(r => (
+            <li key={r.recordId}><span className="grow">{r.title}</span>
+              {r.store === 'scorecard' ? <a className="btn sm alt" href={recordHref('M3-G', null, ownerId)}>Open</a>
+                : r.saved.length ? r.saved.map(s => <a key={s.id} className="btn sm alt" href={recordHref(r.recordId, s.instance, ownerId)}>{s.instance ? `${r.instance.kind} ${s.instance}` : 'Open'}{s.flags ? ` (${s.flags} flagged)` : ''}</a>)
+                  : <span className="mute small">Not started</span>}
+            </li>
+          ))}
+        </ul>
+      )}</Load>
+    </section>
+  );
+}
+
+/* ---------------- patterns ---------------- */
+export function PatternsPage() {
+  const owners = useHk('owners', {});
+  return <Load q={owners} what="the cohorts">{list => <Patterns cohorts={[...new Map(list.map(o => [o.cohortId, o.cohort || o.cohortId])).entries()]} />}</Load>;
+}
+function Patterns({ cohorts }) {
+  const [cohortId, setCohort] = useState(cohorts[0]?.[0] || '');
+  const [missionId, setMission] = useState('M1');
+  const q = useHk('patterns', { cohortId, missionId });
+  if (!cohorts.length) return <Empty>No cohorts yet.</Empty>;
+  return (
+    <>
+      <Head title="Patterns" sub="How often each check was marked across the cohort. Counts only: no names and nothing from private fields." />
+      <div className="row" style={{ marginBottom: 16 }}>
+        <Field label="Cohort" id="pt-c"><select id="pt-c" value={cohortId} onChange={e => setCohort(e.target.value)}>{cohorts.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></Field>
+        <Field label="Mission" id="pt-m"><select id="pt-m" value={missionId} onChange={e => setMission(e.target.value)}>{['M1', 'M2', 'M3', 'M4'].map(m => <option key={m} value={m}>Mission {m.slice(1)}</option>)}</select></Field>
+      </div>
+      <Load q={q} what="the patterns">{p => (
+        <div className="stack">
+          <p className="mute">{plural(p.reviews, 'review')} of {p.recordCode}.</p>
+          <div className="scroll"><table className="stack-t">
+            <thead><tr><th>Check</th><th className="r">Needs fixing</th><th className="r">Flag</th></tr></thead>
+            <tbody>{p.checks.map(c => <tr key={c.name}><td data-l="Check">{c.label}</td><td data-l="Needs fixing" className="r num">{c.fix}</td><td data-l="Flag" className="r num">{c.flag}</td></tr>)}</tbody>
+          </table></div>
+          {p.flags.length > 0 && <section className="box"><h3>Open flags in the submissions, by kind</h3><ul className="ruled tight">{p.flags.map(f => <li key={f.key}><span className="grow">{f.key.replace(/^custom:/, '').replace(/_/g, ' ')}</span><span className="num">{f.count}</span></li>)}</ul></section>}
+        </div>
+      )}</Load>
+    </>
+  );
+}

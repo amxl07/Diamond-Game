@@ -33,6 +33,8 @@ const Q4 = ['four_question_test_q1', 'four_question_test_q2', 'four_question_tes
 
 export const missionOf = id => MISSIONS.find(m => m.id === id) || refuse('input', `There is no mission ${id}.`);
 const name = id => `Mission ${missionOf(id).no}`;
+// A mission as the Rod shows it: its number, name and step, and the checkpoint that closes it, if any.
+export const stationOf = id => { const m = missionOf(id); return { missionId: m.id, no: m.no, name: m.name, step: m.step, checkpoint: m.checkpoint ?? null, inApp: IN_SCOPE.includes(m.id) }; };
 export const coachDef = missionId => COACH_RECORDS.find(r => r.mission === missionId) || null;
 
 /* ---------------- reading ---------------- */

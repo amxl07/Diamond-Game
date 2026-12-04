@@ -211,8 +211,8 @@ export async function buildDemoCohort({ store } = {}) {
     coaches.push(ok(await A('addCoach', { name, email })).userId);
   at('2026-11-02');
   const people = [
-    ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Joseph Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Lakshmi Pillai', 'Lakshmi Packaging', 'Kochi', 0],
-    ['Ravi Varma', 'Varma Steel Traders', 'Palakkad', 1], ['Divya Nair', 'Nair Bakes', 'Kozhikode', 1], ['Thomas Mathew', 'Thomas Auto Parts', 'Kottayam', 1],
+    ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Biju Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Sreeja Pillai', 'Lakshmi Packaging', 'Kochi', 0],
+    ['Anil Menon', 'Menon Steel Traders', 'Palakkad', 1], ['Fathima Rasheed', 'Rasheed Bakes', 'Kozhikode', 1], ['George Mathew', 'Mathew Auto Parts', 'Kottayam', 1],
   ];
   const owners = [];
   const enrol = async ([name, business, city, coach]) => {

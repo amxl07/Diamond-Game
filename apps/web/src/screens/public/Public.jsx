@@ -78,6 +78,7 @@ export function CaUpload() {
 }
 
 const ROLE = { member: 'Members', coach: 'Coaches', partner: 'Cluster partners', admin: 'Hub admin' };
+const HK_ROLE = { owner: 'Hackathon owners', coach: 'Hackathon coaches', admin: 'Hackathon admin' };
 const OFFLINE = 'The server is not answering. Check your connection and try again.';
 
 function PasswordSignIn({ t, onIn }) {
@@ -149,13 +150,13 @@ export function SignIn({ onIn }) {
           <h2>{t.mode === 'demo' ? 'Choose who to be' : 'Choose a test account'}</h2>
           <p className="sub">{t.mode === 'demo' ? 'This demo runs entirely in your browser on invented sample data. Changes stay in this browser until you reset.' : 'Development sign-in. The live site uses email and password.'}</p>
           {err && <p className="err">{err}</p>}
-          {accts && Object.keys(ROLE).map(role => {
-            const list = accts.filter(a => a.role === role);
+          {accts && [...Object.keys(ROLE).map(role => [role, ROLE[role], accts.filter(a => a.role === role), a => a.label]),
+            ...Object.keys(HK_ROLE).map(role => ['hk_' + role, HK_ROLE[role], accts.filter(a => a.hkRole === role), a => a.hkLabel])].map(([key, title, list, label]) => {
             if (!list.length) return null;
             return (
-              <div key={role} className="accts-group">
-                <h3>{ROLE[role]}</h3>
-                <div className="accts">{list.map(a => <button key={a.id} onClick={() => pick(a.id)}><span className="avatar">{initials(a.name)}</span><span><strong>{a.name}</strong><span className="l">{a.label || a.email}</span></span>{icons.next}</button>)}</div>
+              <div key={key} className="accts-group">
+                <h3>{title}</h3>
+                <div className="accts">{list.map(a => <button key={a.id} onClick={() => pick(a.id)}><span className="avatar">{initials(a.name)}</span><span><strong>{a.name}</strong><span className="l">{label(a) || a.email}</span></span>{icons.next}</button>)}</div>
               </div>
             );
           })}
