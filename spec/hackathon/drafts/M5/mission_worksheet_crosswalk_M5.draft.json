@@ -1,0 +1,1753 @@
+{
+ "version": "approved-1",
+ "approved_on": "2026-12-05",
+ "approval": "Approved as drafted on 5 December 2026. Open points M5-Q1 to M5-Q12 decided as their default (docs/hackathon/DECISIONS.md, section Mission 5).",
+ "scope": "Mission 5 (approved draft, from the Bonus 3 worksheets; no Mission 5 file was available)",
+ "source_spec": "spec/hackathon/derived/bonus3_worksheet_spec.derived.json; freedom_sequence_worksheet_spec.json (D1V3)",
+ "status_codes": {
+  "MATCH": "Same meaning and same name in the worksheet. No work beyond storing it.",
+  "RENAMED": "Same meaning, different name. Map the name; no behaviour change.",
+  "TYPE_DIFF": "Same meaning, different data type or format (e.g. boolean vs Yes/No choice, date vs text, typed text vs tick box). Developer maps it.",
+  "CHOICES_DIFF": "Same meaning, different choice list. A decision may be needed on which list the app uses.",
+  "GRANULARITY_DIFF": "Same meaning, held at a different level (e.g. one tick for the worksheet vs one per row).",
+  "WS_CALC": "The worksheet calculates and shows this value. The app recomputes it from the stored rows.",
+  "APP_DERIVED": "No worksheet field. The app derives it from other records or fields (links, counts, system flags).",
+  "GAP": "Neither a worksheet field nor derivable. The app must add the field or rule.",
+  "DIAMOND_ONLY": "Diamond only. Stays empty in Silver. No worksheet field.",
+  "NEW_RECORD": "New record. Specified in Deliverable 3 (M1-E, M3-G) or 4 (coach confirmations).",
+  "DROPPED": "Mission field removed by a decision from Manoj. Not built."
+ },
+ "status_counts": {
+  "MATCH": 51,
+  "GAP": 10,
+  "TYPE_DIFF": 31,
+  "APP_DERIVED": 5,
+  "CHOICES_DIFF": 1,
+  "WS_CALC": 11,
+  "NEW_RECORD": 15
+ },
+ "records": [
+  {
+   "record": "M5-A",
+   "mission": "M5",
+   "title": "Decision Inventory",
+   "cardinality": "10 rows (exactly 10 in B3L1), exactly 3 chosen",
+   "worksheets": [
+    "B3L1"
+   ],
+   "fields": [
+    {
+     "mission_field": "decision_no",
+     "mission_type": "text D1..",
+     "mission_required": "auto",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:decisions.decision_no"
+     ],
+     "note": "Auto D1 to D10, in row order.",
+     "action": "none"
+    },
+    {
+     "mission_field": "decision_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:decisions.decision_text"
+     ],
+     "note": "The decision, not the person who asked (custom flag dec).",
+     "action": "none"
+    },
+    {
+     "mission_field": "source",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:decisions.source"
+     ],
+     "note": "Four choices: Day 1 owner-rescue note, Day 1 override count, a step in my Step 2 events where I was pulled in, another record of the last two weeks.",
+     "action": "none"
+    },
+    {
+     "mission_field": "source_ref",
+     "mission_type": "link",
+     "mission_required": "N",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Optional link to where the decision was found: a Day 1 rescue note (D1V1), a Mission 3 Execution Event (M3-D) or a Mission 4 Test Log run (M4-E). The worksheet records only the kind of source.",
+     "action": "build",
+     "label_proposed": "Found in"
+    },
+    {
+     "mission_field": "repeats",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:decisions.repeats"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "describable_as_rule",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:decisions.describable_as_rule"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "reversible",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:decisions.reversible"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "high_stakes",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:decisions.high_stakes"
+     ],
+     "note": "Worksheet choices Yes / No. On a chosen decision, Yes is a warning that needs a reason, not a block.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "selected",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:decisions.selected"
+     ],
+     "note": "Worksheet choices Yes / No. Exactly three rows are Yes (blocking in B3L1, L18).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "seat_role",
+     "mission_type": "text",
+     "mission_required": "If selected",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:decisions.seat_role"
+     ],
+     "note": "A role, never a person (custom flag seat). Starts the seat on the Seat Card (M5-C).",
+     "action": "none"
+    },
+    {
+     "mission_field": "stranger_test",
+     "mission_type": "boolean",
+     "mission_required": "If selected",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:decisions.stranger_test"
+     ],
+     "note": "Worksheet choices Yes / No. No is a warning.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "high_stakes_reason",
+     "mission_type": "text",
+     "mission_required": "If selected and high stakes",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:decisions.high_stakes_reason"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ],
+   "note": "Rows that are not chosen keep their four test answers, so the coach sees why each was or was not chosen."
+  },
+  {
+   "record": "M5-B",
+   "mission": "M5",
+   "title": "Step Ownership",
+   "cardinality": "one row per step of the Mission 4 workflow (worksheet 3 to 8)",
+   "worksheets": [
+    "B3L2"
+   ],
+   "fields": [
+    {
+     "mission_field": "workflow_ref",
+     "mission_type": "link auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B3L2:workflow_name"
+     ],
+     "note": "Link to the Mission 4 workflow: the frozen version (M4-G), or the revised Version B (M4-A) after a failure note. The worksheet asks the owner to type its name.",
+     "action": "dev",
+     "label_proposed": "Workflow"
+    },
+    {
+     "mission_field": "step",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B3L2:step_owners.step"
+     ],
+     "note": "Worksheet adds 'Other step' to the six stages. Proposed: six stages only, as DEC-1.",
+     "action": "decision",
+     "decision_ref": "M5-Q6"
+    },
+    {
+     "mission_field": "owning_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L2:step_owners.owning_seat"
+     ],
+     "note": "One seat only: no 'mainly', 'with help from' or two seats (custom flag oseat).",
+     "action": "none"
+    },
+    {
+     "mission_field": "assisting_seats",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L2:step_owners.assisting_seats"
+     ],
+     "note": "Assisting is not owning.",
+     "action": "none"
+    },
+    {
+     "mission_field": "decides_same_as_owner",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L2:step_owners.decides_same_as_owner"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "owner_name_hovering",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L2:step_owners.owner_name_hovering"
+     ],
+     "note": "Worksheet choices Yes / No. Yes is shown to the coach; it does not block.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L2:step_owners.note"
+     ],
+     "note": "No names.",
+     "action": "none"
+    }
+   ],
+   "note": "Each step appears once (blocking in B3L2). The limits in B3L2 section 3 are held once, on the Seat Cards (M5-C, M5-Q3)."
+  },
+  {
+   "record": "M5-C",
+   "mission": "M5",
+   "title": "Seat Cards",
+   "cardinality": "1 card pack: 3 Seat Cards, one per chosen decision; versions allowed",
+   "worksheets": [
+    "B3_D2V4",
+    "B3L2",
+    "B3L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "version_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Worksheets hold one state. The app saves a new version of the pack on each change, as for M2-F and M4-A (A2).",
+     "action": "build",
+     "label_proposed": "Version"
+    },
+    {
+     "mission_field": "card_no",
+     "mission_type": "text SC1..",
+     "mission_required": "auto",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Auto SC1 to SC3, one per card. The worksheet numbers cards by row.",
+     "action": "build",
+     "label_proposed": "Seat Card",
+     "table_proposed": "seat_cards"
+    },
+    {
+     "mission_field": "decision_ref",
+     "mission_type": "link",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.decision_that_returns",
+      "B3L2:limits.decision_ref",
+      "B3L3:decision_owners.decision_ref"
+     ],
+     "note": "Link to one of the three decisions chosen in M5-A. The worksheets copy the decision in three places (A9).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "seat_role",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.seat_role",
+      "B3L2:limits.seat_role",
+      "B3L3:decision_owners.seat_role"
+     ],
+     "note": "Held in three worksheets, one value in the app. Starts from the seat named in M5-A (custom flag seat).",
+     "action": "none"
+    },
+    {
+     "mission_field": "decision_owned",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.decision_owned"
+     ],
+     "note": "Written so a stranger could act on it.",
+     "action": "none"
+    },
+    {
+     "mission_field": "limit_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.limit_text",
+      "B3L2:limits.limit_text"
+     ],
+     "note": "Held in two worksheets, one value in the app (as DEF-1). A number or a condition; [brackets] allowed while unsure (custom flag limit). Money flag: M5-Q4.",
+     "action": "none",
+     "decision_ref": "M5-Q3"
+    },
+    {
+     "mission_field": "uses_amount",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.uses_amount",
+      "B3L2:limits.uses_amount"
+     ],
+     "note": "Worksheet choices Yes / No. At least one of the four is Yes (blocking in both worksheets). Amount Yes with no number or [bracket] in the limit is a warning.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "uses_category",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.uses_category",
+      "B3L2:limits.uses_category"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "uses_count_or_frequency",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.uses_count_or_frequency",
+      "B3L2:limits.uses_count_or_frequency"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "uses_condition",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.uses_condition",
+      "B3L2:limits.uses_condition"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "read_aloud_done",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.read_aloud_done",
+      "B3L2:limits.read_aloud_done"
+     ],
+     "note": "Worksheet choices Yes / No. No is a warning.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "hesitation_note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.hesitation_note",
+      "B3L2:limits.hesitation_note"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalation_condition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.escalation_condition"
+     ],
+     "note": "A condition anyone could check, not a feeling (custom flag feeling).",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalates_to",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.escalates_to"
+     ],
+     "note": "One seat (custom flag oneseat). The card's own seat is a warning.",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_happens_next",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.what_happens_next"
+     ],
+     "note": "The answer comes back to the seat holder with a time (custom flag nexttime).",
+     "action": "none"
+    },
+    {
+     "mission_field": "outcome_owner",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.outcome_owner",
+      "B3L3:decision_owners.outcome_owner"
+     ],
+     "note": "Default 'this seat'. The owner or founder as outcome owner is flagged (custom flag oowner).",
+     "action": "none"
+    },
+    {
+     "mission_field": "approve_but_someone_else_answers",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L3:decision_owners.approve_but_someone_else_answers"
+     ],
+     "note": "Worksheet choices Yes / No. Yes is the hidden authority failure the worksheet warns about. One answer per card: B3L3 keeps it in its own table of the three decisions.",
+     "action": "dev",
+     "decision_ref": "M5-Q2",
+     "table_proposed": "seat_cards"
+    },
+    {
+     "mission_field": "who_answers_today",
+     "mission_type": "text",
+     "mission_required": "If yes",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:decision_owners.who_answers_today"
+     ],
+     "note": "One answer per card, as above.",
+     "action": "none",
+     "decision_ref": "M5-Q2",
+     "table_proposed": "seat_cards"
+    },
+    {
+     "mission_field": "two_people_test",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.two_people_test"
+     ],
+     "note": "Worksheet choices Yes / No. No is a warning: the condition still depends on a person.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "empty_chair",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.empty_chair"
+     ],
+     "note": "Worksheet choices Yes / No. Must be Yes (blocking in B3_D2V4).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "name_crossed_out",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3_D2V4:seat_cards.name_crossed_out"
+     ],
+     "note": "Worksheet choices Yes / No. Must be Yes (blocking in B3_D2V4).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "card_status",
+     "mission_type": "enum auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Draft, In test, Official, Adjusted or Withdrawn. Set by the handover test (M5-E) and the decision in M5-H. Only the tested card leaves Draft in Mission 5.",
+     "action": "dev",
+     "label_proposed": "Card status",
+     "table_proposed": "seat_cards"
+    },
+    {
+     "mission_field": "foundation_statement",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3_D2V4:foundation_statement"
+     ],
+     "note": "Anchor, Flow fix and Seat in one sentence.",
+     "action": "none"
+    },
+    {
+     "mission_field": "honest_audit_decision",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:honest_audit_decision"
+     ],
+     "note": "Or 'None of my three', with the reason in audit_note.",
+     "action": "none",
+     "decision_ref": "M5-Q2"
+    },
+    {
+     "mission_field": "should_own_both",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:should_own_both"
+     ],
+     "note": "A seat, never a person (custom flag oowner).",
+     "action": "none",
+     "decision_ref": "M5-Q2"
+    },
+    {
+     "mission_field": "audit_note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:audit_note"
+     ],
+     "note": "",
+     "action": "none",
+     "decision_ref": "M5-Q2"
+    },
+    {
+     "mission_field": "review_how",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:review_how"
+     ],
+     "note": "Agreed in advance.",
+     "action": "none",
+     "decision_ref": "M5-Q2"
+    },
+    {
+     "mission_field": "review_on_facts",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:review_on_facts"
+     ],
+     "note": "",
+     "action": "none",
+     "decision_ref": "M5-Q2"
+    },
+    {
+     "mission_field": "limit_first",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L3:limit_first"
+     ],
+     "note": "",
+     "action": "none",
+     "decision_ref": "M5-Q2"
+    },
+    {
+     "mission_field": "change_log",
+     "mission_type": "list",
+     "mission_required": "N",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "After a card is made Official, a change is a new, dated decision with a reason (L21), as M4-G.",
+     "action": "build",
+     "label_proposed": "Change log"
+    }
+   ],
+   "note": "Bonus 3 Lesson 4 (B3_D2V4) exports as D2V4, like the flagship Day 2 worksheet; the app keys it by spec_id. B3L3 Honest Audit and Outcome Owner is not in the Master Worksheet List: this draft folds it into the Seat Cards (M5-Q2), its per-decision answers on each card and its audit on the pack."
+  },
+  {
+   "record": "M5-D",
+   "mission": "M5",
+   "title": "Seat Holder and People Role Map",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B3L1",
+    "B3L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "handover_decision_ref",
+     "mission_type": "link",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:handover_decision"
+     ],
+     "note": "The first decision to hand over: one of the three chosen in M5-A. The worksheet asks for a typed copy. One handover is enough.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "holder_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:holder_seat"
+     ],
+     "note": "A seat, never a name (custom flag seat).",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_holder_ref",
+     "mission_type": "link to M1-C",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L1:holder_name_private",
+      "B3L5:holder_name_private"
+     ],
+     "note": "The worksheets take the holder's name in a private field. Mission records keep names only in M1-C name_private (V2). App: pick the person from the Person Register.",
+     "action": "dev",
+     "decision_ref": "M5-Q11"
+    },
+    {
+     "mission_field": "one_willing_person",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:one_willing_person",
+      "B3L5:one_willing_person"
+     ],
+     "note": "Asked in two worksheets; one answer in the app.",
+     "action": "none"
+    },
+    {
+     "mission_field": "power_over_outcome",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:power_over_outcome"
+     ],
+     "note": "High / Low.",
+     "action": "none"
+    },
+    {
+     "mission_field": "willingness",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:willingness"
+     ],
+     "note": "High / Low.",
+     "action": "none"
+    },
+    {
+     "mission_field": "holder_role",
+     "mission_type": "enum auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L1:holder_role"
+     ],
+     "note": "Amplifier, Anchor, Neutral or Blocker, from power and willingness (A12). The app always calculates it.",
+     "action": "none"
+    },
+    {
+     "mission_field": "holder_note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L1:holder_note"
+     ],
+     "note": "Plain facts.",
+     "action": "none"
+    }
+   ],
+   "note": "A Neutral or Blocker result is shown to the coach with the worksheet's advice; it does not block."
+  },
+  {
+   "record": "M5-E",
+   "mission": "M5",
+   "title": "Handover Rules",
+   "cardinality": "1 record (the handover test)",
+   "worksheets": [
+    "B3L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "seat_card_ref",
+     "mission_type": "link",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:handover_decision",
+      "B3L5:handover_seat"
+     ],
+     "note": "Link to the Seat Card (M5-C) for the decision named in M5-D. The worksheet copies the decision and seat by hand.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "card_version_pinned",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "The Seat Card pack version pinned when the test starts (L19).",
+     "action": "build",
+     "label_proposed": "Seat Card version under test"
+    },
+    {
+     "mission_field": "limit_shown",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B3L5:limit_text"
+     ],
+     "note": "Shown from the pinned card. The worksheet asks for a typed copy.",
+     "action": "dev",
+     "label_proposed": "Limit (from the Seat Card)"
+    },
+    {
+     "mission_field": "escalation_shown",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B3L5:escalation_condition"
+     ],
+     "note": "Shown from the pinned card. The worksheet asks for a typed copy.",
+     "action": "dev",
+     "label_proposed": "Escalation condition (from the Seat Card)"
+    },
+    {
+     "mission_field": "seat_holder_ref",
+     "mission_type": "link auto",
+     "mission_required": "auto",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "From M5-D.",
+     "action": "dev",
+     "label_proposed": "Seat holder"
+    },
+    {
+     "mission_field": "announced_out_loud",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:announced_out_loud"
+     ],
+     "note": "Told out loud before the test: what changes, why, the limit, the escalation condition, and a same-day answer.",
+     "action": "none"
+    },
+    {
+     "mission_field": "announced_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:announced_date"
+     ],
+     "note": "Worksheet text (custom flag datefact). App: date picker. A date after test_start_date is a warning to the coach.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "test_start_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:test_start_date"
+     ],
+     "note": "Worksheet text. App: date picker. No fixed calendar.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "test_length_days",
+     "mission_type": "integer 7-10",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:test_length_days"
+     ],
+     "note": "Prefilled 7; up to 10 if few decisions come through the seat (A13).",
+     "action": "none"
+    },
+    {
+     "mission_field": "test_end_date",
+     "mission_type": "date auto",
+     "mission_required": "auto",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Start date plus the test length, plus 7 days with a standby week (S10).",
+     "action": "build",
+     "label_proposed": "Test ends"
+    },
+    {
+     "mission_field": "override_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_definition"
+     ],
+     "note": "Prefilled. May be added to, not weakened (custom flag overridedef, L19).",
+     "action": "none"
+    },
+    {
+     "mission_field": "day1_override_baseline",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:day1_override_baseline",
+      "D1V3:owner_overrides_total"
+     ],
+     "note": "Filled from Day 1 (D1V3 owner_overrides_total) when it was imported (P2); typed otherwise (A9).",
+     "action": "none"
+    },
+    {
+     "mission_field": "no_midweek_card_edits",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:no_midweek_card_edits"
+     ],
+     "note": "App: an edit to the pinned card saves a new version and restarts the test after the owner confirms (L19).",
+     "action": "none"
+    },
+    {
+     "mission_field": "standby_week_used",
+     "mission_type": "boolean auto",
+     "mission_required": "auto",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Set when the owner takes a standby week (S10).",
+     "action": "build",
+     "label_proposed": "Standby week used"
+    }
+   ],
+   "note": "Modelled on the Mission 4 Test Rules (M4-D). one_willing_person is held once, in M5-D."
+  },
+  {
+   "record": "M5-F",
+   "mission": "M5",
+   "title": "Founder Override Log",
+   "cardinality": "one row per override, as it happens (0 or more)",
+   "worksheets": [
+    "B3L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "override_id",
+     "mission_type": "text O1..",
+     "mission_required": "auto",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_log.override_id"
+     ],
+     "note": "Auto O1, O2, in row order. Never reused.",
+     "action": "none"
+    },
+    {
+     "mission_field": "override_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:override_log.override_date"
+     ],
+     "note": "Worksheet text (custom flag datefact). App: date picker.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "seat_role",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_log.seat_role"
+     ],
+     "note": "The seat whose decision it was.",
+     "action": "none"
+    },
+    {
+     "mission_field": "decision",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_log.decision"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_i_did",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_log.what_i_did"
+     ],
+     "note": "Plain fact.",
+     "action": "none"
+    },
+    {
+     "mission_field": "reason",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_log.reason"
+     ],
+     "note": "Boundary unclear, Low confidence in the person, Habit, Genuine exception: the same four reasons as the Day 1 count (D1V3).",
+     "action": "none"
+    },
+    {
+     "mission_field": "told_seat_holder",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:override_log.told_seat_holder"
+     ],
+     "note": "Worksheet choices Yes / No. No is a warning.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "outcome",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:override_log.outcome"
+     ],
+     "note": "Plain fact.",
+     "action": "none"
+    },
+    {
+     "mission_field": "entry_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "system",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "The system stores it and flags rows saved on a later day than their date (A8), as for M4-E.",
+     "action": "build",
+     "label_proposed": "Logged at"
+    }
+   ],
+   "note": "An escalation by the stated condition is not an override and is not logged here. Rows are added as things happen and never deleted (L23)."
+  },
+  {
+   "record": "M5-G",
+   "mission": "M5",
+   "title": "Observed Decisions",
+   "cardinality": "one row per real decision the seat made during the test (3 or more expected)",
+   "worksheets": [
+    "B3L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "obs_id",
+     "mission_type": "text OD1..",
+     "mission_required": "auto",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.obs_id"
+     ],
+     "note": "The worksheet fills D1, D2, the same as the Decision Inventory's D1 to D10. Proposed: OD1, OD2.",
+     "action": "dev",
+     "decision_ref": "M5-Q10"
+    },
+    {
+     "mission_field": "obs_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.obs_date"
+     ],
+     "note": "Worksheet text (custom flag datefact). App: date picker.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "decision",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.decision"
+     ],
+     "note": "A seat, not a person.",
+     "action": "none"
+    },
+    {
+     "mission_field": "decided_by",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.decided_by"
+     ],
+     "note": "Seat decided without me; Seat decided, then I changed it; Escalated to me by the stated condition; I decided. The second and fourth are step-ins: the app asks for an override row (warning).",
+     "action": "none"
+    },
+    {
+     "mission_field": "inside_limit",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.inside_limit"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "escalated",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.escalated"
+     ],
+     "note": "Worksheet choices Yes / No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "escalated_correctly",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.escalated_correctly"
+     ],
+     "note": "Yes, No, Not applicable (not escalated). Answers that do not fit decided_by and escalated are a warning.",
+     "action": "none"
+    },
+    {
+     "mission_field": "result_as_fact",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:observed_decisions.result_as_fact"
+     ],
+     "note": "Plain fact.",
+     "action": "none"
+    },
+    {
+     "mission_field": "entry_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "system",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "As M5-F (A8).",
+     "action": "build",
+     "label_proposed": "Logged at"
+    }
+   ],
+   "note": "Documentation describes what should happen; only observed decisions show what did. Fewer than three is an honest result, not a fix (K7)."
+  },
+  {
+   "record": "M5-H",
+   "mission": "M5",
+   "title": "Result and Seat Status",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B3L5"
+   ],
+   "fields": [
+    {
+     "mission_field": "any_override",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:any_override"
+     ],
+     "note": "Worksheet choices Yes / No. No needs an empty override log; Yes needs at least one row (L24).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "decisions_observed",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:decisions_observed"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "decided_without_owner",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:decided_without_owner"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "inside_limit_count",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:inside_limit_count"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalated_by_condition",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:escalated_by_condition"
+     ],
+     "note": "These are not overrides.",
+     "action": "none"
+    },
+    {
+     "mission_field": "correct_escalations",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:correct_escalations"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "overrides_logged",
+     "mission_type": "integer auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:overrides_logged"
+     ],
+     "note": "Counted only when any_override is Yes.",
+     "action": "none"
+    },
+    {
+     "mission_field": "overrides_by_reason",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:overrides_by_reason"
+     ],
+     "note": "The four reasons in a fixed order, each with its count.",
+     "action": "none"
+    },
+    {
+     "mission_field": "most_common_reason",
+     "mission_type": "text auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:most_common_reason"
+     ],
+     "note": "Ties joined with 'and'; 'None' with no overrides.",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_result",
+     "mission_type": "enum auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:seat_result"
+     ],
+     "note": "Seat decided without me (3 or more decisions and at least 1 without the owner), Seat did not decide without me, or Too few decisions to say (A11).",
+     "action": "none"
+    },
+    {
+     "mission_field": "q1_seat_decided_without_me",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:q1_seat_decided_without_me"
+     ],
+     "note": "Plain facts, with decision IDs.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q2_overrides_count",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:q2_overrides_count"
+     ],
+     "note": "Compared with the Day 1 count.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q3_most_common_reason",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:q3_most_common_reason"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "limit_clear_to_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:limit_clear_to_seat"
+     ],
+     "note": "The limit first, before the person. 'Nothing went wrong' is an answer.",
+     "action": "none"
+    },
+    {
+     "mission_field": "card_status",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:card_status"
+     ],
+     "note": "Official, Adjusted or Withdrawn. Any of the three completes the mission (M5-Q9).",
+     "action": "none"
+    },
+    {
+     "mission_field": "status_reason",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:status_reason"
+     ],
+     "note": "Why, from the logs.",
+     "action": "none"
+    },
+    {
+     "mission_field": "official_declaration",
+     "mission_type": "text",
+     "mission_required": "If official",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B3L5:official_declaration"
+     ],
+     "note": "Worksheet: a tick box. Proposed, as DEC-3 for the freeze: the owner types 'This is now my official way of working.'",
+     "action": "dev",
+     "decision_ref": "M5-Q7"
+    },
+    {
+     "mission_field": "official_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "auto",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B3L5:official_timestamp"
+     ],
+     "note": "Server time when Official is saved with the result and the declaration (L20). The worksheet stamps the browser date.",
+     "action": "none"
+    },
+    {
+     "mission_field": "adjusted_change",
+     "mission_type": "text",
+     "mission_required": "If adjusted",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B3L5:adjusted_change"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "adjusted_version_no",
+     "mission_type": "integer",
+     "mission_required": "If adjusted",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "The new Seat Card pack version saved in M5-C, not yet tested (L22).",
+     "action": "build",
+     "label_proposed": "New card version"
+    }
+   ],
+   "note": "The app always recalculates (WS_CALC): there is no 'press Calculate again' step."
+  },
+  {
+   "record": "M5-I",
+   "mission": "M5",
+   "title": "Coach Confirmation",
+   "cardinality": "1 per submission",
+   "worksheets": [],
+   "note": "Draft coach record: coach_confirmation_record_M5.draft.json.",
+   "fields": [
+    {
+     "mission_field": "decisions_from_own_record",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "one_owner_per_step",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "seats_are_roles",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "limits_measurable",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "escalation_is_a_rule",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "outcome_owner_named",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "seat_holder_chosen",
+     "mission_type": "pass / flag",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "seat_told_before_test",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "override_log_honest",
+     "mission_type": "pass / flag",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "decisions_were_real",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "four_questions_answered",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "status_matches_log",
+     "mission_type": "pass / fix",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "coach_feedback",
+     "mission_type": "text",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    },
+    {
+     "mission_field": "resubmission_count",
+     "mission_type": "integer 0-1",
+     "mission_required": "-",
+     "status": "NEW_RECORD",
+     "worksheet_targets": [],
+     "note": "",
+     "action": "later deliverable"
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G18",
+   "title": "Seat Card versions",
+   "detail": "B3L5 'Adjusted' saves a new version of the card. The worksheets hold one state.",
+   "affects": "M5-C, M5-H",
+   "action": "Build: app versioning, as M2-F and M4-A.",
+   "resolution": "Build",
+   "resolution_note": "No decision needed."
+  },
+  {
+   "id": "G19",
+   "title": "Copies across the Bonus 3 worksheets",
+   "detail": "The chosen decisions are retyped in B3L2, B3L3, B3_D2V4 and B3L5; the workflow name in B3L2; the limit and escalation in B3L5; the Day 1 override count in B3L5.",
+   "affects": "M5-B, M5-C, M5-D, M5-E",
+   "action": "Build: links, not copies (A4, A9).",
+   "resolution": "Build",
+   "resolution_note": "No decision needed."
+  },
+  {
+   "id": "G20",
+   "title": "Timestamps on the two logs",
+   "detail": "Overrides and observed decisions are logged as they happen. The worksheet has no timestamp.",
+   "affects": "M5-F, M5-G",
+   "action": "Build: entry timestamps and a back-dating prompt, as M4-E (A8).",
+   "resolution": "Build",
+   "resolution_note": "No decision needed."
+  },
+  {
+   "id": "G21",
+   "title": "Making a card Official",
+   "detail": "B3L5 uses a tick box and stamps the browser date.",
+   "affects": "M5-H",
+   "action": "Decision: typed declaration, as DEC-3.",
+   "resolution": "Decided",
+   "resolution_note": "M5-Q7: A typed declaration, \"This is now my official way of working.\", with a server timestamp (as DEC-3)."
+  },
+  {
+   "id": "G22",
+   "title": "B3L3 is not in the Master Worksheet List",
+   "detail": "Honest Audit and Outcome Owner has no Mission 5 record.",
+   "affects": "M5-C",
+   "action": "Decision.",
+   "resolution": "Decided",
+   "resolution_note": "M5-Q2: B3L3 is part of M5-C Seat Cards: per-decision answers on each card, the audit and review agreement on the pack."
+  },
+  {
+   "id": "G23",
+   "title": "Limits held in two worksheets",
+   "detail": "B3L2 section 3 and the Bonus 3 Seat Cards hold the same limit, measurable forms and read-aloud test.",
+   "affects": "M5-B, M5-C",
+   "action": "Default: one value, on the Seat Card (as DEF-1).",
+   "resolution": "Decided",
+   "resolution_note": "M5-Q3: A limit is held once, on the Seat Card (as DEF-1)."
+  },
+  {
+   "id": "G24",
+   "title": "The seat holder's name",
+   "detail": "B3L1 and B3L5 take the name in a private field. Mission records keep names only in M1-C (V2).",
+   "affects": "M5-D",
+   "action": "Default: pick the person from the Person Register.",
+   "resolution": "Decided",
+   "resolution_note": "M5-Q11: Pick the person from the Person Register, with \"Add a person\" inline."
+  },
+  {
+   "id": "G25",
+   "title": "Two lists use D{n}",
+   "detail": "B3L1 numbers decisions D1 to D10 and B3L5 numbers observed decisions D1, D2.",
+   "affects": "M5-A, M5-G",
+   "action": "Default: OD{n} for observed decisions.",
+   "resolution": "Decided",
+   "resolution_note": "M5-Q10: OD1, OD2 for observed decisions."
+  },
+  {
+   "id": "G26",
+   "title": "Money in limits",
+   "detail": "Limits ask for a number, and a rupee amount trips the shared money flag.",
+   "affects": "M5-C",
+   "action": "Decision.",
+   "resolution": "Decided",
+   "resolution_note": "M5-Q4: Limit fields skip the money flag (F13); amounts stay private to the owner and coach (V4). The worksheet engine keeps the worksheet's own flag."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "M5-Q1",
+   "topic": "This draft and the Mission 5 file",
+   "decision": "Build from the approved draft. If the client's own Mission 5 file arrives, it ranks above it and every difference is listed.",
+   "gaps": []
+  },
+  {
+   "id": "M5-Q2",
+   "topic": "Where B3L3 sits",
+   "decision": "B3L3 is part of M5-C Seat Cards: per-decision answers on each card, the audit and review agreement on the pack.",
+   "gaps": [
+    "G22"
+   ]
+  },
+  {
+   "id": "M5-Q3",
+   "topic": "Limits held twice",
+   "decision": "A limit is held once, on the Seat Card (as DEF-1).",
+   "gaps": [
+    "G23"
+   ]
+  },
+  {
+   "id": "M5-Q4",
+   "topic": "Money flag on limits",
+   "decision": "Limit fields skip the money flag (F13); amounts stay private to the owner and coach (V4). The worksheet engine keeps the worksheet's own flag.",
+   "gaps": [
+    "G26"
+   ]
+  },
+  {
+   "id": "M5-Q5",
+   "topic": "Ten decisions",
+   "decision": "Exactly ten decisions, as B3L1.",
+   "gaps": []
+  },
+  {
+   "id": "M5-Q6",
+   "topic": "'Other step' in Step Ownership",
+   "decision": "Six stages only (DEC-1).",
+   "gaps": []
+  },
+  {
+   "id": "M5-Q7",
+   "topic": "Making a card Official",
+   "decision": "A typed declaration, \"This is now my official way of working.\", with a server timestamp (as DEC-3).",
+   "gaps": [
+    "G21"
+   ]
+  },
+  {
+   "id": "M5-Q8",
+   "topic": "Standby week in Mission 5",
+   "decision": "A standby week for the handover test (S10, S11).",
+   "gaps": []
+  },
+  {
+   "id": "M5-Q9",
+   "topic": "What completes Mission 5",
+   "decision": "Official, Adjusted or Withdrawn completes Mission 5, each with its evidence.",
+   "gaps": []
+  },
+  {
+   "id": "M5-Q10",
+   "topic": "Observed decision codes",
+   "decision": "OD1, OD2 for observed decisions.",
+   "gaps": [
+    "G25"
+   ]
+  },
+  {
+   "id": "M5-Q11",
+   "topic": "The seat holder's name",
+   "decision": "Pick the person from the Person Register, with \"Add a person\" inline.",
+   "gaps": [
+    "G24"
+   ]
+  },
+  {
+   "id": "M5-Q12",
+   "topic": "Diamond line",
+   "decision": "Nothing is shown until the client gives the wording.",
+   "gaps": []
+  }
+ ],
+ "defaults": [],
+ "open_points": "Decided on 5 December 2026: see decisions above and app_rules_M5.draft.json open_points.",
+ "context_fields": [
+  {
+   "field": "owner_id",
+   "note": "App-provided. Worksheet exports carry none."
+  },
+  {
+   "field": "cohort_id",
+   "note": "App-provided. Worksheet exports carry none."
+  },
+  {
+   "field": "mission_id",
+   "note": "Set from the Mission (M1 to M4). Worksheet exports carry worksheet_id, not mission_id."
+  },
+  {
+   "field": "created_at / updated_at",
+   "note": "App-provided. Worksheet exports carry exported_at only."
+  },
+  {
+   "field": "worksheet_id / title / level / version",
+   "note": "Worksheet-only export keys. spec_id is the unique key (see I1 in Deliverable 1)."
+  }
+ ],
+ "worksheet_only_fields": [
+  {
+   "spec_id": "B3L1",
+   "field": "private_staff_names",
+   "label": "Other staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B3L1",
+   "field": "fact_check",
+   "label": "I chose my three from my own record of the last two weeks, wrote each seat as a role, and I have not handed anything over yet",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B3L2",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B3L2",
+   "field": "fact_check",
+   "label": "Every step has one owning seat, every limit has a number or a condition, and I wrote none of it around a person",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B3L3",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B3L3",
+   "field": "fact_check",
+   "label": "Every decision card has an outcome owner, and I looked honestly at where I decide and someone else answers",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B3_D2V4",
+   "field": "private_staff_names",
+   "label": "Staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B3_D2V4",
+   "field": "fact_check",
+   "label": "My seats are roles, my limits have a number or a condition, and my escalation is a rule, not a feeling",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  },
+  {
+   "spec_id": "B3L5",
+   "field": "private_staff_names",
+   "label": "Other staff names (private)",
+   "note": "Worksheet-only. Feeds the staff-name flag. App: use the private name fields (M1-C name_private)."
+  },
+  {
+   "spec_id": "B3L5",
+   "field": "fact_check",
+   "label": "I logged every decision the seat made and every time I stepped in, including the ones I thought were justified, and I invented none",
+   "note": "Worksheet-only confirmation tick. Not a Mission field."
+  }
+ ]
+}

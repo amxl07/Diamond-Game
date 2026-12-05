@@ -1,0 +1,2991 @@
+{
+ "spec_version": "derived-1",
+ "generated_at": "2026-12-04",
+ "generated_from": "Bonus 3 - Authority Seat Blueprint (five HTML worksheets the client added to the Hackathon Drive folder on 4 December 2026)",
+ "derived_by": "Not the client's file. Read mechanically from each worksheet's own FIELDS data and JavaScript, in the same shape as the worksheets in freedom_sequence_worksheet_spec.json (Deliverable 1). The same reader reproduces the client's Deliverable 1 entries for D2V4, B2L2, B2L3, B2L5, B2_D2V3 and D1V3 field for field (fields, columns, flags, row limits, blocking rules, custom flag messages and custom_logic_source); the only differences are prose the HTML does not hold (row ID wording, calculation ids, and messages the code builds at run time). Calculation formulas for B3L1 and B3L5 were written by hand from the code. custom_flags categories are left empty: they are the client's own labels. Replace this file with the client's own Deliverable 1 update when it arrives.",
+ "scope": "5 worksheets: Bonus 3 lessons 1 to 5 (lesson 4 is B3_D2V4, which exports as D2V4 like B1_D2V2 and B2_D2V3). Mission 5 scope is proposed from the Master Worksheet List and is not confirmed by the client.",
+ "worksheets": [
+  {
+   "spec_id": "B3L1",
+   "export_worksheet_id": "B3L1",
+   "title": "Decision Inventory and Seat Choice",
+   "level": "Authority Seat Blueprint",
+   "source_file": "B3L1_Decision-Inventory-and-Seat-Choice.html",
+   "mission_scope": "M5 (proposed): M5-A Decision Inventory and M5-D Seat Holder and People Role Map, per the Master Worksheet List",
+   "approved": null,
+   "privacy_label": "Private to you",
+   "id_collision": false,
+   "instructions": "Task. List ten decisions that came to you in the last two weeks. Mark which ones repeat, can be written as a rule, could be reversed, and are high stakes. Choose three. For each of the three, write the seat as a role, never a person. Then think about who is likely to hold the seat for your first handover.\nHere is how you know your business needs this: everybody assumes someone else owns the task, you have become the referee, and ordinary decisions wait for you. That is not a hiring problem. You have the right people standing around a decision nobody actually owns.\nA seat is a permanent decision-making role that exists whether or not anyone is sitting in it. The empty chair test: if nobody is sitting in the chair, does the role still exist? Yes. So never design authority around today’s employees. Design it around how the business should operate.\nThe stranger test for any seat: replace the name with a stranger’s. Does it still read true? “Priya approves” is a person. “The Finance Manager approves” is a seat. (Priya is illustrative, not a real person.)\nA good first three are decisions that repeat, that you can describe as a rule, and that you could reverse if the first handover goes wrong. Leave the high-stakes decisions for later.\nBefore you hand anything over, ask two honest questions about the likely seat holder: real power over the outcome, and genuine willingness to give up “helping with everything” for “owning one thing clearly”. The answers place them on the People Role Map as an Amplifier, an Anchor, a Neutral or a Blocker.\nFacts, not faults. Describe seats, not people. Staff names go only in the private fields. Money figures stay out. Hand over nothing yet: that comes later in this course.",
+   "fields": [
+    {
+     "order": 1,
+     "section": null,
+     "name": "worksheet_id",
+     "label": "Worksheet ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "B3L1",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 2,
+     "section": null,
+     "name": "level",
+     "label": "Level",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "Authority Seat Blueprint",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 3,
+     "section": "1. Ten decisions that came to me in the last two weeks",
+     "name": "decisions",
+     "label": "My ten decisions",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required: ten decisions. Look at your own record of the last two weeks: the calls, approvals and rescues that came to you, including your Day 1 notes and your override count, and any step in your Step 2 work where you were pulled in. Describe the decision, not the person who asked. For each one, answer the four tests honestly. Then choose exactly three.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 10,
+      "max": 10,
+      "item_label": "Decision",
+      "add_button": "Add another decision"
+     },
+     "columns": [
+      {
+       "name": "decision_no",
+       "label": "No.",
+       "kind": "short_text",
+       "required": false,
+       "read_only": true,
+       "auto_fill": "D{n}, in row order",
+       "aux_id_column": true,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "decision_text",
+       "label": "The decision (not the person who asked)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:dec"
+       ]
+      },
+      {
+       "name": "source",
+       "label": "Where I found it",
+       "kind": "select",
+       "choices": [
+        "Day 1 owner-rescue note",
+        "Day 1 override count",
+        "A step in my Step 2 events where I was pulled in",
+        "Another record of the last two weeks"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "repeats",
+       "label": "Does it repeat?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "describable_as_rule",
+       "label": "Can I describe it as a rule?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "reversible",
+       "label": "Could I reverse it if the first handover goes wrong?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "high_stakes",
+       "label": "Is it high stakes?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "selected",
+       "label": "Is it one of my three?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "seat_role",
+       "label": "If chosen: the seat (a role, never a person)",
+       "kind": "short_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:seat"
+       ]
+      },
+      {
+       "name": "stranger_test",
+       "label": "If chosen: replace the name with a stranger. Does the seat still read true?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "high_stakes_reason",
+       "label": "If chosen and high stakes: why am I choosing it now?",
+       "kind": "long_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 4,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "handover_decision",
+     "label": "The one decision I will hand over first (one of my three)",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Copy it from above. One handover is enough. Handing over everything at once is a classic way to take it all back by Friday.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:dec"
+     ]
+    },
+    {
+     "order": 5,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "holder_seat",
+     "label": "The seat that would hold it",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A seat, never a name. Illustrative (not real people): Ravi, Priya and Ahmed become the Operations Manager, the Finance Manager and the Sales Manager. If Ravi resigns tomorrow, the business does not blink.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:seat"
+     ]
+    },
+    {
+     "order": 6,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "one_willing_person",
+     "label": "I have chosen one willing person for this first handover",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. One decision, one person. Their name goes only in the private field below, if at all.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 7,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "power_over_outcome",
+     "label": "Do they have real power over the outcome?",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "choices": [
+      "High",
+      "Low"
+     ],
+     "rule_text": "Required. Power defines their ability to act.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 8,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "willingness",
+     "label": "Are they genuinely willing to give up “helping with everything” for “owning one thing clearly”?",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "choices": [
+      "High",
+      "Low"
+     ],
+     "rule_text": "Required. Willingness defines their desire to act.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 9,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "role_calc",
+     "label": "Calculate",
+     "kind": "calculate_button",
+     "data_type": "none",
+     "required": false,
+     "private": false,
+     "read_only": false,
+     "button_label": "Calculate my role result",
+     "calc_ref": "holdrole",
+     "rule_text": "Press to see where this person sits on the People Role Map. It fills the locked box below and clears if you change power or willingness.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 10,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "holder_role",
+     "label": "People Role Map result",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "rule_text": "Calculated only. Amplifier: power and willingness both high. Anchor: willing, but without the standing to make the seat stick. Neutral: neither for nor against, waiting. Blocker: real power, little willingness.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 11,
+     "section": "2. My first handover: who is likely to hold the seat",
+     "name": "holder_note",
+     "label": "What I notice about this seat holder (optional, plain facts)",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Optional. Facts, not faults. Describe the seat, not the person.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 12,
+     "section": "3. Your confirmation",
+     "name": "holder_name_private",
+     "label": "Name of the likely seat holder (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Private to you. This name is flagged if it appears above.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": true,
+     "flags": []
+    },
+    {
+     "order": 13,
+     "section": "3. Your confirmation",
+     "name": "private_staff_names",
+     "label": "Other staff names (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Separate names with commas. These names are flagged if they appear above.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 14,
+     "section": "3. Your confirmation",
+     "name": "fact_check",
+     "label": "I chose my three from my own record of the last two weeks, wrote each seat as a role, and I have not handed anything over yet",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. The handover itself comes later in this course.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    }
+   ],
+   "calculations": [
+    {
+     "spec_id": "B3L1",
+     "id": "holdrole",
+     "inputs": [
+      "power_over_outcome",
+      "willingness"
+     ],
+     "outputs": [
+      "holder_role"
+     ],
+     "trigger": "button: Calculate my role result",
+     "formula": "holder_role = Amplifier if power High and willingness High; Blocker if power High and willingness Low; Anchor if power Low and willingness High; Neutral if both Low",
+     "guards": "both answers needed",
+     "stale_check": "Blocking if holder_role is empty or no longer matches the two answers. Cleared when power or willingness changes.",
+     "note": "Also shows advice text per role (ADV in custom_logic_source)."
+    }
+   ],
+   "custom_flags": [
+    {
+     "key": "dec",
+     "categories": [],
+     "messages": [
+      "Describe the decision, not the person who asked. Use a seat if you must refer to someone."
+     ],
+     "attached_to": [
+      "decision_text",
+      "handover_decision"
+     ]
+    },
+    {
+     "key": "seat",
+     "categories": [],
+     "messages": [
+      "The seat is a role someone else will hold, not you. Write a role such as the Sales Coordinator."
+     ],
+     "attached_to": [
+      "seat_role",
+      "holder_seat"
+     ]
+    }
+   ],
+   "blocking_rules": {
+    "required_fields": [
+     "handover_decision",
+     "holder_seat",
+     "one_willing_person",
+     "power_over_outcome",
+     "willingness",
+     "holder_role",
+     "fact_check"
+    ],
+    "row_tables": [
+     {
+      "name": "decisions",
+      "min_complete_rows": 10,
+      "max_rows": 10,
+      "required_columns": [
+       "decision_text",
+       "source",
+       "repeats",
+       "describable_as_rule",
+       "reversible",
+       "high_stakes",
+       "selected"
+      ]
+     }
+    ],
+    "number_ranges": [],
+    "custom_messages": [
+     "Role: press Calculate my role result",
+     "Role: press Calculate my role result again"
+    ]
+   },
+   "custom_logic_source": "\nfunction G(n){return FIELDS.filter(function(x){return x.n==n})[0]}\nvar COL={};G(\"decisions\").cols.forEach(function(c,i){COL[c.n]=i});\nwindow.XFLAG={\n dec:function(t){return /\\b(he|she|his|her|him)\\b/i.test(t)?\"Describe the decision, not the person who asked. Use a seat if you must refer to someone.\":\"\"},\n seat:function(t){return /\\b(i|me|my|myself|mine|boss)\\b/i.test(t)||/\\b(owner|founder)\\b/i.test(t)?\"The seat is a role someone else will hold, not you. Write a role such as the Sales Coordinator.\":\"\"}\n};\nfunction ROWS(){return Array.prototype.slice.call($(\"rw_decisions\").children)}\nfunction cell(r,n){return r.querySelectorAll(\"input,select,textarea\")[COL[n]]}\nfunction fillIds(){ROWS().forEach(function(r,i){var e=cell(r,\"decision_no\");e.value=\"D\"+(i+1);grow(e)})}\nfunction selCount(){return ROWS().filter(function(r){return cell(r,\"selected\").value==\"Yes\"}).length}\nfunction rowFlags(){var n=selCount();\n ROWS().forEach(function(r){var s=cell(r,\"selected\"),fl=s.parentNode.querySelector(\".flag\"),m=[];\n  if(s.value==\"Yes\"){\n   if(cell(r,\"repeats\").value==\"No\")m.push(\"This one does not repeat. A good first three repeat.\");\n   if(cell(r,\"describable_as_rule\").value==\"No\")m.push(\"You cannot yet describe it as a rule. A good first three can be described as a rule.\");\n   if(cell(r,\"reversible\").value==\"No\")m.push(\"You could not reverse it. A good first three could be reversed if the first handover goes wrong.\");\n   if(cell(r,\"high_stakes\").value==\"Yes\")m.push(\"High-stakes decisions wait. Leave them for later, or write why you are choosing it now.\");\n   if(cell(r,\"stranger_test\").value==\"No\")m.push(\"The seat does not pass the stranger test yet. “Priya approves” is a person. “The Finance Manager approves” is a seat.\");\n   if(n>3)m.push(\"You have chosen more than three. Choose exactly three.\");\n  }\n  fl.textContent=m.join(\" \")})}\nfunction clearRole(){$(\"holder_role\").value=\"\";$(\"cr_role_calc\").textContent=\"\"}\ndocument.addEventListener(\"change\",function(e){var t=e.target;\n if(t.closest&&t.closest(\"#rw_decisions\"))rowFlags();\n if(t.id==\"power_over_outcome\"||t.id==\"willingness\")clearRole()});\ndocument.addEventListener(\"input\",function(e){var t=e.target;if(t.closest&&t.closest(\"#rw_decisions\"))rowFlags()});\ndocument.addEventListener(\"click\",function(e){var t=e.target;\n if(t.id==\"add_decisions\"||t.id==\"rs\"||(t.classList&&t.classList.contains(\"rm\")))setTimeout(function(){fillIds();rowFlags();if(t.id==\"rs\")clearRole()},10)});\nfunction role(p,w){return p==\"High\"?(w==\"High\"?\"Amplifier\":\"Blocker\"):(w==\"High\"?\"Anchor\":\"Neutral\")}\nvar ADV={Amplifier:\"Power and willingness are both high: ready to hold the seat.\",\n Anchor:\"Willing, but without the standing to make the seat stick. You will need to build their credibility alongside the title.\",\n Neutral:\"Neither for nor against, waiting. You asked for one willing person: is there someone more willing for the first handover?\",\n Blocker:\"Real power, little willingness. A clearly owned seat can threaten informal control they enjoy in the grey area. Name this now. It is far cheaper than discovering it in the middle of your test. You asked for one willing person: is there someone more willing?\"};\nCALC.holdrole=function(f){var o=$(\"cr_\"+f.n);o.style.color=\"\";var p=val(\"power_over_outcome\"),w=val(\"willingness\");\n if(!p||!w){o.style.color=\"var(--err)\";o.textContent=\"Answer both questions first.\";return}\n var r=role(p,w);$(\"holder_role\").value=r;grow($(\"holder_role\"));o.textContent=r+\". \"+ADV[r]};\nwindow.EXTRA=function(bad){\n var rs=ROWS(),m=\"\",n=0;\n rs.forEach(function(r,i){var nm=\"Decision \"+(i+1)+\": \";\n  if(cell(r,\"selected\").value!=\"Yes\")return;n++;\n  if(!m&&!cell(r,\"seat_role\").value.trim())m=nm+\"write the seat (a role).\";\n  if(!m&&!cell(r,\"stranger_test\").value)m=nm+\"answer the stranger test.\";\n  if(!m&&cell(r,\"high_stakes\").value==\"Yes\"&&!cell(r,\"high_stakes_reason\").value.trim())m=nm+\"it is high stakes. Write why you are choosing it now, or choose another.\";\n });\n if(n!=3&&rs.every(function(r){return cell(r,\"selected\").value})){m=(n<3?\"Choose exactly three. You have chosen \"+n+\".\":\"Choose exactly three. You have chosen \"+n+\".\")}\n if(m){if(!$(\"er_decisions\").textContent)$(\"er_decisions\").textContent=m;bad.push(m)}\n var p=val(\"power_over_outcome\"),w=val(\"willingness\"),hr=val(\"holder_role\");\n if(p&&w){\n  if(!hr){$(\"er_holder_role\").textContent=\"Press Calculate my role result.\";bad.push(\"Role: press Calculate my role result\")}\n  else if(hr!==role(p,w)){$(\"er_holder_role\").textContent=\"Does not match your answers. Press Calculate my role result again.\";bad.push(\"Role: press Calculate my role result again\")}\n }\n};\nfillIds();rowFlags();\n",
+   "source_sha256": "81e66d1bd0fcaf814149a070c635e8ffbb827137245573b5ddc9ce6b6d823015"
+  },
+  {
+   "spec_id": "B3L2",
+   "export_worksheet_id": "B3L2",
+   "title": "Step Owners and Limits",
+   "level": "Authority Seat Blueprint",
+   "source_file": "B3L2_Step-Owners-and-Limits.html",
+   "mission_scope": "M5 (proposed): M5-B Step Ownership, per the Master Worksheet List",
+   "approved": null,
+   "privacy_label": "Private to you",
+   "id_collision": false,
+   "instructions": "Task. Open your workflow from Step 2. Walk every box and give each exactly one owning seat. Then, for each of your three decisions from B3L1, write a limit using at least one measurable form. Read each limit aloud to a colleague and watch where they hesitate.\nHaving the right seats does not mean every piece of work has an owner. You can have a good Operations Manager and a good Accounts role, and still have a step that both of them think is “sort of” theirs.\nDo it with your team, not alone at your desk. People honour decisions far more reliably when they have stated them publicly. A seat named out loud, in front of colleagues, is much harder to walk back than a private memo.\n“Operations Manager can approve purchases.” How much? For what? When? That is a sentence dressed up as a boundary. Compare: “can approve operational purchases within agreed limits; beyond that, the escalation rule applies.” Same person, same role, completely different reliability.\nFour ways to make a limit measurable: an amount, a category, a count or frequency, a condition. Use at least one.\nFacts, not faults. Describe seats, not people. Staff names go only in the private field. Money figures stay private: use [brackets] where you are not sure of the number yet.",
+   "fields": [
+    {
+     "order": 1,
+     "section": null,
+     "name": "worksheet_id",
+     "label": "Worksheet ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "B3L2",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 2,
+     "section": null,
+     "name": "level",
+     "label": "Level",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "Authority Seat Blueprint",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 3,
+     "section": "1. The workflow my seats sit inside",
+     "name": "workflow_name",
+     "label": "The workflow I am working in (the one from my Step 2 work)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Your seats sit inside your workflow, because the workflow shows where decisions live. If your Step 2 workflow held, use it. If it did not hold, use your revised version.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name"
+     ]
+    },
+    {
+     "order": 4,
+     "section": "2. One step, one owner",
+     "name": "step_owners",
+     "label": "Steps",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required: one entry for every box in your workflow, at least three. Give each step exactly one seat. Not “mainly”. Not “with help from”. Assisting is not owning: operations owns it, accounts may assist. Three names on a box are not three owners. Under pressure, the fastest familiar answer to “who decides this?” is always the same name: yours.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 3,
+      "max": 8,
+      "item_label": "Step",
+      "add_button": "Add another step"
+     },
+     "columns": [
+      {
+       "name": "step",
+       "label": "Step",
+       "kind": "select",
+       "choices": [
+        "Enquiry",
+        "Quotation",
+        "Approval",
+        "Delivery",
+        "Invoicing",
+        "Payment",
+        "Other step"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "owning_seat",
+       "label": "The one seat that owns this step",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:oseat"
+       ]
+      },
+      {
+       "name": "assisting_seats",
+       "label": "Seats that assist (assisting is not owning)",
+       "kind": "short_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "decides_same_as_owner",
+       "label": "Does the owning seat also decide at this point?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "owner_name_hovering",
+       "label": "Is my own name still hovering over this step, out of habit rather than necessity?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "note",
+       "label": "One line (optional, no names)",
+       "kind": "long_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "verdict_word"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 5,
+     "section": "3. Limits for my three decisions",
+     "name": "limits",
+     "label": "Limits",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required: one limit for each of your three decisions from B3L1. Without a boundary, a seat holder becomes a dictator or a permission-seeker. Picture three circles: small, what the seat decides on its own; medium, where it stops; large, who decides beyond that. A real limit has a number or a condition. Use [brackets] if you are not sure of the number yet. “A tight boundary is not a smaller trust. It is a kinder one.”",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 3,
+      "max": 3,
+      "item_label": "Limit",
+      "add_button": "Add another limit"
+     },
+     "columns": [
+      {
+       "name": "decision_ref",
+       "label": "The decision (from B3L1)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "seat_role",
+       "label": "The seat (a role, never a person)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "limit_text",
+       "label": "The limit",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "verdict_word",
+        "custom:limit"
+       ]
+      },
+      {
+       "name": "uses_amount",
+       "label": "Does it use an amount?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "uses_category",
+       "label": "Does it use a category?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "uses_count_or_frequency",
+       "label": "Does it use a count or frequency?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "uses_condition",
+       "label": "Does it use a condition, such as an approved supplier or an existing customer?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "read_aloud_done",
+       "label": "Did I read it aloud to a colleague?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "hesitation_note",
+       "label": "Where they hesitated (optional)",
+       "kind": "long_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 6,
+     "section": "4. Your confirmation",
+     "name": "private_staff_names",
+     "label": "Staff names (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Separate names with commas. These names are flagged if they appear above. Add them only if you mention people.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 7,
+     "section": "4. Your confirmation",
+     "name": "fact_check",
+     "label": "Every step has one owning seat, every limit has a number or a condition, and I wrote none of it around a person",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. If writing a rupee amount next to a seat makes you uncomfortable, that discomfort is the work. You are converting control you exercised invisibly and personally into control the business exercises without you.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    }
+   ],
+   "calculations": [],
+   "custom_flags": [
+    {
+     "key": "oseat",
+     "categories": [],
+     "messages": [
+      "One seat only. Assisting is not owning. Do not write “mainly”, “with help from” or two seats.",
+      "Is the founder still the owner of this step out of habit? If someone else could own it, write that seat."
+     ],
+     "attached_to": [
+      "owning_seat"
+     ]
+    },
+    {
+     "key": "limit",
+     "categories": [],
+     "messages": [
+      "A word with no measure. Replace it with a number or a condition.",
+      "A limit needs a number or a condition."
+     ],
+     "attached_to": [
+      "limit_text"
+     ]
+    }
+   ],
+   "blocking_rules": {
+    "required_fields": [
+     "workflow_name",
+     "fact_check"
+    ],
+    "row_tables": [
+     {
+      "name": "step_owners",
+      "min_complete_rows": 3,
+      "max_rows": 8,
+      "required_columns": [
+       "step",
+       "owning_seat",
+       "decides_same_as_owner",
+       "owner_name_hovering"
+      ]
+     },
+     {
+      "name": "limits",
+      "min_complete_rows": 3,
+      "max_rows": 3,
+      "required_columns": [
+       "decision_ref",
+       "seat_role",
+       "limit_text",
+       "uses_amount",
+       "uses_category",
+       "uses_count_or_frequency",
+       "uses_condition",
+       "read_aloud_done"
+      ]
+     }
+    ],
+    "number_ranges": [],
+    "custom_messages": []
+   },
+   "custom_logic_source": "\nfunction G(n){return FIELDS.filter(function(x){return x.n==n})[0]}\nfunction CI(f){var o={};G(f).cols.forEach(function(c,i){o[c.n]=i});return o}\nvar SC=CI(\"step_owners\"),LC=CI(\"limits\");\nvar VAGUE=/\\b(reasonable|normal|as needed|whatever comes up|appropriate|sensible|handle|use your judgement|use your judgment|small|big|large)\\b/i;\nwindow.XFLAG={\n oseat:function(t){var m=[];\n  if(/\\b(mainly|with help from|both|jointly|shared|together|and\\/or)\\b/i.test(t)||/\\b[a-z]+ (and|&) (the )?[a-z]+/i.test(t))m.push(\"One seat only. Assisting is not owning. Do not write “mainly”, “with help from” or two seats.\");\n  if(/\\b(owner|founder|i|me|myself)\\b/i.test(t))m.push(\"Is the founder still the owner of this step out of habit? If someone else could own it, write that seat.\");\n  return m.join(\" \")},\n limit:function(t){var m=[];if(VAGUE.test(t))m.push(\"A word with no measure. Replace it with a number or a condition.\");\n  if(!/[\\d\\[]/.test(t)&&!/\\b(up to|within|below|above|over|under|only|existing|approved|more than|less than|beyond)\\b/i.test(t))m.push(\"A limit needs a number or a condition.\");return m.join(\" \")}\n};\nfunction R(id){return Array.prototype.slice.call($(\"rw_\"+id).children)}\nfunction cl(r,C,n){return r.querySelectorAll(\"input,select,textarea\")[C[n]]}\nfunction limitFlags(){R(\"limits\").forEach(function(r){var m=[];\n  var any=[\"uses_amount\",\"uses_category\",\"uses_count_or_frequency\",\"uses_condition\"].some(function(k){return cl(r,LC,k).value==\"Yes\"});\n  var all=[\"uses_amount\",\"uses_category\",\"uses_count_or_frequency\",\"uses_condition\"].every(function(k){return cl(r,LC,k).value});\n  if(all&&!any)m.push(\"No measurable form chosen. A real limit uses an amount, a category, a count or frequency, or a condition.\");\n  if(cl(r,LC,\"uses_amount\").value==\"Yes\"&&!/[\\d\\[]/.test(cl(r,LC,\"limit_text\").value))m.push(\"You said it uses an amount, but I see no number or [bracket] in the limit.\");\n  if(cl(r,LC,\"read_aloud_done\").value==\"No\")m.push(\"Read it aloud to a colleague and watch where they hesitate. A hesitation means the limit is not clear yet. Do not defend it. Note it.\");\n  cl(r,LC,\"read_aloud_done\").parentNode.querySelector(\".flag\").textContent=m.join(\" \")})}\ndocument.addEventListener(\"change\",function(e){if(e.target.closest&&e.target.closest(\"#rw_limits\"))limitFlags()});\ndocument.addEventListener(\"input\",function(e){if(e.target.closest&&e.target.closest(\"#rw_limits\"))limitFlags()});\ndocument.addEventListener(\"click\",function(e){if(e.target.id==\"rs\")setTimeout(limitFlags,10)});\nwindow.EXTRA=function(bad){\n var m=\"\",seen={},dup=\"\";\n R(\"step_owners\").forEach(function(r,i){var s=cl(r,SC,\"step\").value;if(s&&s!=\"Other step\"){if(seen[s]&&!dup)dup=\"Step \"+(i+1)+\": “\"+s+\"” appears twice. One step, one row.\";seen[s]=1}});\n if(dup){if(!$(\"er_step_owners\").textContent)$(\"er_step_owners\").textContent=dup;bad.push(dup)}\n R(\"limits\").forEach(function(r,i){var any=[\"uses_amount\",\"uses_category\",\"uses_count_or_frequency\",\"uses_condition\"].some(function(k){return cl(r,LC,k).value==\"Yes\"});\n  var all=[\"uses_amount\",\"uses_category\",\"uses_count_or_frequency\",\"uses_condition\"].every(function(k){return cl(r,LC,k).value});\n  if(!m&&all&&!any)m=\"Limit \"+(i+1)+\": choose at least one measurable form (amount, category, count or frequency, condition).\"});\n if(m){if(!$(\"er_limits\").textContent)$(\"er_limits\").textContent=m;bad.push(m)}\n};\nlimitFlags();\n",
+   "source_sha256": "8f756c9400bb45692fab013f5ff6957c41eab920e4a143648980e3863307ad3d"
+  },
+  {
+   "spec_id": "B3L3",
+   "export_worksheet_id": "B3L3",
+   "title": "Honest Audit and Outcome Owner",
+   "level": "Authority Seat Blueprint",
+   "source_file": "B3L3_Honest-Audit-and-Outcome-Owner.html",
+   "mission_scope": "M5 (not in the Master Worksheet List; the client to say which record)",
+   "approved": null,
+   "privacy_label": "Private to you",
+   "id_collision": false,
+   "instructions": "Task. Look at your three decisions from B3L1. List every one where you approve the decision but someone else would answer for the result. Pick one and write who should own both the decision and the outcome. Then add an outcome owner to each of your three Seat Cards.\nTake the chain: the Sales Manager agrees a discount, the Finance Manager explains the cost later, and the founder had approved it. Who owns the outcome? Most rooms go quiet. If three people own the consequence, nobody really does. (Illustrative.)\nReal authority is not “I get to decide”. It is “I get to decide, and I accept what happens next”.\nPut one line on every Seat Card: “Outcome owner: this seat.” Then agree how results are reviewed, on facts, using the words from Day 1: facts, not faults. Ask what the seat decided, what the limit was and what happened.\nIf a decision made inside the limit goes wrong, look first at the limit, which you set, before you look at the person. Most failure is the system’s, and the limit is part of the system.\nFacts, not faults. Describe seats, not people. Staff names go only in the private field.",
+   "fields": [
+    {
+     "order": 1,
+     "section": null,
+     "name": "worksheet_id",
+     "label": "Worksheet ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "B3L3",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 2,
+     "section": null,
+     "name": "level",
+     "label": "Level",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "Authority Seat Blueprint",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 3,
+     "section": "1. Who answers for each of my three decisions",
+     "name": "decision_owners",
+     "label": "My three decisions",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required: one entry for each of your three decisions from B3L1. Real authority is not “I get to decide”. It is “I get to decide, and I accept what happens next”. Split those two apart and decisions get made carelessly, blame circulates, and you get pulled back into operations.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 3,
+      "max": 3,
+      "item_label": "Decision",
+      "add_button": "Add another decision"
+     },
+     "columns": [
+      {
+       "name": "decision_ref",
+       "label": "The decision (from B3L1)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "seat_role",
+       "label": "The seat (a role, never a person)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "approve_but_someone_else_answers",
+       "label": "Do I approve this decision today, while someone else would answer for the result if it goes wrong?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "who_answers_today",
+       "label": "If yes: the seat that would answer for the result today",
+       "kind": "short_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "outcome_owner",
+       "label": "Outcome owner: the seat that will own the result (the default is “this seat”)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:oowner"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 4,
+     "section": "2. My honest audit",
+     "name": "honest_audit_decision",
+     "label": "One decision that I approve while someone else would answer for the result",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Pick one and write it. This gap, you deciding and someone else answering, is the most common hidden authority failure in an owner-run business. It is usually invisible to the owner, because it does not feel like overreach. It feels like helping. If none of your three is like this, write “None of my three” and say why in the next box.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name"
+     ]
+    },
+    {
+     "order": 5,
+     "section": "2. My honest audit",
+     "name": "should_own_both",
+     "label": "The seat that should own both the decision and the outcome",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A seat, never a person. If three people own the consequence, nobody really does.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:oowner"
+     ]
+    },
+    {
+     "order": 6,
+     "section": "2. My honest audit",
+     "name": "audit_note",
+     "label": "What I notice (optional, plain facts)",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Optional. Facts, not faults. Describe seats, not people.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 7,
+     "section": "3. How results will be reviewed",
+     "name": "review_how",
+     "label": "How and when I will review results with the seat holder",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Agree it in advance. Review results on facts.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 8,
+     "section": "3. How results will be reviewed",
+     "name": "review_on_facts",
+     "label": "I will review results on facts: what the seat decided, what the limit was, and what happened",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Facts, not faults, using the words from Day 1.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 9,
+     "section": "3. How results will be reviewed",
+     "name": "limit_first",
+     "label": "If a decision made inside the limit goes wrong, I will look first at the limit, which I set, before I look at the person",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Most failure is the system’s, and the limit is part of the system.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 10,
+     "section": "4. Your confirmation",
+     "name": "private_staff_names",
+     "label": "Staff names (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Separate names with commas. These names are flagged if they appear above.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 11,
+     "section": "4. Your confirmation",
+     "name": "fact_check",
+     "label": "Every decision card has an outcome owner, and I looked honestly at where I decide and someone else answers",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    }
+   ],
+   "calculations": [],
+   "custom_flags": [
+    {
+     "key": "oowner",
+     "categories": [],
+     "messages": [
+      "The person who decides must also own the outcome. If the owner owns the outcome, the owner is the one deciding. Write the seat that decides."
+     ],
+     "attached_to": [
+      "outcome_owner",
+      "should_own_both"
+     ]
+    }
+   ],
+   "blocking_rules": {
+    "required_fields": [
+     "honest_audit_decision",
+     "should_own_both",
+     "review_how",
+     "review_on_facts",
+     "limit_first",
+     "fact_check"
+    ],
+    "row_tables": [
+     {
+      "name": "decision_owners",
+      "min_complete_rows": 3,
+      "max_rows": 3,
+      "required_columns": [
+       "decision_ref",
+       "seat_role",
+       "approve_but_someone_else_answers",
+       "outcome_owner"
+      ]
+     }
+    ],
+    "number_ranges": [],
+    "custom_messages": []
+   },
+   "custom_logic_source": "\nfunction G(n){return FIELDS.filter(function(x){return x.n==n})[0]}\nvar C={};G(\"decision_owners\").cols.forEach(function(c,i){C[c.n]=i});\nwindow.XFLAG={oowner:function(t){return /\\b(owner|founder|i|me|my|myself)\\b/i.test(t)?\"The person who decides must also own the outcome. If the owner owns the outcome, the owner is the one deciding. Write the seat that decides.\":\"\"}};\nfunction RW(){return Array.prototype.slice.call($(\"rw_decision_owners\").children)}\nfunction cl(r,n){return r.querySelectorAll(\"input,select,textarea\")[C[n]]}\nfunction rowFlags(){RW().forEach(function(r){var s=cl(r,\"approve_but_someone_else_answers\"),f=s.parentNode.querySelector(\".flag\");\n f.textContent=s.value==\"Yes\"?\"This is the hidden authority failure: you deciding and someone else answering. It does not feel like overreach. It feels like helping.\":\"\"})}\ndocument.addEventListener(\"change\",function(e){if(e.target.closest&&e.target.closest(\"#rw_decision_owners\"))rowFlags()});\ndocument.addEventListener(\"click\",function(e){if(e.target.id==\"rs\")setTimeout(rowFlags,10)});\nwindow.EXTRA=function(bad){var m=\"\";\n RW().forEach(function(r,i){if(!m&&cl(r,\"approve_but_someone_else_answers\").value==\"Yes\"&&!cl(r,\"who_answers_today\").value.trim())m=\"Decision \"+(i+1)+\": write the seat that would answer for the result today.\"});\n if(m){if(!$(\"er_decision_owners\").textContent)$(\"er_decision_owners\").textContent=m;bad.push(m)}};\nrowFlags();\n",
+   "source_sha256": "3cef8632c2871d463b358f260a8aef48febe416c7e6b19c83b6e377eefecbeb7"
+  },
+  {
+   "spec_id": "B3_D2V4",
+   "export_worksheet_id": "D2V4",
+   "title": "Step 3: Seat the Authority",
+   "level": "Authority Seat Blueprint",
+   "source_file": "B3_D2V4_Seat-the-Authority.html",
+   "mission_scope": "M5 (proposed): M5-C Seat Cards, per the Master Worksheet List",
+   "approved": null,
+   "privacy_label": "Private to you",
+   "id_collision": true,
+   "instructions": "Task. Write three Seat Cards, one for each of your three decisions. Each card has the seat, the decision it owns, the limit, the escalation rule (three parts), and the outcome owner. Write your own name against each decision and cross it out. Then write your foundation statement.\nEvery seat has a boundary and owns its outcome. One piece is left: when should a decision actually move upward? Ask most teams and they say, “when I am not sure”. That is not a rule.\nTwo wordings are feelings: “escalate when uncomfortable” and “escalate if uncertain”. Only a predefined business condition that anyone can check gives the same answer regardless of who is sitting in the seat.\nA good escalation rule has three parts: the condition (an amount over the limit, a new supplier, a customer outside the agreed list); who it goes to (one seat); and what happens next (the decision comes back with an answer, so the seat holder can act on it). Illustrative: “If a discount request exceeds [a percentage], or the customer is new, it goes to the owner, and the answer comes back to the Sales Manager the same day.”\nThe two-people test: imagine two different people sitting in that seat on two different days. Would they escalate the same decisions? If yes, you have a rule. If it depends on their mood, their confidence or how well you know them, you still have a feeling. Cross out any wording like “if unsure”, “if risky” or “if it feels big”.\nIf someone else helped you write these rules, what they write is a real business decision, not a draft for you to quietly rewrite later.\nYour assignment is not to give yourself more authority. It is to build authority that will eventually replace you. Facts, not faults. Describe seats, not people. Staff names go only in the private field. Money figures stay private.",
+   "fields": [
+    {
+     "order": 1,
+     "section": null,
+     "name": "worksheet_id",
+     "label": "Worksheet ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "D2V4",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 2,
+     "section": null,
+     "name": "level",
+     "label": "Level",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "Authority Seat Blueprint",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 3,
+     "section": "1. My three Seat Cards",
+     "name": "seat_cards",
+     "label": "Seat Cards",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required: three Seat Cards, one for each of your three decisions from B3L1. Copy the seat, decision and limit from B3L1 and B3L2, then add the escalation rule and the outcome owner. Write your own name against each decision, and cross it out. Staff names stay out of every box except the private field at the end.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 3,
+      "max": 3,
+      "item_label": "Seat Card",
+      "add_button": "Add another Seat Card"
+     },
+     "columns": [
+      {
+       "name": "decision_that_returns",
+       "label": "One decision that keeps coming to me",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "seat_role",
+       "label": "Seat (a role, never a person)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:seat"
+       ]
+      },
+      {
+       "name": "decision_owned",
+       "label": "The decision this seat owns",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "limit_text",
+       "label": "Limit",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:limit"
+       ]
+      },
+      {
+       "name": "uses_amount",
+       "label": "Does the limit use an amount?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "uses_category",
+       "label": "Does it use a category?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "uses_count_or_frequency",
+       "label": "Does it use a count or frequency?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "uses_condition",
+       "label": "Does it use a condition, such as an approved supplier or an existing customer?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "escalation_condition",
+       "label": "Escalation, part 1. The condition that sends it up",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:feeling"
+       ]
+      },
+      {
+       "name": "escalates_to",
+       "label": "Escalation, part 2. Who it goes to (one seat)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:oneseat"
+       ]
+      },
+      {
+       "name": "what_happens_next",
+       "label": "Escalation, part 3. What happens next: the answer comes back to the seat holder, with a time",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:nexttime"
+       ]
+      },
+      {
+       "name": "outcome_owner",
+       "label": "Outcome owner (the default is “this seat”)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:oowner"
+       ]
+      },
+      {
+       "name": "two_people_test",
+       "label": "Two different people in this seat, on two different days, would escalate the same decisions",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "empty_chair",
+       "label": "If nobody sits in this seat, the seat still exists and the card still reads true",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "read_aloud_done",
+       "label": "Did I read the limit aloud to a colleague?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "hesitation_note",
+       "label": "Where they hesitated (optional)",
+       "kind": "long_text",
+       "required": false,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "name_crossed_out",
+       "label": "I wrote my own name against this decision, and crossed it out",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      }
+     ]
+    },
+    {
+     "order": 4,
+     "section": "2. My foundation statement",
+     "name": "foundation_statement",
+     "label": "My foundation statement",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Your Anchor, your Flow fix and your Seat together in one sentence: what is wrong, where it shows up, and who decides. Illustrative: “Nobody below me had the right to decide without checking, so quotations stalled at my desk. Version B set an approval threshold, and the Sales Manager seat now approves routine discounts within a limit, escalating to me only when a stated condition is met.”",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 5,
+     "section": "3. Your confirmation",
+     "name": "private_staff_names",
+     "label": "Staff names (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Separate names with commas. These names are flagged if they appear above.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 6,
+     "section": "3. Your confirmation",
+     "name": "fact_check",
+     "label": "My seats are roles, my limits have a number or a condition, and my escalation is a rule, not a feeling",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Tick when you have checked.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    }
+   ],
+   "calculations": [],
+   "custom_flags": [
+    {
+     "key": "seat",
+     "categories": [],
+     "messages": [
+      "The seat is a role someone else will hold, not you. Write a role such as the Sales Coordinator."
+     ],
+     "attached_to": [
+      "seat_role"
+     ]
+    },
+    {
+     "key": "limit",
+     "categories": [],
+     "messages": [
+      "A word with no measure. Replace it with a number or a condition.",
+      "A limit needs a number or a condition."
+     ],
+     "attached_to": [
+      "limit_text"
+     ]
+    },
+    {
+     "key": "feeling",
+     "categories": [],
+     "messages": [
+      "That reads like a feeling. Use a condition anyone could check, so two different people in the seat would escalate the same decisions."
+     ],
+     "attached_to": [
+      "escalation_condition"
+     ]
+    },
+    {
+     "key": "oneseat",
+     "categories": [],
+     "messages": [
+      "One seat only. Who does it go to?"
+     ],
+     "attached_to": [
+      "escalates_to"
+     ]
+    },
+    {
+     "key": "nexttime",
+     "categories": [],
+     "messages": [
+      "Say when the answer comes back, with a time, so the seat holder can act on it."
+     ],
+     "attached_to": [
+      "what_happens_next"
+     ]
+    },
+    {
+     "key": "oowner",
+     "categories": [],
+     "messages": [
+      "The person who decides must also own the outcome. If the owner owns the outcome, the owner is the one deciding. Write the seat that decides."
+     ],
+     "attached_to": [
+      "outcome_owner"
+     ]
+    }
+   ],
+   "blocking_rules": {
+    "required_fields": [
+     "foundation_statement",
+     "fact_check"
+    ],
+    "row_tables": [
+     {
+      "name": "seat_cards",
+      "min_complete_rows": 3,
+      "max_rows": 3,
+      "required_columns": [
+       "decision_that_returns",
+       "seat_role",
+       "decision_owned",
+       "limit_text",
+       "uses_amount",
+       "uses_category",
+       "uses_count_or_frequency",
+       "uses_condition",
+       "escalation_condition",
+       "escalates_to",
+       "what_happens_next",
+       "outcome_owner",
+       "two_people_test",
+       "empty_chair",
+       "read_aloud_done",
+       "name_crossed_out"
+      ]
+     }
+    ],
+    "number_ranges": [],
+    "custom_messages": []
+   },
+   "custom_logic_source": "\nfunction G(n){return FIELDS.filter(function(x){return x.n==n})[0]}\nvar C={};G(\"seat_cards\").cols.forEach(function(c,i){C[c.n]=i});\nvar VAGUE=/\\b(reasonable|normal|as needed|whatever comes up|appropriate|sensible|handle|use your judgement|use your judgment|small|big|large)\\b/i;\nvar FEEL=/\\b(unsure|uncertain|uncomfortable|risky|feels?|feeling|big|serious|worried|not sure|if needed|gut)\\b/i;\nwindow.XFLAG={\n seat:function(t){return /\\b(i|me|my|myself|mine|boss)\\b/i.test(t)||/\\b(owner|founder)\\b/i.test(t)?\"The seat is a role someone else will hold, not you. Write a role such as the Sales Coordinator.\":\"\"},\n limit:function(t){var m=[];if(VAGUE.test(t))m.push(\"A word with no measure. Replace it with a number or a condition.\");\n  if(!/[\\d\\[]/.test(t)&&!/\\b(up to|within|below|above|over|under|only|existing|approved|more than|less than|beyond)\\b/i.test(t))m.push(\"A limit needs a number or a condition.\");return m.join(\" \")},\n feeling:function(t){return FEEL.test(t)?\"That reads like a feeling. Use a condition anyone could check, so two different people in the seat would escalate the same decisions.\":\"\"},\n oneseat:function(t){return /\\b(and|&|or|both|\\/)\\b/i.test(t)?\"One seat only. Who does it go to?\":\"\"},\n nexttime:function(t){return t&&!/\\b(same day|within|hours?|days?|by|before|today|tomorrow|\\d)/i.test(t)?\"Say when the answer comes back, with a time, so the seat holder can act on it.\":\"\"},\n oowner:function(t){return /\\b(owner|founder|i|me|my|myself)\\b/i.test(t)?\"The person who decides must also own the outcome. If the owner owns the outcome, the owner is the one deciding. Write the seat that decides.\":\"\"}\n};\nfunction RW(){return Array.prototype.slice.call($(\"rw_seat_cards\").children)}\nfunction cl(r,n){return r.querySelectorAll(\"input,select,textarea\")[C[n]]}\nvar FORMS=[\"uses_amount\",\"uses_category\",\"uses_count_or_frequency\",\"uses_condition\"];\nfunction norm(s){return s.toLowerCase().replace(/^the\\s+/,\"\").replace(/[^a-z ]/g,\"\").trim()}\nfunction put(r,n,m){cl(r,n).parentNode.querySelector(\".flag\").textContent=m.join(\" \")}\nfunction rowFlags(){RW().forEach(function(r){var m=[];\n  var all=FORMS.every(function(k){return cl(r,k).value}),any=FORMS.some(function(k){return cl(r,k).value==\"Yes\"});\n  if(all&&!any)m.push(\"No measurable form chosen. A real limit uses an amount, a category, a count or frequency, or a condition.\");\n  if(cl(r,\"uses_amount\").value==\"Yes\"&&!/[\\d\\[]/.test(cl(r,\"limit_text\").value))m.push(\"You said it uses an amount, but I see no number or [bracket] in the limit.\");\n  put(r,\"uses_condition\",m);\n  var a=[],es=norm(cl(r,\"escalates_to\").value),st=norm(cl(r,\"seat_role\").value);\n  if(es&&st&&es==st)a.push(\"A seat cannot escalate to itself. Who does it go to?\");\n  if(cl(r,\"two_people_test\").value==\"No\")a.push(\"If it depends on their mood, their confidence or how well you know them, you still have a feeling. Rewrite the condition.\");\n  put(r,\"two_people_test\",a);\n  put(r,\"empty_chair\",cl(r,\"empty_chair\").value==\"No\"?[\"If the card does not read true with nobody in the seat, it is built around a person. Rewrite it.\"]:[]);\n  put(r,\"read_aloud_done\",cl(r,\"read_aloud_done\").value==\"No\"?[\"Read the limit aloud to a colleague and watch where they hesitate. A hesitation means the limit is not clear yet. Do not defend it. Note it.\"]:[]);\n  put(r,\"name_crossed_out\",cl(r,\"name_crossed_out\").value==\"No\"?[\"Write your own name against the decision, and cross it out. You are turning control you exercised personally into control the business exercises without you.\"]:[]);\n })}\ndocument.addEventListener(\"change\",function(e){if(e.target.closest&&e.target.closest(\"#rw_seat_cards\"))rowFlags()});\ndocument.addEventListener(\"input\",function(e){if(e.target.closest&&e.target.closest(\"#rw_seat_cards\"))rowFlags()});\ndocument.addEventListener(\"click\",function(e){if(e.target.id==\"rs\")setTimeout(rowFlags,10)});\nwindow.EXTRA=function(bad){var m=\"\";\n RW().forEach(function(r,i){var n=\"Seat Card \"+(i+1)+\": \";if(m)return;\n  var all=FORMS.every(function(k){return cl(r,k).value}),any=FORMS.some(function(k){return cl(r,k).value==\"Yes\"});\n  if(all&&!any)m=n+\"choose at least one measurable form for the limit.\";\n  else if(cl(r,\"empty_chair\").value==\"No\")m=n+\"the card must still read true with nobody in the seat. Rewrite it, then answer Yes.\";\n  else if(cl(r,\"name_crossed_out\").value==\"No\")m=n+\"write your own name against the decision, and cross it out, then answer Yes.\"});\n if(m){if(!$(\"er_seat_cards\").textContent)$(\"er_seat_cards\").textContent=m;bad.push(m)}};\nrowFlags();\n",
+   "source_sha256": "674d15b23b7e4b28a0ec44562fa4b0e99c06d08595735a9fc84e9598e4890f1c"
+  },
+  {
+   "spec_id": "B3L5",
+   "export_worksheet_id": "B3L5",
+   "title": "Handover, Override Log and Result",
+   "level": "Authority Seat Blueprint",
+   "source_file": "B3L5_Handover-Override-Log-and-Result.html",
+   "mission_scope": "M5 (proposed): M5-E Handover Rules, M5-F Founder Override Log, M5-G Observed Decisions and M5-H Result and Seat Status, per the Master Worksheet List",
+   "approved": null,
+   "privacy_label": "Private to you",
+   "id_collision": false,
+   "instructions": "Task. Hand over one decision to one willing person for seven days (ten at most). Tell your team the seat out loud. For the whole test, keep two records: your Founder Override Log and your Observed Decisions. At the end, write the result in plain facts and decide what happens to your Seat Card.\nA design is still only a design until it meets real decisions in a real week. A Founder Override Event is the moment you step into a decision that was not yours to make anymore. It is information, not failure.\nThere are four usual reasons: the boundary was unclear; you had low confidence in the person; it was habit; or it was a genuine exception. Habit is not a weakness. It is evidence of how good your instincts became when you were the whole business.\nEvery time you override a seat without explanation, you quietly lower that person’s willingness, even if their power stays the same on paper. An employee who watches their agreed authority overridden in silence drifts from Amplifier towards Neutral, waiting to see if the seat is real. Recording the override and telling the person why stops that drift.\nScenario A: an employee phones you, and you decide. Did the system work? No. Scenario B: the employee follows the boundary, and escalates only when the condition is met. That is the business becoming independent.\nDocumentation describes what should happen. Only observed decisions show what did. Log every decision the seat makes, and every time you step in, even if you think it was justified. Do not edit the Seat Card during the test.\nBe honest in both directions. If you overrode every single time, write that down. It tells you which of the four reasons to work on. Aim for at least three real decisions. If few come through the seat, record what happened and do not invent decisions.\nOnce real decisions have tested a seat, it becomes the official way of working. Any change after that is a deliberate decision, not quiet drift.\nYou will not finish this in one sitting. Use Save progress file to stop, and Load progress file to carry on. The PDF is your final copy.\nFacts, not faults. Describe seats, not people. Staff names go only in the private fields. Money figures stay out.",
+   "fields": [
+    {
+     "order": 1,
+     "section": null,
+     "name": "worksheet_id",
+     "label": "Worksheet ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "B3L5",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 2,
+     "section": null,
+     "name": "level",
+     "label": "Level",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "fixed_value": "Authority Seat Blueprint",
+     "in_json_export": false,
+     "rule_text": "",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 3,
+     "section": "1. The handover I am running",
+     "name": "handover_decision",
+     "label": "The one decision I am handing over (from my Seat Card)",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. One decision, one willing person. Handing over everything at once is a classic way to take it all back by Friday.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name"
+     ]
+    },
+    {
+     "order": 4,
+     "section": "1. The handover I am running",
+     "name": "handover_seat",
+     "label": "The seat that holds it (a role, never a person)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:seat"
+     ]
+    },
+    {
+     "order": 5,
+     "section": "1. The handover I am running",
+     "name": "limit_text",
+     "label": "Its limit, copied from my Seat Card",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. You will judge every decision against this.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name"
+     ]
+    },
+    {
+     "order": 6,
+     "section": "1. The handover I am running",
+     "name": "escalation_condition",
+     "label": "Its escalation condition, copied from my Seat Card",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A condition anyone could check.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:feeling"
+     ]
+    },
+    {
+     "order": 7,
+     "section": "1. The handover I am running",
+     "name": "one_willing_person",
+     "label": "I have chosen one willing person for this handover",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Their name goes only in the private field at the end, if at all.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 8,
+     "section": "1. The handover I am running",
+     "name": "announced_out_loud",
+     "label": "I told the seat holder, out loud, before the test",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A seat named out loud is much harder to walk back than a private memo. Say five things: what is changing; why, as a fact from your own evidence; what the seat may decide on its own (the limit); when it must come to you (the escalation condition); and that you will answer the same day.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 9,
+     "section": "1. The handover I am running",
+     "name": "announced_date",
+     "label": "The date I told them (real date)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A real date, or the date you will.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:datefact"
+     ]
+    },
+    {
+     "order": 10,
+     "section": "1. The handover I am running",
+     "name": "test_start_date",
+     "label": "The date my test starts (real date)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A real date. No fixed calendar.",
+     "scan_for_flags": true,
+     "skip_verdict": true,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "custom:datefact"
+     ]
+    },
+    {
+     "order": 11,
+     "section": "1. The handover I am running",
+     "name": "test_length_days",
+     "label": "Length of my test (days)",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "integer": true,
+     "min": 7,
+     "max": 10,
+     "text_input": true,
+     "rule_text": "Required. A whole number from 7 to 10. Seven days is enough. You may extend to ten if few decisions come through the seat.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 12,
+     "section": "1. The handover I am running",
+     "name": "override_definition",
+     "label": "What counts as an override",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Prefilled. You may add to it, not weaken it. If the seat escalates because your stated condition was met, that is not an override. It is the system working. If you step in because of habit, low confidence or a feeling, that is an override.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word",
+      "custom:overridedef"
+     ]
+    },
+    {
+     "order": 13,
+     "section": "1. The handover I am running",
+     "name": "day1_override_baseline",
+     "label": "My Day 1 override count (from my baseline profile, D1V3)",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": true,
+     "rule_text": "Required. A whole number. This is the count of times you stepped into someone else’s decision in the week you recorded on Day 1. Enter 0 if it was zero.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 14,
+     "section": "1. The handover I am running",
+     "name": "no_midweek_card_edits",
+     "label": "I will not edit the Seat Card during the test",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. If you see something you would change, write it in your note. Changing the card while it is being tested spoils the evidence.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 15,
+     "section": "2. My Founder Override Log: every time I step in",
+     "name": "any_override",
+     "label": "Did I step into the seat’s decision at least once during the test?",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "choices": [
+      "Yes",
+      "No"
+     ],
+     "rule_text": "Required. We are not measuring whether you are a good founder or a bad one. We are measuring one thing: does the business still depend on you as its default decision-maker? An override is not a character flaw to hide. It is the most useful evidence this test produces. If you overrode every single time, write that down. That is a valid result.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 16,
+     "section": "2. My Founder Override Log: every time I step in",
+     "name": "override_log",
+     "label": "Overrides",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required if you answered Yes: add a row each time you step in, as it happens, not at the end of the week. Log every step-in, even if you think it was justified. Habit is not a flaw. It is evidence of how good your instincts became when you were the whole business. The work is to notice when they fire on a decision that no longer needs them. Use “Save progress file” to stop and carry on another day.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 1,
+      "max": 30,
+      "item_label": "Override",
+      "add_button": "Add another override"
+     },
+     "columns": [
+      {
+       "name": "override_id",
+       "label": "Override ID",
+       "kind": "short_text",
+       "required": false,
+       "read_only": true,
+       "auto_fill": "O{n}, in row order",
+       "aux_id_column": true,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "override_date",
+       "label": "Date (real date)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:datefact"
+       ]
+      },
+      {
+       "name": "seat_role",
+       "label": "The seat whose decision it was",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:seat"
+       ]
+      },
+      {
+       "name": "decision",
+       "label": "The decision",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "what_i_did",
+       "label": "What I did (plain fact)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "verdict_word"
+       ]
+      },
+      {
+       "name": "reason",
+       "label": "Which of the four reasons?",
+       "kind": "select",
+       "choices": [
+        "Boundary unclear",
+        "Low confidence in the person",
+        "Habit",
+        "Genuine exception"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "told_seat_holder",
+       "label": "Did I tell the seat holder why?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "outcome",
+       "label": "The outcome (plain fact)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "verdict_word"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 17,
+     "section": "3. My Observed Decisions: every real decision the seat made",
+     "name": "observed_decisions",
+     "label": "Decisions",
+     "kind": "row_table",
+     "data_type": "table",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required: at least one row now, and at least three real decisions by the end of the test (you will see a warning if fewer). Add a row for each real decision the seat makes. Documentation describes what should happen. Only observed decisions show what did. Facts, not faults: if a decision made inside the limit goes wrong, look first at the limit, which you set, before the person.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [],
+     "row_limits": {
+      "min": 1,
+      "max": 30,
+      "item_label": "Decision",
+      "add_button": "Add another decision"
+     },
+     "columns": [
+      {
+       "name": "obs_id",
+       "label": "Decision ID",
+       "kind": "short_text",
+       "required": false,
+       "read_only": true,
+       "auto_fill": "D{n}, in row order",
+       "aux_id_column": true,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "obs_date",
+       "label": "Date (real date)",
+       "kind": "short_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "custom:datefact"
+       ]
+      },
+      {
+       "name": "decision",
+       "label": "The decision (a seat, not a person)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": true,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name"
+       ]
+      },
+      {
+       "name": "decided_by",
+       "label": "Who decided?",
+       "kind": "select",
+       "choices": [
+        "Seat decided without me",
+        "Seat decided, then I changed it",
+        "Escalated to me by the stated condition",
+        "I decided"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "inside_limit",
+       "label": "Was it inside the limit?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "escalated",
+       "label": "Was it escalated?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "escalated_correctly",
+       "label": "If escalated: was the condition actually met?",
+       "kind": "select",
+       "choices": [
+        "Yes",
+        "No",
+        "Not applicable (not escalated)"
+       ],
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": false,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": []
+      },
+      {
+       "name": "result_as_fact",
+       "label": "The result (plain fact)",
+       "kind": "long_text",
+       "required": true,
+       "read_only": false,
+       "scan_for_flags": true,
+       "skip_verdict": false,
+       "names_source": false,
+       "flags": [
+        "money_figure",
+        "private_name",
+        "verdict_word"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 18,
+     "section": "4. My result",
+     "name": "result_calc",
+     "label": "Calculate",
+     "kind": "calculate_button",
+     "data_type": "none",
+     "required": false,
+     "private": false,
+     "read_only": false,
+     "button_label": "Calculate my result",
+     "calc_ref": "result",
+     "rule_text": "Press to count your decisions and overrides. It fills the locked boxes below and clears if you change anything above. The seat result reads “Seat decided without me” only if there were at least three real decisions and the seat decided at least one without you.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 19,
+     "section": "4. My result",
+     "name": "decisions_observed",
+     "label": "Decisions observed",
+     "kind": "number",
+     "data_type": "integer",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": false,
+     "rule_text": "Calculated only. At least three are expected.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 20,
+     "section": "4. My result",
+     "name": "decided_without_owner",
+     "label": "Decisions the seat made without me",
+     "kind": "number",
+     "data_type": "integer",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": false,
+     "rule_text": "Calculated only.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 21,
+     "section": "4. My result",
+     "name": "inside_limit_count",
+     "label": "Decisions inside the limit",
+     "kind": "number",
+     "data_type": "integer",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": false,
+     "rule_text": "Calculated only.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 22,
+     "section": "4. My result",
+     "name": "escalated_by_condition",
+     "label": "Decisions escalated to me by the stated condition",
+     "kind": "number",
+     "data_type": "integer",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": false,
+     "rule_text": "Calculated only. These are not overrides.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 23,
+     "section": "4. My result",
+     "name": "correct_escalations",
+     "label": "Escalations where the condition was actually met",
+     "kind": "number",
+     "data_type": "integer",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": false,
+     "rule_text": "Calculated only.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 24,
+     "section": "4. My result",
+     "name": "overrides_logged",
+     "label": "Overrides logged",
+     "kind": "number",
+     "data_type": "integer",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "integer": true,
+     "min": 0,
+     "max": null,
+     "text_input": false,
+     "rule_text": "Calculated only. Escalations by the stated condition are not counted.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 25,
+     "section": "4. My result",
+     "name": "overrides_by_reason",
+     "label": "Overrides by reason",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "rule_text": "Calculated only.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 26,
+     "section": "4. My result",
+     "name": "most_common_reason",
+     "label": "The reason that came up most",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "rule_text": "Calculated only.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 27,
+     "section": "4. My result",
+     "name": "seat_result",
+     "label": "Seat result",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "rule_text": "Calculated only. Seat decided without me, Seat did not decide without me, or Too few decisions to say.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 28,
+     "section": "4. My result",
+     "name": "q1_seat_decided_without_me",
+     "label": "Did the seat holder decide at least once without me?",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Plain facts, with decision IDs.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 29,
+     "section": "4. My result",
+     "name": "q2_overrides_count",
+     "label": "How many overrides did I log, compared with my Day 1 count?",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Plain facts. A flat count teaches you something. A count that falls is what the work is for. Be honest in both directions.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 30,
+     "section": "4. My result",
+     "name": "q3_most_common_reason",
+     "label": "Which reason came up most, and what does that tell me to work on?",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Plain facts. If there were no overrides, write “none” and say whether you are sure you logged every step-in.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 31,
+     "section": "4. My result",
+     "name": "limit_clear_to_seat",
+     "label": "If a decision went wrong, was the limit clear to the seat holder?",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Look at the limit first, which you set, before the person. If nothing went wrong, write “nothing went wrong”.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 32,
+     "section": "5. What happens to my Seat Card",
+     "name": "card_status",
+     "label": "My decision",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "choices": [
+      "Official: it is now my official way of working",
+      "Adjusted: I changed the card and saved a new version",
+      "Withdrawn for now: the seat cannot work yet"
+     ],
+     "rule_text": "Required. Once real decisions have tested a seat, it becomes the official way of working. After that, changes are deliberate decisions, not quiet drift. If the test showed the limit was unclear, adjust the card and save it as a new version. If the seat cannot work for now, say so and say why. Any of these completes the lesson.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 33,
+     "section": "5. What happens to my Seat Card",
+     "name": "status_reason",
+     "label": "Why (plain facts)",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. Say why, using your log.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 34,
+     "section": "5. What happens to my Seat Card",
+     "name": "official_declaration",
+     "label": "This is now my official way of working",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": false,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required only if you choose Official. Once official, the card changes only by a deliberate decision, never by a quiet tweak.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 35,
+     "section": "5. What happens to my Seat Card",
+     "name": "official_timestamp",
+     "label": "Made official on",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": false,
+     "read_only": true,
+     "auto_fill": "calculated",
+     "rule_text": "Filled in for you when the seat result is “Seat decided without me”, you choose Official and the declaration is ticked. You cannot edit it.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 36,
+     "section": "5. What happens to my Seat Card",
+     "name": "adjusted_change",
+     "label": "What I changed on the card (a new version, not yet tested)",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required only if you choose Adjusted.",
+     "scan_for_flags": true,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "order": 37,
+     "section": "6. Your confirmation",
+     "name": "holder_name_private",
+     "label": "Name of the seat holder (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Private to you. This name is flagged if it appears above.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": true,
+     "flags": []
+    },
+    {
+     "order": 38,
+     "section": "6. Your confirmation",
+     "name": "private_staff_names",
+     "label": "Other staff names (private)",
+     "kind": "short_text",
+     "data_type": "string",
+     "note_ui": "Single-line field (built as a one-row auto-growing text box).",
+     "required": false,
+     "private": true,
+     "read_only": false,
+     "rule_text": "Optional. Separate names with commas. These names are flagged if they appear above.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    },
+    {
+     "order": 39,
+     "section": "6. Your confirmation",
+     "name": "fact_check",
+     "label": "I logged every decision the seat made and every time I stepped in, including the ones I thought were justified, and I invented none",
+     "kind": "checkbox",
+     "data_type": "boolean",
+     "required": true,
+     "private": false,
+     "read_only": false,
+     "rule_text": "Required. A log with no overrides should make you ask whether every step-in was logged.",
+     "scan_for_flags": false,
+     "skip_verdict": false,
+     "names_source": false,
+     "flags": []
+    }
+   ],
+   "calculations": [
+    {
+     "spec_id": "B3L5",
+     "id": "result",
+     "inputs": [
+      "any_override",
+      "day1_override_baseline",
+      "override_log[]",
+      "observed_decisions[]"
+     ],
+     "outputs": [
+      "decisions_observed",
+      "decided_without_owner",
+      "inside_limit_count",
+      "escalated_by_condition",
+      "correct_escalations",
+      "overrides_logged",
+      "overrides_by_reason",
+      "most_common_reason",
+      "seat_result"
+     ],
+     "trigger": "button: Calculate my result",
+     "formula": "decisions_observed = observed decision rows with content; decided_without_owner = rows with decided_by 'Seat decided without me'; inside_limit_count = rows with inside_limit Yes; escalated_by_condition = rows whose decided_by starts 'Escalated to me'; correct_escalations = rows with escalated_correctly Yes; overrides_logged = override rows with content, counted only when any_override = Yes; overrides_by_reason = count per reason in the order Boundary unclear, Low confidence in the person, Habit, Genuine exception, written 'reason: n' joined with '; '; most_common_reason = the reason(s) with the highest count joined with ' and ', or 'None'; seat_result = 'Too few decisions to say' if decisions_observed < 3, else 'Seat decided without me' if decided_without_owner >= 1, else 'Seat did not decide without me'",
+     "guards": "any_override and day1_override_baseline answered; at least one observed decision; every question answered on every decision and override; overrides logged if any_override = Yes; no override rows if any_override = No",
+     "stale_check": "Blocking if any output no longer matches the logs. Outputs are cleared when a log row, any_override or day1_override_baseline changes.",
+     "note": "Message warns when decisions where the owner stepped in (Seat decided, then I changed it; I decided) outnumber logged overrides, and when no overrides are logged."
+    },
+    {
+     "spec_id": "B3L5",
+     "id": "official_timestamp",
+     "inputs": [
+      "card_status",
+      "official_declaration",
+      "seat_result"
+     ],
+     "outputs": [
+      "official_timestamp"
+     ],
+     "trigger": "on change of card_status or official_declaration, and after Calculate",
+     "formula": "official_timestamp = today's date (en-GB, for example 4 December 2026) when card_status starts 'Official', official_declaration is ticked and seat_result = 'Seat decided without me'; otherwise empty",
+     "guards": null,
+     "stale_check": "Blocking: Official needs seat_result 'Seat decided without me' and the declaration; Adjusted needs adjusted_change.",
+     "note": null
+    }
+   ],
+   "custom_flags": [
+    {
+     "key": "datefact",
+     "categories": [],
+     "messages": [
+      "Write a real date from your records. Words like “usually” or “last week” are not dates."
+     ],
+     "attached_to": [
+      "announced_date",
+      "test_start_date",
+      "override_date",
+      "obs_date"
+     ]
+    },
+    {
+     "key": "seat",
+     "categories": [],
+     "messages": [
+      "The seat is a role someone else will hold, not you. Write a role such as the Sales Coordinator."
+     ],
+     "attached_to": [
+      "handover_seat",
+      "seat_role"
+     ]
+    },
+    {
+     "key": "feeling",
+     "categories": [],
+     "messages": [
+      "That reads like a feeling. Use a condition anyone could check."
+     ],
+     "attached_to": [
+      "escalation_condition"
+     ]
+    },
+    {
+     "key": "overridedef",
+     "categories": [],
+     "messages": [
+      "Add to this definition, do not weaken it. An override is any time you stepped into a decision that belongs to the seat, without being asked through the agreed escalation."
+     ],
+     "attached_to": [
+      "override_definition"
+     ]
+    }
+   ],
+   "blocking_rules": {
+    "required_fields": [
+     "handover_decision",
+     "handover_seat",
+     "limit_text",
+     "escalation_condition",
+     "one_willing_person",
+     "announced_out_loud",
+     "announced_date",
+     "test_start_date",
+     "test_length_days",
+     "override_definition",
+     "day1_override_baseline",
+     "no_midweek_card_edits",
+     "any_override",
+     "q1_seat_decided_without_me",
+     "q2_overrides_count",
+     "q3_most_common_reason",
+     "limit_clear_to_seat",
+     "card_status",
+     "status_reason",
+     "fact_check"
+    ],
+    "row_tables": [
+     {
+      "name": "override_log",
+      "min_complete_rows": 1,
+      "max_rows": 30,
+      "required_columns": [
+       "override_date",
+       "seat_role",
+       "decision",
+       "what_i_did",
+       "reason",
+       "told_seat_holder",
+       "outcome"
+      ]
+     },
+     {
+      "name": "observed_decisions",
+      "min_complete_rows": 1,
+      "max_rows": 30,
+      "required_columns": [
+       "obs_date",
+       "decision",
+       "decided_by",
+       "inside_limit",
+       "escalated",
+       "escalated_correctly",
+       "result_as_fact"
+      ]
+     }
+    ],
+    "number_ranges": [
+     {
+      "name": "test_length_days",
+      "integer": true,
+      "min": 7,
+      "max": 10
+     },
+     {
+      "name": "day1_override_baseline",
+      "integer": true,
+      "min": 0,
+      "max": null
+     },
+     {
+      "name": "decisions_observed",
+      "integer": true,
+      "min": 0,
+      "max": null
+     },
+     {
+      "name": "decided_without_owner",
+      "integer": true,
+      "min": 0,
+      "max": null
+     },
+     {
+      "name": "inside_limit_count",
+      "integer": true,
+      "min": 0,
+      "max": null
+     },
+     {
+      "name": "escalated_by_condition",
+      "integer": true,
+      "min": 0,
+      "max": null
+     },
+     {
+      "name": "correct_escalations",
+      "integer": true,
+      "min": 0,
+      "max": null
+     },
+     {
+      "name": "overrides_logged",
+      "integer": true,
+      "min": 0,
+      "max": null
+     }
+    ],
+    "custom_messages": [
+     "Decision: Official needs a seat result of “Seat decided without me”",
+     "Result: press Calculate my result",
+     "Result: press Calculate my result again",
+     "Tick “This is now my official way of working”",
+     "What I changed on the card"
+    ]
+   },
+   "custom_logic_source": "\nfunction G(n){return FIELDS.filter(function(x){return x.n==n})[0]}\nfunction CI(f){var o={};G(f).cols.forEach(function(c,i){o[c.n]=i});return o}\nvar OC=CI(\"override_log\"),DC=CI(\"observed_decisions\");\nvar FEEL=/\\b(unsure|uncertain|uncomfortable|risky|feels?|feeling|big|serious|worried|not sure|if needed|gut)\\b/i;\nwindow.XFLAG={\n datefact:function(t){return (t&&!/\\d/.test(t)&&!/not\\s+proven/i.test(t))?\"Write a real date from your records. Words like “usually” or “last week” are not dates.\":\"\"},\n seat:function(t){return /\\b(i|me|my|myself|mine|boss)\\b/i.test(t)||/\\b(owner|founder)\\b/i.test(t)?\"The seat is a role someone else will hold, not you. Write a role such as the Sales Coordinator.\":\"\"},\n feeling:function(t){return FEEL.test(t)?\"That reads like a feeling. Use a condition anyone could check.\":\"\"},\n overridedef:function(t){return (!/stepped into/i.test(t)||!/agreed escalation/i.test(t))?\"Add to this definition, do not weaken it. An override is any time you stepped into a decision that belongs to the seat, without being asked through the agreed escalation.\":\"\"}\n};\nvar PRE={override_definition:\"Any time I stepped into a decision that belongs to the seat, without being asked through the agreed escalation.\",test_length_days:\"7\"};\nfunction prefill(){Object.keys(PRE).forEach(function(k){var e=$(k);if(!e.value){e.value=PRE[k];grow(e)}})}\nvar OUT=[\"decisions_observed\",\"decided_without_owner\",\"inside_limit_count\",\"escalated_by_condition\",\"correct_escalations\",\"overrides_logged\",\"overrides_by_reason\",\"most_common_reason\",\"seat_result\",\"official_timestamp\"];\nvar REAS=[\"Boundary unclear\",\"Low confidence in the person\",\"Habit\",\"Genuine exception\"];\nfunction RWS(id){return Array.prototype.slice.call($(\"rw_\"+id).children)}\nfunction cl(r,C,n){return r.querySelectorAll(\"input,select,textarea\")[C[n]]}\nfunction clean(f){return rowsOf(G(f)).filter(function(r){return Object.keys(r).some(function(k){return k!=\"override_id\"&&k!=\"obs_id\"&&r[k]})})}\nfunction fillIds(){RWS(\"override_log\").forEach(function(r,i){var e=r.querySelector(\"textarea\");e.value=\"O\"+(i+1);grow(e)});\n RWS(\"observed_decisions\").forEach(function(r,i){var e=r.querySelector(\"textarea\");e.value=\"D\"+(i+1);grow(e)})}\nfunction allEmpty(id){return clean(id).length==0}\nfunction stats(){var ov=val(\"any_override\")==\"Yes\"?clean(\"override_log\"):[],ob=clean(\"observed_decisions\"),\n s={obs:ob.length,wo:0,inl:0,esc:0,cor:0,step:0,ov:ov.length,reasons:{},complete:true,ovComplete:true};\n REAS.forEach(function(k){s.reasons[k]=0});\n ob.forEach(function(r){if(!r.decided_by||!r.inside_limit||!r.escalated||!r.escalated_correctly)s.complete=false;\n  if(r.decided_by==\"Seat decided without me\")s.wo++;if(r.inside_limit==\"Yes\")s.inl++;\n  if(r.decided_by&&r.decided_by.indexOf(\"Escalated to me\")==0)s.esc++;if(r.escalated_correctly==\"Yes\")s.cor++;\n  if(r.decided_by==\"Seat decided, then I changed it\"||r.decided_by==\"I decided\")s.step++});\n ov.forEach(function(r){if(!r.reason||!r.told_seat_holder)s.ovComplete=false;if(r.reason)s.reasons[r.reason]++});\n var mx=0,top=[];REAS.forEach(function(k){if(s.reasons[k]>mx)mx=s.reasons[k]});\n if(mx>0)REAS.forEach(function(k){if(s.reasons[k]==mx)top.push(k)});\n s.top=mx>0?top.join(\" and \"):\"None\";\n s.byr=REAS.map(function(k){return k+\": \"+s.reasons[k]}).join(\"; \");\n s.res=s.obs<3?\"Too few decisions to say\":(s.wo>=1?\"Seat decided without me\":\"Seat did not decide without me\");return s}\nfunction clearCalc(){OUT.forEach(function(i){$(i).value=\"\"});$(\"cr_result_calc\").textContent=\"\";var f=$(\"decisions_observed\").parentNode.querySelector(\".flag\");if(f)f.textContent=\"\"}\nfunction stamp(){var on=$(\"card_status\").value.indexOf(\"Official\")==0&&$(\"official_declaration\").checked&&$(\"seat_result\").value==\"Seat decided without me\";$(\"official_timestamp\").value=on?new Date().toLocaleDateString(\"en-GB\",{day:\"numeric\",month:\"long\",year:\"numeric\"}):\"\";grow($(\"official_timestamp\"))}\nfunction stDec(){var v=$(\"card_status\").value,fl=$(\"card_status\").parentNode.querySelector(\".flag\"),r=$(\"seat_result\").value,m=\"\";\n if(v.indexOf(\"Official\")==0&&r&&r!=\"Seat decided without me\")m=\"Your log does not support making it official. Choose Adjusted or Withdrawn, or keep testing.\";\n fl.textContent=m}\nfunction rowFlags(){\n RWS(\"override_log\").forEach(function(r){var t=cl(r,OC,\"told_seat_holder\");\n  t.parentNode.querySelector(\".flag\").textContent=t.value==\"No\"?\"An employee who watches an agreed authority overridden in silence slowly stops believing in the seat. Tell them why.\":\"\"});\n RWS(\"observed_decisions\").forEach(function(r){\n  var db=cl(r,DC,\"decided_by\"),es=cl(r,DC,\"escalated\"),ec=cl(r,DC,\"escalated_correctly\"),m=[];\n  db.parentNode.querySelector(\".flag\").textContent=(db.value==\"Seat decided, then I changed it\"||db.value==\"I decided\")?\"This is an override. Log it in your Founder Override Log, and tell the seat holder why.\":\"\";\n  if(db.value&&db.value.indexOf(\"Escalated to me\")==0&&es.value==\"No\")m.push(\"You chose “Escalated to me by the stated condition” but answered No to “Was it escalated?”.\");\n  if(es.value==\"Yes\"&&ec.value.indexOf(\"Not applicable\")==0)m.push(\"It was escalated, so say whether the condition was actually met.\");\n  if(es.value==\"No\"&&ec.value&&ec.value.indexOf(\"Not applicable\")!=0)m.push(\"It was not escalated, so choose “Not applicable (not escalated)”.\");\n  if(ec.value==\"No\")m.push(\"The condition was not met, so this was an escalation outside the rule. Is the condition clear to the seat?\");\n  ec.parentNode.querySelector(\".flag\").textContent=m.join(\" \")})}\ndocument.addEventListener(\"input\",function(e){var t=e.target;if(t.closest&&(t.closest(\"#rw_override_log\")||t.closest(\"#rw_observed_decisions\"))){clearCalc();stamp()}if(t.id==\"day1_override_baseline\"){clearCalc();stamp()}});\ndocument.addEventListener(\"change\",function(e){var t=e.target;\n if(t.closest&&(t.closest(\"#rw_override_log\")||t.closest(\"#rw_observed_decisions\"))){clearCalc();rowFlags()}\n if(t.id==\"any_override\"||t.id==\"day1_override_baseline\"){clearCalc()}\n if(t.id==\"card_status\"||t.id==\"official_declaration\")stamp();if(t.id==\"card_status\")stDec()});\ndocument.addEventListener(\"click\",function(e){var t=e.target;\n if(t.id==\"add_override_log\"||t.id==\"add_observed_decisions\"||t.id==\"rs\"||(t.classList&&t.classList.contains(\"rm\")&&t.closest&&(t.closest(\"#rw_override_log\")||t.closest(\"#rw_observed_decisions\"))))\n  setTimeout(function(){fillIds();clearCalc();rowFlags();if(t.id==\"rs\")prefill()},10)});\nCALC.result=function(f){var o=$(\"cr_\"+f.n);o.style.color=\"\";var s=stats();\n function bad(m){o.style.color=\"var(--err)\";o.textContent=m}\n if(!val(\"any_override\")){bad(\"Answer “Did I step into the seat’s decision at least once?” first.\");return}\n if(!val(\"day1_override_baseline\")&&val(\"day1_override_baseline\")!==\"0\"){bad(\"Enter your Day 1 override count first.\");return}\n if(!s.obs){bad(\"Log at least one real decision first.\");return}\n if(!s.complete){bad(\"Answer every question on every decision first.\");return}\n if(val(\"any_override\")==\"Yes\"&&!s.ov){bad(\"You said you stepped in. Log each override first.\");return}\n if(!s.ovComplete){bad(\"Answer every question on every override first.\");return}\n if(val(\"any_override\")==\"No\"&&clean(\"override_log\").length){bad(\"You answered No to stepping in, but the override log has rows. Change the answer or clear the log.\");return}\n $(\"decisions_observed\").value=s.obs;$(\"decided_without_owner\").value=s.wo;$(\"inside_limit_count\").value=s.inl;$(\"escalated_by_condition\").value=s.esc;$(\"correct_escalations\").value=s.cor;$(\"overrides_logged\").value=s.ov;\n $(\"overrides_by_reason\").value=s.byr;$(\"most_common_reason\").value=s.top;$(\"seat_result\").value=s.res;grow($(\"overrides_by_reason\"));\n var m=s.obs+\" decision(s). Seat result: \"+s.res+\". Overrides logged: \"+s.ov+\" (your Day 1 count was \"+val(\"day1_override_baseline\")+\").\";\n if(s.obs<3)m+=\" Fewer than three decisions: too few to say. Log more real decisions, or write what stopped them. Do not invent decisions.\";\n if(s.step>s.ov)m+=\" Your Observed Decisions show \"+s.step+\" decision(s) where you stepped in, but your override log has \"+s.ov+\". Log every step-in.\";\n if(s.ov==0)m+=\" A log with no overrides should make you ask whether every step-in was logged.\";\n o.textContent=m;stamp();stDec()};\nwindow.EXTRA=function(bad){var L=G(\"override_log\").l;\n if(val(\"any_override\")==\"No\"){\n  if(allEmpty(\"override_log\")){var e=$(\"er_override_log\");if(/Add at least/.test(e.textContent)){e.textContent=\"\";var i=bad.indexOf(L);if(i>=0)bad.splice(i,1)}}\n  else{var m1=\"You answered No to stepping in, but the override log has rows. Change the answer or clear the log.\";if(!$(\"er_override_log\").textContent)$(\"er_override_log\").textContent=m1;bad.push(m1)}}\n var s=stats();\n if(val(\"seat_result\")===\"\"){$(\"er_seat_result\").textContent=\"Press Calculate my result.\";bad.push(\"Result: press Calculate my result\")}\n else if(Number(val(\"decisions_observed\"))!==s.obs||val(\"seat_result\")!==s.res||Number(val(\"decided_without_owner\"))!==s.wo||Number(val(\"inside_limit_count\"))!==s.inl||Number(val(\"escalated_by_condition\"))!==s.esc||Number(val(\"correct_escalations\"))!==s.cor||Number(val(\"overrides_logged\"))!==s.ov||val(\"overrides_by_reason\")!==s.byr||val(\"most_common_reason\")!==s.top){$(\"er_seat_result\").textContent=\"Does not match your logs. Press Calculate my result again.\";bad.push(\"Result: press Calculate my result again\")}\n var cs=val(\"card_status\");[\"er_official_declaration\",\"er_adjusted_change\"].forEach(function(i){$(i).textContent=\"\"});\n if(cs.indexOf(\"Official\")==0){\n  if(val(\"seat_result\")&&val(\"seat_result\")!==\"Seat decided without me\"){$(\"er_card_status\").textContent=\"Your log does not support making it official. Choose Adjusted or Withdrawn.\";bad.push(\"Decision: Official needs a seat result of “Seat decided without me”\")}\n  if(!val(\"official_declaration\")){$(\"er_official_declaration\").textContent=\"Required if you choose Official.\";bad.push(\"Tick “This is now my official way of working”\")}}\n if(cs.indexOf(\"Adjusted\")==0&&!val(\"adjusted_change\")){$(\"er_adjusted_change\").textContent=\"Required if you choose Adjusted.\";bad.push(\"What I changed on the card\")}\n};\n/* progress file */\nvar bar=$(\"dl\").parentNode,SK=function(f){return f.t==\"sec\"||f.t==\"calc\"||f.t==\"info\"||f.t==\"ro\"||OUT.indexOf(f.n)>=0};\nvar sv=document.createElement(\"button\");sv.type=\"button\";sv.className=\"sec\";sv.id=\"sv\";sv.textContent=\"Save progress file\";\nvar ld=document.createElement(\"button\");ld.type=\"button\";ld.className=\"sec\";ld.id=\"ld\";ld.textContent=\"Load progress file\";\nvar fi=document.createElement(\"input\");fi.type=\"file\";fi.id=\"ldf\";fi.accept=\".json,application/json\";fi.style.display=\"none\";\nbar.insertBefore(sv,$(\"rs\"));bar.insertBefore(ld,$(\"rs\"));bar.appendChild(fi);\nsv.onclick=function(){var d={};FIELDS.forEach(function(f){if(SK(f))return;\n d[f.n]=f.t==\"rows\"?rowsOf(f).map(function(r){f.cols.forEach(function(c){if(c.aux)delete r[c.n]});return r}):(function(){var e=$(f.n);return e.type==\"checkbox\"?e.checked:e.value})()});\n var j=JSON.stringify({worksheet_id:\"B3L5\",kind:\"progress\",saved_at:new Date().toISOString(),fields:d},null,2);\n var a=document.createElement(\"a\");a.href=URL.createObjectURL(new Blob([j],{type:\"application/json\"}));a.download=\"B3L5_handover-progress.json\";document.body.appendChild(a);a.click();a.remove();\n $(\"status\").textContent=\"Progress saved. Load it on this worksheet to carry on. It is not your final file: download the PDF when you are done.\"};\nld.onclick=function(){fi.value=\"\";fi.click()};\nfunction applyProgress(obj){var d=obj.fields;\n FIELDS.forEach(function(f){if(SK(f)||!(f.n in d))return;var v=d[f.n];\n  if(f.t==\"rows\"){var b=$(\"rw_\"+f.n),want=Math.max(f.min||1,Math.min(f.max||99,(v||[]).length));\n   while(b.children.length>want)b.lastChild.remove();while(b.children.length<want)addRow(f);renum(b);\n   Array.prototype.forEach.call(b.children,function(r,i){var els=r.querySelectorAll(\"input,select,textarea\"),row=(v||[])[i]||{};\n    f.cols.forEach(function(c,k){if(c.aux)return;els[k].value=row[c.n]||\"\"})})}\n  else{var e=$(f.n);if(e.type==\"checkbox\")e.checked=!!v;else e.value=(v==null?\"\":String(v))}});\n clearCalc();fillIds();growAll();runFlags();rowFlags();stamp();stDec();\n $(\"status\").textContent=\"Progress loaded. Press Calculate my result again before you download the PDF.\"}\nfi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;var rd=new FileReader();\n rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||o.worksheet_id!==\"B3L5\"||!o.fields||typeof o.fields!==\"object\")throw 0;applyProgress(o)}catch(x){$(\"status\").textContent=\"That file could not be read. Use a progress file saved from this worksheet (B3L5).\"}};\n rd.readAsText(f)};\nprefill();fillIds();rowFlags();\n",
+   "source_sha256": "e87022150d4130ceaae3274d8d8a0bb58b303ce547957a29af4e5287cabd1b2c"
+  }
+ ]
+}

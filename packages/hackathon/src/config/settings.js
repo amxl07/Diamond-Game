@@ -1,27 +1,40 @@
-// Every open decision the build depends on, with the default it uses. docs/hackathon/DECISIONS.md is the register;
-// a test keeps the two in step. When the client answers: change the value, set status to 'Confirmed', and update
-// the register. Never scatter a default through the code: read it with setting(key).
+// Every decision the build depends on, with its value. docs/hackathon/DECISIONS.md is the register (its reasoning is in
+// docs/hackathon/DECISION-LOG-2026-12-05.md); a test keeps the two in step. To change one: change the value and its
+// status here, its row in the register, and add a line to the register's change log. Never scatter a value through
+// the code: read it with setting(key).
 export const SETTINGS = {
-  'scanPlan.keepDeclinedAttempts': { value: true, decision: 'D3-1', status: 'Default' },
-  'scorecard.cp3FourNeedsReasonOn': { value: 'agreed', decision: 'D3-2', status: 'Default' },
-  'scorecard.baselineOwnerOnly': { value: true, decision: 'D3-3', status: 'Default' },
-  'scorecard.cp1AboveBaseline': { value: 'warn', decision: 'D3-4', status: 'Default' },
-  'resubmission.windowDays': { value: 7, decision: 'D4-1', status: 'Default' },
-  'resubmission.adminMayGrantExtra': { value: false, decision: 'D4-2', status: 'Default' },
-  'submission.ownerNote': { value: true, decision: 'D4-3', status: 'Default' },
-  'coachRecord.ownerSees': { value: ['status', 'feedback', 'checkOutcomes'], decision: 'D4-4', status: 'Default' },
-  'standby.missions': { value: ['M3', 'M4'], decision: 'D5-1', status: 'Default' },
-  'standby.days': { value: 7, decision: 'D5-1', status: 'Default' },
-  'standby.perMission': { value: 1, decision: 'D5-1', status: 'Default' },
-  'standby.extendsResubmission': { value: false, decision: 'S9', status: 'Default' },
-  'reissue.enabled': { value: true, decision: 'D5-2', status: 'Default' },
-  'admin.contentAccess': { value: 'logged-view', decision: 'D5-4', status: 'Default, needs client' },
-  'auth.communityLink': { value: 'plain', decision: 'D5-5', status: 'Default, needs client' },
-  'checkin.enabled': { value: true, decision: 'HK-1', status: 'Default' },
-  'coach.reviewTargetWorkingDays': { value: 3, decision: 'HK-2', status: 'Default' },
-  'award.enabled': { value: false, decision: 'HK-3', status: 'Default' },
-  'day1.importJson': { value: true, decision: 'HK-4', status: 'Default' },
-  'notify.channel': { value: 'email', decision: 'HK-5', status: 'Default' },
+  'scanPlan.keepDeclinedAttempts': { value: true, decision: 'D3-1', status: 'Decided' },
+  'scorecard.cp3FourNeedsReasonOn': { value: 'agreed', decision: 'D3-2', status: 'Decided' },
+  'scorecard.baselineOwnerOnly': { value: true, decision: 'D3-3', status: 'Decided' },
+  'scorecard.cp1AboveBaseline': { value: 'warn', decision: 'D3-4', status: 'Decided' },
+  'resubmission.windowDays': { value: 7, decision: 'D4-1', status: 'Decided' },
+  'resubmission.adminMayGrantExtra': { value: true, decision: 'D4-2', status: 'Decided' },
+  'submission.ownerNote': { value: true, decision: 'D4-3', status: 'Decided' },
+  'coachRecord.ownerSees': { value: ['status', 'feedback', 'checkOutcomes'], decision: 'D4-4', status: 'Decided' },
+  'standby.missions': { value: ['M3', 'M4'], decision: 'D5-1', status: 'Decided' },
+  'standby.days': { value: 7, decision: 'D5-1', status: 'Decided' },
+  'standby.perMission': { value: 1, decision: 'D5-1', status: 'Decided' },
+  'standby.extendsResubmission': { value: false, decision: 'S9', status: 'Decided' },
+  'reissue.enabled': { value: true, decision: 'D5-2', status: 'Decided' },
+  'admin.contentAccess': { value: 'logged-view', decision: 'D5-4', status: 'Decided' },
+  'auth.communityLink': { value: 'plain', decision: 'D5-5', status: 'Decided' },
+  'checkin.enabled': { value: true, decision: 'HK-1', status: 'Decided' },
+  'coach.reviewTargetWorkingDays': { value: 3, decision: 'HK-2', status: 'Decided' },
+  'award.enabled': { value: false, decision: 'HK-3', status: 'Decided' },
+  'day1.importJson': { value: true, decision: 'HK-4', status: 'Decided' },
+  'notify.channel': { value: 'email', decision: 'HK-5', status: 'Decided' },
+  'notify.provider': { value: 'resend', decision: 'HK-5', status: 'Decided' },
+  'notify.coachDigest': { value: 'daily', decision: 'HK-5', status: 'Decided' },
+  'notify.resubmissionReminderDays': { value: 2, decision: 'HK-5', status: 'Decided' },
+  'notify.checkinReminder': { value: true, decision: 'HK-5', status: 'Decided' },
+  // Privacy (D5-4, HK-40 to HK-43). Erasure redacts content and never deletes a row.
+  'privacy.noticeVersion': { value: 1, decision: 'HK-40', status: 'Decided' },
+  'privacy.ownerExport': { value: true, decision: 'HK-41', status: 'Decided' },
+  'erasure.onRequest': { value: true, decision: 'HK-42', status: 'Decided' },
+  'erasure.noticeHours': { value: 48, decision: 'HK-42', status: 'Decided' },
+  'erasure.withinDays': { value: 30, decision: 'HK-42', status: 'Decided' },
+  'retention.monthsAfterCohortEnd': { value: 12, decision: 'HK-43', status: 'Decided' },
+  'retention.logDays': { value: 365, decision: 'HK-43', status: 'Decided' },
   // A pace guide only (P1): dates never open or close a mission. Weeks count from the cohort's start.
   'calendar.default': {
     value: [
@@ -31,7 +44,7 @@ export const SETTINGS = {
       { mission: 'M7', fromWeek: 9, toWeek: 9 }, { mission: 'M8', fromWeek: 10, toWeek: 11 },
       { mission: 'M9', fromWeek: 12, toWeek: 13, checkpoint: 3 },
     ],
-    decision: 'HK-7', status: 'Default',
+    decision: 'HK-7', status: 'Decided',
   },
 };
 

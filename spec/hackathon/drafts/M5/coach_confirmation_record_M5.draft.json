@@ -1,0 +1,537 @@
+{
+ "version": "approved-1",
+ "approved_on": "2026-12-05",
+ "approval": "Approved as drafted on 5 December 2026. Open points M5-Q1 to M5-Q12 decided as their default (docs/hackathon/DECISIONS.md, section Mission 5).",
+ "scope": "Mission 5 coach confirmation record (approved draft, from the Bonus 3 worksheets)",
+ "applies": "common_fields, status_values, outcome_labels, submission_interface and rules K1 to K11 from coach_confirmation_records_M1-M4.json apply unchanged.",
+ "records": [
+  {
+   "record": "M5-I",
+   "mission": "M5",
+   "title": "Mission 5 Coach Confirmation",
+   "cardinality": "1 per submission",
+   "reviews": [
+    "M5-A",
+    "M5-B",
+    "M5-C",
+    "M5-D",
+    "M5-E",
+    "M5-F",
+    "M5-G",
+    "M5-H"
+   ],
+   "unlocks": "Mission 6 opens when status = Confirmed. An Official card, an Adjusted card (new version, not yet tested) and a Withdrawn card with its reason all qualify (M5-Q9).",
+   "checks": [
+    {
+     "name": "decisions_from_own_record",
+     "label": "Decisions come from the owner's own record",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Ten real decisions from the last two weeks, each with its four tests; three chosen that repeat, can be described as a rule and can be reversed.",
+     "evidence": [
+      "M5-A.decision_text",
+      "M5-A.source",
+      "M5-A.source_ref",
+      "M5-A.repeats",
+      "M5-A.describable_as_rule",
+      "M5-A.reversible",
+      "M5-A.high_stakes",
+      "M5-A.selected",
+      "M5-A.high_stakes_reason"
+     ],
+     "app_hint": "Show the source of each decision, the four answers of the three chosen, and the reason for any high-stakes choice.",
+     "worksheet_flags_surfaced": [
+      "B3L1: dec"
+     ],
+     "note": ""
+    },
+    {
+     "name": "one_owner_per_step",
+     "label": "One owning seat per step",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Every step of the Mission 4 workflow has exactly one owning seat. Assisting is not owning.",
+     "evidence": [
+      "M5-B.step",
+      "M5-B.owning_seat",
+      "M5-B.assisting_seats",
+      "M5-B.decides_same_as_owner",
+      "M5-B.owner_name_hovering"
+     ],
+     "app_hint": "Show 'mainly', 'with help from' and two-seat warnings, and the steps where the owner's name still hovers.",
+     "worksheet_flags_surfaced": [
+      "B3L2: oseat"
+     ],
+     "note": ""
+    },
+    {
+     "name": "seats_are_roles",
+     "label": "Seats are roles, not people",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Every seat is a role someone else could hold. The stranger test and the empty-chair test pass.",
+     "evidence": [
+      "M5-A.seat_role",
+      "M5-A.stranger_test",
+      "M5-C.seat_role",
+      "M5-C.empty_chair",
+      "M5-C.name_crossed_out",
+      "M5-D.holder_seat"
+     ],
+     "app_hint": "Show seat flags (I, me, owner, founder) and the stranger and empty-chair answers.",
+     "worksheet_flags_surfaced": [
+      "B3L1: seat",
+      "B3_D2V4: seat"
+     ],
+     "note": ""
+    },
+    {
+     "name": "limits_measurable",
+     "label": "Limits are measurable",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Each limit has a number or a condition anyone could check.",
+     "evidence": [
+      "M5-C.limit_text",
+      "M5-C.uses_amount",
+      "M5-C.uses_category",
+      "M5-C.uses_count_or_frequency",
+      "M5-C.uses_condition",
+      "M5-C.read_aloud_done",
+      "M5-C.hesitation_note"
+     ],
+     "app_hint": "Show vague-word warnings, an amount claimed with no number or [bracket], and where a colleague hesitated.",
+     "worksheet_flags_surfaced": [
+      "B3_D2V4: limit",
+      "B3L2: limit"
+     ],
+     "note": ""
+    },
+    {
+     "name": "escalation_is_a_rule",
+     "label": "Escalation is a rule, not a feeling",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "A condition anyone could check, one seat it goes to, and an answer back with a time. Two different people in the seat would escalate the same decisions.",
+     "evidence": [
+      "M5-C.escalation_condition",
+      "M5-C.escalates_to",
+      "M5-C.what_happens_next",
+      "M5-C.two_people_test"
+     ],
+     "app_hint": "Show feeling-word warnings ('unsure', 'risky', 'if it feels big'), a seat escalating to itself, and two-people answers of No.",
+     "worksheet_flags_surfaced": [
+      "B3_D2V4: feeling",
+      "B3_D2V4: oneseat",
+      "B3_D2V4: nexttime"
+     ],
+     "note": ""
+    },
+    {
+     "name": "outcome_owner_named",
+     "label": "The outcome owner is named",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Each card names the seat that owns the result, and it is the seat that decides. The honest audit is answered.",
+     "evidence": [
+      "M5-C.outcome_owner",
+      "M5-C.approve_but_someone_else_answers",
+      "M5-C.who_answers_today",
+      "M5-C.honest_audit_decision",
+      "M5-C.should_own_both",
+      "M5-C.review_how"
+     ],
+     "app_hint": "Show cards where the owner approves and someone else answers, and outcome owners flagged as the owner or founder.",
+     "worksheet_flags_surfaced": [
+      "B3_D2V4: oowner",
+      "B3L3: oowner"
+     ],
+     "note": "Depends on M5-Q2 (where B3L3 sits)."
+    },
+    {
+     "name": "seat_holder_chosen",
+     "label": "Seat holder chosen on facts",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "One willing person. Power and willingness are answered honestly; a Neutral or Blocker holder is named, not hidden.",
+     "evidence": [
+      "M5-D.seat_holder_ref",
+      "M5-D.one_willing_person",
+      "M5-D.power_over_outcome",
+      "M5-D.willingness",
+      "M5-D.holder_role",
+      "M5-D.holder_note"
+     ],
+     "app_hint": "Show the People Role Map result with the worksheet's advice for it.",
+     "worksheet_flags_surfaced": [],
+     "note": "A flag, not a fix: a hard holder is an honest finding (K7)."
+    },
+    {
+     "name": "seat_told_before_test",
+     "label": "Seat told out loud before the test",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The seat holder was told, out loud, before the test began: what changes, why, the limit, the escalation condition, and a same-day answer.",
+     "evidence": [
+      "M5-E.announced_out_loud",
+      "M5-E.announced_date",
+      "M5-E.test_start_date",
+      "M5-E.seat_card_ref"
+     ],
+     "app_hint": "Show announced_date beside test_start_date and the first logged decision.",
+     "worksheet_flags_surfaced": [],
+     "note": ""
+    },
+    {
+     "name": "override_log_honest",
+     "label": "Override log is honest",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "The coach reviews the override log. Flags a clean log, back-dated rows, or step-ins in Observed Decisions that are not in the log.",
+     "evidence": [
+      "M5-H.any_override",
+      "M5-F.override_date",
+      "M5-F.entry_timestamp",
+      "M5-F.reason",
+      "M5-F.told_seat_holder",
+      "M5-G.decided_by"
+     ],
+     "app_hint": "Show: a log with no overrides; rows whose timestamp is later than their date; decisions marked 'Seat decided, then I changed it' or 'I decided' beyond the overrides logged; overrides where the seat holder was not told.",
+     "worksheet_flags_surfaced": [
+      "B3L5: overridedef"
+     ],
+     "note": ""
+    },
+    {
+     "name": "decisions_were_real",
+     "label": "Decisions were real",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Real decisions the seat made during the test, logged as they happened. None invented.",
+     "evidence": [
+      "M5-G.obs_id",
+      "M5-G.obs_date",
+      "M5-G.decision",
+      "M5-G.entry_timestamp",
+      "M5-H.decisions_observed",
+      "M5-E.test_start_date",
+      "M5-E.test_end_date"
+     ],
+     "app_hint": "Show the count against the 3 expected, dates outside the test window, back-dated rows, and whether a standby week was used.",
+     "worksheet_flags_surfaced": [],
+     "note": "'Too few decisions to say' is an honest result, not a fix (K7)."
+    },
+    {
+     "name": "four_questions_answered",
+     "label": "Four questions answered",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "All four written answers are present and read against the logs.",
+     "evidence": [
+      "M5-H.q1_seat_decided_without_me",
+      "M5-H.q2_overrides_count",
+      "M5-H.q3_most_common_reason",
+      "M5-H.limit_clear_to_seat"
+     ],
+     "app_hint": "Show each answer beside its count: decisions without the owner, overrides against the Day 1 count, the most common reason.",
+     "worksheet_flags_surfaced": [],
+     "note": ""
+    },
+    {
+     "name": "status_matches_log",
+     "label": "Card status matches the logs",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Official only with 'Seat decided without me' and the typed declaration. Adjusted says what changed and saves a new version. Withdrawn says why from the logs.",
+     "evidence": [
+      "M5-H.seat_result",
+      "M5-H.card_status",
+      "M5-H.status_reason",
+      "M5-H.official_declaration",
+      "M5-H.adjusted_change",
+      "M5-H.adjusted_version_no"
+     ],
+     "app_hint": "Recompute the seat result from M5-F and M5-G (A11). Show any mismatch.",
+     "worksheet_flags_surfaced": [],
+     "note": "Official, Adjusted and Withdrawn all complete the mission (M5-Q9)."
+    }
+   ],
+   "notes": [
+    "Coaches review evidence, not whether the seat worked (K7).",
+    "Money figures in limits stay private to the owner and coach (V4, V14)."
+   ],
+   "fields": [
+    {
+     "name": "confirmation_id",
+     "label": "Confirmation ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "System.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "submission_id",
+     "label": "Submission reviewed",
+     "kind": "link",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "One confirmation per submission. Links to the owner's submission (see submission_interface).",
+     "auto_fill": "system"
+    },
+    {
+     "name": "mission_id",
+     "label": "Mission",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "M5.",
+     "auto_fill": "from submission"
+    },
+    {
+     "name": "decisions_from_own_record",
+     "label": "Decisions come from the owner's own record",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Ten real decisions from the last two weeks, each with its four tests; three chosen that repeat, can be described as a rule and can be reversed.",
+     "role": "coach"
+    },
+    {
+     "name": "one_owner_per_step",
+     "label": "One owning seat per step",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Every step of the Mission 4 workflow has exactly one owning seat. Assisting is not owning.",
+     "role": "coach"
+    },
+    {
+     "name": "seats_are_roles",
+     "label": "Seats are roles, not people",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Every seat is a role someone else could hold. The stranger test and the empty-chair test pass.",
+     "role": "coach"
+    },
+    {
+     "name": "limits_measurable",
+     "label": "Limits are measurable",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Each limit has a number or a condition anyone could check.",
+     "role": "coach"
+    },
+    {
+     "name": "escalation_is_a_rule",
+     "label": "Escalation is a rule, not a feeling",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "A condition anyone could check, one seat it goes to, and an answer back with a time. Two different people in the seat would escalate the same decisions.",
+     "role": "coach"
+    },
+    {
+     "name": "outcome_owner_named",
+     "label": "The outcome owner is named",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Each card names the seat that owns the result, and it is the seat that decides. The honest audit is answered.",
+     "role": "coach"
+    },
+    {
+     "name": "seat_holder_chosen",
+     "label": "Seat holder chosen on facts",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "One willing person. Power and willingness are answered honestly; a Neutral or Blocker holder is named, not hidden.",
+     "role": "coach"
+    },
+    {
+     "name": "seat_told_before_test",
+     "label": "Seat told out loud before the test",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The seat holder was told, out loud, before the test began: what changes, why, the limit, the escalation condition, and a same-day answer.",
+     "role": "coach"
+    },
+    {
+     "name": "override_log_honest",
+     "label": "Override log is honest",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "The coach reviews the override log. Flags a clean log, back-dated rows, or step-ins in Observed Decisions that are not in the log.",
+     "role": "coach"
+    },
+    {
+     "name": "decisions_were_real",
+     "label": "Decisions were real",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Real decisions the seat made during the test, logged as they happened. None invented.",
+     "role": "coach"
+    },
+    {
+     "name": "four_questions_answered",
+     "label": "Four questions answered",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "All four written answers are present and read against the logs.",
+     "role": "coach"
+    },
+    {
+     "name": "status_matches_log",
+     "label": "Card status matches the logs",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Official only with 'Seat decided without me' and the typed declaration. Adjusted says what changed and saves a new version. Withdrawn says why from the logs.",
+     "role": "coach"
+    },
+    {
+     "name": "status",
+     "label": "Status",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "Confirmed",
+      "Needs resubmission"
+     ],
+     "rule_text": "Confirmed or Needs resubmission. Set by the coach after every check is answered."
+    },
+    {
+     "name": "coach_feedback",
+     "label": "Feedback to the owner",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "required_when": "status = Needs resubmission",
+     "rule_text": "Plain facts about the evidence, not about the owner. Required when the status is Needs resubmission. Staff names stay out of anything the Community can see.",
+     "scan_for_flags": true,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "name": "resubmission_count",
+     "label": "Resubmissions so far",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "min": 0,
+     "max": 1,
+     "integer": true,
+     "read_only": true,
+     "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed. The owner may resubmit once.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "confirmed_at",
+     "label": "Confirmed at",
+     "kind": "readonly_text",
+     "data_type": "datetime",
+     "required": false,
+     "read_only": true,
+     "rule_text": "System timestamp when status is set to Confirmed. Not a deadline: there are no fixed dates.",
+     "auto_fill": "system"
+    }
+   ],
+   "field_count": 19
+  }
+ ]
+}

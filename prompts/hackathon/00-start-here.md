@@ -7,7 +7,7 @@ You are working in the **diamondGame** repository. It already runs the Diamond G
 1. `README.md` and `CLAUDE.md` (how the repository works and the Diamond invariants).
 2. `docs/hackathon/PROGRAMME.md` (what the Hackathon is, in plain words).
 3. `docs/hackathon/ARCHITECTURE.md` (where everything goes).
-4. `docs/hackathon/DECISIONS.md` (decided rules, and the default for every open question).
+4. `docs/hackathon/DECISIONS.md` (every decision the build follows; the reasons are in `DECISION-LOG-2026-12-05.md`).
 5. `docs/hackathon/ACCEPTANCE.md` (the tests and scenarios that define done).
 6. `spec/hackathon/source/README.md`, then the client's JSON files it lists, as each phase needs them.
 
@@ -26,8 +26,8 @@ You are working in the **diamondGame** repository. It already runs the Diamond G
 ## When the spec is unclear
 
 1. Follow the client's priority: their confirmed decisions, then the Codex R1, then the Mission files, then the worksheets. The deliverables record which applies.
-2. If it is an open point, use the default in `DECISIONS.md` and read it from `config/settings.js`.
-3. If it is not there, choose the simplest safe default, add it to `DECISIONS.md` as `HK-n` with status Default, and list it in your report. Never block the work on a question.
+2. If `DECISIONS.md` covers it, follow the decision there and read its value from `config/settings.js`.
+3. If it is not there, choose the simplest safe default, add it to `DECISIONS.md` as the next `HK-n` with status Default, and list it in your report. I will decide it. Never block the work on a question.
 
 ## Ask me before you
 
