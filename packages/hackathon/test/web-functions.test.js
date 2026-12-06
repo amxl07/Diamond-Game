@@ -102,7 +102,8 @@ test('HK-1 the daily job counts what needs someone today and keeps the count in 
   refused(await w.as('admin')('dailyJob'), 'role');
   w.tick(14); // two programme weeks ended with no check-in
   const out = ok(await w.B.call('dailyJob', '__job__', {}));
-  assert.deepEqual(out, { on: '2026-12-18', checkinAlerts: 2, resubmissionCases: 0, standbyEnded: 0, erased: 0, dueForErasure: 0, logsRedacted: 0 });
+  assert.deepEqual(out, { on: '2026-12-18', checkinAlerts: 2, resubmissionCases: 0, standbyEnded: 0, erased: 0, dueForErasure: 0, logsRedacted: 0,
+    retried: 0, resent: 0, resubmissionReminders: 0, checkinReminders: 0, digests: 0 });
   const row = (await w.store.find('hk_audit', { action: 'Daily job' }))[0];
   assert.equal(row.userId, 'job');
 });

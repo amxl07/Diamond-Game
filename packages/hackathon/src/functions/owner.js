@@ -10,6 +10,7 @@ import * as CI from '../engine/checkin.js';
 import * as PV from '../engine/privacy.js';
 import { ownerView } from '../engine/coach.js';
 import { own, ownerFor, seesPrivate } from '../engine/access.js';
+import { refuse } from '@diamond/core/lib/util.js';
 
 const READERS = ['owner', 'coach', 'admin'];
 
@@ -60,4 +61,13 @@ export function register(def) {
   def('exportMyData', ['owner'], async (ctx, a) => PV.exportMine(ctx, await own(ctx, a)));
   def('requestErasure', ['owner'], async (ctx, a) => PV.request(ctx, await own(ctx, a), a));
   def('myErasure', ['owner'], async (ctx, a) => PV.myRequest(ctx, await own(ctx, a)));
+
+  // HK-5: the owner turns the reminder emails (resubmission closing, weekly check-in) off or on. Service notices
+  // (invites, feedback, the next mission, an extra attempt, erasure) always go.
+  def('setReminders', ['owner'], async (ctx, a) => {
+    if (typeof a.on !== 'boolean') refuse('input', 'Choose on or off.');
+    const owner = await own(ctx, a);
+    await ctx.store.update('hk_owners', owner.id, { remindersOff: !a.on });
+    return { reminders: a.on };
+  });
 }

@@ -13,12 +13,12 @@ import { OwnerHome, MissionPage, Day1Page } from './Owner.jsx';
 import { RecordPage } from './Record.jsx';
 import { Scorecards, ScorecardPage } from './Scorecard.jsx';
 import { Queue, ReviewPage, OwnersPage, OwnerFilePage, PatternsPage } from './Coach.jsx';
-import { AdminHome, PeoplePage, SettingsPage, AuditPage, ErasurePage } from './Admin.jsx';
+import { AdminHome, PeoplePage, SettingsPage, AuditPage, ErasurePage, EmailsPage, PilotPage } from './Admin.jsx';
 
 const NAV = {
   owner: [['', 'Home', 'home'], ['mission', 'Mission', 'steps'], ['scorecards', 'Scorecards', 'target'], ['day1', 'Day 1', 'calendar']],
   coach: [['', 'Queue', 'queue'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports']],
-  admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports'], ['erasure', 'Erasure', 'shield'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit']],
+  admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['owners', 'Owners', 'members'], ['pilot', 'Pilot', 'board'], ['patterns', 'Patterns', 'reports'], ['emails', 'Emails', 'bell'], ['erasure', 'Erasure', 'shield'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit']],
 };
 const ROLE_NAME = { owner: 'Owner', coach: 'Coach', admin: 'Administrator' };
 // Pages under another page in the navigation: a review is part of the queue, an owner's file of Owners.
@@ -58,6 +58,8 @@ function page(me, p) {
     if (a === 'settings') return <SettingsPage />;
     if (a === 'audit') return <AuditPage />;
     if (a === 'erasure') return <ErasurePage />;
+    if (a === 'emails') return <EmailsPage />;
+    if (a === 'pilot') return <PilotPage />;
   }
   return <div className="empty"><p>There is no such page for your role.</p><a href={hkHref('')}>Go to your home</a></div>;
 }

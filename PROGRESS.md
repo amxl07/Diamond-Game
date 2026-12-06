@@ -225,6 +225,28 @@ Branch `hackathon-phase6`. The 5 December kit is committed first on the branch. 
 - New defaults: HK-45 and HK-46.
 - **The preview** (`diamond-game-git-hackathon-phase6-…vercel.app`) builds and is Ready. Its API has no database yet: every Vercel variable is set for Production only. So the preview never reaches production data, and its screens past sign-in wait for Preview variables pointing at a second Supabase project (HK-39, needed for Phase 6b anyway).
 
+### Phase 6b: email notices and pilot measures (6 December 2026)
+
+Branch `hackathon-phase6b`. Parts A to C are built; Part D (the preview pilot) waits for the Preview variables. Diamond's 30 tests and the Hackathon's 247 pass on both stores (`npm test`; `npm run test:pg` as one `--test-concurrency=2` run, 277 tests, about 80 seconds).
+
+- **The outbox and the mailer (HK-5).** `packages/hackathon/src/notify/`:
+  - `outbox.js`: every email is first an `hk_outbox` row (`to, userId, ownerId, aboutOwners, kind, key, subject, body, status, attempts, lastError, createdAt, sentAt, sentOn, providerId`), then sent at once. Status is queued, sent, failed or held. Past the daily cap the rest wait as queued; a failure stays failed and the daily job tries again, 3 attempts in all. A sent sign-in link loses its token in the stored copy. `mailFromEnv(env)` reads `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL`, `HK_MAIL_DAILY_CAP` and `APP_URL` (or Vercel's production or branch address).
+  - `resend.js`: `POST https://api.resend.com/emails` with `fetch`, a 10-second timeout and Resend's refusal as the error. `log.js`: used whenever there is no key; nothing leaves the app and the row is held. A ZeptoMail adapter is one more file of the same shape, named in `ADAPTERS`.
+  - `notices.js`: which notice goes when, and the daily job's reminders and digests. Each reminder and digest has a key, so the job can run twice in a day and send nothing twice.
+  - Texts word for word from the decision log, with the sign-off, the footer and, on reminders, "You can turn reminders off in your account." Dates read "11 December 2026".
+- **The notices.**
+  - Owners: invite at enrolment (the 7-day link), "Email me a sign-in link", feedback ready, next mission open (HK-47: one email when the coach saves a status), resubmission closes in 2 days and the weekly check-in (daily job, HK-48), extra attempt (D4-2), erasure and retention warnings (HK-42, HK-43).
+  - Coaches: invite, extra attempt (its link opens the owner's file, and it names no one), and one daily digest when there is something: new submissions, owners with two missed check-ins (HK-1), resubmissions due.
+  - The admin's "Make a sign-in link" is now "Send the invite": it emails a new 7-day link and still shows it, to pass on by hand while emails are held. Enrolling and adding a coach say whether the invite went.
+  - Owners turn reminders off under "Emails" on their account page (`setReminders`, stored on `hk_owners.remindersOff`). Service notices always go.
+  - Content: no owner text in any email. The digest names owners, and erasure redacts every outbox row about the owner, digests included (`aboutOwners`). An owner's own export holds the emails sent to them.
+- **The admin's Emails page**: the outbox newest first, filtered by status, the body of each email, "Send again" on a failed one, and a warning when a day in the last week passed 80% of the cap (HK-48). With no key it says every email is held.
+- **The admin's Pilot page** (`pilotMeasures`, `engine/pilot.js`): missions confirmed per owner; the median days from a submission to its coach record; per mission the share of reviews asking for a resubmission, and per check the share marked fix or flag; standby weeks and extra attempts; flags per record at submission; score movement from the baseline to Checkpoint 1; owner-only fires and overrides per check-in, week by week; emails sent, failed, held and waiting in the last 7 days. Counts and business names only.
+- Tests: `notices.test.js` (HK-5: each notice and its trigger, reminders off, the cap, retries, held without a key, the environment, the Resend request, no owner content and erasure of the outbox), `pilot.test.js`. The Phase 6 tests that read "Email held" rows in `hk_audit` now read `hk_outbox`. Scenario G's network check allows exactly one module, `notify/resend.js`, and one sending function, `sendAgain`.
+- Checked in Chrome on the dev server: the Emails page, the Pilot page and the owner's reminders switch ("Turned reminders off"). The daily job on today's demo data sent 6 check-in reminders and 2 digests (held).
+- New defaults: HK-47 and HK-48.
+- **The preview pilot (Part D) is not done.** Every Vercel variable is set for Production only, so the preview has no database, session secret or email key. It needs, for **Preview** only: `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` of a second Supabase project, `SESSION_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` (and `APP_URL` if the branch address is not wanted), plus the three test addresses.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -237,4 +259,6 @@ Branch `hackathon-phase6`. The 5 December kit is committed first on the branch. 
 - **An erased owner's email can stay in Diamond's sign-in throttle** if they ever typed a wrong password: that row's id is `login:<email>`, and an id cannot change.
 - **K5's `resubmission_count`** is 0 to 1 in the client's coach record spec; after an extra attempt (D4-2) the third coach record says 2. Ask the client to allow 2.
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
-- Next: Phase 6b, the emails and the preview pilot (`prompts/hackathon/07b-phase-6b-notices-and-pilot.md`).
+- **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
+- **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
+- Next: Phase 6b Part D, the preview pilot, once the Preview variables are set; then Phase 7 (`prompts/hackathon/08-phase-7-next-mission.md`).

@@ -11,6 +11,7 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | Sign-in | Email and password, checked by the core | `signIn`, `setPassword`, `passwordLink` in `packages/core/src/functions/admin.js` |
 | Daily job | Vercel Schedules, 01:00 IST | `schedules` in `vercel.json` → `GET /api/jobs/daily` |
 | Hackathon | The same function, table, sign-in and secret | `POST /api/hk/call/:fn`; its daily job at 01:30 IST → `GET /api/hk/jobs/daily`; its own page `/hackathon` (a rewrite in `vercel.json`) |
+| Hackathon emails | Resend's HTTP API, through an outbox in the same table | `packages/hackathon/src/notify/` (HK-5) |
 
 ## 1. Create the Supabase project
 
@@ -36,8 +37,11 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | `SESSION_SECRET` | a random string of 32 characters or more (signs sign-in sessions) |
 | `CRON_SECRET` | another random string (Vercel Schedules sends it to the daily job) |
 | `DATABASE_CA` | recommended: the text of Supabase's certificate (**Database settings**, **SSL configuration**, Download certificate). With it, the API checks it is talking to your database. Without it, the connection is still encrypted. |
-
-| `HK_SUPPORT_EMAIL` | the Hackathon's support address, shown in its privacy notice ("email …"). Until it is set, the notice says "email the programme team" |
+| `APP_URL` | recommended: your site's address, `https://<your-site>`. Links in the Hackathon's emails start with it. Without it, production uses Vercel's production domain and a preview its branch address |
+| `HK_SUPPORT_EMAIL` | the Hackathon's support address: reply-to on its emails, in the emails' footer and in its privacy notice ("email …"). Until it is set, the notice says "email the programme team" |
+| `RESEND_API_KEY` | the Hackathon's email key (section 5). Without it, every email is held in the outbox and nothing is sent |
+| `HK_MAIL_FROM` | the sender, for example `Be The Rod Hackathon <notices@mail.example.com>`, on a domain verified in Resend |
+| `HK_MAIL_DAILY_CAP` | optional, default 100 (Resend's free plan): emails past it in a day wait for the next day |
 
    Make the random strings with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 3. Deploy. Open `https://<your-site>/api/health`; it should answer `{"ok":true}`.
@@ -64,13 +68,38 @@ npm run setup -- you@example.com "Your Name" --hackathon
 
 It uses the account with that email if there is one, and keeps its Diamond role (an admin of both programmes uses one account). Otherwise it makes an account with no Diamond role. It adds you as the Hackathon admin and prints a link to `https://<your-site>/hackathon#/set-password/…`. Open it, choose a password, read the privacy notice, and you are in the Hackathon. Running it again is safe: it prints a new link, and the earlier link stops working.
 
-Then put the plain link `https://<your-site>/hackathon` in the Community. It shows the Hackathon's sign-in and opens the Hackathon after it, also for people who are in Diamond too. Its "Email me a sign-in link" lets Hackathon people choose a new password themselves (a link for 1 hour, one request per email every 15 minutes). Until the emails come (Phase 6b), that link is written to the Hackathon's **Audit** page instead of being sent, so pass it on by hand.
+Then put the plain link `https://<your-site>/hackathon` in the Community. It shows the Hackathon's sign-in and opens the Hackathon after it, also for people who are in Diamond too. Its "Email me a sign-in link" lets Hackathon people choose a new password themselves (a link for 1 hour, one request per email every 15 minutes). While `RESEND_API_KEY` is not set, that email is held: read it on the Hackathon's **Emails** page and pass the link on by hand.
 
 ## 4. Add people
 
 In **People**, add staff and enrol members as before. To let someone sign in, choose **Make sign-in link** (in the member's Actions menu, or next to a staff name), copy the link and send it to them yourself by email or WhatsApp. The link works once, for 7 days. The same button resets a forgotten password.
 
-## 5. Check before real members
+## 5. The Hackathon's emails (HK-5)
+
+The Hackathon emails its people: invites, sign-in links, feedback ready, the next mission open, an extra attempt, the erasure warning, two reminders owners can turn off, and a daily digest for each coach. Every email is first a row in the outbox (the admin's **Emails** page), then sent through Resend's HTTP API. Nothing else is installed.
+
+1. Make a Resend account (the free plan sends 100 emails a day, 3,000 a month).
+2. In Resend, **Domains**, add a subdomain of the sender's domain, for example `mail.<client domain>`, and add the DNS records it shows (SPF, DKIM; add a DMARC record too). Wait until Resend says Verified.
+3. **API Keys**, create a key with sending access. Put it in Vercel as `RESEND_API_KEY`, with `HK_MAIL_FROM` (for example `Be The Rod Hackathon <notices@mail.<client domain>>`), `HK_SUPPORT_EMAIL` and `APP_URL`. Redeploy.
+4. As the Hackathon admin, **People**, **Send the invite** to yourself. The **Emails** page shows it as Sent, and it arrives.
+
+Without a verified domain, leave `HK_MAIL_FROM` out: Resend's test sender then delivers only to the address of your Resend account, and other emails show as Failed with Resend's reason.
+
+- **The daily job** (01:30 IST) sends the reminders and the coaches' digests, and tries failed emails again (3 attempts in all). The admin can **Send again** a failed email at any time.
+- **The cap.** Past `HK_MAIL_DAILY_CAP` emails in a day, the rest wait as Waiting for the next day's job. When a day passes 80% of the cap, the Emails page says so: upgrade to Resend Pro, or switch the provider (another adapter beside `notify/resend.js`, chosen by `notify.provider`).
+- **Content.** Emails name only the mission (and, in a coach's digest, the owner). No owner text is ever in an email.
+
+### On a preview
+
+Previews use their own database (HK-39). Set the variables above for **Preview** only, with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` of a second Supabase project, never production's. Schedules run only on production, so call the daily job by hand:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" https://<preview-address>/api/hk/jobs/daily
+```
+
+If the preview has Vercel Authentication on, people following an emailed link must be signed in to Vercel too, or use the branch address with a protection bypass.
+
+## 6. Check before real members
 
 - Upload a file as a member and open it as their coach. This proves the Storage bucket and key.
 - Run the acceptance tests 1 to 8 by hand on the deployed site with real test logins (`docs/acceptance-tests.md`).

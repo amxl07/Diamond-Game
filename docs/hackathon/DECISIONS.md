@@ -92,6 +92,8 @@ Status: **Source** = stated in the client's files · **Confirmed** = the client 
 | HK-44 | Demo data dates | Relative to today, so the demo never looks stale in front of the client. | none | Decided |
 | HK-45 | The privacy notice's `{support}` before `HK_SUPPORT_EMAIL` is set | The notice reads "or email the programme team". Set `HK_SUPPORT_EMAIL` in Vercel and the address takes its place. | none | Default |
 | HK-46 | What an erasure keeps, and what follows it | Each row keeps its ids, state and status, codes (row codes, stages, the coach's check outcomes, so the cohort's patterns still count), dates, numbers and yes or no values; every text becomes empty and every list or object empty. The erased owner leaves the Hackathon: their people row is marked erased, so they have no Hackathon role, and the coach's queue, the owner lists and the admin's cases skip them. The log redaction after `retention.logDays` clears the user and owner ids and the details, and keeps what was done and when. | none | Default |
+| HK-47 | Which email the owner gets when the coach saves a status | One. Confirmed, with the next mission open in the app: "Mission {n} is open", which says the coach confirmed the one before. Needs resubmission, or a Confirmed after which no mission opens in the app (Mission 4 until Mission 5 is built): "Your coach has reviewed Mission {n}". A submission emails no one; the coach hears of it in the daily digest. | none | Default |
+| HK-48 | What the coach's digest and the reminders count | The digest lists submissions made since the coach's last digest (all waiting ones in the first), an owner with two missed check-ins on the day after the second missed week ends (so once a week while it lasts), and resubmissions whose window closes in `notify.resubmissionReminderDays` days; its "{k} to review" counts every line. A missed check-in line names the owner's current mission. The check-in reminder goes on the last day of a programme week, from the cohort's start, with no check-in for that week. Each reminder and digest goes once (a key per window, week and day), so the daily job can run twice. The Emails page warns when a day passes 80% of `HK_MAIL_DAILY_CAP` (80 of the free plan's 100). | none | Default |
 
 ## Mission 5 (approved draft, 5 December 2026)
 
@@ -118,3 +120,4 @@ The draft in `spec/hackathon/drafts/M5/` is approved as written. Its twelve open
 | --- | --- |
 | 2026-12-05 | Every open item decided (D3-1 to D5-6, S9, HK-1 to HK-34), HK-35 to HK-44 added, the Mission 5 draft approved. D4-2 changed to allow the admin's extra attempt. |
 | 2026-12-06 | Phase 6: HK-45 and HK-46 added as defaults. |
+| 2026-12-06 | Phase 6b: HK-47 and HK-48 added as defaults. |

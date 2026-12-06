@@ -5,8 +5,8 @@ import { world, ok, refused, register } from './world.js';
 
 test('me returns the caller\'s Hackathon role, owner id and business, and whether they also have a Diamond role', async () => {
   const { as, store } = await world();
-  assert.deepEqual(ok(await as('a')('me')), { id: 'u_a', name: 'Owner A', role: 'owner', ownerId: 'own_a', cohortId: 'coh_1', business: 'Lakshmi Packaging (illustrative)', diamondRole: null, privacy: { version: 1, acknowledgedAt: '2026-11-30T04:30:00.000Z' } });
-  assert.deepEqual(ok(await as('asha')('me')), { id: 'u_asha', name: 'Asha', role: 'coach', ownerId: null, cohortId: null, business: null, diamondRole: null, privacy: { version: 1, acknowledgedAt: '2026-11-30T04:30:00.000Z' } });
+  assert.deepEqual(ok(await as('a')('me')), { id: 'u_a', name: 'Owner A', role: 'owner', ownerId: 'own_a', cohortId: 'coh_1', business: 'Lakshmi Packaging (illustrative)', diamondRole: null, reminders: true, privacy: { version: 1, acknowledgedAt: '2026-11-30T04:30:00.000Z' } });
+  assert.deepEqual(ok(await as('asha')('me')), { id: 'u_asha', name: 'Asha', role: 'coach', ownerId: null, cohortId: null, business: null, diamondRole: null, reminders: null, privacy: { version: 1, acknowledgedAt: '2026-11-30T04:30:00.000Z' } });
   await store.update('users', 'u_b', { role: 'member' }); // one account across programmes
   assert.equal(ok(await as('b')('me')).diamondRole, 'member');
   refused(await as('a')('noSuchFunction'), 'nofn');

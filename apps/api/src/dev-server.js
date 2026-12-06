@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createBackend, buildSeed, TABLES } from '@diamond/core';
 import { createHackathonBackend, HK_TABLES } from '@diamond/hackathon';
 import { buildDemoCohort } from '@diamond/hackathon/seed/demo-cohort.js';
+import { mailFromEnv } from '@diamond/hackathon/notify/outbox.js';
 import { createApp } from './app.js';
 import { FileStore } from './stores/file-store.js';
 import { LocalBlobs } from './blobs/blobs.js';
@@ -32,9 +33,10 @@ if (!(await store.find('hk_people', {})).length && process.env.SEED !== '0') {
 }
 
 const backend = createBackend({ store, blobs, allowDevLogin: true, allowClock: process.env.ALLOW_CLOCK === '1' });
-const hk = createHackathonBackend({ store, allowDevLogin: true, supportEmail: process.env.HK_SUPPORT_EMAIL || null });
+const port = Number(process.env.PORT || 8787);
+// Emails are held unless RESEND_API_KEY is set (HK-5); links point at this server.
+const hk = createHackathonBackend({ store, allowDevLogin: true, ...mailFromEnv({ APP_URL: 'http://localhost:' + port, ...process.env }) });
 const auth = sessions({ secret: process.env.DEV_SESSION_SECRET || 'local-dev-secret-change-me' });
 const webDist = path.join(here, '..', '..', 'web', 'dist');
 const app = createApp({ withBackend: (req, fn) => fn(backend), withHk: (req, fn) => fn(hk), auth, devLogin: true, jobSecret: process.env.JOB_SECRET || 'local-job', staticDir: fs.existsSync(webDist) ? webDist : null });
-const port = Number(process.env.PORT || 8787);
 app.listen(port, () => console.log(`Diamond Game API on http://localhost:${port}`));

@@ -1,6 +1,6 @@
 // The privacy set on screen (D5-4): the notice every Hackathon person acknowledges before anything else (HK-40), and
-// the account page that keeps it reachable, with the owner's "Download my data" (HK-41) and "Ask to erase my data"
-// (HK-42).
+// the account page that keeps it reachable, with the owner's "Download my data" (HK-41), "Ask to erase my data"
+// (HK-42) and the reminder emails switch (HK-5).
 import { useState } from 'react';
 import { useHk, useHkAct } from '../lib/hooks.js';
 import { fmtWhen } from '../lib/format.js';
@@ -61,8 +61,24 @@ export function AccountPage({ me }) {
           <Notice n={n} />
         </section>
       )}</Load>
+      {me.role === 'owner' && <Reminders on={me.reminders} />}
       {me.role === 'owner' && <MyData />}
     </>
+  );
+}
+
+// HK-5: the owner turns the reminder emails off or on. Service emails always go.
+function Reminders({ on: initial }) {
+  const [on, setOn] = useState(initial !== false);
+  const act = useHkAct();
+  const [busy, run] = useBusy();
+  const flip = e => { const next = e.target.checked; run(() => act('setReminders', { on: next }, { ok: next ? 'Turned reminders on' : 'Turned reminders off', after: r => setOn(r.reminders) })); };
+  return (
+    <section className="box sect">
+      <h2>Emails</h2>
+      <label className="check"><input type="checkbox" checked={on} disabled={busy} onChange={flip} aria-describedby="rm-h" /><span>Email me reminders</span></label>
+      <p className="small mute" id="rm-h">Two days before a resubmission window closes, and on the last day of a week with no check-in. Invites, your coach's feedback, a new mission and anything about your data always come.</p>
+    </section>
   );
 }
 

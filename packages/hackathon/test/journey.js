@@ -5,6 +5,7 @@
 import { COACH_RECORDS } from '../src/config/generated/coach-records.js';
 import * as S from '../src/seed/demo-cohort.js';
 import { ok } from './world.js';
+import { RECORDS } from '../src/config/programme.js';
 
 export { fires, boundary, slot, scanRecord, doM1, confirmEntries, contradiction, PAIRS, doM2, order, map, event, bottleneckNote,
   fiveQuestions, handover, fourQuestions, doM4, named, testReady, baseline, checkpoint1, scoreRows, BASELINE, CHECKPOINT_1, passAll, FREEZE, DECLARE } from '../src/seed/demo-cohort.js';
@@ -33,3 +34,40 @@ export async function through(w, upto) {
   }
 }
 export const state = async (w, missionId, who = 'a') => ok(await w.as(who)('home')).missions.find(m => m.missionId === missionId).state;
+
+/* ---------------- the sentinel journey (HK-42, HK-5) ---------------- */
+// Owner A's calls with SENTINEL added to every text the owner types into a record.
+export const SENT = 'ZQXSENTINEL';
+function marked(call) {
+  const text = f => f && ['short_text', 'long_text'].includes(f.kind) && !f.system;
+  const mark = (def, values, table) => Object.fromEntries(Object.entries(values || {}).map(([k, v]) => {
+    const f = def.fields.find(x => x.name === k && (table ? x.table === table : true));
+    if (Array.isArray(v) && def.tables[k]) return [k, v.map(row => mark(def, row, k))];
+    const link = (table ? `${table}.${k}` : k) in def.links; // links hold codes, not words
+    return [k, typeof v === 'string' && v && text(f) && !link ? `${v} ${SENT}` : v];
+  }));
+  return (fn, args = {}) => {
+    const def = RECORDS[args.recordId];
+    if (def && ['saveRecord', 'addRow', 'editRow'].includes(fn)) args = { ...args, values: mark(def, args.values, args.table) };
+    return call(fn, args);
+  };
+}
+
+// A whole Mission 1 to 4 journey with the sentinel in every text field the owner writes, in the notes to the coach,
+// the coach's feedback, a check-in, Day 1 items, a standby note and the erasure request.
+export async function sentinelJourney(w) {
+  const a = marked(w.as('a')), sw = { ...w, as: who => (who === 'a' ? a : w.as(who)) };
+  await S.doM1(a);
+  ok(await a('submitMission', { missionId: 'M1', ownerNote: 'Fewer scans than I hoped ' + SENT }));
+  await review(sw, 'M1', { status: 'Needs resubmission', checks: { rules_kept: 'flag' }, coachFeedback: 'Scan 2 asks why twice ' + SENT });
+  ok(await a('resubmitMission', { missionId: 'M1', ownerNote: 'Fixed scan 2 ' + SENT }));
+  await review(sw, 'M1');
+  await S.doM2(a); ok(await a('submitMission', { missionId: 'M2' })); await review(sw, 'M2');
+  ok(await a('lockAnchor', { declaration: S.DECLARE }));
+  await S.doM3(a); ok(await a('submitMission', { missionId: 'M3' })); await review(sw, 'M3');
+  ok(await a('requestStandby', { missionId: 'M4', note: 'The plant was shut ' + SENT }));
+  await S.doM4(a); ok(await a('freezeWorkflow', { declaration: S.FREEZE })); ok(await a('submitMission', { missionId: 'M4' })); await review(sw, 'M4');
+  ok(await a('saveCheckin', { weekStart: '2026-11-30', firesThisWeek: 2, overridesThisWeek: 1, slotDaysKept: 5, needFromCoach: 'Time on Friday ' + SENT }));
+  ok(await a('saveDay1', { worksheetId: 'D1V3', values: { strengths: 'Customers come back ' + SENT } }));
+  return a;
+}

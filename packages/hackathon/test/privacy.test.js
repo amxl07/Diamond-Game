@@ -6,9 +6,8 @@ import { TABLES, createBackend } from '@diamond/core';
 import { world, ok, refused, NOW } from './world.js';
 import { HK_TABLES } from '../src/index.js';
 import { SETTINGS } from '../src/config/settings.js';
-import { RECORDS } from '../src/config/programme.js';
 import { createHackathonBackend } from '../src/backend.js';
-import { doM1, doM2, doM3, doM4, review, FREEZE, DECLARE } from './journey.js';
+import { doM1, review, SENT, sentinelJourney as journey } from './journey.js';
 
 const ALL = [...TABLES, ...HK_TABLES];
 const dump = async store => Object.fromEntries(await Promise.all(ALL.map(async t => [t, await store.find(t, {})])));
@@ -62,42 +61,6 @@ test('HK-41 the owner downloads all of their own Hackathon data as one JSON file
   refused(await w.as('admin')('exportMyData', { ownerId: 'own_a' }), 'role');
 });
 
-// Owner A's calls with SENTINEL added to every text the owner types into a record.
-const SENT = 'ZQXSENTINEL';
-function marked(call) {
-  const text = f => f && ['short_text', 'long_text'].includes(f.kind) && !f.system;
-  const mark = (def, values, table) => Object.fromEntries(Object.entries(values || {}).map(([k, v]) => {
-    const f = def.fields.find(x => x.name === k && (table ? x.table === table : true));
-    if (Array.isArray(v) && def.tables[k]) return [k, v.map(row => mark(def, row, k))];
-    const link = (table ? `${table}.${k}` : k) in def.links; // links hold codes, not words
-    return [k, typeof v === 'string' && v && text(f) && !link ? `${v} ${SENT}` : v];
-  }));
-  return (fn, args = {}) => {
-    const def = RECORDS[args.recordId];
-    if (def && ['saveRecord', 'addRow', 'editRow'].includes(fn)) args = { ...args, values: mark(def, args.values, args.table) };
-    return call(fn, args);
-  };
-}
-
-// A whole Mission 1 to 4 journey with the sentinel in every text field the owner writes, in the notes to the coach,
-// the coach's feedback, a check-in, Day 1 items, a standby note and the erasure request.
-async function journey(w) {
-  const a = marked(w.as('a')), sw = { ...w, as: who => (who === 'a' ? a : w.as(who)) };
-  await doM1(a);
-  ok(await a('submitMission', { missionId: 'M1', ownerNote: 'Fewer scans than I hoped ' + SENT }));
-  await review(sw, 'M1', { status: 'Needs resubmission', checks: { rules_kept: 'flag' }, coachFeedback: 'Scan 2 asks why twice ' + SENT });
-  ok(await a('resubmitMission', { missionId: 'M1', ownerNote: 'Fixed scan 2 ' + SENT }));
-  await review(sw, 'M1');
-  await doM2(a); ok(await a('submitMission', { missionId: 'M2' })); await review(sw, 'M2');
-  ok(await a('lockAnchor', { declaration: DECLARE }));
-  await doM3(sw, a); ok(await a('submitMission', { missionId: 'M3' })); await review(sw, 'M3');
-  ok(await a('requestStandby', { missionId: 'M4', note: 'The plant was shut ' + SENT }));
-  await doM4(a); ok(await a('freezeWorkflow', { declaration: FREEZE })); ok(await a('submitMission', { missionId: 'M4' })); await review(sw, 'M4');
-  ok(await a('saveCheckin', { weekStart: '2026-11-30', firesThisWeek: 2, overridesThisWeek: 1, slotDaysKept: 5, needFromCoach: 'Time on Friday ' + SENT }));
-  ok(await a('saveDay1', { worksheetId: 'D1V3', values: { strengths: 'Customers come back ' + SENT } }));
-  return a;
-}
-
 test('HK-42 erasure redacts: a full Mission 1 to 4 journey leaves its structure and no trace of the owner\'s words', async () => {
   const w = await world({ fresh: true }), admin = w.as('admin');
   await w.store.insert('users', { id: 'u_diamond', name: 'Diamond admin', email: 'd@example.com', role: 'admin', active: true });
@@ -114,7 +77,7 @@ test('HK-42 erasure redacts: a full Mission 1 to 4 journey leaves its structure 
   refused(await admin('eraseNow', { requestId: req.id }), 'rule', /^HK-42 Schedule the erasure first/);
   const s = ok(await admin('scheduleErasure', { requestId: req.id }));
   assert.equal(s.eraseAt, new Date(Date.parse(s.scheduledAt ?? new Date(NOW).toISOString()) + 48 * 3600000).toISOString());
-  assert.equal((await w.store.find('hk_audit', { notice: 'erasureWarning', toUserId: 'u_a' })).length, 1, 'the 48-hour warning (held until Phase 6b)');
+  assert.equal((await w.store.find('hk_outbox', { kind: 'erasureWarning', userId: 'u_a' })).length, 1, 'the 48-hour warning (HK-5)');
   refused(await admin('eraseNow', { requestId: req.id }), 'rule', /^HK-42 The owner has 48 hours' notice/);
   w.tick(2);
   const done = ok(await admin('eraseNow', { requestId: req.id }));
@@ -126,7 +89,7 @@ test('HK-42 erasure redacts: a full Mission 1 to 4 journey leaves its structure 
   assert.ok(!text.includes(SENT), 'the sentinel is nowhere in the store');
   for (const word of ['Suresh Kumar', 'Lakshmi Packaging', 'Kochi', 'Owner A', 'u_a@example.com']) assert.ok(!JSON.stringify(after.hk_records).includes(word) && !JSON.stringify(after.hk_owners).includes(word) && !JSON.stringify(after.users).includes(word), word);
   // Every row is still there, with its structure.
-  for (const t of ALL) assert.equal(after[t].length - before[t].length, t === 'hk_audit' ? after[t].length - before[t].length : 0, t + ': no row removed or added');
+  for (const t of ALL) assert.equal(after[t].length - before[t].length, t === 'hk_audit' ? after[t].length - before[t].length : t === 'hk_outbox' ? 1 : 0, t + ': no row removed or added, but the warning email');
   const m1 = after.hk_missions.find(m => m.ownerId === 'own_a' && m.missionId === 'M1');
   assert.deepEqual([m1.state, m1.submissionCount, m1.history, typeof m1.erasedAt], ['Confirmed', 2, [], 'string']);
   const rec = after.hk_records.find(r => r.ownerId === 'own_a' && r.recordId === 'M1-C');
@@ -201,7 +164,7 @@ test('HK-43 retention: the daily job lists cohorts 12 months after they end, the
   const out = ok(await admin('eraseCohort', { cohortId: 'coh_1' }));
   assert.equal(out.scheduled, 2);
   assert.deepEqual((await w.store.find('hk_erasure', {})).map(r => [r.source, r.status]), [['retention', 'Scheduled'], ['retention', 'Scheduled']]);
-  assert.equal((await w.store.find('hk_audit', { notice: 'retentionWarning' })).length, 2);
+  assert.equal((await w.store.find('hk_outbox', { kind: 'retentionWarning' })).length, 2);
   w.tick(2);
   job = ok(await w.B.call('dailyJob', '__job__', {}));
   assert.deepEqual([job.erased, job.dueForErasure], [2, 0]);

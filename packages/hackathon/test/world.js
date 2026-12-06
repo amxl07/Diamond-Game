@@ -40,10 +40,11 @@ export const WHO = { admin: 'u_admin', asha: 'u_asha', ben: 'u_ben', a: 'u_a', b
 const OPEN = ['M1', 'M2', 'M3', 'M4'].flatMap(missionId => ['own_a', 'own_b'].map(ownerId => ({ id: `hkm_${ownerId}_${missionId}`,
   ownerId, cohortId: 'coh_1', missionId, state: 'Open', final: false, openedAt: '2026-11-30', submissionCount: 0, lastSubmissionId: null, history: [] })));
 
-export async function world({ fresh = false } = {}) {
+// Any other option goes to the backend (mailer, appUrl, mailCap, supportEmail for the HK-5 tests).
+export async function world({ fresh = false, ...opts } = {}) {
   const store = await makeStore(fresh ? SEED : { ...SEED, hk_missions: OPEN }, ALL);
   let clock = NOW;
-  const B = createHackathonBackend({ store, clock: () => clock });
+  const B = createHackathonBackend({ store, clock: () => clock, ...opts });
   const as = who => (fn, args) => B.call(fn, WHO[who], args);
   return { B, store, as, tick: days => { clock += days * 86400000; } };
 }

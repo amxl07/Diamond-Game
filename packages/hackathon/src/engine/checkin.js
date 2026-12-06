@@ -51,7 +51,7 @@ export async function status(ctx, owner) {
   for (let w = weekOf(start, owner.enrolledAt > start ? owner.enrolledAt : start); addDays(w, 6) < today; w = addDays(w, 7)) weeks.push({ weekStart: w, done: done.has(w) });
   const lastTwo = weeks.slice(-2);
   return {
-    currentWeek: weekOf(start, today), weeks, checkins: [...done.values()],
+    start, currentWeek: weekOf(start, today), weeks, checkins: [...done.values()],
     missed: weeks.filter(w => !w.done).map(w => w.weekStart), alert: lastTwo.length === 2 && lastTwo.every(w => !w.done),
   };
 }

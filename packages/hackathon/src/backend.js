@@ -12,6 +12,8 @@ import { register as owner } from './functions/owner.js';
 import { register as coach } from './functions/coach.js';
 import { register as shared } from './functions/shared.js';
 import { register as admin } from './functions/admin.js';
+import { log } from './notify/log.js';
+import { DEFAULT_CAP } from './notify/outbox.js';
 
 const AUDITED = ['auth', 'role', 'assign', 'nofn', 'rate'];
 
@@ -33,15 +35,17 @@ export async function engineCtx(store, now, userId) {
 // roles: a list of Hackathon roles; 'any' for anyone signed in, Hackathon role or not (only `me`, which tells the web
 // app which programmes a person is in); 'public' for no one signed in (the dev account list); 'job' for the
 // scheduled job. `me` is never audited: the web app asks it on every page load. supportEmail (HK_SUPPORT_EMAIL) goes
-// into the privacy notice.
-export function createHackathonBackend({ store, clock = () => Date.now(), allowDevLogin = false, supportEmail = null }) {
+// into the privacy notice and the emails' footer. mailer, appUrl and mailCap send the emails (HK-5; mailFromEnv in
+// notify/outbox.js reads them from the environment). Without a mailer every email is held: nothing leaves the app.
+export function createHackathonBackend({ store, clock = () => Date.now(), allowDevLogin = false, supportEmail = null, mailer = log(), appUrl = '', mailCap = DEFAULT_CAP }) {
+  const mail = { mailer, appUrl, support: supportEmail, cap: mailCap };
   const FN = {};
   const def = (name, roles, fn) => { if (FN[name]) throw new Error('Duplicate function ' + name); FN[name] = { roles, fn }; };
   owner(def); coach(def); admin(def); shared(def, { allowDevLogin, supportEmail });
 
   async function call(name, userId, args) {
     const f = FN[name];
-    const ctx = { store, now: clock, user: null, person: null, role: null };
+    const ctx = { store, now: clock, mail, user: null, person: null, role: null };
     try {
       if (!f) throw new Refusal('nofn', 'No such function. There is no way to do that.');
       if (f.roles === 'job') {

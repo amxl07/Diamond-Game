@@ -85,22 +85,22 @@ test('D5-5 "Email me a sign-in link" answers the same for anyone; only a Hackath
   const ask = email => w.B.call('requestSignInLink', null, { email });
   refused(await ask('not an email'), 'input');
   for (const email of ['nobody@example.com', 'member@example.com', 'U_A@example.com']) assert.deepEqual(ok(await ask(email)), { message: COPY.linkAnswer });
-  const held = await w.store.find('hk_audit', { notice: 'signInLink' });
-  assert.deepEqual(held.map(r => r.toUserId), ['u_a'], 'only the Hackathon person, and Diamond\'s sign-in is unchanged');
+  const held = await w.store.find('hk_outbox', { kind: 'signInLink' });
+  assert.deepEqual(held.map(r => [r.userId, r.to, r.status]), [['u_a', 'u_a@example.com', 'held']], 'only the Hackathon person, and Diamond\'s sign-in is unchanged');
   assert.ok(!(await w.store.get('credentials', 'u_member')), 'no link for a Diamond-only account');
-  const token = held[0].detail.match(/set-password\/([\w-]+)/)[1];
-  assert.match(held[0].detail, /^To u_a@example\.com\. Choose a new password with this link\. It works once, for 1 hour: hackathon#\/set-password\//);
+  const token = held[0].body.match(/set-password\/([\w-]+)/)[1];
+  assert.match(held[0].body, /^Choose a new password with this link\. It works once, for 1 hour: \/hackathon#\/set-password\//);
   ok(await ask('u_a@example.com'));
-  assert.equal((await w.store.find('hk_audit', { notice: 'signInLink' })).length, 1, 'one request per email per 15 minutes');
+  assert.equal((await w.store.find('hk_outbox', { kind: 'signInLink' })).length, 1, 'one request per email per 15 minutes');
   w.tick(16 / 1440);
   ok(await ask('u_a@example.com'));
-  const latest = (await w.store.find('hk_audit', { notice: 'signInLink' })).at(-1).detail.match(/set-password\/([\w-]+)/)[1];
+  const latest = (await w.store.find('hk_outbox', { kind: 'signInLink' })).at(-1).body.match(/set-password\/([\w-]+)/)[1];
   refused(await w.B.call('setPassword', null, { token, password: 'packaging-2026' }), 'auth', /Email me a sign-in link/); // a new link stops the old one
   w.tick(61 / 1440);
   refused(await w.B.call('setPassword', null, { token: latest, password: 'packaging-2026' }), 'auth'); // 1 hour only
   w.tick(16 / 1440);
   ok(await ask('u_a@example.com'));
-  const fresh = (await w.store.find('hk_audit', { notice: 'signInLink' })).at(-1).detail.match(/set-password\/([\w-]+)/)[1];
+  const fresh = (await w.store.find('hk_outbox', { kind: 'signInLink' })).at(-1).body.match(/set-password\/([\w-]+)/)[1];
   assert.equal(ok(await w.B.call('setPassword', null, { token: fresh, password: 'packaging-2026' })).userId, 'u_a');
   assert.equal(ok(await createBackend({ store: w.store }).call('signIn', null, { email: 'u_a@example.com', password: 'packaging-2026' })).userId, 'u_a');
   assert.equal((await w.store.find('audit', {})).length, 0, 'HK-36: nothing in Diamond\'s audit log');

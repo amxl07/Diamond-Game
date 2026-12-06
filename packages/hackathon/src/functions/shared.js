@@ -5,6 +5,7 @@ import { COPY } from '../config/copy.js';
 import { setting } from '../config/settings.js';
 import { audit, nowIso } from '../engine/access.js';
 import * as PV from '../engine/privacy.js';
+import { notify } from '../notify/outbox.js';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const LINK_HOURS = 1, LINK_EVERY_MS = 15 * 60000; // D5-5: a link that works for 1 hour, one request per email per 15 minutes
@@ -13,11 +14,12 @@ const ROLES = ['owner', 'coach', 'admin'];
 export function register(def, { allowDevLogin, supportEmail }) {
   // Who is signed in: the caller's Hackathon role (null if they are not in the Hackathon) and, for an owner, their
   // owner id and cohort. diamondRole tells the web app whether to ask Diamond too (one account across programmes).
-  // privacy says whether the current notice is acknowledged (HK-40).
+  // privacy says whether the current notice is acknowledged (HK-40); reminders, for an owner, whether they get the
+// reminder emails (HK-5).
   def('me', 'any', async ctx => {
     const o = ctx.person?.ownerId ? await ctx.store.get('hk_owners', ctx.person.ownerId) : null;
     const ack = ctx.role ? await PV.acknowledged(ctx, ctx.user.id) : null;
-    return { id: ctx.user.id, name: ctx.user.name, role: ctx.role, ownerId: o?.id ?? null, cohortId: o?.cohortId ?? null, business: o?.business ?? null, diamondRole: ctx.user.role || null,
+    return { id: ctx.user.id, name: ctx.user.name, role: ctx.role, ownerId: o?.id ?? null, cohortId: o?.cohortId ?? null, business: o?.business ?? null, diamondRole: ctx.user.role || null, reminders: o ? !o.remindersOff : null,
       privacy: { version: setting('privacy.noticeVersion'), acknowledgedAt: ack?.at ?? null } };
   });
 
@@ -27,7 +29,7 @@ export function register(def, { allowDevLogin, supportEmail }) {
 
   // D5-5: "Email me a sign-in link" on /hackathon. The answer is the same whoever asks, so it says nothing about who is
   // enrolled. Only a Hackathon person gets a link (Diamond's sign-in does not change): a set-password link that works
-  // once, for 1 hour. Until Phase 6b the email is held in the audit log.
+  // once, for 1 hour, emailed (HK-5).
   // ponytail: an enrolled email takes a few store writes longer to answer than one that is not; equalise if it matters.
   def('requestSignInLink', 'public', async (ctx, a) => {
     const email = String(a.email || '').trim().toLowerCase();
@@ -36,8 +38,8 @@ export function register(def, { allowDevLogin, supportEmail }) {
     const person = user && user.active !== false ? await ctx.store.one('hk_people', { userId: user.id }) : null;
     if (person && !person.erasedAt) {
       const since = new Date(ctx.now() - LINK_EVERY_MS).toISOString();
-      const recent = (await ctx.store.find('hk_audit', { toUserId: user.id, notice: 'signInLink' })).some(r => r.at > since);
-      if (!recent) { const link = await makeLink(ctx, user, { hours: LINK_HOURS }); await PV.held(ctx, 'signInLink', user, { link: 'hackathon' + link.path }, person.ownerId); }
+      const recent = (await ctx.store.find('hk_outbox', { userId: user.id, kind: 'signInLink' })).some(r => r.createdAt > since);
+      if (!recent) { const link = await makeLink(ctx, user, { hours: LINK_HOURS }); await notify(ctx, 'signInLink', user, { link: link.path }, { ownerId: person.ownerId }); }
     }
     return { message: COPY.linkAnswer };
   });

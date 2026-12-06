@@ -8,17 +8,11 @@
 import { refuse, istDate, addDays, addMonths } from '@diamond/core/lib/util.js';
 import { HK_TABLES } from '../index.js';
 import { setting } from '../config/settings.js';
-import { PRIVACY_NOTICE, EMAILS, fill } from '../config/copy.js';
+import { PRIVACY_NOTICE, fill } from '../config/copy.js';
 import { audit, nowIso } from './access.js';
 import { ownerView } from './coach.js';
+import { notify, longDate } from '../notify/outbox.js';
 
-/* ---------------- emails, held until Phase 6b ---------------- */
-// Until Phase 6b sends them (HK-5), every email is written to hk_audit as it would go: to whom, the subject and the
-// body. A sign-in link's body carries the link, so the admin can pass it on by hand meanwhile.
-export async function held(ctx, kind, user, vars, ownerId = null) {
-  const e = EMAILS[kind];
-  await audit(ctx, 'Email held: ' + fill(e.subject, vars), `To ${user.email}. ${fill(e.body, vars)}`, ownerId, { toUserId: user.id, notice: kind });
-}
 const istTime = iso => new Date(Date.parse(iso) + 330 * 60000).toISOString().slice(11, 16);
 
 /* ---------------- the notice (HK-40) ---------------- */
@@ -44,7 +38,7 @@ export async function exportMine(ctx, owner) {
   const out = { exportedAt: nowIso(ctx), owner, privacy: await ctx.store.find('hk_privacy', { userId: owner.userId }) };
   for (const t of HK_TABLES.filter(t => !NOT_BY_OWNER.includes(t))) {
     const rows = await ctx.store.find(t, { ownerId: owner.id });
-    out[t] = t === 'hk_coach_records' ? rows.map(ownerView).filter(Boolean) : rows;
+    out[t] = t === 'hk_coach_records' ? rows.map(ownerView).filter(Boolean) : t === 'hk_outbox' ? rows.filter(r => r.userId === owner.userId) : rows; // the emails to the owner, not to their coach
   }
   await audit(ctx, 'Downloaded my data', '', owner.id);
   return { filename: `my-hackathon-data-${istDate(ctx.now())}.json`, json: JSON.stringify(out, null, 2) };
@@ -84,7 +78,7 @@ async function scheduleRow(ctx, r) {
   const eraseAt = new Date(ctx.now() + setting('erasure.noticeHours') * 3600000).toISOString();
   await ctx.store.update('hk_erasure', r.id, { status: 'Scheduled', scheduledAt: nowIso(ctx), scheduledBy: ctx.user.id, eraseAt });
   const user = await ctx.store.get('users', r.userId);
-  await held(ctx, r.source === 'retention' ? 'retentionWarning' : 'erasureWarning', user, { date: istDate(Date.parse(eraseAt)), time: istTime(eraseAt), link: 'hackathon#/hk/account' }, r.ownerId);
+  await notify(ctx, r.source === 'retention' ? 'retentionWarning' : 'erasureWarning', user, { date: longDate(istDate(Date.parse(eraseAt))), time: istTime(eraseAt), link: '#/hk/account' }, { ownerId: r.ownerId });
   return { ...r, status: 'Scheduled', eraseAt };
 }
 export async function schedule(ctx, { requestId }) {
@@ -120,7 +114,7 @@ export async function runDue(ctx) {
 // text becomes null, lists and objects become empty. A coach record keeps its check outcomes, which are codes, so the
 // cohort's patterns still count (K9).
 const KEEP = new Set(['id', 'ownerId', 'userId', 'cohortId', 'missionId', 'recordId', 'recordKey', 'submissionId', 'versionId', 'lastSubmissionId', 'standbyId',
-  'coachId', 'state', 'status', 'stage', 'recordCode', 'role', 'source', 'testId', 'pinnedBy', 'worksheetId', 'checks']);
+  'coachId', 'state', 'status', 'stage', 'recordCode', 'role', 'source', 'testId', 'pinnedBy', 'worksheetId', 'checks', 'kind']);
 const DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?Z)?$/;
 const keeps = (k, v) => KEEP.has(k) || v === null || typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && DATE.test(v));
 export const redacted = (row, at) => ({ ...Object.fromEntries(Object.entries(row).map(([k, v]) => [k, keeps(k, v) ? v : Array.isArray(v) ? [] : typeof v === 'object' ? {} : null])), erasedAt: at });
@@ -130,6 +124,8 @@ async function run(ctx, r) {
   const rows = [];
   for (const t of HK_TABLES.filter(t => !NOT_BY_OWNER.includes(t))) for (const row of await ctx.store.find(t, { ownerId: owner.id })) rows.push([t, row]);
   for (const t of ['hk_people', 'hk_privacy']) for (const row of await ctx.store.find(t, { userId: owner.userId })) rows.push([t, row]);
+  // A coach's digest names the owner (HK-5). ponytail: reads every outbox row; index aboutOwners if that grows.
+  for (const row of (await ctx.store.find('hk_outbox', {})).filter(x => x.aboutOwners?.includes(owner.id))) rows.push(['hk_outbox', row]);
   rows.push(['hk_owners', owner]);
   for (const [t, row] of rows) {
     if (row.erasedAt) continue;

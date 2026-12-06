@@ -1,10 +1,11 @@
 // The administrator's screens (D5-4: statuses and counts; content only through a logged view): cohorts and their
 // calendar, people (enrol owners, add coaches, assign, sign-in links), owners stuck after a resubmission (D4-2), the
-// settings with their decision IDs, the audit and view logs, and erasure (HK-42, HK-43).
+// settings with their decision IDs, the audit and view logs, erasure (HK-42, HK-43), the emails (HK-5) and the pilot's
+// measures.
 import { useState } from 'react';
 import { SETTINGS } from '@diamond/hackathon/config/settings.js';
 import { useHk, useHkAct } from '../lib/hooks.js';
-import { fmtWhen } from '../lib/format.js';
+import { fmtWhen, plural } from '../lib/format.js';
 import { Head, Load, Field, Pill, Empty, Dialog, Tabs, useBusy } from '../components/ui.jsx';
 import { hkHref, On, HkField } from './parts.jsx';
 import { ErasureStatus } from './Privacy.jsx';
@@ -92,7 +93,7 @@ export function PeoplePage() {
   const [tab, setTab] = useState('owners');
   return (
     <>
-      <Head title="People" sub="Enrol owners, add coaches, assign a coach and make sign-in links." />
+      <Head title="People" sub="Enrol owners, add coaches, assign a coach and send invites." />
       <Tabs tabs={[['owners', 'Owners'], ['coaches', 'Coaches'], ['enrol', 'Enrol an owner'], ['coach', 'Add a coach']]} value={tab} onChange={setTab} />
       <Load q={people} what="the people">{p => (
         <Load q={cohorts} what="the cohorts">{cs => (
@@ -106,16 +107,21 @@ export function PeoplePage() {
   );
 }
 
+// HK-5: what happened to an invite, in the toast after enrolling or adding a coach.
+const invited = (done, r) => `${done} ${r.invite === 'sent' ? 'The invite is on its way.' : r.invite === 'held' ? 'The invite is held: see Emails.' : 'The invite was not sent: see Emails.'}`;
+
+// The invite again: a new 7-day link, emailed (HK-5). The link is shown too, to pass on by hand if the email does not
+// arrive or emails are held.
 function LinkButton({ userId, name }) {
   const act = useHkAct();
   const [link, setLink] = useState(null);
   return (
     <>
-      <button className="btn sm quiet" onClick={() => act('signInLink', { userId }, { ok: 'Made a sign-in link', after: setLink })}>Make a sign-in link</button>
+      <button className="btn sm quiet" onClick={() => act('signInLink', { userId }, { ok: 'Sent the invite', after: setLink })}>Send the invite</button>
       {link && (
-        <Dialog title={'Sign-in link for ' + name} onClose={() => setLink(null)}>
-          <p>Send this link to {name} yourself; from Phase 6b the app emails it. It works once, for {link.days} days, and a new link stops this one.</p>
-          <p><input type="text" readOnly value={location.origin + '/' + link.path} onFocus={e => e.target.select()} aria-label="The sign-in link" /></p>
+        <Dialog title={'Invite for ' + name} onClose={() => setLink(null)}>
+          <p>{link.email === 'sent' ? `We emailed the invite to ${name}.` : link.email === 'held' ? 'Emails are held on this site, so nothing was sent. Send this link yourself.' : 'The email did not go (see Emails). Send this link yourself.'} It works once, for {link.days} days, and a new invite stops this link.</p>
+          <p><input type="text" readOnly value={location.origin + '/' + link.path} onFocus={e => e.target.select()} aria-label="The invite link" /></p>
         </Dialog>
       )}
     </>
@@ -154,7 +160,7 @@ function Enrol({ p, cohorts, done }) {
   const act = useHkAct();
   const [busy, run] = useBusy();
   const set = k => e => setV(Object.assign({}, v, { [k]: e.target.value }));
-  const go = e => { e.preventDefault(); run(() => act('enrolOwner', v, { ok: 'Enrolled the owner. Mission 1 is open.', after: done })); };
+  const go = e => { e.preventDefault(); run(() => act('enrolOwner', v, { ok: r => invited('Enrolled the owner. Mission 1 is open.', r), after: done })); };
   if (!cohorts.length || !p.coaches.length) return <Empty>Create a cohort and add a coach first.</Empty>;
   return (
     <form className="box" onSubmit={go}>
@@ -176,7 +182,7 @@ function AddCoach({ done }) {
   const [v, setV] = useState({ name: '', email: '' });
   const act = useHkAct();
   const [busy, run] = useBusy();
-  const go = e => { e.preventDefault(); run(() => act('addCoach', v, { ok: 'Added the coach', after: done })); };
+  const go = e => { e.preventDefault(); run(() => act('addCoach', v, { ok: r => invited('Added the coach.', r), after: done })); };
   return (
     <form className="box" onSubmit={go}>
       <div className="formgrid">
@@ -272,6 +278,123 @@ export function AuditPage() {
           </table></div>
         ) : <Empty>Nothing yet.</Empty>;
       }}</Load>
+    </>
+  );
+}
+
+/* ---------------- emails (HK-5) ---------------- */
+const MAIL_TONE = { sent: 'good', failed: 'bad', queued: 'wait', held: '' };
+const MAIL_STATUS = { sent: 'Sent', failed: 'Failed', queued: 'Waiting', held: 'Held' };
+export function EmailsPage() {
+  const [status, setStatus] = useState('');
+  const q = useHk('outbox', status ? { status } : {});
+  const act = useHkAct();
+  const [busy, run] = useBusy();
+  return (
+    <>
+      <Head title="Emails" sub="Every email the Hackathon sends, newest first. Emails name only the mission; the coach's digest also names the owner." />
+      <Load q={q} what="the emails">{d => (
+        <>
+          {d.held ? <p className="note"><span>No <code>RESEND_API_KEY</code> on this site, so every email is held: nothing leaves the app. Read invites here and pass their links on by hand.</span></p>
+            : <p className="mute">Sent through Resend, up to {d.cap} a day. Today: {d.days[0].sent}.</p>}
+          {d.warn && <p className="note bad"><span>A day in the last week passed {d.warnAt} emails, close to the daily cap of {d.cap}. Upgrade the Resend plan or switch the provider (HK-5) before emails start to wait a day.</span></p>}
+          <div style={{ margin: '16px 0' }}>
+            <Tabs tabs={[['', 'All'], ['failed', 'Failed', d.counts.failed], ['queued', 'Waiting', d.counts.queued], ['sent', 'Sent'], ['held', 'Held']]} value={status} onChange={setStatus} />
+          </div>
+          {d.rows.length ? (
+            <div className="scroll"><table className="stack-t">
+              <thead><tr><th>When</th><th>To</th><th>Email</th><th>Status</th><th /></tr></thead>
+              <tbody>{d.rows.map(r => (
+                <tr key={r.id}>
+                  <td data-l="When" className="nowrap">{fmtWhen(r.createdAt)}</td>
+                  <td data-l="To">{r.to}</td>
+                  <td data-l="Email"><details><summary>{r.subject}</summary><pre className="small" style={{ whiteSpace: 'pre-wrap' }}>{r.body}</pre></details></td>
+                  <td data-l="Status"><Pill t={MAIL_TONE[r.status]}>{MAIL_STATUS[r.status]}</Pill>
+                    {r.status === 'failed' && <div className="tiny mute">{plural(r.attempts, 'attempt')}: {r.lastError}</div>}
+                    {r.status === 'queued' && <div className="tiny mute">Today's cap is reached. It goes tomorrow.</div>}</td>
+                  <td data-l="">{r.status === 'failed' && <button className="btn sm" disabled={busy} onClick={() => run(() => act('sendAgain', { id: r.id }, { ok: x => (x.status === 'sent' ? 'Sent' : x.status === 'queued' ? 'Waiting: today\'s cap is reached' : 'Failed again: ' + x.lastError), after: q.reload }))}>Send again</button>}</td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          ) : <Empty>No emails{status ? ' with this status' : ' yet'}.</Empty>}
+        </>
+      )}</Load>
+    </>
+  );
+}
+
+/* ---------------- the pilot's measures ---------------- */
+const days = n => (n == null ? 'none yet' : n === 1 ? '1 day' : n + ' days');
+const pctOf = n => (n == null ? '–' : n + '%');
+export function PilotPage() {
+  const cohorts = useHk('cohorts', {});
+  const [cohortId, setCohort] = useState('');
+  const q = useHk('pilotMeasures', cohortId ? { cohortId } : {});
+  return (
+    <>
+      <Head title="Pilot" sub="How the pilot is going, from states, dates and counts. Nothing the owners wrote." />
+      <Load q={cohorts} what="the cohorts">{cs => (
+        <div className="row" style={{ marginBottom: 16 }}>
+          <Field label="Cohort" id="pi-c"><select id="pi-c" value={cohortId} onChange={e => setCohort(e.target.value)}><option value="">Every cohort</option>{cs.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+        </div>
+      )}</Load>
+      <Load q={q} what="the measures">{p => (
+        <div className="stack">
+          <div className="g2">
+            <section className="box">
+              <h2>Reviews</h2>
+              <p>{plural(p.review.decided, 'coach record')} saved. Median from a submission to its coach record: <b>{days(p.review.medianDays)}</b>. Waiting now: {p.review.waiting}.</p>
+              <p className="small">Standby weeks used: <b>{p.standby.used}</b>{p.standby.byMission.length ? ` (${p.standby.byMission.map(x => `Mission ${x.missionId.slice(1)}: ${x.count}`).join(', ')})` : ''}. Extra attempts granted: <b>{p.extraAttempts.granted}</b>{p.extraAttempts.byMission.length ? ` (${p.extraAttempts.byMission.map(x => `Mission ${x.missionId.slice(1)}: ${x.count}`).join(', ')})` : ''}.</p>
+            </section>
+            <section className="box">
+              <h2>Emails this week</h2>
+              <p>Since <On d={p.emails.since} />: {p.emails.sent} sent, {p.emails.failed} failed, {p.emails.held} held{p.emails.queued ? `, ${p.emails.queued} waiting` : ''}. <a href={hkHref('emails')}>Open the emails</a></p>
+            </section>
+          </div>
+          <section className="box">
+            <h2>Missions confirmed per owner</h2>
+            {p.confirmed.length ? <ul className="ruled tight">{p.confirmed.map(o => <li key={o.ownerId}><span className="grow"><a href={hkHref('owner/' + o.ownerId)}>{o.business}</a></span><span className="num">{o.confirmed}</span></li>)}</ul> : <Empty>No owners yet.</Empty>}
+          </section>
+          <section className="box">
+            <h2>Resubmissions, per mission and per check</h2>
+            <p className="small mute">The share of reviews that asked for a resubmission, and that marked each check “Needs fixing” or “Flag”, cohort-wide.</p>
+            {p.reviews.map(r => (
+              <details key={r.missionId} className="item">
+                <summary>Mission {r.no}, {r.name}: {r.reviews ? `${plural(r.reviews, 'review')}, ${pctOf(r.rate)} asked for a resubmission` : 'no reviews yet'}</summary>
+                <div className="scroll"><table className="stack-t">
+                  <thead><tr><th>Check</th><th className="r">Needs fixing</th><th className="r">Flag</th><th className="r">Share</th></tr></thead>
+                  <tbody>{r.checks.map(c => <tr key={c.name}><td data-l="Check">{c.label}</td><td data-l="Needs fixing" className="r num">{c.fix}</td><td data-l="Flag" className="r num">{c.flag}</td><td data-l="Share" className="r num">{pctOf(c.rate)}</td></tr>)}</tbody>
+                </table></div>
+              </details>
+            ))}
+          </section>
+          <div className="g2">
+            <section className="box">
+              <h2>Flags per record</h2>
+              <p className="small mute">Open flags on each record when it was submitted, on average.</p>
+              {p.flags.length ? <ul className="ruled tight">{p.flags.map(f => <li key={f.recordId}><span className="grow">{f.recordId} {f.title}<div className="tiny mute">{plural(f.submitted, 'submission')}</div></span><span className="num">{f.perRecord}</span></li>)}</ul> : <Empty>Nothing submitted yet.</Empty>}
+            </section>
+            <section className="box">
+              <h2>Score movement, baseline to Checkpoint 1</h2>
+              {p.movement.length ? (
+                <>
+                  <p>Median change: <b>{p.movementMedian > 0 ? '+' : ''}{p.movementMedian}</b> out of 30.</p>
+                  <ul className="ruled tight">{p.movement.map(m => <li key={m.ownerId}><span className="grow">{m.business}<div className="tiny mute">{m.baseline} to {m.checkpoint1}{m.agreed ? ', agreed' : ', the owner\'s own until the coach agrees'}</div></span><span className="num">{m.change > 0 ? '+' : ''}{m.change}</span></li>)}</ul>
+                </>
+              ) : <Empty>No owner has a baseline and a Checkpoint 1 yet.</Empty>}
+            </section>
+          </div>
+          <section className="box">
+            <h2>Owner-only fires and overrides, from the weekly check-ins</h2>
+            {p.checkins.length ? (
+              <div className="scroll"><table className="stack-t">
+                <thead><tr><th>Week from</th><th className="r">Check-ins</th><th className="r">Fires each</th><th className="r">Overrides each</th></tr></thead>
+                <tbody>{p.checkins.map(w => <tr key={w.weekStart}><td data-l="Week from"><On d={w.weekStart} /></td><td data-l="Check-ins" className="r num">{w.checkins}</td><td data-l="Fires each" className="r num">{w.firesEach}</td><td data-l="Overrides each" className="r num">{w.overridesEach}</td></tr>)}</tbody>
+              </table></div>
+            ) : <Empty>No check-ins yet.</Empty>}
+          </section>
+        </div>
+      )}</Load>
     </>
   );
 }

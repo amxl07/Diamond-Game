@@ -33,11 +33,13 @@ test('D4-2 R4 after the final review the admin grants one extra attempt: a new 7
   const home = ok(await a('home')).current;
   assert.deepEqual([home.final, home.canResubmit, home.resubmissionDueOn], [false, true, '2026-12-12']);
   assert.match(home.nextAction, /resubmit by 2026-12-12/);
-  // The mission's history records the grant; hk_audit logs it; the owner and the coach are told (held until Phase 6b).
+  // The mission's history records the grant; hk_audit logs it; the owner and the coach are emailed (HK-5).
   const m = await w.store.one('hk_missions', { ownerId: 'own_a', missionId: 'M1' });
   assert.deepEqual(m.history.at(-1), { from: 'Needs resubmission', to: 'Needs resubmission', at: m.extraAttempt.at, by: 'u_admin', grant: 'Extra attempt', reason: 'One entry left to fix; ill during the window.' });
   assert.ok((await w.store.find('hk_audit', { action: 'Granted an extra attempt', ownerId: 'own_a' })).length === 1);
-  assert.deepEqual((await w.store.find('hk_audit', { notice: 'extraAttempt' })).map(r => r.toUserId).sort(), ['u_a', 'u_asha']);
+  assert.deepEqual((await w.store.find('hk_outbox', { kind: 'extraAttempt' })).map(r => [r.userId, r.body.split('\n')[0]]).sort(), [
+    ['u_a', 'The programme team has given one more attempt at Mission 1. The new window closes on 12 December 2026: /hackathon#/hk/mission/M1'],
+    ['u_asha', 'The programme team has given one more attempt at Mission 1. The new window closes on 12 December 2026: /hackathon#/hk/owner/own_a']]);
   assert.ok(ok(await admin('resubmissionCases')).length === 0, 'the case is no longer stuck');
 
   // Submission 3; the coach sees the grant with its reason, in the queue and on the owner.

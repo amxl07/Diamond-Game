@@ -29,6 +29,10 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/engine/day1.js              Day 1 carry-in from the flagship worksheets' JSON files, and P2's four items
   src/engine/checkin.js           the weekly check-in and its coach alert (HK-1)
   src/engine/access.js            who may read or write what (V1 to V13)
+  src/engine/privacy.js           the notice, self-export, erasure and retention (HK-40 to HK-43)
+  src/engine/pilot.js             the admin's pilot measures (counts only)
+  src/notify/                     the emails (HK-5): outbox.js (rows, sending, retries, the cap), notices.js (which
+                                  notice when, the daily reminders and digests), resend.js and log.js (the mailers)
   src/functions/{owner,coach,admin,shared}.js   the functions the screens call
   src/backend.js                  createHackathonBackend({ store, clock }) with the same one-door shape as Diamond
   src/seed/demo-cohort.js         a demo cohort built through real calls
@@ -58,8 +62,12 @@ Hackathon tables (all prefixed `hk_`, all add-only: no delete anywhere):
 | hk_standby | standby request | ownerId, missionId, note, requestedAt, until |
 | hk_awards | award decision | ownerId, award, eligibleAt, issuedAt, issuedBy |
 | hk_day1 | Day 1 carry-in | ownerId, worksheetId (D1V1, D1V3, D1V4, D1V5, D2V1), data, source (import or typed), importedAt |
+| hk_audit, hk_view_log | audit or view row (HK-36) | userId, role, action or what, detail, ownerId, at |
+| hk_privacy | notice acknowledgement (HK-40) | userId, version, at |
+| hk_erasure | erasure request (HK-42, HK-43) | ownerId, source, status, requestedAt, dueBy, eraseAt, erasedAt, counts |
+| hk_outbox | email (HK-5) | to, userId, ownerId, aboutOwners, kind, key, subject, body, status (queued, sent, failed, held), attempts, lastError, createdAt, sentAt, sentOn, providerId |
 
-Reuse Diamond's `audit`, `viewLog` and `users` tables (add `programme: "hackathon"` to rows written by the Hackathon).
+Reuse Diamond's `users` and `credentials` tables (one account across programmes). Since Phase 6 the Hackathon's audit and view rows go to its own `hk_audit` and `hk_view_log` (HK-36).
 
 ## Identity and sign-in
 

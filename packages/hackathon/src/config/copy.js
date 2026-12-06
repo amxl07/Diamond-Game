@@ -54,9 +54,20 @@ export const PRIVACY_NOTICE = {
   button: 'I\'ve read this',
 };
 
-// HK-5: the emails Phase 6 triggers, word for word from the decision log. Until Phase 6b sends them, each is written
-// to hk_audit as "Email held". No owner content beyond the mission's number and name.
+// HK-5: the emails, word for word from the decision log (notify/outbox.js adds the sign-off and the footer). No owner
+// content beyond the mission's number and name; the coach's digest also names the owner. `reminder` marks the ones an
+// owner can turn off; the rest are service notices and always go.
+export const EMAIL_SIGNOFF = 'The Be The Rod team';
+export const EMAIL_FOOTER = 'Questions? Reply to this email or write to {support}.';
+export const EMAIL_FOOTER_NO_SUPPORT = 'Questions? Reply to this email.';
+export const EMAIL_REMINDERS = 'You can turn reminders off in your account.';
+export const DIGEST_PARTS = { submissions: 'New submissions', checkins: 'Owners with two missed check-ins', resubmissions: 'Resubmissions due in {days} days' };
 export const EMAILS = {
+  feedbackReady: { subject: 'Your coach has reviewed Mission {n}', body: 'Your coach\'s feedback on Mission {n}, {name}, is ready: {link}' },
+  resubmissionDue: { reminder: true, subject: 'Mission {n}: {days} days left to resubmit', body: 'Your window to resubmit Mission {n} closes on {date}. Fix what your coach marked, then resubmit: {link}' },
+  nextMission: { subject: 'Mission {n} is open', body: 'Your coach confirmed Mission {prev}. Mission {n}, {name}, is open: {link}' },
+  checkin: { reminder: true, subject: 'Your weekly check-in', body: 'This week\'s check-in takes two minutes: {link}' },
+  digest: { subject: 'Today in the Hackathon: {k} to review', body: '{list}\n\nYour queue: {link}' },
   invite: { subject: 'Your place in the Be The Rod Hackathon', body: 'You have been enrolled in the Be The Rod Hackathon. Set your password with this link. It works once, for 7 days: {link}. After that, sign in at {app}/hackathon.' },
   signInLink: { subject: 'Your sign-in link', body: 'Choose a new password with this link. It works once, for 1 hour: {link}. If you did not ask for it, ignore this email.' },
   extraAttempt: { subject: 'Mission {n}: one more attempt', body: 'The programme team has given one more attempt at Mission {n}. The new window closes on {date}: {link}' },
