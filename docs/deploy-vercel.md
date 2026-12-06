@@ -89,15 +89,17 @@ Without a verified domain, leave `HK_MAIL_FROM` out: Resend's test sender then d
 - **The cap.** Past `HK_MAIL_DAILY_CAP` emails in a day, the rest wait as Waiting for the next day's job. When a day passes 80% of the cap, the Emails page says so: upgrade to Resend Pro, or switch the provider (another adapter beside `notify/resend.js`, chosen by `notify.provider`).
 - **Content.** Emails name only the mission (and, in a coach's digest, the owner). No owner text is ever in an email.
 
-### On a preview
+### Running the daily job by hand
 
-Previews use their own database (HK-39). Set the variables above for **Preview** only, with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` of a second Supabase project, never production's. Schedules run only on production, so call the daily job by hand:
+Schedules run only on production, at 01:30 IST. To run the Hackathon's job now (to test the digest and reminders):
 
 ```bash
-curl -H "Authorization: Bearer $CRON_SECRET" https://<preview-address>/api/hk/jobs/daily
+curl -H "Authorization: Bearer $CRON_SECRET" https://<your-site>/api/hk/jobs/daily
 ```
 
-If the preview has Vercel Authentication on, people following an emailed link must be signed in to Vercel too, or use the branch address with a protection bypass.
+### Previews
+
+While there are no real users, changes go straight to `main` and are tested on the live site (HK-39), so previews need no variables. Before the first real cohort, give previews their own database: set the variables above for **Preview** only, with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` of a second Supabase project, never production's. If a preview has Vercel Authentication on, people following an emailed link must be signed in to Vercel too.
 
 ## 6. Check before real members
 

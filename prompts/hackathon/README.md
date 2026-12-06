@@ -24,18 +24,17 @@ This kit adds the Be The Rod Hackathon to the diamondGame repository with Claude
 
 ## Steps
 
-Phases 0 to 5 are done. From here:
+Phases 0 to 6 are done, and Phase 6b Parts A to C. While there are no real users, every phase goes straight to `main` and is tested on the live site and its database (HK-39).
 
-1. **Unzip this kit at the root of your clone,** on `main`, and don't commit it yourself. It replaces `settings.js`, `DECISIONS.md` and some prompts, and adds the rest; tests stay green. The Phase 6 session commits it on its branch first.
-2. **Each phase is one Claude Code session, on its own branch** (the prompt names it):
-   - `07-phase-6-pilot.md`: review fixes and the 5 December decisions.
-   - `07b-phase-6b-notices-and-pilot.md`: emails, pilot measures, and the three-person pilot on the preview.
+1. **Each phase is one Claude Code session on `main`.** In order:
+   - `07b-phase-6b-notices-and-pilot.md`, Part D only: the pilot on the live site.
    - `07a-bonus3-worksheets.md`: the Bonus 3 worksheets in the engine.
    - `08a-mission-5.md`: Mission 5 from the approved draft.
-3. **In every session,** paste: "Read prompts/hackathon/00-start-here.md and follow it as your instructions for this session. Then do the phase in prompts/hackathon/<file>."
-4. **When it reports green,** open the branch's Vercel preview and check the phase's "Done when". Then ask Claude Code to merge into `main` and push. Type `/clear` before the next phase.
-5. **Before Phase 6b,** set up the inputs at the end of `DECISION-LOG-2026-12-05.md`: a second Supabase project for previews, a Resend key, a sender domain and a support email.
-6. **When the client sends Mission 6 to 9,** run `08-phase-7-next-mission.md` once per mission.
+2. **In every session,** paste: "Read prompts/hackathon/00-start-here.md and follow it as your instructions for this session. Then do the phase in prompts/hackathon/<file>."
+3. **When it reports green and pushed,** check the phase's "Done when" on the live site, then type `/clear` before the next phase.
+4. **Before Part D,** set in Vercel (Production): `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` and `APP_URL`.
+5. **When the client sends Mission 6 to 9,** run `08-phase-7-next-mission.md` once per mission.
+6. **Before the first real cohort enrols,** erase the test people and switch HK-39 back to branches and previews.
 
 ## Tips
 

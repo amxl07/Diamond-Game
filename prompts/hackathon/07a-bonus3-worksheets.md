@@ -2,7 +2,7 @@
 
 **Goal:** the five Bonus 3 worksheets run in the Hackathon's worksheet engine, the same way Bonus 1 and 2 do: fields, flags, calculations and blocking rules, all with tests. **No Mission 5 records and no screens here:** they come next, in `08a-mission-5.md`, from the approved draft.
 
-Work on a branch: `git checkout main && git pull && git checkout -b hackathon-bonus3`. Push when green; never push to `main` (HK-39).
+Work on `main`: start with `git checkout main && git pull`. When the tests are green, commit and push to `main`; Vercel deploys it. Check the change on the live site (HK-39).
 
 ## Read first
 

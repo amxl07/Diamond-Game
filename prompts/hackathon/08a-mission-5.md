@@ -2,7 +2,7 @@
 
 The Mission 5 draft in `spec/hackathon/drafts/M5/` was approved on 5 December 2026, and its twelve open points are decided (`DECISIONS.md`, section Mission 5). Every rule there is Source or Confirmed. This needs Phase 6a (`07a-bonus3-worksheets.md`) merged: the Bonus 3 worksheets must already run in the engine.
 
-Work on a branch: `git checkout main && git pull && git checkout -b hackathon-m5`. Push when green; never push to `main` (HK-39).
+Work on `main`: start with `git checkout main && git pull`. When the tests are green, commit and push to `main`; Vercel deploys it. Check the change on the live site (HK-39).
 
 ## Read first
 

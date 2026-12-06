@@ -247,6 +247,11 @@ Branch `hackathon-phase6b`. Parts A to C are built; Part D (the preview pilot) w
 - New defaults: HK-47 and HK-48.
 - **The preview pilot (Part D) is not done.** Every Vercel variable is set for Production only, so the preview has no database, session secret or email key. It needs, for **Preview** only: `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` of a second Supabase project, `SESSION_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` (and `APP_URL` if the branch address is not wanted), plus the three test addresses.
 
+### Brand and workflow (6 December 2026)
+
+- **The client's brand across Diamond and the Hackathon.** The Freedom Sequence logo (the client's two PNGs, backgrounds removed, `apps/web/src/assets/brand`, `components/Logo.jsx`) replaces the diamond and Rod marks: in the side nav and phone app bar with the product's name, and on the navy sign-in panel. Colour tokens are the brand's: Deep Navy ink, Royal Indigo actions, Ivory page, Warm Coral for the sign-in panel's icons and the Hackathon's flags; dark mode uses navy surfaces. App icons and theme colours are in `index.html` and `public/`. Every text pair is 4.5:1 or more in light and dark. The `.hk` accent block now only adds the flag colours. Checked in Chrome at 390 px and 1280 px, light and dark: sign-in (both pages), member home, owner home.
+- **HK-39 changed.** While there are no real users, phases go straight to `main` and are tested on the live site and its database. HK-45 to HK-48 are decided as proposed.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -261,4 +266,4 @@ Branch `hackathon-phase6b`. Parts A to C are built; Part D (the preview pilot) w
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
-- Next: Phase 6b Part D, the preview pilot, once the Preview variables are set; then Phase 7 (`prompts/hackathon/08-phase-7-next-mission.md`).
+- Next: Phase 6b Part D on the live site; then Phase 6a (`07a-bonus3-worksheets.md`), then Mission 5 (`08a-mission-5.md`); then Phase 7 for Missions 6 to 9 when the client's files arrive.

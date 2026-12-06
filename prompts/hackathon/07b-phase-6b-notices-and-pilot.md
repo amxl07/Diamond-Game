@@ -1,10 +1,12 @@
-# Phase 6b: email notices, pilot measures and the preview pilot
+# Phase 6b: email notices, pilot measures and the pilot on the live site
 
-**Goal:** the Hackathon sends its emails, the admin can watch the pilot, and a test cohort of three completes Mission 1 on the preview. Needs Phase 6 (`07-phase-6-pilot.md`) merged into `main`.
+**Goal:** the Hackathon sends its emails, the admin can watch the pilot, and a test cohort of three completes Mission 1 on the live site. Needs Phase 6 (`07-phase-6-pilot.md`) on `main`.
+
+**Parts A to C are done and on `main` (6 December 2026). Only Part D remains.**
 
 ## Before you start
 
-1. **Branch.** `git checkout main && git pull && git checkout -b hackathon-phase6b`. Push when green; check on the preview; I merge (HK-39).
+1. **Work on `main`:** `git checkout main && git pull`. Commit and push when green; Vercel deploys it (HK-39).
 2. **Read** HK-5 in `docs/hackathon/DECISIONS.md`, and the "Notices" section and the email table in `docs/hackathon/DECISION-LOG-2026-12-05.md`. Use those subjects and bodies word for word.
 3. **Approved in advance:** a new table `hk_outbox` in `HK_TABLES`, and calls to Resend's HTTP API with `fetch`. No email package.
 
@@ -56,28 +58,30 @@ An admin page for the pilot:
 - the trend in owner-only fires and overrides from the check-ins;
 - emails sent, failed and held this week.
 
-## Part D: the preview pilot
+## Part D: the pilot on the live site
 
-1. **Preview environment** (I set these in Vercel for **Preview** only, never Production; ask me if they are missing):
-   - `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` of a second Supabase project;
-   - `RESEND_API_KEY`, `HK_MAIL_FROM` and `HK_SUPPORT_EMAIL`.
-   Never run anything against the production database.
-2. **Set up** the preview database, the storage bucket and the first Hackathon admin as `docs/deploy-vercel.md` says, and confirm the health check.
-3. **Run** `scripts/hackathon/walk.mjs` against the preview.
-4. **Test cohort of three** (an admin, a coach and an owner, with email addresses I give you):
-   - enrol by invite email;
-   - sign in from `/hackathon`, acknowledge the notice;
-   - Scan Plan, three scans, submit;
-   - the coach gets the digest, confirms;
-   - Mission 2 opens and the owner gets the email.
-   Then try "Email me a sign-in link", "Download my data", and an erasure request through to "Erase now" on the test owner.
-5. Scheduled jobs may not run on previews. Call `/api/hk/jobs/daily` by hand with `CRON_SECRET` to test the digest and reminders.
+There are no real users yet, so this runs on the live site and its database (HK-39, changed 6 December 2026). Parts A to C are already on `main`. Start with `git checkout main && git pull`.
+
+1. **Production variables.** I set these in Vercel for **Production**, then redeploy. Ask me if they are missing:
+   - `RESEND_API_KEY`, `HK_MAIL_FROM` and `HK_SUPPORT_EMAIL`;
+   - `APP_URL`, if it is not set yet.
+   Then check `https://<site>/api/health`.
+2. **The first Hackathon admin.** With `DATABASE_URL` and `APP_URL` of production in `.env`, run `npm run setup -- <my email> "<my name>" --hackathon` and give me the link it prints. I open it, choose a password and read the notice.
+3. **A test cohort** named "Test cohort", with a coach and an owner named "Test coach" and "Test owner". Use the email addresses I give you; plus-addresses of one Gmail inbox are fine (`name+coach@gmail.com`).
+   - Enrol them; the invites must arrive.
+   - The owner signs in from `/hackathon` and acknowledges the notice.
+   - Scan Plan, three scans, submit.
+   - Run the daily job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/hk/jobs/daily`. The coach's digest arrives. The coach confirms.
+   - Mission 2 opens and the owner's email arrives.
+   - Then try "Email me a sign-in link", "Download my data", and an erasure request through to "Erase now" on the test owner.
+4. **Check by hand** on the live site, with the keyboard: the erase confirmation, the extra-attempt dialog and the Erasure page. Also check 320 px width and 200% zoom (D5-6).
+5. **Note in `PROGRESS.md`** what passed, every email that arrived, and anything that failed.
+6. **Before the first real cohort enrols:** erase every "Test" owner and coach (HK-42) so they leave every list. Then switch HK-39 back to branches and previews.
 
 ## Done when
 
 - Every test named above passes, and Diamond and the Hackathon are green on both stores.
-- On the preview, the test cohort finished Mission 1, the emails arrived, and the export and erasure worked.
+- On the live site, the test cohort finished Mission 1, the emails arrived, and the export and erasure worked.
 - `RULE-MATRIX.md`, `PROGRESS.md` and `docs/deploy-vercel.md` are updated.
-- I merge to `main` after that. Before the first real cohort, I set the same email variables for Production.
 
-Commit: `hackathon: email notices, pilot measures and preview pilot (Phase 6b) HK-5 HK-1 D4-2 HK-42 HK-43`.
+Commit for Part D: `hackathon: pilot on the live site (Phase 6b, Part D)`.

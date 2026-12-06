@@ -34,7 +34,7 @@ You are working in the **diamondGame** repository. It already runs the Diamond G
 - change anything a Diamond user would notice;
 - add a dependency;
 - store data anywhere other than the existing `diamond.rows` table and storage bucket;
-- deploy, or run anything against the production database.
+- deploy, or run anything against the production database, once real users are enrolled. Until then (HK-39): commit to `main` and push when the tests are green (Vercel deploys it), and test on the live site and its database with test people named "Test …".
 
 ## How each session runs
 
