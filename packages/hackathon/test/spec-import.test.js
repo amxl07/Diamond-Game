@@ -14,19 +14,20 @@ import { SHARED_FLAGS, CUSTOM_FLAGS, CUSTOM_LOGIC_SOURCE } from '../src/config/g
 const fresh = build();
 const fields = RECORDS.flatMap(r => r.fields.map(f => ({ record: r.record, ...f })));
 
-test('Generated config counts: 30 records, 82 rules, 4 coach records, 25 worksheets', () => {
+test('Generated config counts: 30 records, 82 rules, 4 coach records, 25 worksheets and 5 derived (Bonus 3)', () => {
   assert.equal(RECORDS.length, 30);
   assert.equal(RULES.length, 82);
   assert.equal(COACH_RECORDS.length, 4);
-  assert.equal(Object.keys(WORKSHEETS).length, 25);
+  assert.equal(Object.keys(WORKSHEETS).length, 30);
+  assert.equal(Object.values(WORKSHEETS).filter(w => w.derived).length, 5);
   assert.equal(fields.length, 290);
-  assert.equal(CALCS.length, 10);
+  assert.equal(CALCS.length, 13);
   assert.equal(SHARED_FLAGS.length, 3);
-  assert.equal(Object.values(CUSTOM_FLAGS).flat().length, 45);
-  assert.equal(Object.keys(CUSTOM_LOGIC_SOURCE).length, 21);
+  assert.equal(Object.values(CUSTOM_FLAGS).flat().length, 60);
+  assert.equal(Object.keys(CUSTOM_LOGIC_SOURCE).length, 26);
 });
 
-test('Generated config matches a fresh import of spec/hackathon/source', () => {
+test('Generated config matches a fresh import of spec/hackathon/source and the derived Bonus 3 spec', () => {
   assert.deepEqual(readdirSync(OUT_DIR).sort(), Object.keys(fresh.files).sort());
   for (const [name, text] of Object.entries(fresh.files)) {
     assert.ok(lf(readFileSync(OUT_DIR + name, 'utf8')) === text, `${name} is out of date: run npm run hk:import`);

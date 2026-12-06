@@ -1,10 +1,10 @@
-// P14: the worksheets' completeness and consistency rules, the only rules that block. Each Mission 1 to 4
-// worksheet passes with a complete fixture and fails once for every blocking rule it declares.
+// P14: the worksheets' completeness and consistency rules, the only rules that block. Each Mission 1 to 4 and
+// Bonus 3 worksheet passes with a complete fixture and fails once for every blocking rule it declares.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { check } from '../src/engine/blocking.js';
-import { fixture, M14 } from './fixtures.js';
+import { fixture, M14, B3 } from './fixtures.js';
 
 const TODAY = '2026-12-03';
 const run = (id, v) => check(WORKSHEETS[id], v, { today: TODAY });
@@ -14,7 +14,7 @@ const rule = (r, label) => has(r, m => m.rule === label, `expected rule "${label
 const says = (r, text) => has(r, m => m.message.includes(text), `expected a message with "${text}"`);
 const edit = (id, f) => { const v = fixture(id); f(v); return run(id, v); };
 
-for (const id of M14) {
+for (const id of [...M14, ...B3]) {
   const def = WORKSHEETS[id], rules = def.blocking_rules;
 
   test(`P14 ${id} passes when complete`, () => {

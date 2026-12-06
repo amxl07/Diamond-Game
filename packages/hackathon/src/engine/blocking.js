@@ -1,5 +1,6 @@
 // Completeness and consistency: the only rules that block (P14, F1). A worksheet definition carries its own
-// blocking_rules (required fields, row tables, number ranges); the worksheet's custom rule is in flags-custom.
+// blocking_rules (required fields, row tables, number ranges); the worksheet's custom rule is in flags-custom, which
+// may also name tables an answer makes optional (B3L5: no override log when the owner did not step in).
 //
 //   check(def, values, { today }) -> { ok, missing: [{ field, message, row?, rule? }], notes: [string] }
 //
@@ -11,7 +12,8 @@ import { CUSTOM } from './flags-custom/index.js';
 export function check(def, values, opts = {}) {
   const v = { ...values, ...calculate(def, values, opts) }; // calculated fields are never typed by the owner
   const field = n => def.fields.find(f => f.name === n);
-  const rules = def.blocking_rules || {}, missing = [], notes = [];
+  const rules = def.blocking_rules || {}, missing = [], notes = [], custom = CUSTOM[def.spec_id];
+  const optional = custom?.optional?.(v) || [];
 
   for (const n of rules.required_fields || []) {
     const f = field(n);
@@ -28,7 +30,7 @@ export function check(def, values, opts = {}) {
       if (gaps.length) missing.push({ field: t.name, row: i, message: `${item} ${i + 1}: complete ${gaps.map(col).join('; ')}.` });
       else complete++;
     }
-    if (complete < t.min_complete_rows) missing.push({ field: t.name, message: `${f.label}: ${t.min_complete_rows} complete needed, ${complete} so far.` });
+    if (complete < t.min_complete_rows && !optional.includes(t.name)) missing.push({ field: t.name, message: `${f.label}: ${t.min_complete_rows} complete needed, ${complete} so far.` });
     if (t.max_rows != null && rows.length > t.max_rows) missing.push({ field: t.name, message: `${f.label}: ${t.max_rows} at most.` });
   }
 
@@ -39,7 +41,6 @@ export function check(def, values, opts = {}) {
       missing.push({ field: r.name, message: `${field(r.name).label}: ${numberRule(r)}` });
   }
 
-  const extra = CUSTOM[def.spec_id]?.extra;
-  if (extra) { const out = extra(v, def); missing.push(...out.missing); notes.push(...out.notes); }
+  if (custom?.extra) { const out = custom.extra(v, def); missing.push(...out.missing); notes.push(...out.notes); }
   return { ok: missing.length === 0, missing, notes };
 }

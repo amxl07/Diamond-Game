@@ -5,7 +5,7 @@ import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { scan } from '../src/engine/flags.js';
 import { check } from '../src/engine/blocking.js';
 import { CUSTOM } from '../src/engine/flags-custom/index.js';
-import { fixture, M14 } from './fixtures.js';
+import { fixture, M14, B3 } from './fixtures.js';
 
 const fireWith = (text, names) => {
   const v = fixture('B1L1');
@@ -13,8 +13,8 @@ const fireWith = (text, names) => {
   return scan(WORKSHEETS.B1L1, v, { privateNames: names }).filter(f => f.row === 0 && f.field === 'what_happened').map(f => f.key);
 };
 
-test('F2 every flag a Mission 1 to 4 field lists has a scanner', () => {
-  for (const id of M14) for (const f of WORKSHEETS[id].fields) for (const field of f.kind === 'row_table' ? f.columns : [f])
+test('F2 every flag a Mission 1 to 4 or Bonus 3 field lists has a scanner', () => {
+  for (const id of [...M14, ...B3]) for (const f of WORKSHEETS[id].fields) for (const field of f.kind === 'row_table' ? f.columns : [f])
     for (const key of field.flags) if (key.startsWith('custom:')) assert.ok(CUSTOM[id].flags[key.slice(7)], `${id}.${field.name} ${key}`);
 });
 
@@ -88,6 +88,11 @@ const TRIGGERS = {
   B2L3: { datefact: 'usually', anchor: 'We fix it. Then', eid: 'E3', grp: 'Group one', pairreason: 'I felt angry and we should fix it', bsent: 'We need to fix it. Then More' },
   B2_D2V3: { oneevent: 'One. Two', versiona: 'Buy a CRM. Two. Three. Four', datefact: 'usually', q1: 'Mainly sales', q4: 'When it is probably done', transferred: 'The order', cond: 'If it feels big', rescuedef: 'When I help' },
   B2L5: { datefact: 'usually', nofix: 'We fix it', rescuedef: 'When I help' },
+  B3L1: { dec: 'He asks for a discount', seat: 'Me, the owner' },
+  B3L2: { oseat: 'Sales and accounts, mainly me', limit: 'A reasonable discount' },
+  B3L3: { oowner: 'The owner' },
+  B3_D2V4: { seat: 'The founder', limit: 'Whatever is reasonable', feeling: 'If it feels risky', oneseat: 'Sales or accounts', nexttime: 'Soon', oowner: 'Me' },
+  B3L5: { datefact: 'last week', seat: 'My manager', feeling: 'If I am worried', overridedef: 'When I help' },
 };
 
 test('Every ported custom flag speaks in the client\'s words', () => {

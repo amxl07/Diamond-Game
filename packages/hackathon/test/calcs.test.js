@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { CALC, calculate, contradictionResult, distinctPeopleCount, chainRowComplete } from '../src/engine/calcs.js';
-import { fixture, M14 } from './fixtures.js';
+import { fixture, M14, B3 } from './fixtures.js';
 
 const TODAY = '2026-12-03';
 const result = runs => {
@@ -13,8 +13,8 @@ const result = runs => {
 };
 const clean = {};
 
-test('Every calculation in the Mission 1 to 4 worksheets has a function', () => {
-  for (const id of M14) for (const c of WORKSHEETS[id].calculations) assert.ok(CALC[c.id], c.id);
+test('Every calculation in the Mission 1 to 4 and Bonus 3 worksheets has a function', () => {
+  for (const id of [...M14, ...B3]) for (const c of WORKSHEETS[id].calculations) assert.ok(CALC[c.id], c.id);
 });
 
 test('DEC-2 three clean runs give Held', () => {

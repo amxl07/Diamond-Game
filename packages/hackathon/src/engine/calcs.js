@@ -1,4 +1,4 @@
-// One pure function per calculation in the Mission 1 to 4 worksheets (ids from config/generated/calcs.js), plus
+// One pure function per calculation in the Mission 1 to 4 and Bonus 3 worksheets (ids from config/generated/calcs.js), plus
 // the values the app derives where the Mission records hold no worksheet field. Calculated fields are never typed
 // by the owner: blocking.js runs calculate() before it checks anything.
 import { dataRows, declared, filled, isNo, isYes } from './fields.js';
@@ -70,7 +70,49 @@ export const CALC = {
   // B2L5: today's date when the owner freezes a Held result with the declaration; else blank (L11).
   freeze_timestamp: (v, def, { today = null } = {}) =>
     ({ freeze_timestamp: v.decision === 'Freeze the workflow' && declared(v.freeze_declaration) && v.result === 'Held' ? today : null }),
+
+  // B3L1: the People Role Map. Blank until both answers are given.
+  holdrole: v => {
+    const p = v.power_over_outcome, w = v.willingness;
+    if (!filled(p) || !filled(w)) return { holder_role: null };
+    return { holder_role: p === 'High' ? (w === 'High' ? 'Amplifier' : 'Blocker') : (w === 'High' ? 'Anchor' : 'Neutral') };
+  },
+
+  // B3L5: the handover's counts and seat result. Overrides count only when the owner answered Yes to stepping in;
+  // an escalation by the stated condition is the seat working, not an override. Blank until every guard passes.
+  result: (v, def) => {
+    const out = ['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
+      'overrides_logged', 'overrides_by_reason', 'most_common_reason', 'seat_result'];
+    const obs = dataRows(def, v, 'observed_decisions').map(x => x.row), logged = dataRows(def, v, 'override_log').map(x => x.row);
+    const yes = isYes(v.any_override), ov = yes ? logged : [];
+    const asked = ['decided_by', 'inside_limit', 'escalated', 'escalated_correctly'];
+    if (!filled(v.any_override) || !filled(v.day1_override_baseline) || !obs.length || obs.some(r => asked.some(q => !filled(r[q])))
+      || (yes && !ov.length) || ov.some(r => !filled(r.reason) || !filled(r.told_seat_holder)) || (!yes && logged.length)) return nulls(out);
+    const count = (rows, test) => rows.filter(test).length;
+    const reasons = OVERRIDE_REASONS.map(k => [k, count(ov, r => r.reason === k)]), top = Math.max(...reasons.map(([, n]) => n));
+    const without = count(obs, r => r.decided_by === SEAT_DECIDED);
+    return {
+      decisions_observed: obs.length,
+      decided_without_owner: without,
+      inside_limit_count: count(obs, r => isYes(r.inside_limit)),
+      escalated_by_condition: count(obs, r => String(r.decided_by).startsWith('Escalated to me')),
+      correct_escalations: count(obs, r => isYes(r.escalated_correctly)),
+      overrides_logged: ov.length,
+      overrides_by_reason: reasons.map(([k, n]) => `${k}: ${n}`).join('; '),
+      most_common_reason: top > 0 ? reasons.filter(([, n]) => n === top).map(([k]) => k).join(' and ') : 'None',
+      seat_result: obs.length < MIN_DECISIONS ? 'Too few decisions to say' : without >= 1 ? SEAT_DECIDED : 'Seat did not decide without me',
+    };
+  },
+
+  // B3L5: today's date when the card is made Official with the declaration on a "Seat decided without me" result.
+  official_timestamp: (v, def, { today = null } = {}) =>
+    ({ official_timestamp: String(v.card_status ?? '').startsWith('Official') && declared(v.official_declaration) && v.seat_result === SEAT_DECIDED ? today : null }),
 };
+
+// B3L5's words, from the worksheet.
+export const SEAT_DECIDED = 'Seat decided without me';
+export const OVERRIDE_REASONS = ['Boundary unclear', 'Low confidence in the person', 'Habit', 'Genuine exception'];
+const MIN_DECISIONS = 3;
 
 // Every calculation a worksheet declares, in its order (freeze_timestamp reads test_result's result).
 // opts.today: the IST date (YYYY-MM-DD) to stamp a lock or a freeze with.

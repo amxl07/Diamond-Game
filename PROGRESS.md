@@ -252,6 +252,29 @@ Branch `hackathon-phase6b`. Parts A to C are built; Part D (the preview pilot) w
 - **The client's brand across Diamond and the Hackathon.** The Freedom Sequence logo (the client's two PNGs, backgrounds removed, `apps/web/src/assets/brand`, `components/Logo.jsx`) replaces the diamond and Rod marks: in the side nav and phone app bar with the product's name, and on the navy sign-in panel. Colour tokens are the brand's: Deep Navy ink, Royal Indigo actions, Ivory page, Warm Coral for the sign-in panel's icons and the Hackathon's flags; dark mode uses navy surfaces. App icons and theme colours are in `index.html` and `public/`. Every text pair is 4.5:1 or more in light and dark. The `.hk` accent block now only adds the flag colours. Checked in Chrome at 390 px and 1280 px, light and dark: sign-in (both pages), member home, owner home.
 - **HK-39 changed.** While there are no real users, phases go straight to `main` and are tested on the live site and its database. HK-45 to HK-48 are decided as proposed.
 
+### Phase 6a: Bonus 3 worksheets in the engine (6 December 2026)
+
+On `main`. The five Bonus 3 worksheets run in the worksheet engine like Bonus 1 and 2. No Mission 5 records and no screens: they come with `08a-mission-5.md`.
+
+- **Import.** `import-spec.mjs` also reads `spec/hackathon/derived/bonus3_worksheet_spec.derived.json`. Its worksheets join `WORKSHEETS` by `spec_id` with `derived: true`, and its hash is in `SPEC_HASH`. The import refuses two worksheets with one `spec_id`, so `B3_D2V4` (exported as D2V4) stays apart from the flagship `D2V4`. 30 worksheets (5 derived), 13 calculations, 60 custom flags.
+- **Custom logic** in `engine/flags-custom/B3L1.js`, `B3L2.js`, `B3L3.js`, `B3_D2V4.js` and `B3L5.js`, ported from each worksheet's code with its messages word for word:
+  - Flags. Where two worksheets run the same code (the seat, limit and outcome-owner flags; B3L5's date flag is B2L5's), the module reuses it.
+  - Blocking checks: B3L1 exactly three chosen, a seat and the stranger test for each, a reason for a high-stakes choice; B3L2 each step once and a measurable form for each limit; B3L3 who answers today when the answer is Yes; B3_D2V4 a measurable form, empty chair Yes and name crossed out Yes; B3L5 the override log matches the answer, Official needs "Seat decided without me" and the declaration, Adjusted needs what changed. The worksheets show their first problem; the app lists each.
+  - Row hints (HK-49, a default): what the code shows beside a row or a field from several answers at once. `hints(values, def)` returns them in the flags' shape and `scan` adds them, so they warn, never block, and reach the coach with the flags. B3L5's result-message warnings are hints on the seat result.
+  - B3L5's "No" to stepping in makes the override log optional (`optional`, read by `blocking.js`).
+  - B3L5 prefill: the override definition and 7 days, only where empty (`prefill`). The definition's own flag still catches a weakened one.
+- **Calculations** in `engine/calcs.js`: B3L1 `holdrole` (Amplifier, Blocker, Anchor, Neutral; the advice is `ADVICE` in `B3L1.js`), B3L5 `result` (the counts, the reasons, the most common reason with ties joined by "and", the seat result; overrides count only on Yes) and `official_timestamp` (the caller's IST date, never typed). The "press Calculate again" checks are dropped.
+- **Row IDs** are the derived spec's: B3L1 decisions D{n}, B3L5 overrides O{n} and observed decisions D{n}, in row order. Mission 5's record codes (OD1, M5-Q10) come with 08a.
+- Tests: `bonus3.test.js` (27), and the P14, flag and calculation loops now run the five Bonus 3 worksheets too. Diamond's 30 and the Hackathon's 294 pass on both stores.
+- **The derived spec, what looked wrong or needs the client:**
+  - B3L3's `mission_scope` still says "not in the Master Worksheet List; the client to say which record". M5-Q2 has since put it in M5-C Seat Cards.
+  - B3L2 offers "Other step", which DEC-1 removed from the Mission 3 records. The engine keeps the worksheet's list; M5-B drops it in 08a (M5-Q6).
+  - B3L5's `override_log` declares a minimum of one row and `required: true`, but the worksheet's code needs rows only when the owner answered Yes. The spec's blocking rules cannot say "only when", so the engine reads it from the code.
+  - B3L5 asks for dates as free text (`announced_date`, `test_start_date`, `override_date`, `obs_date`, with the date flag), and stamps `official_timestamp` as "4 December 2026". The Mission 5 records use date pickers (DEF-3) and `YYYY-MM-DD`.
+  - B3L5's prefill (the override definition, 7 days) is only in the worksheet's code; no field in the spec says so. The same is true of B2L5's in the client's Deliverable 1.
+  - B3L1's "Choose exactly three" message has two identical branches in the client's code. Harmless.
+  - Not a fault of the derived file: B2L5's own row hint ("You answered Yes to both. Which was it?") is still not ported in the worksheet engine; the Mission 4 records show it another way.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -266,4 +289,4 @@ Branch `hackathon-phase6b`. Parts A to C are built; Part D (the preview pilot) w
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
-- Next: Phase 6b Part D on the live site; then Phase 6a (`07a-bonus3-worksheets.md`), then Mission 5 (`08a-mission-5.md`); then Phase 7 for Missions 6 to 9 when the client's files arrive.
+- Next: Mission 5 (`08a-mission-5.md`), and Phase 6b Part D on the live site; then Phase 7 for Missions 6 to 9 when the client's files arrive.

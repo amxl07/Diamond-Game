@@ -6,7 +6,8 @@ The Hackathon is a second programme in the diamondGame repository. It shares the
 
 ```
 spec/hackathon/source/            the client's JSON files (never hand-edited)
-scripts/hackathon/import-spec.mjs reads the source files, writes packages/hackathon/src/config/generated/
+spec/hackathon/derived/           specs read from the client's files until he sends his own (Bonus 3)
+scripts/hackathon/import-spec.mjs reads the source and derived files, writes packages/hackathon/src/config/generated/
 packages/hackathon/               "@diamond/hackathon": the Hackathon rules engine and functions (ESM, no dependencies)
   src/config/generated/           records.js, worksheets.js, flags.js, calcs.js (metadata only), rules.js,
                                   coach-records.js, scorecard.js, scan-plan.js, spec-hash.js   (DO NOT EDIT)
@@ -15,7 +16,8 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/config/copy.js              user-facing words, flag messages, approved names (U1 to U4)
   src/engine/fields.js            field kinds, the yes/no mapping (G15), dates with "not proven" (A6), ranges
   src/engine/flags.js             shared flags (verdict_word, money_figure, private_name) + custom flags
-  src/engine/flags-custom/*.js    one module per worksheet, ported from custom_logic_source, pure functions
+  src/engine/flags-custom/*.js    one module per worksheet, ported from custom_logic_source, pure functions: flags,
+                                  the completeness rule (extra) and, for Bonus 3, row hints (HK-49) and B3L5's prefill
   src/engine/calcs.js             one pure function per spec calculation id
   src/engine/blocking.js          required fields, row tables, number ranges, custom completeness rules (P14)
   src/engine/records.js           save, link, entry codes, row history, timestamps (A1, A3, A4, L3, L10)
@@ -95,6 +97,8 @@ One account per person across programmes. Keep `users` as the login table, and D
 - Shared flags from the spec's `shared_flags`: `verdict_word` and `money_figure` regexes, and `private_name`, which matches the names in M1-C `name_private` (whole words, case ignored, entries and each word of 3 letters or more; F8).
 - A field is scanned only if `scan_for_flags` is true. `skip_verdict` fields (M1-A original_complaint, M1-D2 verbatim_text) skip the verdict flag but keep money and names (F3).
 - Custom flags: port each worksheet's `custom_logic_source` JavaScript into a pure function in `engine/flags-custom/<SPEC_ID>.js`. Keep the client's messages word for word.
+- Hints (Bonus 3, HK-49): what a worksheet's code shows beside a row or a field from several answers at once. A module's `hints(values, def)` returns them in the flags' shape, and `scan` adds them. They warn like flags.
+- The five Bonus 3 worksheets come from `spec/hackathon/derived/` and carry `derived: true`. Worksheets are keyed by `spec_id`, so `B3_D2V4` (exported as D2V4) never meets the flagship `D2V4`.
 - Flags run as the owner types (the web debounces) and again on save. They never block (F1). Open flags are saved with each version and shown to the coach as hints (F5).
 
 ## Missions

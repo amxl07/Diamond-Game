@@ -1,6 +1,7 @@
 // Flags warn and never block (F1). A field is scanned only if it is marked scan_for_flags (F2), and only for
 // the flags its own `flags` list names: the shared verdict_word, money_figure and private_name, and the
-// worksheet's custom:<key> flags. verdict_word never runs on a skip_verdict field (F3).
+// worksheet's custom:<key> flags. verdict_word never runs on a skip_verdict field (F3). A worksheet may also have
+// hints: what its code shows beside a row or a field from several answers at once (Bonus 3). They warn like flags.
 //
 //   scan(def, values, { privateNames }) -> [{ field, key, message, table?, row? }]
 //
@@ -40,7 +41,7 @@ function namesIn(def, values) {
 }
 
 export function scan(def, values, { privateNames = [] } = {}) {
-  const custom = CUSTOM[def.spec_id]?.flags || {};
+  const custom = CUSTOM[def.spec_id]?.flags || {}, hints = CUSTOM[def.spec_id]?.hints;
   const names = nameMatchers(privateNames, namesIn(def, values));
   const out = [];
   const test = (f, text, at) => {
@@ -62,5 +63,6 @@ export function scan(def, values, { privateNames = [] } = {}) {
     if (f.kind === 'row_table') (values[f.name] || []).forEach((row, i) => { for (const c of f.columns) test(c, row?.[c.name], { field: c.name, table: f.name, row: i }); });
     else test(f, values[f.name], { field: f.name });
   }
+  if (hints) out.push(...hints(values, def));
   return out;
 }

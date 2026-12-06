@@ -3,6 +3,7 @@
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 
 export const M14 = ['B1L1', 'B1L2', 'B1L3', 'B1L4', 'B1_D2V2', 'B2L1', 'B2L2', 'B2L3', 'B2_D2V3', 'B2L5'];
+export const B3 = ['B3L1', 'B3L2', 'B3L3', 'B3_D2V4', 'B3L5']; // derived spec (Phase 6a)
 export const STAGES = ['Enquiry', 'Quotation', 'Approval', 'Delivery', 'Invoicing', 'Payment'];
 const SAY = 'Say (what they say the problem is)', FEEL = 'Feel (what they feel about it)', DO = 'Do (what they do in response)';
 const T = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -126,6 +127,49 @@ const FIXTURES = {
       held_as_designed: 'Yes', owner_rescue: 'No', escalated_by_condition: 'No', extra_effort: 'No', workaround_seen: 'No', bottleneck_reappeared: 'No',
     })),
     decision: 'Freeze the workflow', freeze_declaration: true,
+  }),
+  // Bonus 3: the same unit hands discounts on repeat orders to the Sales Coordinator.
+  B3L1: fill('B3L1', {
+    decisions: T(10, i => ({
+      decision_no: 'D' + (i + 1), decision_text: `Approve the discount on repeat order ${4701 + i}`, source: 'Day 1 override count',
+      repeats: 'Yes', describable_as_rule: 'Yes', reversible: 'Yes', high_stakes: 'No', selected: i < 3 ? 'Yes' : 'No',
+      ...(i < 3 ? { seat_role: 'The Sales Coordinator', stranger_test: 'Yes' } : {}),
+    })),
+    holder_seat: 'The Sales Coordinator', power_over_outcome: 'High', willingness: 'High', holder_role: null,
+  }),
+  B3L2: fill('B3L2', {
+    workflow_name: 'Order to payment',
+    step_owners: T(3, i => ({ step: STAGES[i], owning_seat: 'The Sales Coordinator', decides_same_as_owner: 'Yes', owner_name_hovering: 'No' })),
+    limits: T(3, i => ({
+      decision_ref: 'D' + (i + 1), seat_role: 'The Sales Coordinator', limit_text: 'Discounts up to 5 percent on repeat orders',
+      uses_amount: 'Yes', uses_category: 'Yes', uses_count_or_frequency: 'No', uses_condition: 'No', read_aloud_done: 'Yes',
+    })),
+  }),
+  B3L3: fill('B3L3', {
+    decision_owners: T(3, i => ({ decision_ref: 'D' + (i + 1), seat_role: 'The Sales Coordinator', approve_but_someone_else_answers: 'No', outcome_owner: 'The Sales Coordinator' })),
+    should_own_both: 'The Sales Coordinator',
+  }),
+  B3_D2V4: fill('B3_D2V4', {
+    seat_cards: T(3, () => ({
+      decision_that_returns: 'Discount requests on repeat orders', seat_role: 'The Sales Coordinator', decision_owned: 'Discounts on repeat orders',
+      limit_text: 'Up to 5 percent on repeat orders', uses_amount: 'Yes', uses_category: 'Yes', uses_count_or_frequency: 'No', uses_condition: 'No',
+      escalation_condition: 'A discount above 5 percent, or a first order from a new customer', escalates_to: 'The Sales Manager',
+      what_happens_next: 'The Sales Manager answers within 4 hours', outcome_owner: 'The Sales Coordinator',
+      two_people_test: 'Yes', empty_chair: 'Yes', read_aloud_done: 'Yes', name_crossed_out: 'Yes',
+    })),
+  }),
+  B3L5: fill('B3L5', {
+    handover_decision: 'Discounts on repeat orders', handover_seat: 'The Sales Coordinator', limit_text: 'Up to 5 percent on repeat orders',
+    escalation_condition: 'A discount above 5 percent', announced_date: '2026-11-20', test_start_date: '2026-11-21', test_length_days: 7,
+    override_definition: 'Any time I stepped into a decision that belongs to the seat, without being asked through the agreed escalation.',
+    day1_override_baseline: 4, any_override: 'Yes',
+    override_log: [{ override_id: 'O1', override_date: '2026-11-22', seat_role: 'The Sales Coordinator', decision: 'The discount on order 4710',
+      what_i_did: 'I approved the discount myself', reason: 'Habit', told_seat_holder: 'Yes', outcome: 'The order shipped the same day' }],
+    observed_decisions: T(3, i => ({
+      obs_id: 'D' + (i + 1), obs_date: `2026-11-2${2 + i}`, decision: `The discount on order ${4711 + i}`, decided_by: 'Seat decided without me',
+      inside_limit: 'Yes', escalated: 'No', escalated_correctly: 'Not applicable (not escalated)', result_as_fact: 'The order shipped the same day',
+    })),
+    card_status: 'Official: it is now my official way of working', official_declaration: true,
   }),
 };
 
