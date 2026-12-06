@@ -223,6 +223,7 @@ Branch `hackathon-phase6`. The 5 December kit is committed first on the branch. 
 - Tests: `extra-attempt.test.js` (D4-2, R2, R4), `privacy.test.js` (HK-40 to HK-43, with a sentinel in every text of a full Mission 1 to 4 journey), `phase6.test.js` (HK-35, HK-36, HK-38, HK-44, D5-5 and the setup). The existing tests now read the new log tables and acknowledge the notice.
 - `npm run test:pg` was run as three chunks of the same files with `--test-concurrency=2`, because memory was short: 148, 51 and 67 tests, 266 in all, about 8 minutes.
 - New defaults: HK-45 and HK-46.
+- **The preview** (`diamond-game-git-hackathon-phase6-…vercel.app`) builds and is Ready. Its API has no database yet: every Vercel variable is set for Production only. So the preview never reaches production data, and its screens past sign-in wait for Preview variables pointing at a second Supabase project (HK-39, needed for Phase 6b anyway).
 
 ### Open
 
