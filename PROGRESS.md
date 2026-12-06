@@ -275,6 +275,22 @@ On `main`. The five Bonus 3 worksheets run in the worksheet engine like Bonus 1 
   - B3L1's "Choose exactly three" message has two identical branches in the client's code. Harmless.
   - Not a fault of the derived file: B2L5's own row hint ("You answered Yes to both. Which was it?") is still not ported in the worksheet engine; the Mission 4 records show it another way.
 
+### Phase 7: Mission 5, Chair (7 December 2026)
+
+On `main`, from the approved draft in `spec/hackathon/drafts/M5/` (no client Mission 5 file has arrived, M5-Q1). Mission 5 opens on M4-H Confirmed, runs its handover test and opens Mission 6 on M5-I Confirmed.
+
+- **Import.** `import-spec.mjs` reads the three draft files beside the client's: their records, the coach record M5-I (`'M5-I': 'D4'`) and 26 rules, with `label_proposed` and `table_proposed`, their hashes in `SPEC_HASH`, and `approvedDraft: '2026-12-05'` on every draft record and rule so the client's own file can be told apart and replace them. 39 records, 414 fields, 108 rules, 5 coach records, no missing targets.
+- **Programme** (`config/programme.js`). M5 in scope; codes D1 to D10, SC1 to SC3, O1, OD1 (A14); M5-C versioned (A2); links (A9, A10, L18, P18): a Seat Card and the handover only to a chosen decision, the seat holder from the Person Register, M5-B to the Mission 4 workflow version, M5-E to the card and holder; M5-A exactly 10 rows, M5-B six at most; F13: the Seat Card limit skips the money flag. `standby.missions` gains M5 (D5-1, S10).
+- **The handover test** (`engine/missions.js`, beside Mission 4's): the P17 start gate (a complete card, one willing person, the seat told out loud) on the start date and the first log row; the first row pins M5-C and M5-E as test H{n} (L19), never T{n}, so the two tests' pins never meet; an edit to a pinned record asks to restart, the override definition may only grow; 7 to 10 days, 7 prefilled (A13); both logs stamped by the server and marked back-dated (A8), never withdrawn (L23, HK-50); a standby week moves the end by 7 days and keeps the pins (S10).
+- **The result and the card.** The seat result is calculated from the latest test's rows with B3L5's own calculation (A11); the People Role Map from power and willingness (A12); the Day 1 override count from D1V3 when imported. `makeCardOfficial` (L20) needs "Seat decided without me" and the typed declaration, stamps the server's time and locks M5-C and M5-H (L21: later changes are dated decisions in the Seat Cards' change log). Adjusted needs what changed and a card version later than the tested one; Withdrawn needs its reason (L22). The coach's reissue now covers an Official card (L25). The card's status (Draft, In test, Official, Adjusted, Withdrawn) is worked out when the card is read.
+- **Submission** (`engine/complete.js`). Every gap with its rule: P16 for a record not started, P14 for the worksheets' completeness, L18 (exactly three, one card per chosen decision), P18 (an owning seat for each workflow step, HK-51), L24 (the answer to stepping in agrees with the log), L22, and S11 (too few decisions after a standby week or with a note).
+- **Flags and the coach.** F12: the Bonus 3 flags and hints run on the Mission 5 records, B3L3's hint on each card and B3L5's result warnings on M5-H. F14: coach-only prompts (a clean override log, step-ins beyond the log, back-dated rows, a condition not met, the seat told after the start) and the People Role Map advice. The review recomputes the seat result and shows each observed decision beside the overrides of that day (K10).
+- **Screens.** Mission 5's tab and the Rod's station; a handover test box (the card it took, both logs, the days left, the result) on the mission and the coach's owner file; "Make my card Official"; recording a change to a card's row after Official; "Add a person" on M5-D, which saves to the Person Register (M5-Q11; HK-52 lets it grow past eight once Mission 1 is Confirmed); the review's day-by-day table; links read as words ("Version B, version 2"), not ids. No Diamond line (M5-Q12).
+- **Demo cohort.** Two more illustrative owners: Thomas Printers mid-way through a 10-day handover test, Nambiar Cold Storage at Mission 5 Confirmed with an Adjusted card.
+- **Fixed on the way.** After a lock or freeze, `recordChange` set the lock's new version and the change log after saving the record, so only the reply showed them; they are now saved. The walk's L5 step expected a rule ID the owner no longer sees (HK-38), and its first flow did not acknowledge the privacy notice (HK-40).
+- **Defaults added:** HK-50 to HK-53. HK-47's example moves on: Mission 4's confirmation now emails "Mission 5 is open".
+- Tests: `mission5.test.js` (21, by rule ID, with a whole M4-H to M5-I journey through the one door). Diamond's 30 and the Hackathon's 316 pass on both stores. Rule matrix: 56 blocking rules, all with a test. The walk: 394 page visits at 390 and 1280 px with no errors, and 26 flow steps, including Mission 5 from mid-test to Confirmed in the browser.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -289,4 +305,6 @@ On `main`. The five Bonus 3 worksheets run in the worksheet engine like Bonus 1 
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
-- Next: Mission 5 (`08a-mission-5.md`), and Phase 6b Part D on the live site; then Phase 7 for Missions 6 to 9 when the client's files arrive.
+- **Mission 5 is built from the approved draft.** When the client's own Mission 5 file arrives, list every difference first (M5-Q1).
+- **The Diamond line in Mission 5** waits for the client's wording (M5-Q12).
+- Next: Phase 6b Part D on the live site; then Phase 7 for Missions 6 to 9 when the client's files arrive.

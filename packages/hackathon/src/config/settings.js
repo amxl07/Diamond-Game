@@ -11,7 +11,7 @@ export const SETTINGS = {
   'resubmission.adminMayGrantExtra': { value: true, decision: 'D4-2', status: 'Decided' },
   'submission.ownerNote': { value: true, decision: 'D4-3', status: 'Decided' },
   'coachRecord.ownerSees': { value: ['status', 'feedback', 'checkOutcomes'], decision: 'D4-4', status: 'Decided' },
-  'standby.missions': { value: ['M3', 'M4'], decision: 'D5-1', status: 'Decided' },
+  'standby.missions': { value: ['M3', 'M4', 'M5'], decision: 'D5-1', status: 'Decided' },
   'standby.days': { value: 7, decision: 'D5-1', status: 'Decided' },
   'standby.perMission': { value: 1, decision: 'D5-1', status: 'Decided' },
   'standby.extendsResubmission': { value: false, decision: 'S9', status: 'Decided' },

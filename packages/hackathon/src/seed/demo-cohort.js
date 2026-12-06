@@ -1,4 +1,4 @@
-// The demo cohort: one admin, two coaches and six owners at different points of Missions 1 to 4, built only through
+// The demo cohort: one admin, two coaches and eight owners at different points of Missions 1 to 5, built only through
 // the Hackathon's one door on a simulated clock, like Diamond's seed. Every business, person and example here is
 // invented and illustrative (U3). The record values and mission steps are also the tests' journey (test/journey.js).
 //
@@ -159,16 +159,81 @@ export const handover = () => ({ from_step: 'Approval', to_step: 'Delivery', wha
   may_reject_when: 'The address is missing', escalates_when: 'The 2 pm cut-off has passed', relies_on_someone_remembering: 'No' });
 export const fourQuestions = () => ({ q1_bottleneck_reappeared: 'No: every date was set by the dispatch desk', q2_anyone_bypassed: 'No',
   q3_anyone_worked_harder: 'No', q4_workaround_appeared: 'No', scenario_read: 'Scenario A: stable' });
-export async function doM4(a, { runs = [run('2026-12-07'), run('2026-12-08'), run('2026-12-09')], questions = true } = {}) {
+export async function doM4(a, { runs = [run('2026-12-07'), run('2026-12-08'), run('2026-12-09')], questions = true, rules = {} } = {}) {
   ok(await a('saveRecord', { recordId: 'M4-A', values: versionB() }));
   ok(await a('saveRecord', { recordId: 'M4-B', values: { five_questions: fiveQuestions() } }));
   ok(await a('saveRecord', { recordId: 'M4-C', values: { handover_checks: [handover()] } }));
-  ok(await a('saveRecord', { recordId: 'M4-D', values: testRules() }));
+  ok(await a('saveRecord', { recordId: 'M4-D', values: { ...testRules(), ...rules } }));
   if (runs.length) ok(await a('saveRecord', { recordId: 'M4-E', values: { test_log: runs } }));
   if (questions) ok(await a('saveRecord', { recordId: 'M4-F', values: fourQuestions() }));
 }
 export const FREEZE = 'This is now my official way of working.';
 export const DECLARE = 'I name this Anchor in my own words.';
+export const OFFICIAL = 'This is now my official way of working.';
+
+/* ---------------- Mission 5: the unit hands the dispatch date of urgent orders to a seat ---------------- */
+const DECISIONS = ['Set the dispatch date for an urgent order', 'Approve a discount on a repeat order', 'Approve overtime for the packing line',
+  'Choose the transporter for a local delivery', 'Reorder corrugated board', 'Accept a rush order after 2 pm', 'Replace a damaged carton batch',
+  'Give a customer credit beyond 30 days', 'Sign a new supplier contract', 'Change the price list'];
+export const SEATS = ['The Dispatch Coordinator', 'The Sales Coordinator', 'The Production Supervisor'];
+export const decisions = () => DECISIONS.map((decision_text, i) => ({
+  decision_text, source: i < 4 ? 'Day 1 override count' : 'Another record of the last two weeks',
+  repeats: 'Yes', describable_as_rule: 'Yes', reversible: i === 9 ? 'No' : 'Yes', high_stakes: i >= 8 ? 'Yes' : 'No', selected: i < 3 ? 'Yes' : 'No',
+  ...(i < 3 ? { seat_role: SEATS[i], stranger_test: 'Yes' } : {}),
+}));
+export const stepOwners = () => [['Quotation', SEATS[1]], ['Approval', SEATS[1]], ['Delivery', SEATS[0]]]
+  .map(([step, owning_seat]) => ({ step, owning_seat, decides_same_as_owner: 'Yes', owner_name_hovering: 'No' }));
+const OWNED = ['The dispatch date of an urgent order', 'The discount on a repeat order', 'Overtime for the packing line'];
+const LIMITS = ['Urgent orders confirmed before 2 pm, for dispatch within 2 days', 'Discounts up to 5 percent on repeat orders', 'Overtime up to 2 hours a day'];
+const ESCALATE = ['An urgent order after 2 pm, or a date beyond 2 days', 'A discount above 5 percent, or a first order from a new customer', 'Overtime beyond 2 hours, or on a Sunday'];
+export const seatCard = (i, extra = {}) => ({
+  decision_ref: 'D' + (i + 1), seat_role: SEATS[i], decision_owned: OWNED[i], limit_text: LIMITS[i],
+  uses_amount: 'No', uses_category: 'Yes', uses_count_or_frequency: 'No', uses_condition: 'Yes', read_aloud_done: 'Yes',
+  escalation_condition: ESCALATE[i], escalates_to: 'The Operations Manager', what_happens_next: 'The Operations Manager answers within 2 hours',
+  outcome_owner: SEATS[i], approve_but_someone_else_answers: 'No', two_people_test: 'Yes', empty_chair: 'Yes', name_crossed_out: 'Yes', ...extra,
+});
+export const seatCards = () => ({
+  seat_cards: [0, 1, 2].map(i => seatCard(i)),
+  foundation_statement: 'Urgent orders get their dispatch date from one seat, by a written rule, without me.',
+  honest_audit_decision: 'Discounts on repeat orders: I approve them, and the Sales Coordinator answers to the customer.',
+  should_own_both: SEATS[1], review_how: 'Every Friday the seat and I read the week of decisions against the limit', review_on_facts: true, limit_first: true,
+});
+export const holder = () => ({ handover_decision_ref: 'D1', holder_seat: SEATS[0], seat_holder_ref: 'P4', one_willing_person: true, power_over_outcome: 'High', willingness: 'High' });
+export const handoverRules = (start = '2026-12-15') => ({ announced_out_loud: true, announced_date: addDays(start, -1), test_start_date: start,
+  test_length_days: 7, day1_override_baseline: 6, no_midweek_card_edits: true });
+export const override = (override_date, extra = {}) => ({ override_date, seat_role: SEATS[0], decision: 'The dispatch date of order 4620',
+  what_i_did: 'I set the date myself', reason: 'Habit', told_seat_holder: 'Yes', outcome: 'The order left on the date I set', ...extra });
+export const observed = (obs_date, extra = {}) => ({ obs_date, decision: 'The dispatch date of order 4611', decided_by: 'Seat decided without me',
+  inside_limit: 'Yes', escalated: 'No', escalated_correctly: 'Not applicable (not escalated)', result_as_fact: 'The order left on the date set', ...extra });
+export const CARD_STATUS = { Official: 'Official: it is now my official way of working', Adjusted: 'Adjusted: I changed the card and saved a new version',
+  Withdrawn: 'Withdrawn for now: the seat cannot work yet' };
+export const result5 = (extra = {}) => ({ any_override: 'Yes', q1_seat_decided_without_me: 'Yes: OD1, OD2 and OD3 were set by the Dispatch Coordinator',
+  q2_overrides_count: 'One override, against six on Day 1', q3_most_common_reason: 'Habit: I set a date before I read the order book',
+  limit_clear_to_seat: 'Nothing went wrong', status_reason: 'Three dates set inside the limit, and one override from habit', ...extra });
+
+// Mission 5 up to the handover test: the inventory, step owners, cards, holder and Handover Rules.
+export async function setupM5(a, { start = '2026-12-15' } = {}) {
+  ok(await a('saveRecord', { recordId: 'M5-A', values: { decisions: decisions() } }));
+  ok(await a('saveRecord', { recordId: 'M5-B', values: { step_owners: stepOwners() } }));
+  ok(await a('saveRecord', { recordId: 'M5-C', values: seatCards() }));
+  ok(await a('saveRecord', { recordId: 'M5-D', values: holder() }));
+  ok(await a('saveRecord', { recordId: 'M5-E', values: handoverRules(start) }));
+}
+// The whole of Mission 5: the test's logs, the result and the card's status. decide: Official, Adjusted, Withdrawn or null.
+export async function doM5(a, { start = '2026-12-15', seen = [16, 17, 18], overrides = [17], decide = 'Official' } = {}) {
+  await setupM5(a, { start });
+  const day = n => start.slice(0, 8) + String(n).padStart(2, '0');
+  for (const d of seen) ok(await a('addRow', { recordId: 'M5-G', table: 'observed_decisions', values: observed(day(d)) }));
+  for (const d of overrides) ok(await a('addRow', { recordId: 'M5-F', table: 'override_log', values: override(day(d)) }));
+  ok(await a('saveRecord', { recordId: 'M5-H', values: result5({ any_override: overrides.length ? 'Yes' : 'No' }) }));
+  if (decide === 'Official') ok(await a('makeCardOfficial', { declaration: OFFICIAL }));
+  if (decide === 'Adjusted') {
+    ok(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Adjusted, adjusted_change: 'The cut-off moves to 3 pm' } }));
+    const sc1 = ok(await a('getRecord', { recordId: 'M5-C' })).rows.seat_cards[0];
+    ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_text: 'Urgent orders confirmed before 3 pm, for dispatch within 2 days' } }));
+  }
+  if (decide === 'Withdrawn') ok(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Withdrawn } }));
+}
 
 /* ---------------- the coach ---------------- */
 export const passAll = missionId => Object.fromEntries(COACH_RECORDS.find(r => r.mission === missionId).checks.map(c => [c.name, 'pass']));
@@ -225,6 +290,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   const people = [
     ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Biju Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Sreeja Pillai', 'Lakshmi Packaging', 'Kochi', 0],
     ['Anil Menon', 'Menon Steel Traders', 'Palakkad', 1], ['Fathima Rasheed', 'Rasheed Bakes', 'Kozhikode', 1], ['George Mathew', 'Mathew Auto Parts', 'Kottayam', 1],
+    ['Nisha Thomas', 'Thomas Printers', 'Kollam', 0], ['Rahul Nambiar', 'Nambiar Cold Storage', 'Kannur', 1],
   ];
   const owners = [];
   const enrol = async ([name, business, city, coach]) => {
@@ -234,8 +300,42 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
     return { ...o, coach };
   };
   for (const p of people.slice(1)) owners[people.indexOf(p)] = await enrol(p);
-  const [, o2, o3, o4, o5, o6] = owners.map(o => o && as(o.userId));
+  const [, o2, o3, o4, o5, o6, o7, o8] = owners.map(o => o && as(o.userId));
   const c = o => as(coaches[o.coach]);
+
+  // 7 and 8 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owner 8,
+  // Confirmed with an Adjusted card) or is running (owner 7).
+  const fast = [[o7, owners[6]], [o8, owners[7]]];
+  const step = async (day, fn) => { at(day); for (const [o, x] of fast) await fn(o, x); };
+  await step('2026-11-05', async o => { await doM1(o); ok(await o('submitMission', { missionId: 'M1' })); });
+  await step('2026-11-06', (o, x) => review(c(x), x.ownerId, 'M1'));
+  await step('2026-11-09', async o => { await doM2(o); ok(await o('submitMission', { missionId: 'M2' })); });
+  await step('2026-11-10', async (o, x) => { await review(c(x), x.ownerId, 'M2'); ok(await o('lockAnchor', { declaration: DECLARE })); });
+  await step('2026-11-12', async o => { await doM3(o); ok(await o('submitMission', { missionId: 'M3' })); });
+  await step('2026-11-13', (o, x) => review(c(x), x.ownerId, 'M3'));
+  await step('2026-11-16', o => doM4(o, { runs: [run('2026-11-16')], questions: false, rules: { test_start_date: '2026-11-16', seat_told_date: '2026-11-14' } }));
+  for (const d of ['2026-11-17', '2026-11-18']) await step(d, async o => ok(await o('addRow', { recordId: 'M4-E', table: 'test_log', values: run(d, { order_ref: 'Order 45' + d.slice(-2) }) })));
+  await step('2026-11-19', async o => { ok(await o('saveRecord', { recordId: 'M4-F', values: fourQuestions() })); ok(await o('freezeWorkflow', { declaration: FREEZE })); ok(await o('submitMission', { missionId: 'M4' })); });
+  await step('2026-11-20', (o, x) => review(c(x), x.ownerId, 'M4'));
+  // 8. The handover test from 24 November: three dates set by the seat, one override from habit; the cut-off moves
+  // to 3 pm, so the card is Adjusted (L22) and the coach confirms Mission 5.
+  at('2026-11-23'); await setupM5(o8, { start: '2026-11-24' });
+  for (const [d, kind] of [['2026-11-25', 'obs'], ['2026-11-26', 'obs'], ['2026-11-26', 'override'], ['2026-11-27', 'obs']]) {
+    at(d, 17);
+    ok(await o8('addRow', kind === 'obs' ? { recordId: 'M5-G', table: 'observed_decisions', values: observed(d) } : { recordId: 'M5-F', table: 'override_log', values: override(d) }));
+  }
+  at('2026-11-30');
+  ok(await o8('saveRecord', { recordId: 'M5-H', values: result5({ card_status: CARD_STATUS.Adjusted, adjusted_change: 'The cut-off moves to 3 pm: two urgent orders came at 2.30', status_reason: 'Three dates set inside the limit; two urgent orders missed the 2 pm cut-off by minutes' }) }));
+  const sc1 = ok(await o8('getRecord', { recordId: 'M5-C' })).rows.seat_cards[0];
+  ok(await o8('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_text: 'Urgent orders confirmed before 3 pm, for dispatch within 2 days' } }));
+  ok(await o8('submitMission', { missionId: 'M5', ownerNote: 'Adjusted: the cut-off moves to 3 pm. The new card is not tested yet.' }));
+  at('2026-12-01'); await review(c(owners[7]), owners[7].ownerId, 'M5', { checks: { seat_holder_chosen: 'pass', override_log_honest: 'flag' } });
+  // 7. Mid-test: the handover test started on 7 December (L19), with two decisions and an override logged so far.
+  at('2026-12-06'); await setupM5(o7, { start: '2026-12-07' });
+  ok(await o7('saveRecord', { recordId: 'M5-E', values: { test_length_days: 10 } })); // A13: few urgent orders, so 10 days (and HK-44 keeps it running whatever today is)
+  at('2026-12-08', 17); ok(await o7('addRow', { recordId: 'M5-G', table: 'observed_decisions', values: observed('2026-12-08') }));
+  at('2026-12-09', 17); ok(await o7('addRow', { recordId: 'M5-G', table: 'observed_decisions', values: observed('2026-12-09', { decided_by: 'Escalated to me by the stated condition', escalated: 'Yes', escalated_correctly: 'Yes' }) }));
+  ok(await o7('addRow', { recordId: 'M5-F', table: 'override_log', values: override('2026-12-09', { reason: 'Boundary unclear', told_seat_holder: 'No' }) }));
 
   // 2. The Scan Plan, with a decline: slot 2's first person said no, so attempt 2 is open (E4, D3-1).
   at('2026-11-03');
@@ -249,7 +349,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   at('2026-11-12');
   for (const o of [o3, o4, o5, o6]) { await doM1(o); ok(await o('submitMission', { missionId: 'M1' })); }
   at('2026-11-13');
-  for (const o of owners.slice(3)) await review(c(o), o.ownerId, 'M1');
+  for (const o of owners.slice(3, 6)) await review(c(o), o.ownerId, 'M1');
 
   // 4 to 6: Mission 2 submitted. Owner 4 tries to lock the Anchor before the coach's four-question test (L5).
   at('2026-11-19');
@@ -257,7 +357,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   const refusedLock = await o4('lockAnchor', { declaration: DECLARE });
   if (refusedLock.ok) throw new Error('The demo expected the Anchor lock to wait for the coach');
   at('2026-11-20');
-  for (const o of owners.slice(4)) { await review(c(o), o.ownerId, 'M2'); ok(await as(o.userId)('lockAnchor', { declaration: DECLARE })); }
+  for (const o of owners.slice(4, 6)) { await review(c(o), o.ownerId, 'M2'); ok(await as(o.userId)('lockAnchor', { declaration: DECLARE })); }
 
   // 5 and 6: Mission 3 with the Checkpoint 1 scorecard, submitted. The coach confirms owner 6.
   at('2026-11-27');
@@ -274,7 +374,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await as(owners[0].userId)('importDay1', { file: baselineProfileFile() }));
 
   // Weekly check-ins (HK-1). Owner 2 has missed the last two weeks, so their coach sees an alert.
-  for (const [i, o] of [o2, o3, o4, o5, o6].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
+  for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
     if (!(i === 0 && weekStart >= '2026-11-23')) ok(await o('saveCheckin', { weekStart, firesThisWeek: 3, overridesThisWeek: 2, slotDaysKept: 5, needFromCoach: '' }));
 
   // HK-44: move the story to today, in whole weeks, and copy it into the target store.

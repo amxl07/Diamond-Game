@@ -15,8 +15,8 @@ export const MISSIONS = [
 export const STAGES = ['Enquiry', 'Quotation', 'Approval', 'Delivery', 'Invoicing', 'Payment']; // DEC-1, A5
 
 // Records kept elsewhere: the coach confirmation records (hk_coach_records, Phase 3) and the Checkpoint 1
-// scorecard (hk_scorecards, Phase 4). Every other M1 to M4 record is an owner record in hk_records.
-export const COACH_RECORDS = ['M1-F', 'M2-G', 'M3-H', 'M4-H'];
+// scorecard (hk_scorecards, Phase 4). Every other M1 to M5 record is an owner record in hk_records.
+export const COACH_RECORDS = ['M1-F', 'M2-G', 'M3-H', 'M4-H', 'M5-I'];
 export const SCORECARD_RECORDS = ['M3-G'];
 
 // One record per scan slot, scan or order (instance 1 to 3); the rest are one per owner (instance null).
@@ -41,6 +41,11 @@ const CODES = {
   'M2-E': { whys: { field: 'rung_no', make: n => n } },
   'M3-D': { events: { field: 'event_id', make: (n, inst) => `O${inst}-E${n}` } },
   'M4-E': { test_log: { field: 'run_id', make: n => 'R' + n } },
+  // A14 (M5-Q10): decisions D1 to D10, Seat Cards SC1 to SC3, overrides O1, observed decisions OD1.
+  'M5-A': { decisions: { field: 'decision_no', make: n => 'D' + n } },
+  'M5-C': { seat_cards: { field: 'card_no', make: n => 'SC' + n } },
+  'M5-F': { override_log: { field: 'override_id', make: n => 'O' + n } },
+  'M5-G': { observed_decisions: { field: 'obs_id', make: n => 'OD' + n } },
 };
 
 // Fields the crosswalk lists on the record that belong to each row: confirmation per entry (DEC-4), the fire an
@@ -50,6 +55,8 @@ const ROW_FIELDS = {
   'M1-D2': { owner_confirmed: 'entries' }, 'M3-D': { linked_fire_no: 'events' }, 'M4-E': { entry_timestamp: 'test_log' },
   'M2-A': { person_ref_a: 'contradictions', person_ref_b: 'contradictions', seat_a: 'contradictions', seat_b: 'contradictions', test_result: 'contradictions' },
   'M2-C': { scan_id_a: 'chain', scan_id_b: 'chain', chain_complete: 'chain' },
+  // Mission 5: where each decision was found belongs to the decision; each log row has its own time (A8).
+  'M5-A': { source_ref: 'decisions' }, 'M5-F': { entry_timestamp: 'override_log' }, 'M5-G': { entry_timestamp: 'observed_decisions' },
 };
 // HK-26: M3-E's stray is a flag per event (GRANULARITY_DIFF). The app keeps it as the list of stray event codes.
 const KINDS = { 'M3-E.stray': 'link_list' };
@@ -59,6 +66,9 @@ const KINDS = { 'M3-E.stray': 'link_list' };
 const SYSTEM = {
   'M1-D2': ['owner_confirmed'], 'M2-F': ['version_no', 'lock_status', 'locked_declaration', 'lock_timestamp'],
   'M4-A': ['version_no'], 'M4-G': ['change_log'],
+  // Mission 5: the card under test follows M5-D (A9); Official and its declaration come only from makeCardOfficial
+  // (L20); the Adjusted card's new version is read from M5-C (L22).
+  'M5-C': ['version_no', 'change_log'], 'M5-E': ['seat_card_ref'], 'M5-H': ['official_declaration', 'adjusted_version_no'],
 };
 
 // Links, not copies (A4, G7, DEC-6). A link field holds the target's code (a row), its id (a record or a version)
@@ -80,18 +90,33 @@ const LINKS = {
   'M3-A': { anchor_version_ref: { version: 'M2-F', derived: true } },
   'M4-A': { bottleneck_ref: { record: 'M3-F', derived: true }, flow_ref: { record: 'M3-A', derived: true } },
   'M4-G': { change_log: { version: true, derived: true } },
+  // Mission 5 (A9, A10, L18, P18). `rows` lists more than one place a link may point to; `chosen` needs one of the
+  // three decisions chosen in M5-A (L18).
+  'M5-A': { 'decisions.source_ref': { rows: [['M3-D', 'events'], ['M4-E', 'test_log']] } },
+  'M5-B': { workflow_ref: { version: 'M4-A', derived: true } },
+  'M5-C': { 'seat_cards.decision_ref': { row: ['M5-A', 'decisions'], chosen: true, rule: 'L18' }, change_log: { version: true, derived: true } },
+  'M5-D': { handover_decision_ref: { row: ['M5-A', 'decisions'], chosen: true, rule: 'L18' }, seat_holder_ref: { row: ['M1-C', 'register'], rule: 'A10' } },
+  'M5-E': { seat_card_ref: { row: ['M5-C', 'seat_cards'], derived: true }, seat_holder_ref: { row: ['M1-C', 'register'], derived: true } },
 };
 
-export const VERSIONED = ['M2-F', 'M4-A']; // A2: every edit saves a new version
+export const VERSIONED = ['M2-F', 'M4-A', 'M5-C']; // A2: every edit saves a new version
 export const WORKFLOW = ['M4-A', 'M4-B', 'M4-C', 'M4-D']; // pinned when the test starts (L9), read-only once frozen (L12)
+export const HANDOVER = ['M5-C', 'M5-E']; // pinned when the handover test starts (L19)
 
 // Row limits come from the worksheet each table is filled from, except where the Mission's counts apply (DEF-2):
 // M3-C up to six rows per order, one per stage; M3-D five or more events overall, so no limit per order.
-const LIMITS = { 'M3-C.map': { max: 6 }, 'M3-D.events': { max: null } };
+// M5-B: each of the six stages once (DEC-1, M5-Q6), so six at most.
+const LIMITS = { 'M3-C.map': { max: 6 }, 'M3-D.events': { max: null }, 'M5-B.step_owners': { max: 6 } };
+// HK-52: the Person Register's eight is Mission 1's count. Once Mission 1 is Confirmed, later missions add people
+// (M5-Q11: "Add a person" beside the seat holder), so the maximum no longer applies.
+export const GROWS = { 'M1-C.register': 'M1' };
 // Row minimums come from the worksheet's blocking rules too (P14), except where the Mission counts across records:
 // three contradictions or a note to the coach (D4-3), and five events across the orders (DEF-2). complete.js
 // checks those two for the whole mission.
-const MINIMUMS = { 'M2-A.contradictions': 1, 'M3-D.events': 0 };
+// L24: the override log may be empty when the owner did not step in; complete.js checks it against the answer.
+const MINIMUMS = { 'M2-A.contradictions': 1, 'M3-D.events': 0, 'M5-F.override_log': 0 };
+// F13 (M5-Q4): a limit needs its amount, so limit fields skip the money flag. The amount stays private (V4).
+const NO_MONEY_FLAG = ['M5-C.limit_text'];
 
 function build(r) {
   const moved = ROW_FIELDS[r.record] || {};
@@ -99,6 +124,7 @@ function build(r) {
   const system = new Set(SYSTEM[r.record] || []);
   const inst = INSTANCE[r.record] || null;
   const fields = r.fields.map(f => ({ ...f, label: f.label || LABELS[`${r.record}.${f.name}`] || null, kind: KINDS[`${r.record}.${f.name}`] || f.kind, table: tableOf(f),
+    flags: NO_MONEY_FLAG.includes(`${r.record}.${f.name}`) ? f.flags.filter(k => k !== 'money_figure') : f.flags,
     system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]) })); // HK-35: no field without a label
   const tables = {};
   for (const f of fields) if (f.table) (tables[f.table] ||= { name: f.table, columns: [] }).columns.push(f);
@@ -123,10 +149,11 @@ function build(r) {
   };
 }
 
-// Missions in the app now (HK-6: Missions 5 to 9 wait for the client's Mission files). Each mission after the first
-// opens when the one before it is Confirmed; the rule that says so is cited when it is still locked.
-export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4'];
-export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P12' }; // P13 for the rest; Mission 1 opens on enrolment (P1)
+// Missions in the app now (HK-6: Mission 5 from its approved draft; Missions 6 to 9 wait for the client's Mission
+// files). Each mission after the first opens when the one before it is Confirmed; the rule that says so is cited
+// when it is still locked.
+export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4', 'M5'];
+export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P12', M6: 'P15' }; // P13 for the rest; Mission 1 opens on enrolment (P1)
 
 // F11: self-check answers. The coach sees them beside the notes; they carry no penalty.
 export const SELF_CHECKS = ['M1-D1.why_question_used', 'M1-D1.solution_offered', 'M1-D1.written_up_within_hour', 'M1-D1.silence_used',

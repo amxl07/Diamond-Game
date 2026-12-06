@@ -12,10 +12,11 @@ import { COACH_COMMON_FIELDS, COACH_OUTCOME_LABELS, COACH_STATUS_VALUES } from '
 import { RECORDS, IN_SCOPE, SELF_CHECKS, MISSIONS } from '../config/programme.js';
 import { setting } from '../config/settings.js';
 import { COPY } from '../config/copy.js';
-import { filled, isYes } from './fields.js';
+import { filled, isYes, isNo } from './fields.js';
+import { ADVICE } from './flags-custom/B3L1.js';
 import { scan } from './flags.js';
 import { nowIso, reach } from './access.js';
-import { find, privateNames, publicDef } from './records.js';
+import { find, privateNames, publicDef, resolve } from './records.js';
 import * as M from './missions.js';
 import * as D from './derived.js';
 import * as V from './versions.js';
@@ -194,7 +195,43 @@ function prompts(byRecord) {
     out.push({ key: 'rescue_and_escalation', recordId: 'M4-E', code: r.code, owner: true, fields: ['owner_rescue', 'escalated_by_condition'], message: `${r.code}: ${COPY.rescueAndEscalation}` });
   const broke = r => ['owner_rescue', 'escalated_by_condition', 'extra_effort', 'workaround_seen', 'bottleneck_reappeared'].some(k => isYes(r.data[k]));
   if (runs.length && !runs.some(broke)) out.push({ key: 'clean_log', recordId: 'M4-E', owner: true, fields: ['owner_rescue'], message: COPY.cleanLog });
+  out.push(...chairPrompts(byRecord));
   return out;
+}
+
+// F14: Mission 5's coach-only prompts, from what was submitted (the latest handover test's rows). M5-I's
+// seat_holder_chosen hint: the People Role Map result with the worksheet's advice for it.
+const STEPPED_IN = ['Seat decided, then I changed it', 'I decided'];
+function chairPrompts(byRecord) {
+  const one = id => byRecord[id]?.[0] || null, out = [];
+  if (!one('M5-H') && !one('M5-G')) return out;
+  const h = D.handoverFrom({ rules: one('M5-E'), overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
+  if (isNo(one('M5-H')?.data.any_override) || h.overrides_logged === 0)
+    out.push({ key: 'clean_override_log', recordId: 'M5-H', fields: ['any_override'], message: COPY.cleanOverrideLog });
+  const steps = h.observed.filter(r => STEPPED_IN.includes(r.data.decided_by)).length;
+  if (steps > h.overrides.length)
+    out.push({ key: 'unlogged_overrides', recordId: 'M5-G', fields: ['decided_by'], message: `Your Observed Decisions show ${steps} decision(s) where you stepped in, but your override log has ${h.overrides.length}. Log every step-in.` }); // B3L5's words
+  for (const [recordId, rows, date] of [['M5-F', h.overrides, 'override_date'], ['M5-G', h.observed, 'obs_date']])
+    for (const r of rows) if (r.backDated)
+      out.push({ key: 'back_dated', recordId, code: r.code, fields: [date, 'entry_timestamp'], message: `${r.code} was saved on ${istDate(Date.parse(r.data.entry_timestamp))}, a later day than its date, ${r.data[date]}.` });
+  for (const r of h.observed) if (r.data.escalated_correctly === 'No')
+    out.push({ key: 'condition_not_met', recordId: 'M5-G', code: r.code, fields: ['escalated_correctly'], message: `${r.code}: ${COPY.conditionNotMet}` });
+  const e = one('M5-E')?.data;
+  if (e?.announced_date && e.test_start_date && e.announced_date > e.test_start_date)
+    out.push({ key: 'told_after_start', recordId: 'M5-E', fields: ['announced_date', 'test_start_date'], message: `The seat holder was told on ${e.announced_date}, after the test started on ${e.test_start_date}.` });
+  const role = one('M5-D')?.data.holder_role;
+  if (ADVICE[role]) out.push({ key: 'role_map', recordId: 'M5-D', fields: ['holder_role'], message: `${role}. ${ADVICE[role]}` });
+  return out;
+}
+
+// On the review, each day of the handover test: the decisions observed beside any override the same day (08a).
+function handoverByDay(byRecord) {
+  const day = {}, at = d => (day[d] ||= { date: d, observed: [], overrides: [] });
+  for (const v of byRecord['M5-G'] || []) for (const r of v.rows.observed_decisions || []) if (!r.withdrawn)
+    at(r.data.obs_date).observed.push({ code: r.code, testId: r.testId ?? null, decision: r.data.decision, decidedBy: r.data.decided_by, backDated: !!r.backDated });
+  for (const v of byRecord['M5-F'] || []) for (const r of v.rows.override_log || []) if (!r.withdrawn)
+    at(r.data.override_date).overrides.push({ code: r.code, testId: r.testId ?? null, decision: r.data.decision, reason: r.data.reason, backDated: !!r.backDated });
+  return Object.values(day).sort((a, b) => String(a.date).localeCompare(String(b.date)));
 }
 
 export async function reviewView(ctx, owner, sub) {
@@ -216,6 +253,10 @@ export async function reviewView(ctx, owner, sub) {
     const r = D.testResultFrom({ log: one('M4-E'), versionB: one('M4-A'), bottleneck: await D.bottleneck(ctx, owner.id) });
     for (const k of ['runs_logged', 'owner_rescue_count', 'extra_effort_count', 'workaround_count', 'bottleneck_reappeared_count', 'result']) derived['M4-F.' + k] = r[k];
     derived['M4-G.chain_complete'] = r.chainComplete;
+  }
+  if (sub.missionId === 'M5') { // A11: the seat result recomputed from the submitted logs (the status_matches_log hint)
+    const h = D.handoverFrom({ rules: one('M5-E'), overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
+    for (const k of ['decisions_observed', 'decided_without_owner', 'overrides_logged', 'most_common_reason', 'seat_result']) derived['M5-H.' + k] = h[k];
   }
 
   const evidence = ref => {
@@ -251,6 +292,8 @@ export async function reviewView(ctx, owner, sub) {
       };
     }),
     prompts: raised,
+    handover: sub.missionId === 'M5' ? handoverByDay(byRecord) : null,
+    linked: Object.assign({}, ...await Promise.all(versions.map(v => resolve(ctx, RECORDS[v.recordId], v, true)))), // A4: links read as words
     records: versions.map(v => V.present(v, true)),
     defs: Object.fromEntries(Object.keys(byRecord).map(id => [id, publicDef(RECORDS[id])])), // labels for the records, from the config
   };

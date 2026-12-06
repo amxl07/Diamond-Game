@@ -8,7 +8,8 @@ import { ok } from './world.js';
 import { RECORDS } from '../src/config/programme.js';
 
 export { fires, boundary, slot, scanRecord, doM1, confirmEntries, contradiction, PAIRS, doM2, order, map, event, bottleneckNote,
-  fiveQuestions, handover, fourQuestions, doM4, named, testReady, baseline, checkpoint1, scoreRows, BASELINE, CHECKPOINT_1, passAll, FREEZE, DECLARE } from '../src/seed/demo-cohort.js';
+  fiveQuestions, handover, fourQuestions, doM4, named, testReady, baseline, checkpoint1, scoreRows, BASELINE, CHECKPOINT_1, passAll, FREEZE, DECLARE,
+  decisions, stepOwners, seatCard, seatCards, holder, handoverRules, override, observed, result5, CARD_STATUS, setupM5, doM5, OFFICIAL, SEATS } from '../src/seed/demo-cohort.js';
 
 export const doM3 = (w, a, opts) => S.doM3(a, opts);
 
@@ -21,11 +22,13 @@ export async function pending(w, missionId, { coach = 'asha', ownerId = 'own_a' 
 }
 export const review = (w, missionId, { coach = 'asha', ownerId = 'own_a', ...opts } = {}) => S.review(w.as(coach), ownerId, missionId, opts);
 
-// Owner A, from enrolment to `upto` Confirmed (the Anchor locked after Mission 2).
+// Owner A, from enrolment to `upto` Confirmed (the Anchor locked after Mission 2, the workflow frozen in Mission 4,
+// the card made Official in Mission 5).
 export async function through(w, upto) {
   const a = w.as('a');
-  const steps = { M1: () => S.doM1(a), M2: () => S.doM2(a), M3: () => S.doM3(a), M4: async () => { await S.doM4(a); ok(await a('freezeWorkflow', { declaration: S.FREEZE })); } };
-  for (const m of ['M1', 'M2', 'M3', 'M4']) {
+  const steps = { M1: () => S.doM1(a), M2: () => S.doM2(a), M3: () => S.doM3(a), M4: async () => { await S.doM4(a); ok(await a('freezeWorkflow', { declaration: S.FREEZE })); },
+    M5: () => S.doM5(a) };
+  for (const m of ['M1', 'M2', 'M3', 'M4', 'M5']) {
     await steps[m]();
     ok(await a('submitMission', { missionId: m }));
     await review(w, m);

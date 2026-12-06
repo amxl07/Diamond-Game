@@ -31,7 +31,7 @@ Dates never open or close a mission (rule P1). The month grouping below is the p
 | 3 | 8. Cadence | P5 Rhythm | Build the rhythm that catches drift before you do | M8-A to M8-G, coach M8-H |
 | 3 | 9. Climb | P6 Grow | Grow one step, locked, proven and calm. **Checkpoint 3**, award check, Diamond interest | M9-A to M9-M, coach M9-N |
 
-**Scope now: Missions 1 to 4**, the Day 1 inputs and Checkpoint 1. Missions 5 to 9 wait for the client's Mission files (see `MISSIONS-5-9.md`).
+**Scope now: Missions 1 to 5**, the Day 1 inputs and Checkpoint 1. Mission 5 is built from the draft the client approved on 5 December 2026 (`spec/hackathon/drafts/M5/`). Missions 6 to 9 wait for the client's Mission files (see `MISSIONS-5-9.md`).
 
 ## People
 

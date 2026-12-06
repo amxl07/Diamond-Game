@@ -6,7 +6,8 @@ import { hkCall, ApiError } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
 import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui.jsx';
 import { icons } from '../components/icons.jsx';
-import { Rod, StatePill, Gaps, recordHref, hkHref, On, HkField } from './parts.jsx';
+import { setting } from '@diamond/hackathon/config/settings.js';
+import { Rod, StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest } from './parts.jsx';
 
 /* ---------------- home ---------------- */
 export function OwnerHome() {
@@ -93,11 +94,10 @@ export function MissionPage({ missionId }) {
   return <Load q={home} what="the mission">{h => <Mission h={h} missionId={missionId || h.current.missionId} reloadHome={home.reload} />}</Load>;
 }
 
-const IN_APP = ['M1', 'M2', 'M3', 'M4'];
 function Mission({ h, missionId, reloadHome }) {
   const q = useHk('getMission', { missionId });
   const reload = () => { q.reload(); reloadHome(); };
-  const tabs = h.missions.filter(m => IN_APP.includes(m.missionId)).map(m => [m.missionId, `Mission ${m.no}`]);
+  const tabs = h.missions.filter(m => m.inApp).map(m => [m.missionId, `Mission ${m.no}`]);
   return (
     <>
       <Tabs tabs={tabs} value={missionId} onChange={id => { location.hash = hkHref('mission/' + id).slice(1); }} />
@@ -116,8 +116,9 @@ function MissionBody({ m, current, reload }) {
       <div className="g2 sect" style={{ marginTop: m.day1 ? 20 : 0 }}>
         {records.map(r => <RecordCard key={r.recordId} r={r} gaps={gaps.filter(g => g.recordId === r.recordId)} />)}
       </div>
+      {m.missionId === 'M5' && m.state !== 'Locked' && <HandoverTest />}
       {['Open', 'Needs resubmission'].includes(m.state) && current && <SubmitBox m={m} current={current} reload={reload} />}
-      {['M3', 'M4'].includes(m.missionId) && ['Open', 'Needs resubmission'].includes(m.state) && <StandbyBox m={m} reload={reload} />}
+      {setting('standby.missions').includes(m.missionId) && ['Open', 'Needs resubmission'].includes(m.state) && <StandbyBox m={m} reload={reload} />}
     </>
   );
 }
@@ -156,7 +157,7 @@ function SubmitBox({ m, current, reload }) {
     <form className="box sect" onSubmit={submit}>
       <h2>{verb} Mission {m.missionId.slice(1)} for review</h2>
       <p className="sub" style={{ marginTop: 0 }}>Your coach reviews exactly what you send. It stays as it is until the review is done.</p>
-      <HkField label="A note to your coach (optional)" id="sub-n" help="Say why, if something is short: fewer than three contradictions or orders, too few runs, or a case you think was misclassified."><textarea id="sub-n" value={note} onChange={e => setNote(e.target.value)} /></HkField>
+      <HkField label="A note to your coach (optional)" id="sub-n" help="Say why, if something is short: fewer than three contradictions or orders, too few runs or decisions, or a case you think was misclassified."><textarea id="sub-n" value={note} onChange={e => setNote(e.target.value)} /></HkField>
       {gaps && <div className="panel" style={{ marginBottom: 14 }}><p className="f">Not ready yet</p><Gaps gaps={gaps} /></div>}
       <button className="btn" disabled={busy}>{busy ? `${verb === 'Submit' ? 'Submitting' : 'Resubmitting'}…` : `${verb} Mission ${m.missionId.slice(1)}`}</button>
     </form>
@@ -173,7 +174,7 @@ function StandbyBox({ m, reload }) {
   return (
     <form className="box sect" onSubmit={ask}>
       <h2>Ask for a standby week</h2>
-      <p className="sub" style={{ marginTop: 0 }}>One extra 7-day period, once in this mission, if your orders or runs are thin. It is never a penalty. Orders and runs must be real.</p>
+      <p className="sub" style={{ marginTop: 0 }}>One extra 7-day period, once in this mission, if your orders, runs or decisions are thin. It is never a penalty. Orders, runs and decisions must be real.</p>
       <Field label="A short note to your coach saying why" id="sb-n"><textarea id="sb-n" value={note} onChange={e => setNote(e.target.value)} required /></Field>
       <button className="btn alt" disabled={busy}>{busy ? 'Asking…' : 'Ask for a standby week'}</button>
     </form>

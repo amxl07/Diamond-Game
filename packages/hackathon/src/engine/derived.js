@@ -1,6 +1,7 @@
 // Values the app works out from an owner's records and never takes as typed: the confirmed Pain Scans (P4), the
-// evidence chain (L4), the bottleneck's incidents (P10) and the test result (DEC-2, P11, L11). records.js writes them
-// onto the records the owner sees (M2-A, M2-C, M3-E, M3-F, M4-F); the rules read them here, from current records.
+// evidence chain (L4), the bottleneck's incidents (P10), the test result (DEC-2, P11, L11) and, in Mission 5, the
+// workflow it builds on (P18), the handover card (A9) and the seat result (A11). records.js writes them onto the
+// records the owner sees (M2-A, M2-C, M3-E, M3-F, M4-F, M5-B, M5-E, M5-H); the rules read them here, from current records.
 //
 // Each comes as a pure function of records ({ data, rows }: a record or a saved version of one), so the coach's
 // review can work them out from exactly what was submitted, and as a loader that reads the owner's current records.
@@ -8,6 +9,7 @@ import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { CALC, MIN_RUNS } from './calcs.js';
 import { filled, isYes } from './fields.js';
 import { find, findAll } from './records.js';
+import { diffDays } from '@diamond/core/lib/util.js';
 
 const active = (rec, table) => (rec?.rows?.[table] || []).filter(r => !r.withdrawn);
 
@@ -52,6 +54,71 @@ export function testResultFrom({ log, versionB, bottleneck: b }) {
 }
 export async function testResult(ctx, ownerId) {
   return testResultFrom({ log: await find(ctx, ownerId, 'M4-E', null), versionB: await find(ctx, ownerId, 'M4-A', null), bottleneck: await bottleneck(ctx, ownerId) });
+}
+
+/* ---------------- Mission 5 ---------------- */
+// P18: the workflow Mission 4 left, as a Version B version: the frozen one, or the revised one a Failure Note names,
+// or else (a Mission 4 confirmed with too few runs, S8) the current one. HK-51: its steps are those its Five Questions
+// name (M4-B).
+export async function workflowVersion(ctx, ownerId) {
+  const b = await find(ctx, ownerId, 'M4-A', null);
+  if (!b) return null;
+  const g = await find(ctx, ownerId, 'M4-G', null);
+  const no = b.lock?.kind === 'freeze' ? b.lock.versionNo : g?.data.revised_version_no ?? b.versionNo;
+  return no == null ? null : ctx.store.one('hk_versions', { recordKey: b.id, versionNo: no });
+}
+export const workflowSteps = async (ctx, ownerId) =>
+  [...new Set(active(await find(ctx, ownerId, 'M4-B', null), 'five_questions').map(r => r.data.step).filter(Boolean))];
+
+// A9: the Seat Card the handover test hands over is the card for the decision M5-D names.
+export async function handoverCard(ctx, ownerId) {
+  const holder = await find(ctx, ownerId, 'M5-D', null), cards = await find(ctx, ownerId, 'M5-C', null);
+  const ref = holder?.data.handover_decision_ref ?? null;
+  return { holder, cards, card: ref ? active(cards, 'seat_cards').find(r => r.data.decision_ref === ref) || null : null };
+}
+
+// A11, L19: the handover test's counts and seat result, from the latest test's rows on both logs (B3L5's result).
+// Earlier rows stay on the logs against their test. A pure function of records, for the coach's review, and a loader.
+const testNo = t => Number(String(t ?? '').slice(1)) || 0;
+export const LOGS_M5 = [['M5-F', 'override_log'], ['M5-G', 'observed_decisions']];
+export const latestHandoverTest = (...logs) => logs.flatMap(([rec, t]) => active(rec, t)).map(r => r.testId).filter(Boolean).sort((a, b) => testNo(a) - testNo(b)).at(-1) ?? null;
+export function handoverFrom({ rules, overrides, observed, result }) {
+  const testId = latestHandoverTest([overrides, 'override_log'], [observed, 'observed_decisions']);
+  const latest = (rec, t) => active(rec, t).filter(r => (r.testId ?? null) === testId);
+  const ov = latest(overrides, 'override_log'), obs = latest(observed, 'observed_decisions');
+  const values = { any_override: result?.data.any_override ?? null, day1_override_baseline: rules?.data.day1_override_baseline ?? null,
+    card_status: result?.data.card_status ?? null, override_log: ov.map(r => r.data), observed_decisions: obs.map(r => r.data) };
+  return { ...CALC.result(values, WORKSHEETS.B3L5), testId, values, overrides: ov, observed: obs };
+}
+export async function handover(ctx, ownerId, result) {
+  return handoverFrom({ rules: await find(ctx, ownerId, 'M5-E', null), overrides: await find(ctx, ownerId, 'M5-F', null),
+    observed: await find(ctx, ownerId, 'M5-G', null), result: result ?? await find(ctx, ownerId, 'M5-H', null) });
+}
+// The Seat Card version a handover test took (L19); it keeps its marker after the test ends.
+export const testedCard = (ctx, cards, testId) => (cards && testId ? ctx.store.one('hk_versions', { recordKey: cards.id, pinnedBy: testId }) : null);
+// The handover test at a glance (08a): the card it took, both logs as they grow, the days left and the result.
+export async function handoverView(ctx, ownerId, today) {
+  const h = await handover(ctx, ownerId), { cards, card } = await handoverCard(ctx, ownerId);
+  const rules = await find(ctx, ownerId, 'M5-E', null), tested = await testedCard(ctx, cards, h.testId);
+  const shown = tested?.rows.seat_cards?.find(r => r.code === card?.code) || card;
+  const start = rules?.data.test_start_date ?? null, end = rules?.data.test_end_date ?? null;
+  const row = r => ({ code: r.code, testId: r.testId ?? null, data: r.data, backDated: !!r.backDated, history: r.history?.length || 0 });
+  return {
+    testId: h.testId, start, end, lengthDays: rules?.data.test_length_days ?? null, standbyUsed: !!rules?.data.standby_week_used,
+    daysLeft: !start || !end || today < start ? null : today > end ? 0 : diffDays(today, end) + 1,
+    card: shown && { code: shown.code, versionNo: tested?.versionNo ?? cards?.versionNo ?? null, pinned: !!cards?.pinnedBy, data: shown.data },
+    overrides: h.overrides.map(row), observed: h.observed.map(row),
+    result: Object.fromEntries(['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
+      'overrides_logged', 'overrides_by_reason', 'most_common_reason', 'seat_result'].map(k => [k, h[k] ?? null])),
+    day1Overrides: rules?.data.day1_override_baseline ?? null,
+  };
+}
+// The card's status (Draft, In test, Official, Adjusted, Withdrawn), worked out when it is read: only the card the
+// test hands over leaves Draft, by the test's pin and then by the owner's decision in M5-H.
+export function cardStatus(row, { handoverCode, pinned, decided }) {
+  if (row.code !== handoverCode) return 'Draft';
+  if (decided) return String(decided).split(/[: ]/)[0];
+  return pinned ? 'In test' : 'Draft';
 }
 
 // L4: what a chain link is checked against: the Structural Issues, the contradictions by code, and the entry codes the

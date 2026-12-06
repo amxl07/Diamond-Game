@@ -9,8 +9,9 @@
 // lock(), freeze() and pin() are engine steps: the rules that allow them (L5, L11, P10) are checked by their
 // callers, missions.lockAnchor, missions.freezeWorkflow and missions.guardTest.
 import { refuse, istDate } from '@diamond/core/lib/util.js';
-import { RECORDS, WORKFLOW } from '../config/programme.js';
+import { RECORDS, WORKFLOW, HANDOVER } from '../config/programme.js';
 import { setting } from '../config/settings.js';
+import { COPY } from '../config/copy.js';
 import { filled } from './fields.js';
 import { nowIso } from './access.js';
 import { find, view, defFor, instanceOf } from './records.js';
@@ -51,17 +52,20 @@ export function guardLock(rec, def, opts) {
   if (opts.decision) { if (!rec.lock) refuse('rule', 'This record is not locked or frozen: save it as usual.'); return; }
   if (!rec.lock) return;
   if (rec.lock.kind === 'freeze') refuse('rule', 'L12 Your workflow is frozen. Once frozen, it is changed only by a deliberate decision with a reason, never by a quiet tweak.');
+  if (rec.lock.kind === 'official') refuse('rule', `L21 Your Seat Card is Official. ${COPY.officialLocked} Record the change with your reason.`);
   refuse('rule', 'L6 Your Anchor is locked. A later change is a new, dated decision with a reason, never a quiet edit.');
 }
 
-// L9: a pinned record changes only when the owner confirms that the test restarts; the rescue definition may be
-// added to but not weakened.
+// L9, L19: a pinned record changes only when the owner confirms that the test restarts; the rescue definition (L9)
+// and the override definition (L19) may be added to but not weakened.
+const KEEPS = { 'M4-D': ['rescue_definition', 'L9 The rescue definition'], 'M5-E': ['override_definition', 'L19 The override definition'] };
 export function guardPin(rec, def, before, opts) {
-  if (!opts.confirmRestart) refuse('rule', 'L9 Your test is running on this version. A change saves a new version and restarts the test; the runs so far stay on record against this version. Confirm to go ahead.');
-  if (def.record === 'M4-D') {
-    const was = String(before.data.rescue_definition ?? '').trim();
-    if (was && !String(rec.data.rescue_definition ?? '').includes(was)) refuse('rule', 'L9 The rescue definition may be added to, not weakened. Keep what it says and add to it.');
-  }
+  if (!opts.confirmRestart) refuse('rule', HANDOVER.includes(def.record)
+    ? 'L19 Your handover test is running on this version. A change saves a new version and restarts the test; the logs so far stay on record against this version. Confirm to go ahead.'
+    : 'L9 Your test is running on this version. A change saves a new version and restarts the test; the runs so far stay on record against this version. Confirm to go ahead.');
+  const [name, what] = KEEPS[def.record] || [];
+  const was = name ? String(before.data[name] ?? '').trim() : '';
+  if (was && !String(rec.data[name] ?? '').includes(was)) refuse('rule', `${what} may be added to, not weakened. Keep what it says and add to it.`);
 }
 
 // L9: a change to a pinned record restarts the test, once the owner confirms. The test's other pins end with it, so
@@ -76,12 +80,15 @@ export async function restart(ctx, rec, def, before, opts, ended) {
 }
 
 // L6, L12: a change after a lock or freeze is a new, dated decision with a reason. The lock moves to it.
+// The record whose change_log field lists every decision after a freeze (M4-G) or an Official card (M5-C, L21).
+const CHANGE_LOG = { freeze: 'M4-G', official: 'M5-C' };
 export async function logDecision(ctx, rec, version, reason) {
   rec.lock = { ...rec.lock, versionNo: version.versionNo };
   rec.changeLog = [...(rec.changeLog || []), { versionNo: version.versionNo, on: version.on, reason, by: ctx.user.id, versionId: version.id }];
-  if (rec.lock.kind !== 'freeze') return;
-  if (rec.recordId === 'M4-G') { rec.data.change_log = [...(rec.data.change_log || []), version.id]; return; }
-  const g = await find(ctx, rec.ownerId, 'M4-G', null);
+  const into = CHANGE_LOG[rec.lock.kind];
+  if (!into) return;
+  if (rec.recordId === into) { rec.data.change_log = [...(rec.data.change_log || []), version.id]; return; }
+  const g = await find(ctx, rec.ownerId, into, null);
   if (g) await ctx.store.update('hk_records', g.id, { data: { ...g.data, change_log: [...(g.data.change_log || []), version.id] } });
 }
 
@@ -135,22 +142,35 @@ export async function freeze(ctx, ownerId) {
   return view(ctx, g, RECORDS['M4-G']);
 }
 
-// L17, D5-2: the coach directs a reissue of an unsupported lock or freeze. The locked version stays as it was;
-// the owner's next save is version n + 1, carrying the coach's reason.
+// L20, L21: making a card Official locks the Seat Cards and the result that supports them (missions.makeCardOfficial
+// checks the rule first).
+export async function makeOfficial(ctx, ownerId, at) {
+  const recs = (await Promise.all(['M5-C', 'M5-H'].map(id => find(ctx, ownerId, id, null)))).filter(Boolean);
+  for (const rec of recs) {
+    await take(ctx, rec, { lockedAt: at });
+    rec.lock = { kind: 'official', versionNo: rec.versionNo, at, by: ctx.user.id };
+    await ctx.store.update('hk_records', rec.id, rec);
+  }
+  return view(ctx, recs.find(r => r.recordId === 'M5-H'), RECORDS['M5-H']);
+}
+
+// L17, L25, D5-2: the coach directs a reissue of an unsupported lock, freeze or Official card. The locked version
+// stays as it was; the owner's next save is version n + 1, carrying the coach's reason.
 export async function reissue(ctx, owner, a) {
   if (!setting('reissue.enabled')) refuse('rule', 'D5-2 Reissue is switched off for this programme.');
   const def = defFor(a.recordId), instance = instanceOf(def, a.instance);
   if (!filled(a.reason)) refuse('input', 'Say why it needs a reissue. The owner sees your reason beside both versions.');
   const rec = await find(ctx, owner.id, def.record, instance);
-  if (!rec?.lock) refuse('rule', 'L17 Only a locked Anchor or a frozen workflow can be reissued.');
+  if (!rec?.lock) refuse('rule', 'L17 L25 Only a locked Anchor, a frozen workflow or an Official Seat Card can be reissued.');
   const at = nowIso(ctx), reason = String(a.reason).trim();
-  const all = rec.lock.kind === 'freeze' ? (await ctx.store.find('hk_records', { ownerId: owner.id })).filter(r => r.lock?.kind === 'freeze') : [rec];
+  const all = rec.lock.kind === 'lock' ? [rec] : (await ctx.store.find('hk_records', { ownerId: owner.id })).filter(r => r.lock?.kind === rec.lock.kind);
   for (const r of all) {
     r.locks = [...(r.locks || []), r.lock];
     r.lock = null;
     r.reissue = { reason, by: ctx.user.id, at, fromVersionNo: r.versionNo, versionNo: null };
     if (r.recordId === 'M2-F') { const { lock_timestamp, locked_declaration, ...d } = r.data; r.data = { ...d, lock_status: 'Draft' }; }
     if (r.recordId === 'M4-G') { const { status, freeze_timestamp, ...d } = r.data; r.data = d; }
+    if (r.recordId === 'M5-H') { const { card_status, official_declaration, official_timestamp, ...d } = r.data; r.data = d; } // the owner decides again
     await ctx.store.update('hk_records', r.id, r);
   }
   return view(ctx, all.find(r => r.id === rec.id), def);

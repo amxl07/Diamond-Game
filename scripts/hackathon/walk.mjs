@@ -1,7 +1,7 @@
 // The browser walk (Phase 5): every Hackathon route for owner, coach and admin, and Diamond's routes for every role,
 // at 390 px and 1280 px, with no console errors and no "could not be opened". Then, with --flows, the scripted flows:
 // a full Mission 1 from enrolment to Confirmed, a resubmission, a refused Anchor lock that succeeds after the coach's
-// checks, a Mission 4 test restart after a Version B edit, and a standby week. Screenshots of the owner home and the
+// checks, a Mission 4 test restart after a Version B edit, a standby week, and Mission 5 from mid-test to Confirmed. Screenshots of the owner home and the
 // coach review at both widths go to docs/hackathon/screens/.
 //
 // Playwright is not a dependency of this repository. Point PLAYWRIGHT at an installed copy (a module name or a file
@@ -61,18 +61,23 @@ async function visit(page, route, who, width) {
 /* ---------------- the walk ---------------- */
 const hkOwners = accounts.filter(a => a.hkRole === 'owner'), hkCoaches = accounts.filter(a => a.hkRole === 'coach'), hkAdmin = person(a => a.hkRole === 'admin', 'Hackathon admin');
 const george = person(a => /Mathew Auto Parts/.test(a.hkLabel || ''), 'owner on Mission 4'), benny = person(a => a.hkRole === 'coach' && /Benny/.test(a.name), 'second coach');
+const nisha = person(a => /Thomas Printers/.test(a.hkLabel || ''), 'owner mid-way through the handover test');
+const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Mission 5 confirmed');
 const bennyToken = await tokenFor(benny.id);
 const queue = await hk(bennyToken, 'queue');
 const ownersOfBenny = await hk(bennyToken, 'owners');
+const rahulFile = await hk(bennyToken, 'ownerFile', { ownerId: ownersOfBenny.find(o => o.business.startsWith('Nambiar')).ownerId });
+const m5Review = rahulFile.reviews.find(r => r.missionId === 'M5').submissionId;
 const hkRoutes = {
   owner: ['hk', 'hk/mission', 'hk/mission/M1', 'hk/mission/M2', 'hk/mission/M3', 'hk/mission/M4', 'hk/record/M1-A', 'hk/record/M1-C', 'hk/record/M1-E/2', 'hk/record/M1-D2/1',
-    'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G', 'hk/day1', 'hk/scorecards', 'hk/scorecard/baseline', 'hk/scorecard/checkpoint_1'],
-  coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
+    'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G',
+    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id), 'hk/day1', 'hk/scorecards', 'hk/scorecard/baseline', 'hk/scorecard/checkpoint_1'],
+  coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
 const diamondRoutes = { member: ['', 'steps', 'npr', 'board', 'profile'], coach: ['', 'readiness', 'reports', 'board'], partner: ['', 'witness'], admin: ['', 'people', 'holding', 'integrity', 'settings', 'audit', 'reports', 'board'] };
 const walkers = [
-  ...[george, hkOwners[0], hkOwners[1]].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
+  ...[george, hkOwners[0], hkOwners[1], nisha, rahul].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
   ['Hackathon coach ' + benny.name, benny.id, hkRoutes.coach], ['Hackathon coach ' + hkCoaches[0].name, hkCoaches[0].id, ['hk', 'hk/owners', 'hk/patterns']],
   ['Hackathon admin', hkAdmin.id, hkRoutes.admin],
   ...Object.entries(diamondRoutes).map(([role, routes]) => ['Diamond ' + role, person(a => a.role === role, 'Diamond ' + role).id, routes]),
@@ -141,6 +146,8 @@ if (flows) {
   const w = await session(null, WIDTHS[0]);
   await w.page.goto(BASE + '/'); await settle(w.page);
   await w.page.getByRole('button', { name: /Walk Owner/ }).first().click(); await w.page.locator('.hk main').waitFor(); await settle(w.page);
+  await w.page.getByRole('button', { name: "I've read this" }).click(); // HK-40: the notice comes first
+  await w.page.locator('main').getByText(/Mission 1\. Mirror/).first().waitFor({ timeout: 10000 }).catch(() => {}); await settle(w.page);
   step('The new owner signs in from the picker and lands on the Hackathon home', /Mission 1\. Mirror/.test(await w.page.locator('main').innerText()));
   // In the browser: the boundary (fields save on blur), the first fire (a new row) and Scan Plan slot 1.
   await open(w.page, 'hk/record/M1-B');
@@ -198,7 +205,7 @@ if (flows) {
   await open(n.page, 'hk/record/M2-F');
   await n.page.getByLabel(/^Type: /).fill('I name this Anchor in my own words.');
   await n.page.getByRole('button', { name: 'Lock my Anchor' }).click();
-  step('Locking the Anchor is refused while the coach reviews (L5)', /^L5 /.test(await toast(n.page, /^L5 /)));
+  step('Locking the Anchor is refused while the coach reviews (L5)', /^Your coach is reviewing Mission 2/.test(await toast(n.page, /Your coach is reviewing Mission 2/))); // HK-38: no rule ID for owners
   const bennyPage = await session(benny.id, WIDTHS[1]);
   const sub4 = (await hk(bennyToken, 'queue')).find(q => q.business.startsWith('Menon Steel'));
   step('The coach confirms Mission 2 in the browser', /Confirmed Mission 2/.test(await decide(bennyPage.page, sub4.submissionId)));
@@ -234,9 +241,39 @@ if (flows) {
   step('The owner asks for a standby week in the browser (S2)', /Asked for a standby week/.test(await toast(f.page, /Asked for a standby week/)));
   await settle(f.page);
   step('The mission shows the standby week, never as a penalty (S6)', /Standby weeks are there for this/.test(await f.page.locator('main').innerText()));
+  // 6. Mission 5, from mid-test to Confirmed: the owner logs a third decision and makes the card Official in the
+  // browser (L20), fills the four questions, submits; the coach confirms in the browser and Mission 6 opens (P15).
+  const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+  const ni = await session(nisha.id, WIDTHS[0]), nOwner = call(await tokenFor(nisha.id));
+  await open(ni.page, 'hk/mission/M5');
+  step('The mission shows the handover test with the days left (L19)', /Handover test[\s\S]*days? left/.test(await ni.page.locator('main').innerText()));
+  await open(ni.page, 'hk/record/M5-G');
+  if (!(await ni.page.locator('form.formcard').count())) await ni.page.getByRole('button', { name: /^Add decision/ }).click();
+  const row = ni.page.locator('form.formcard');
+  await row.getByLabel('Date (real date)').fill(today);
+  await row.getByLabel(/^The decision/).fill('The dispatch date of order 4630');
+  await row.getByLabel('Seat decided without me', { exact: true }).check();
+  for (const [q, a] of [['Was it inside the limit?', 'Yes'], ['Was it escalated?', 'No'], [/^If escalated/, 'Not applicable (not escalated)']])
+    await row.getByRole('radiogroup', { name: q }).getByLabel(a, { exact: true }).check();
+  await row.getByLabel(/^The result/).fill('The order left on the date set');
+  await saved(ni.page, 'addRow', () => row.getByRole('button', { name: /^Add/ }).click());
+  step('The owner logs an observed decision in the browser, stamped by the app (A8)', (await nOwner('getRecord', { recordId: 'M5-G' })).data.rows.observed_decisions.length === 3);
+  S.ok(await nOwner('saveRecord', { recordId: 'M5-H', values: S.result5() })); // the four questions, through the API the screen uses
+  await open(ni.page, 'hk/record/M5-H');
+  await ni.page.getByLabel(/^Type: /).fill(S.OFFICIAL);
+  await ni.page.getByRole('button', { name: 'Make my card Official' }).click();
+  step('The owner makes the card Official with the typed declaration (L20)', /Made your card Official/.test(await toast(ni.page, /Made your card Official/)));
+  await open(ni.page, 'hk/mission/M5');
+  await ni.page.getByRole('button', { name: 'Submit Mission 5' }).click();
+  step('The owner submits Mission 5 in the browser (P16)', /Submitted Mission 5/.test(await toast(ni.page, /Submitted Mission 5/)));
+  const sub6 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Thomas Printers') && q.missionId === 'M5');
+  step('The coach confirms Mission 5 in the browser (twelve checks, M5-I)', /Confirmed Mission 5/.test(await decide(c.page, sub6.submissionId)));
+  await open(ni.page, 'hk');
+  step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P15)', (await ni.page.locator('.rod-st.done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
+
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.
-  for (const x of [w, c, s, n, bennyPage, g, f]) {
+  for (const x of [w, c, s, n, bennyPage, g, f, ni]) {
     const errors = x.page.errors.filter(e => !/status of (401|409)/.test(e));
     if (errors.length) problems.push('Console errors in a flow: ' + errors.join(' | '));
     await x.context.close();

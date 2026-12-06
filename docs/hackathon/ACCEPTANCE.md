@@ -1,4 +1,4 @@
-# Hackathon acceptance tests (Missions 1 to 4)
+# Hackathon acceptance tests (Missions 1 to 5)
 
 Two layers. **Rule tests** live in `packages/hackathon/test/` and are named by rule ID; `docs/hackathon/RULE-MATRIX.md` proves every blocking rule has one. **Scenarios** run end to end through the backend's one door with the demo cohort, and again in a headless browser in Phase 5.
 
@@ -34,6 +34,8 @@ Two layers. **Rule tests** live in `packages/hackathon/test/` and are named by r
 **G. Privacy.** Owner B cannot read owner A's records (V1). A coach cannot read an unassigned owner (V8). A staff name typed in a scanned field raises the private-name flag (F8); "₹ 2 lakh" raises the money flag (F7); "lazy" in M1-D2 verbatim text is not flagged (F3). No function sends owner text anywhere outside the app (V3, V6).
 
 **H. Patterns.** The coach patterns view returns, per check, the count of fix and flag across the cohort, with no owner names and nothing from private fields (K9, V9).
+
+**I. Mission 5, the handover test** (`mission5.test.js`, from the approved draft). Mission 5 opens on M4-H Confirmed (P12). Ten decisions, exactly three chosen; a Seat Card only for a chosen one (L18). The test cannot start until the card is complete, one willing person is named and the seat told (P17). The first log row pins the Seat Cards and Handover Rules as H1; a card edit asks to restart (L19). Rows are stamped and never withdrawn (A8, L23). The seat result is calculated (A11), and the answer to stepping in agrees with the log (L24). Official needs "Seat decided without me" and the typed declaration (L20), then changes only by a dated decision (L21); Adjusted and Withdrawn complete the mission too (L22). The coach confirms M5-I and Mission 6 opens (P15).
 
 ## Browser walk (Phase 5)
 

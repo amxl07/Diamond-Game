@@ -6,7 +6,7 @@ import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
 import { Head, Load, Pill, Empty, KV, Field, Choices, useBusy } from '../components/ui.jsx';
-import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On, saveJson, HkField } from './parts.jsx';
+import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest } from './parts.jsx';
 import { shown } from './Record.jsx';
 
 /* ---------------- queue ---------------- */
@@ -41,12 +41,12 @@ export function ReviewPage({ submissionId }) {
 }
 
 // One saved version of a record, read-only, with its open flags under each field (F5).
-function Version({ v, def }) {
+function Version({ v, def, linked }) {
   const top = def.fields.filter(f => !f.table), flags = (name, rowId) => (v.flagsOpen || []).filter(f => f.field === name && (f.rowId || null) === (rowId || null));
   return (
     <section className="box">
       <div className="card-head"><h3>{def.title}{v.instance ? ` ${v.instance}` : ''}</h3><span>Version {v.versionNo}</span></div>
-      {top.length > 0 && <dl className="kv stacked">{top.flatMap(f => [<dt key={'k' + f.name}>{f.label}</dt>, <dd key={'v' + f.name}>{shown(f, v.data[f.name])}<Flags list={flags(f.name)} /></dd>])}</dl>}
+      {top.length > 0 && <dl className="kv stacked">{top.flatMap(f => [<dt key={'k' + f.name}>{f.label}</dt>, <dd key={'v' + f.name}>{shown(f, v.data[f.name], linked)}<Flags list={flags(f.name)} /></dd>])}</dl>}
       {def.tables.map(t => {
         const cols = def.fields.filter(f => f.table === t.name);
         const gist = r => { const f = cols.find(c => !c.system && ['long_text', 'short_text'].includes(c.kind) && r.data[c.name]); const x = f ? String(r.data[f.name]) : ''; return x.length > 80 ? x.slice(0, 77) + '…' : x; };
@@ -56,7 +56,7 @@ function Version({ v, def }) {
             {(v.rows[t.name] || []).map((r, i) => (
               <details key={r.rowId} className={'panel' + (r.withdrawn ? ' strike' : '')} style={{ marginBottom: 8 }}>
                 <summary>{t.itemLabel} {r.code ?? i + 1}{gist(r) ? `: ${gist(r)}` : ''}{r.withdrawn ? ', withdrawn' : ''}{r.backDated ? ', saved after its log date' : ''}{r.testId ? `, test ${r.testId}` : ''}{(v.flagsOpen || []).some(f => f.rowId === r.rowId) ? ', flagged' : ''}</summary>
-                <dl className="kv stacked">{cols.flatMap(f => [<dt key={'k' + f.name}>{f.label}</dt>, <dd key={'v' + f.name}>{shown(f, r.data[f.name])}<Flags list={flags(f.name, r.rowId)} /></dd>])}</dl>
+                <dl className="kv stacked">{cols.flatMap(f => [<dt key={'k' + f.name}>{f.label}</dt>, <dd key={'v' + f.name}>{shown(f, r.data[f.name], linked)}<Flags list={flags(f.name, r.rowId)} /></dd>])}</dl>
                 {r.withdrawn?.reason && <p className="small mute">Withdrawn: {r.withdrawn.reason}</p>}
                 {r.history?.length > 0 && <p className="small mute">Edited {plural(r.history.length, 'time')}; the earlier text is kept.</p>}
               </details>
@@ -96,8 +96,9 @@ function Review({ d, reload }) {
       {s.ownerNoteToCoach && <div className="note" style={{ marginBottom: 12 }}><p><strong>The owner's note:</strong> {s.ownerNoteToCoach}</p><Flags list={s.noteFlags} /></div>}
       {d.standby && <p className="note" style={{ marginBottom: 12 }}><span>A standby week was used, until <On d={d.standby.until} />: “{d.standby.note}” {d.standby.notice}</span></p>}
       {d.prompts.length > 0 && <div className="box" style={{ marginBottom: 16 }}><h3>System prompts</h3><Flags list={d.prompts} /></div>}
+      {d.handover?.length > 0 && <ByDay days={d.handover} />}
       <div className="split">
-        <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} />)}</div>
+        <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} linked={d.linked} />)}</div>
         <aside className="stack" id="checks">
           <section className="box">
             <h2>{d.record.code}: {d.record.title}</h2>
@@ -137,6 +138,27 @@ function Review({ d, reload }) {
   );
 }
 
+// Mission 5: each day of the handover test, the decisions observed beside any override that day.
+function ByDay({ days }) {
+  const tag = x => <>{x.testId ? ` (${x.testId})` : ''}{x.backDated ? ', saved after its date' : ''}</>;
+  return (
+    <section className="box" style={{ marginBottom: 16 }}>
+      <h3>The handover test, day by day</h3>
+      <p className="small mute">Each observed decision beside any override on the same day.</p>
+      <div className="scroll"><table className="stack-t">
+        <thead><tr><th>Date</th><th>Observed decisions</th><th>Overrides</th></tr></thead>
+        <tbody>{days.map(day => (
+          <tr key={day.date}>
+            <td data-l="Date"><On d={day.date} /></td>
+            <td data-l="Observed">{day.observed.length ? day.observed.map(o => <div key={o.code} className="small"><b>{o.code}</b> {o.decidedBy}: {o.decision}{tag(o)}</div>) : '–'}</td>
+            <td data-l="Overrides">{day.overrides.length ? day.overrides.map(o => <div key={o.code} className="small"><b>{o.code}</b> {o.reason}: {o.decision}{tag(o)}</div>) : '–'}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    </section>
+  );
+}
+
 /* ---------------- owners ---------------- */
 export function OwnersPage({ viewer }) {
   const q = useHk('owners', {});
@@ -149,7 +171,7 @@ export function OwnersPage({ viewer }) {
           <tbody>{list.map(o => (
             <tr key={o.ownerId}>
               <td data-l="Owner"><a href={hkHref('owner/' + o.ownerId)}>{o.business}</a>{viewer === 'admin' && o.cohort ? <div className="tiny mute">{o.cohort}</div> : null}</td>
-              <td data-l="Now">{o.current ? <>Mission {o.current.missionId.slice(1)} <StatePill state={o.current.state} final={o.current.final} /></> : 'Missions 1 to 4 confirmed'}</td>
+              <td data-l="Now">{o.current ? <>Mission {o.current.missionId.slice(1)} <StatePill state={o.current.state} final={o.current.final} /></> : 'Every mission in the app confirmed'}</td>
               <td data-l="Calendar">{o.current?.calendar ? <><On d={o.current.calendar.from} /> to <On d={o.current.calendar.to} />{o.current.calendar.behind ? <> <Pill t="wait">Past the window</Pill></> : null}</> : '–'}</td>
               <td data-l="Standby">{o.current?.standbyUsed ? <>Used, until <On d={o.current.standbyUntil} /></> : '–'}</td>
               <td data-l="Resubmit by">{o.current?.resubmissionDueOn ? <On d={o.current.resubmissionDueOn} /> : '–'}{o.current?.extraAttempt && <div className="tiny mute">Extra attempt granted</div>}</td>
@@ -196,6 +218,7 @@ function OwnerFile({ f, viewer }) {
               <li><span className="grow">Weekly check-ins: {plural(f.checkins.checkins.length, 'week')} in</span>{f.checkins.alert ? <Pill t="bad">Two missed in a row</Pill> : <Pill t="good">On track</Pill>}</li>
             </ul>
           </section>
+          {f.missions.some(m => m.missionId === 'M5' && m.state !== 'Locked') && <HandoverTest ownerId={f.owner.id} />}
           <OwnerRecords ownerId={f.owner.id} missions={f.missions.filter(m => m.inApp && m.state !== 'Locked')} />
         </div>
         <aside className="box"><div className="card-head"><h2>The Rod</h2></div><Rod missions={f.missions} ownerName={f.owner.business} /></aside>
@@ -241,7 +264,7 @@ function Patterns({ cohorts }) {
       <Head title="Patterns" sub="How often each check was marked across the cohort. Counts only: no names and nothing from private fields." />
       <div className="row" style={{ marginBottom: 16 }}>
         <Field label="Cohort" id="pt-c"><select id="pt-c" value={cohortId} onChange={e => setCohort(e.target.value)}>{cohorts.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></Field>
-        <Field label="Mission" id="pt-m"><select id="pt-m" value={missionId} onChange={e => setMission(e.target.value)}>{['M1', 'M2', 'M3', 'M4'].map(m => <option key={m} value={m}>Mission {m.slice(1)}</option>)}</select></Field>
+        <Field label="Mission" id="pt-m"><select id="pt-m" value={missionId} onChange={e => setMission(e.target.value)}>{['M1', 'M2', 'M3', 'M4', 'M5'].map(m => <option key={m} value={m}>Mission {m.slice(1)}</option>)}</select></Field>
       </div>
       <Load q={q} what="the patterns">{p => (
         <div className="stack">

@@ -198,9 +198,8 @@ test('HK-5 the Resend adapter posts to Resend\'s API with the key and throws the
 test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel in every text sends only mission numbers and names; erasure clears the owner from the outbox', async () => {
   const box = mailbox(), w = await world({ fresh: true, mailer: box.mailer, appUrl: APP });
   const a = await sentinelJourney(w);
-  // The coach's decisions: feedback on the resubmission ask, then each next mission, then Mission 4's feedback (no
-  // mission after it is in the app yet).
-  assert.deepEqual((await outbox(w, { userId: 'u_a' })).map(r => r.subject), ['Your coach has reviewed Mission 1', 'Mission 2 is open', 'Mission 3 is open', 'Mission 4 is open', 'Your coach has reviewed Mission 4']);
+  // The coach's decisions: feedback on the resubmission ask, then each next mission (Mission 5 is in the app, HK-47).
+  assert.deepEqual((await outbox(w, { userId: 'u_a' })).map(r => r.subject), ['Your coach has reviewed Mission 1', 'Mission 2 is open', 'Mission 3 is open', 'Mission 4 is open', 'Mission 5 is open']);
   for (const d of [1, 2, 7, 7]) { w.tick(d); await job(w); } // to Monday 2026-12-21: A has missed two weeks, so Asha's digest names A
   const req = ok(await a('requestErasure', { note: 'Please erase ' + SENT }));
   ok(await w.as('admin')('scheduleErasure', { requestId: req.id }));

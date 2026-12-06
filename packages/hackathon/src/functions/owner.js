@@ -10,7 +10,8 @@ import * as CI from '../engine/checkin.js';
 import * as PV from '../engine/privacy.js';
 import { ownerView } from '../engine/coach.js';
 import { own, ownerFor, seesPrivate } from '../engine/access.js';
-import { refuse } from '@diamond/core/lib/util.js';
+import * as D from '../engine/derived.js';
+import { refuse, istDate } from '@diamond/core/lib/util.js';
 
 const READERS = ['owner', 'coach', 'admin'];
 
@@ -44,6 +45,9 @@ export function register(def) {
   def('requestStandby', ['owner'], async (ctx, a) => S.requestStandby(ctx, await own(ctx, a), a)); // S1 to S9
   def('lockAnchor', ['owner'], async (ctx, a) => M.lockAnchor(ctx, await own(ctx, a), a));      // L5 L7
   def('freezeWorkflow', ['owner'], async (ctx, a) => M.freezeWorkflow(ctx, await own(ctx, a), a)); // L11
+  def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L20, L21
+  // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A11, L19).
+  def('handoverView', READERS, async (ctx, a) => D.handoverView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the handover test' })).id, istDate(ctx.now())));
 
   // The scorecard (Deliverable 3): baseline and Checkpoints 1 to 3. The coach's side is scoreScorecard (coach.js).
   def('getScorecard', READERS, async (ctx, a) => SC.view(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the ' + a.stage + ' scorecard' }), a.stage));

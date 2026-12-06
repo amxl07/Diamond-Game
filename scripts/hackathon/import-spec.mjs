@@ -1,5 +1,6 @@
-// Reads the client's five JSON files in spec/hackathon/source, and the derived Bonus 3 worksheet spec in
-// spec/hackathon/derived, and writes the Hackathon's generated config to packages/hackathon/src/config/generated.
+// Reads the client's five JSON files in spec/hackathon/source, the derived Bonus 3 worksheet spec in
+// spec/hackathon/derived and the approved Mission 5 draft in spec/hackathon/drafts/M5, and writes the Hackathon's
+// generated config to packages/hackathon/src/config/generated.
 // Deterministic: the same sources always give the same files.
 //
 //   npm run hk:import
@@ -24,6 +25,11 @@ const FILES = {
 // Their worksheets carry derived: true. They join WORKSHEETS by spec_id, so B3_D2V4 (exported as D2V4) stays
 // apart from the flagship D2V4.
 const DERIVED = { bonus3: 'bonus3_worksheet_spec.derived.json' };
+// Mission 5: the approved draft of 5 December 2026 (spec/hackathon/drafts/M5/README.md), read beside the client's
+// files until his own Mission 5 file arrives and replaces it (M5-Q1). Its records and rules carry approvedDraft.
+const DRAFTS_DIR = ROOT + 'spec/hackathon/drafts/M5/';
+const DRAFTS = { crosswalkM5: 'mission_worksheet_crosswalk_M5.draft.json', coachM5: 'coach_confirmation_record_M5.draft.json', rulesM5: 'app_rules_M5.draft.json' };
+const APPROVED_DRAFT = '2026-12-05';
 
 // Git may check the files out with CRLF on Windows; hash and compare them with LF so every machine agrees.
 export const lf = s => s.replace(/\r\n/g, '\n');
@@ -61,13 +67,19 @@ function kindFor(dataType, srcKind) {
 const NOT_PROVEN = ['M3-C.real_date'];
 
 // Records specified in Deliverable 3 or 4 take their field details from there, not from a worksheet.
-const DIRECT = { 'M1-E': 'D3', 'M3-G': 'D3', 'M1-F': 'D4', 'M2-G': 'D4', 'M3-H': 'D4', 'M4-H': 'D4' };
+const DIRECT = { 'M1-E': 'D3', 'M3-G': 'D3', 'M1-F': 'D4', 'M2-G': 'D4', 'M3-H': 'D4', 'M4-H': 'D4', 'M5-I': 'D4' };
 
 export function build() {
   const raw = {}, src = {};
   for (const [k, f] of Object.entries(FILES)) { raw[k] = lf(readFileSync(SOURCE_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
   for (const [k, f] of Object.entries(DERIVED)) { raw[k] = lf(readFileSync(DERIVED_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
-  const { worksheet: W, crosswalk: X, newRecords: D3, coach: D4, rules: D5 } = src;
+  for (const [k, f] of Object.entries(DRAFTS)) { raw[k] = lf(readFileSync(DRAFTS_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
+  const draft = x => ({ ...x, approvedDraft: APPROVED_DRAFT });
+  const { worksheet: W, newRecords: D3 } = src;
+  const X = { records: [...src.crosswalk.records, ...src.crosswalkM5.records.map(draft)] };
+  const D4 = { ...src.coach, records: [...src.coach.records, ...src.coachM5.records.map(draft)] };
+  const D5 = { ...src.rules, rules: [...src.rules.rules, ...src.rulesM5.rules.map(draft)],
+    prerequisite_matrix: [...src.rules.prerequisite_matrix, ...src.rulesM5.prerequisite_matrix], privacy_matrix: [...src.rules.privacy_matrix, ...src.rulesM5.privacy_matrix] };
   const all = [...W.worksheets, ...Object.keys(DERIVED).flatMap(k => src[k].worksheets.map(w => ({ ...w, derived: true })))];
   const worksheets = Object.fromEntries(all.map(w => [w.spec_id, w]));
   if (Object.keys(worksheets).length !== all.length) throw new Error('Two worksheets share a spec_id');
@@ -110,6 +122,7 @@ export function build() {
         const hit = target(targets[0]);
         if (hit) { sources = [hit.field]; table = hit.table; }
       }
+      if (xf.table_proposed) table = xf.table_proposed; // a draft field kept in another row table (M5-Q2)
       if (!sources.length) sources = [null];
       for (const s of sources) {
         const name = s && sources.length > 1 ? s.name : xf.mission_field;
@@ -125,7 +138,7 @@ export function build() {
         const when = s?.required_when ?? (/^(Y|N|-|auto|system)$/.test(req) ? null : req);
         const f = {
           name,
-          label: s?.label ?? null,
+          label: s?.label ?? xf.label_proposed ?? null,
           kind,
           data_type: dataType,
           required: !when && (own ? !!s.required : req === 'Y'),
@@ -153,7 +166,8 @@ export function build() {
         fields.push(f);
       }
     }
-    return { record: r.record, mission: r.mission, title: r.title, cardinality: r.cardinality, worksheets: r.worksheets, source: from, note: r.note || null, fields };
+    return { record: r.record, mission: r.mission, title: r.title, cardinality: r.cardinality, worksheets: r.worksheets, source: from, note: r.note || null,
+      ...(r.approvedDraft ? { approvedDraft: r.approvedDraft } : {}), fields };
   });
 
   const customFlags = {};
@@ -165,28 +179,29 @@ export function build() {
   const calcs = all.flatMap(w => w.calculations.map(({ spec_id, id, inputs, outputs, formula, trigger, guards, stale_check, note }) =>
     ({ spec_id, id, inputs, outputs, formula, trigger, guards, stale_check, note })));
 
-  const rules = D5.rules.map(({ id, area, mission, rule, enforcement, status, source, decision_ref }) =>
-    ({ id, area, mission, rule, enforcement, status, source, decision_ref: decision_ref || null }));
+  const rules = D5.rules.map(({ id, area, mission, rule, enforcement, status, source, decision_ref, approvedDraft }) =>
+    ({ id, area, mission, rule, enforcement, status, source, decision_ref: decision_ref || null, ...(approvedDraft ? { approvedDraft } : {}) }));
+  if (new Set(rules.map(r => r.id)).size !== rules.length) throw new Error('Two rules share an ID');
 
   const sheets = Object.fromEntries(all.map(({ custom_logic_source, ...w }) => [w.spec_id, w]));
   const meta = { spec_version: W.spec_version, generated_at: W.generated_at, scope: W.scope, terms: W.terms, behaviour: W.behaviour, privacy: W.privacy, open_issues: W.open_issues };
 
-  const hashes = Object.fromEntries(Object.entries({ ...FILES, ...DERIVED }).map(([k, f]) => [f, createHash('sha256').update(raw[k]).digest('hex')]));
+  const hashes = Object.fromEntries(Object.entries({ ...FILES, ...DERIVED, ...DRAFTS }).map(([k, f]) => [f, createHash('sha256').update(raw[k]).digest('hex')]));
 
   const js = (what, exports) => `// Generated by scripts/hackathon/import-spec.mjs from spec/hackathon/source (${what}). Do not edit: run npm run hk:import.\n` +
     Object.entries(exports).map(([k, v]) => `\nexport const ${k} = ${JSON.stringify(v, null, 2)};\n`).join('');
 
   const files = {
-    'records.js': js('crosswalk, worksheets, Deliverables 3 and 4', { RECORDS: records }),
+    'records.js': js('crosswalk, worksheets, Deliverables 3 and 4, and the approved Mission 5 draft', { RECORDS: records }),
     'worksheets.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3); custom_logic_source is in flags.js', { WORKSHEET_SPEC: meta, WORKSHEETS: sheets }),
     'flags.js': js('Deliverables 1 and 3, and spec/hackathon/derived (Bonus 3)', { SHARED_FLAGS: W.shared_flags, CUSTOM_FLAGS: customFlags, CUSTOM_LOGIC_SOURCE: logic }),
     'calcs.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3); metadata only, the functions are in engine/calcs.js', { CALCS: calcs }),
-    'rules.js': js('Deliverable 5', { RULES: rules, MISSION_STATES: D5.mission_states, PREREQUISITES: D5.prerequisite_matrix, PRIVACY: D5.privacy_matrix }),
-    'coach-records.js': js('Deliverable 4', { COACH_RECORDS: D4.records, COACH_COMMON_FIELDS: D4.common_fields, COACH_STATUS_VALUES: D4.status_values,
+    'rules.js': js('Deliverable 5 and the approved Mission 5 draft', { RULES: rules, MISSION_STATES: D5.mission_states, PREREQUISITES: D5.prerequisite_matrix, PRIVACY: D5.privacy_matrix }),
+    'coach-records.js': js('Deliverable 4 and the approved Mission 5 draft', { COACH_RECORDS: D4.records, COACH_COMMON_FIELDS: D4.common_fields, COACH_STATUS_VALUES: D4.status_values,
       COACH_OUTCOME_LABELS: D4.outcome_labels, SUBMISSION_INTERFACE: D4.submission_interface, COACH_RULES: D4.rules }),
     'scan-plan.js': js('Deliverable 3, M1-E', { SCAN_PLAN: scanPlan }),
     'scorecard.js': js('Deliverable 3, reusable scorecard', { SCORECARD: scorecard }),
-    'spec-hash.js': js('SHA-256 of each source and derived file, line endings as LF', { SPEC_HASH: hashes }),
+    'spec-hash.js': js('SHA-256 of each source, derived and draft file, line endings as LF', { SPEC_HASH: hashes }),
   };
 
   const fieldCount = records.reduce((n, r) => n + r.fields.length, 0);

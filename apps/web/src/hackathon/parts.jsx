@@ -1,8 +1,10 @@
 // Small pieces every Hackathon screen shares: state words, flags, gap lists, links to records, and the Rod.
 import { cloneElement } from 'react';
 import { icons } from '../components/icons.jsx';
-import { fmtDate } from '../lib/format.js';
+import { fmtDate, plural } from '../lib/format.js';
 import { isOwnerViewer, onHackathonPage } from '../lib/api.js';
+import { useHk } from '../lib/hooks.js';
+import { Load, KV, Pill } from '../components/ui.jsx';
 
 export const hkHref = path => '#/hk' + (path ? '/' + path : '');
 // A record's page: the owner's own, or (for the coach and admin) an owner's.
@@ -87,6 +89,41 @@ export function saveJson({ json, filename }) {
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Mission 5's handover test at a glance (A11, L19): the card it took, both logs as they grow, the days left and the
+// result. The owner sees it on the mission; the coach on the owner's file.
+export function HandoverTest({ ownerId }) {
+  const q = useHk('handoverView', ownerId ? { ownerId } : {});
+  return <Load q={q} what="the handover test">{h => <HandoverBody h={h} ownerId={ownerId} />}</Load>;
+}
+function HandoverBody({ h, ownerId }) {
+  const r = h.result, c = h.card?.data;
+  const when = !h.start ? 'Your test starts once your Handover Rules give a start date and you log the first decision or override.'
+    : h.daysLeft == null ? <>Starts <On d={h.start} />.</> : h.daysLeft > 0 ? <>{plural(h.daysLeft, 'day')} left, until <On d={h.end} />.</> : <>Ended <On d={h.end} />.</>;
+  const log = (rows, date, what) => rows.length ? (
+    <ul className="ruled tight">{rows.map(o => <li key={o.code} className="small"><span className="grow"><b>{o.code}</b> {what(o.data)}</span><On d={o.data[date]} />{o.backDated && <Pill t="wait">Saved after its date</Pill>}</li>)}</ul>
+  ) : <p className="small mute">None yet.</p>;
+  return (
+    <section className="box sect">
+      <div className="card-head"><h2>Handover test</h2><span>{h.testId ? `Test ${h.testId}` : 'Not started'}{h.standbyUsed ? ', standby week used' : ''}</span></div>
+      <p>{when}</p>
+      {c && <div className="panel" style={{ margin: '12px 0' }}>
+        <p className="f">Seat Card {h.card.code}{h.card.versionNo ? `, version ${h.card.versionNo}` : ''}{h.card.pinned ? ', pinned for the test' : ''}</p>
+        <KV rows={[['Seat', c.seat_role], ['Decision it owns', c.decision_owned], ['Limit', c.limit_text], ['Escalation', `${c.escalation_condition ?? '–'}, to ${c.escalates_to ?? '–'}`]]} />
+      </div>}
+      <div className="g2">
+        <div><p className="f">Observed Decisions ({h.observed.length})</p>{log(h.observed, 'obs_date', d => `${d.decision}: ${d.decided_by}`)}
+          <p><a className="btn sm alt" href={recordHref('M5-G', null, ownerId)}>Open the Observed Decisions</a></p></div>
+        <div><p className="f">Founder Override Log ({h.overrides.length})</p>{log(h.overrides, 'override_date', d => `${d.decision}: ${d.reason}`)}
+          <p><a className="btn sm alt" href={recordHref('M5-F', null, ownerId)}>Open the Founder Override Log</a></p></div>
+      </div>
+      <p className="f" style={{ marginTop: 12 }}>Result</p>
+      <KV rows={[['Seat result', r.seat_result ?? 'Worked out once both logs and the answer to stepping in are complete'], ['Decisions observed', r.decisions_observed ?? '–'],
+        ['Decisions the seat made without the owner', r.decided_without_owner ?? '–'], ['Overrides logged', r.overrides_logged ?? '–'], ['Day 1 overrides', h.day1Overrides ?? '–'],
+        ['The reason that came up most', r.most_common_reason ?? '–']]} />
+    </section>
+  );
 }
 
 // Diamond's Field, with its help tied to the input it describes (D5-6). ui.jsx's Field stays as Diamond has it.

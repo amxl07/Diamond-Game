@@ -11,9 +11,11 @@
 // worksheets) and the worksheets' consistency rules that apply to them, in the worksheets' words.
 import { missionRecords, RECORDS } from '../config/programme.js';
 import { WORKSHEETS } from '../config/generated/worksheets.js';
-import { filled, isYes } from './fields.js';
+import { filled, isYes, isNo } from './fields.js';
 import { contradictionResult, chainRowComplete } from './calcs.js';
 import { layerCoverage } from './flags-custom/B1L3.js';
+import * as B3L2 from './flags-custom/B3L2.js';
+import * as B3_D2V4 from './flags-custom/B3_D2V4.js';
 import * as D from './derived.js';
 
 // HK-16: how each required_when condition in the crosswalk reads, by condition, or by record.table.field where the
@@ -32,6 +34,12 @@ export const WHEN = {
   'If complete': () => false,      // M3-B end_date: an order still running has no end date yet
   'Y (failure note)': () => false, // M4-G: P11 decides between the freeze and the failure note
   'If locked': () => false,        // M2-F locked_declaration: the lock writes it
+  // Mission 5 (B3L1, B3L3, B3L5)
+  'If selected': ({ row }) => isYes(row.selected),
+  'If selected and high stakes': ({ row }) => isYes(row.selected) && isYes(row.high_stakes),
+  'M5-C.seat_cards.who_answers_today': ({ row }) => isYes(row.approve_but_someone_else_answers),
+  'If adjusted': ({ data }) => String(data.card_status ?? '').startsWith('Adjusted'),
+  'If official': () => false, // M5-H official_declaration: makeCardOfficial writes it (L20)
 };
 export const whenOf = (def, f) => WHEN[`${def.record}.${f.table ? f.table + '.' : ''}${f.name}`] || WHEN[f.required_when];
 
@@ -55,7 +63,15 @@ const CONSISTENCY = {
     ? [{ field: 'touches_costs_or_margins', message: 'Costs and margins come in Step 4. Remove that part of your change.' }] : [], // B2_D2V3
   'M4-C': rec => activeRows(rec, 'handover_checks').filter(r => filled(r.data.from_step) && r.data.from_step === r.data.to_step)
     .map(r => ({ field: 'handover_checks', rowId: r.rowId, message: 'A handover moves work between two different steps.' })), // B2_D2V3
+  'M5-B': rec => onRows(rec, 'step_owners', B3L2.extra, 'B3L2'), // each step once
+  'M5-C': rec => onRows(rec, 'seat_cards', B3_D2V4.extra, 'B3_D2V4'), // a measurable form, empty chair Yes, name crossed out Yes
 };
+// A worksheet's own consistency rule run on a Mission record's rows; "Seat Card 2" reads as the card's code, SC2.
+function onRows(rec, table, extra, specId) {
+  const rows = activeRows(rec, table);
+  return extra({ [table]: rows.map(r => r.data) }, WORKSHEETS[specId]).missing.filter(g => g.field === table)
+    .map(g => ({ field: table, rowId: rows[g.row]?.rowId, message: g.message.replace(/^Seat Card \d+/, 'Seat Card ' + rows[g.row]?.code) }));
+}
 
 export function recordGaps(def, rec) {
   const gaps = [], where = place(def, rec.instance);
@@ -91,12 +107,14 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   const orders = of('M3-B').map(r => r.instance);
   if (!orders.length) orders.push(1);
 
-  for (const def of missionRecords(missionId).filter(d => d.store === 'records' && d.record !== 'M4-G')) { // M4-G: P11
+  // L24: no override log is needed when the owner did not step in.
+  const optional = missionId === 'M5' && isNo(one('M5-H')?.data.any_override) ? ['M5-F'] : [];
+  for (const def of missionRecords(missionId).filter(d => d.store === 'records' && d.record !== 'M4-G' && !optional.includes(d.record))) { // M4-G: P11
     const have = of(def.record);
     for (const n of instancesNeeded(def, have, orders)) {
       const rec = have.find(r => r.instance === n);
       if (rec) gaps.push(...recordGaps(def, rec));
-      else gap('P14', def.record, `${place(def, n)}: not started.`, { instance: n });
+      else gap(missionId === 'M5' ? 'P16' : 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
     }
   }
   const noted = filled(ownerNote);
@@ -134,7 +152,47 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
     if (!b.named) gap('P10', 'M3-F', 'A test needs a Bottleneck Note that is Named, with at least two incidents. Finish your catch-up tracing first.');
     gaps.push(...await testOutcomeGaps(ctx, owner, one('M4-G'), { noted, standbyUsed }));
   }
+
+  if (missionId === 'M5') gaps.push(...await chairGaps(ctx, owner, one, { noted, standbyUsed }));
   return gaps;
+}
+
+// P16: what a Mission 5 submission needs beyond each record being complete (P14).
+async function chairGaps(ctx, owner, one, { noted, standbyUsed }) {
+  const out = [], gap = (rule, recordId, message, extra = {}) => out.push({ rule, recordId, instance: null, ...extra, message });
+  const inventory = one('M5-A'), cards = one('M5-C'), holder = one('M5-D'), result = one('M5-H');
+  // L18: exactly three chosen; each Seat Card on a different one of them; the handover is one of them.
+  const chosen = new Set((inventory ? activeRows(inventory, 'decisions') : []).filter(r => isYes(r.data.selected)).map(r => r.code));
+  if (inventory && chosen.size !== 3) gap('L18', 'M5-A', `Decision Inventory: choose exactly three decisions. You have chosen ${chosen.size}.`);
+  const first = {};
+  for (const c of cards ? activeRows(cards, 'seat_cards') : []) {
+    const d = c.data.decision_ref;
+    if (!d) continue;
+    if (!chosen.has(d)) gap('L18', 'M5-C', `Seat Card ${c.code}: ${d} is not one of your three chosen decisions. Only a chosen decision can have a Seat Card.`, { rowId: c.rowId });
+    else if (first[d]) gap('L18', 'M5-C', `Seat Cards ${first[d]} and ${c.code} are both for ${d}. One card for each chosen decision.`, { rowId: c.rowId });
+    first[d] ||= c.code;
+  }
+  const handed = holder?.data.handover_decision_ref;
+  if (handed && !chosen.has(handed)) gap('L18', 'M5-D', `Seat Holder: ${handed} is not one of your three chosen decisions. Hand over one of them.`);
+  // P18: a row for each step of the Mission 4 workflow (HK-51: the steps its Five Questions name).
+  const steps = await D.workflowSteps(ctx, owner.id), owners = one('M5-B');
+  const owned = new Set(owners ? activeRows(owners, 'step_owners').map(r => r.data.step) : []);
+  const missing = steps.filter(s => !owned.has(s));
+  if (owners && missing.length) gap('P18', 'M5-B', `Step Ownership: give each step of your Mission 4 workflow one owning seat. No row yet for ${missing.join(', ')}.`);
+  // L24: the answer to stepping in and the override log agree (the latest test's rows).
+  const h = await D.handover(ctx, owner.id);
+  if (isNo(result?.data.any_override) && h.overrides.length)
+    gap('L24', 'M5-F', `You answered No to stepping in, but your Founder Override Log has ${h.overrides.length} override${h.overrides.length === 1 ? '' : 's'} from this test. Every step-in counts: answer Yes.`);
+  if (isYes(result?.data.any_override) && !h.overrides.length) gap('L24', 'M5-F', 'You answered Yes to stepping in: log each override in your Founder Override Log.');
+  // L22, M5-Q9: Adjusted saves the change as a new Seat Card version, later than the one the test took.
+  if (String(result?.data.card_status ?? '').startsWith('Adjusted') && !result.data.adjusted_version_no) {
+    const tested = await D.testedCard(ctx, cards, h.testId);
+    gap('L22', 'M5-C', `Your decision is Adjusted: change the card on your Seat Cards first. It is saved as a new version${tested ? `, later than version ${tested.versionNo}, the one you tested` : ''}.`);
+  }
+  // S11: too few decisions to say, after a standby week or with a note to the coach. Decisions are never invented.
+  if (h.seat_result === 'Too few decisions to say' && !standbyUsed && !noted)
+    gap('S11', 'M5-G', `Your logs have ${h.decisions_observed} real decision${h.decisions_observed === 1 ? '' : 's'}, fewer than 3. Submit after a standby week, or with a note to your coach saying why. Do not invent decisions.`, { noteResolves: true });
+  return out;
 }
 
 // P11: a Freeze Record (Held), a Failure Note with a revised Version B (Did not hold), or too few real runs after a

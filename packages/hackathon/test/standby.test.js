@@ -10,9 +10,9 @@ import { COPY } from '../src/config/copy.js';
 
 const NOTE = 'Only one urgent order came in: the plant was shut for two days.';
 
-test('S1 a standby week is for Missions 3 and 4 only, while the mission is being worked on', async () => {
+test('S1 a standby week is for Missions 3, 4 and 5 only, while the mission is being worked on', async () => {
   const fresh = await world({ fresh: true });
-  refused(await fresh.as('a')('requestStandby', { missionId: 'M1', note: NOTE }), 'rule', /^S1 A standby week is for Missions 3 and 4/);
+  refused(await fresh.as('a')('requestStandby', { missionId: 'M1', note: NOTE }), 'rule', /^S1 A standby week is for Missions 3, 4 and 5/);
   refused(await fresh.as('a')('requestStandby', { missionId: 'M3', note: NOTE }), 'rule', /^S1 A standby week is for a mission you are still working on\. Mission 3 is locked/);
   const w = await world(), a = w.as('a');
   refused(await a('requestStandby', { missionId: 'M2', note: NOTE }), 'rule', /^S1/);

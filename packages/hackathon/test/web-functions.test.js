@@ -114,7 +114,7 @@ test('V11 the dev account list shows the Hackathon people only when dev sign-in 
   refused(await off.call('accounts', null, {}), 'nofn');
   const on = createHackathonBackend({ store: d.store, allowDevLogin: true });
   const list = ok(await on.call('accounts', null, {}));
-  assert.deepEqual(['admin', 'coach', 'owner'].map(r => list.filter(x => x.hkRole === r).length), [1, 2, 6]);
+  assert.deepEqual(['admin', 'coach', 'owner'].map(r => list.filter(x => x.hkRole === r).length), [1, 2, 8]);
   assert.ok(list.filter(x => x.hkRole === 'owner').every(x => x.label.endsWith('(illustrative)')));
   void register;
 });

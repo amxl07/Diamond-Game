@@ -8,6 +8,12 @@ export const COPY = {
   // DEC-3: typed declarations, no signature. The owner types the sentence (HK-17).
   anchorDeclaration: 'I name this Anchor in my own words.',
   freezeDeclaration: 'This is now my official way of working.',
+  officialDeclaration: 'This is now my official way of working.', // L20, M5-Q7: the same sentence makes a Seat Card Official
+  // L21, B3L5: once Official, a card changes only by a dated decision.
+  officialLocked: 'Once official, the card changes only by a deliberate decision, never by a quiet tweak.',
+  // F14, B3L5's own words: the coach's prompts on the handover logs.
+  cleanOverrideLog: 'A log with no overrides should make you ask whether every step-in was logged.',
+  conditionNotMet: 'The condition was not met, so this was an escalation outside the rule. Is the condition clear to the seat?',
   // E9, Deliverable 3: shown when a person declines a Pain Scan.
   declined: SCAN_PLAN.behaviours.find(b => b.id === 'E9').text,
   // S6, Mission 3 Block 7: a standby week is never a penalty.

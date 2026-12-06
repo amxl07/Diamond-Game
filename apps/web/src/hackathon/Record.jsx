@@ -26,8 +26,11 @@ const fromInput = (f, x) => {
   if (f.kind === 'number') return Number.isFinite(Number(x)) ? Number(x) : x;
   return x;
 };
-export function shown(f, v) {
+// A link reads as its target: a version as "Version B, version 2", a record by its title, a row by its code.
+const linkText = (linked, x) => { const l = linked?.[x]; return !l ? x : l.code ?? (l.versionNo != null ? `${l.title}, version ${l.versionNo}` : l.title ?? x); };
+export function shown(f, v, linked) {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '–';
+  if (linked && (f?.kind === 'link' || f?.kind === 'link_list')) return [].concat(v).map(x => linkText(linked, x)).join(', ');
   if (f?.kind === 'yes_no') return yesNoWord(f, v);
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Array.isArray(v)) return v.join(', ');
@@ -83,7 +86,7 @@ function Input({ f, id, value, set, commit, options, disabled, a11y = {} }) {
   return <input id={id} {...a11y} type="text" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
 }
 
-function FieldRow({ f, value, flags, options, onSave, readOnly, draftKey, specId }) {
+function FieldRow({ f, value, flags, options, onSave, readOnly, draftKey, specId, linked }) {
   const id = draftKey.replace(/[^\w-]/g, '_');
   const stored = () => { try { const s = localStorage.getItem(draftKey); return s == null ? null : JSON.parse(s); } catch (e) { return null; } };
   const [draft, setDraft] = useState(() => stored() ?? toInput(f, value));
@@ -92,8 +95,8 @@ function FieldRow({ f, value, flags, options, onSave, readOnly, draftKey, specId
   const timer = useRef(null);
   useEffect(() => { if (stored() == null) setDraft(toInput(f, value)); }, [JSON.stringify(value)]); // eslint-disable-line react-hooks/exhaustive-deps
   if (readOnly || f.system) {
-    if (f.kind === 'checkbox' && !f.system) return <div className="field"><p className="f">{f.label}</p><p>{shown(f, value)}</p><Flags list={flags} /></div>;
-    return <div className="field"><p className="f">{f.label}{f.system && <span className="mute tiny"> (worked out by the app)</span>}</p><p className="ro">{shown(f, value)}</p><Flags list={flags} /></div>;
+    if (f.kind === 'checkbox' && !f.system) return <div className="field"><p className="f">{f.label}</p><p>{shown(f, value, linked)}</p><Flags list={flags} /></div>;
+    return <div className="field"><p className="f">{f.label}{f.system && <span className="mute tiny"> (worked out by the app)</span>}</p><p className="ro">{shown(f, value, linked)}</p><Flags list={flags} /></div>;
   }
   const set = x => {
     setDraft(x);
@@ -141,7 +144,7 @@ function Editor({ first, viewer, ownerId }) {
   const save = async (fn, args, confirmed = false) => {
     try { apply(await hkCall(fn, Object.assign({}, where, args, confirmed ? { confirmRestart: true } : {}))); return true; }
     catch (e) {
-      if (e instanceof ApiError && e.rules.includes('L9') && /Your test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
+      if (e instanceof ApiError && (e.rules.includes('L9') || e.rules.includes('L19')) && /test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
       toast(e.message, true); return false;
     }
   };
@@ -153,8 +156,8 @@ function Editor({ first, viewer, ownerId }) {
     <>
       <Head title={def.title + (rec.instance ? ` ${rec.instance}` : '')} back={[back.slice(2), mine ? `Mission ${def.mission.slice(1)}` : 'Owner file']}
         sub={<>{def.record}{rec.versionNo ? `. Version ${rec.versionNo}` : ''}</>}>
-        {rec.lock && <Pill t="good">{rec.lock.kind === 'freeze' ? 'Frozen' : 'Locked'}</Pill>}
-        {rec.pinnedBy && <Pill t="wait">In test {rec.pinnedBy}</Pill>}
+        {rec.lock && <Pill t="good">{LOCKED[rec.lock.kind]}</Pill>}
+        {rec.pinnedBy && !rec.lock && <Pill t="wait">In test {rec.pinnedBy}</Pill>}
         {rec.reissue && !rec.lock && <Pill t="bad">Reissue directed</Pill>}
       </Head>
       {rec.reissue && !rec.lock && <p className="note bad"><span>Your coach directed a reissue: {rec.reissue.reason}</span></p>}
@@ -163,7 +166,7 @@ function Editor({ first, viewer, ownerId }) {
         <div className="stack">
           {top.length > 0 && (
             <section className="box">
-              {top.map(f => <FieldRow key={f.name} f={f} value={rec.data[f.name]} flags={flagsFor(f.name)} options={rec.options?.[f.name]} readOnly={!write} specId={def.specId}
+              {top.map(f => <FieldRow key={f.name} f={f} value={rec.data[f.name]} flags={flagsFor(f.name)} options={rec.options?.[f.name]} readOnly={!write} specId={def.specId} linked={rec.linked}
                 draftKey={key(f.name)} onSave={v => save('saveRecord', { values: { [f.name]: v } })} />)}
             </section>
           )}
@@ -172,14 +175,16 @@ function Editor({ first, viewer, ownerId }) {
         <aside className="stack">
           {def.record === 'M2-F' && mine && !rec.lock && <Declare kind="lock" rec={rec} apply={apply} />}
           {def.record === 'M4-G' && mine && !rec.lock && <Declare kind="freeze" rec={rec} apply={apply} />}
-          {rec.lock && mine && <Decision def={def} top={top} save={save} lock={rec.lock} />}
+          {def.record === 'M5-H' && mine && !rec.lock && <Declare kind="official" rec={rec} apply={apply} />}
+          {def.record === 'M5-D' && mine && !rec.lock && <AddPerson reload={async () => apply(await hkCall('getRecord', where))} />}
+          {rec.lock && mine && <Decision def={def} top={top} rec={rec} save={save} lock={rec.lock} />}
           {(def.versioned || rec.versionNo != null) && <Versions where={Object.assign({}, where, ownerId ? { ownerId } : {})} def={def} n={rec.versionNo} />}
           {(rec.changeLog || []).length > 0 && <section className="box"><h3>Change log</h3><ul className="ruled tight">{rec.changeLog.map(c => <li key={c.versionNo} className="small"><span className="grow">Version {c.versionNo}: {c.reason}</span><span className="mute">{fmtDate(c.on)}</span></li>)}</ul></section>}
         </aside>
       </div>
       {restart && (
         <Dialog title="Restart the test?" onClose={() => setRestart(null)}>
-          <p>{restart.message.replace(/^L9 /, '')}</p>
+          <p>{restart.message.replace(/^L(9|19) /, '')}</p>
           <div className="row" style={{ marginTop: 16 }}>
             <button className="btn" onClick={async () => { const r = restart; setRestart(null); await save(r.fn, r.args, true); }}>Change it and restart the test</button>
             <button className="btn quiet" onClick={() => setRestart(null)}>Keep the test running</button>
@@ -220,7 +225,7 @@ function Table({ t, def, rec, write, save, flagsFor, draftKey }) {
           {r.withdrawn?.reason && <p className="small mute">{r.withdrawn.reason}</p>}
           {t.name === TEST_LOG && r.data.owner_rescue === true && r.data.escalated_by_condition === true && <Flags list={[{ message: COPY.rescueAndEscalation }]} />}
           <div style={{ marginTop: 10 }}>
-            {cols.map(f => <FieldRow key={f.name} f={f} value={r.data[f.name]} flags={flagsFor(f.name, r.rowId)} options={rec.options?.[t.name + '.' + f.name]} specId={def.specId}
+            {cols.map(f => <FieldRow key={f.name} f={f} value={r.data[f.name]} flags={flagsFor(f.name, r.rowId)} options={rec.options?.[t.name + '.' + f.name]} specId={def.specId} linked={rec.linked}
               readOnly={!write || !!r.withdrawn || entries} draftKey={draftKey(f.name, r.rowId)} onSave={v => save('editRow', { table: t.name, rowId: r.rowId, values: { [f.name]: v } })} />)}
           </div>
           {r.history?.length > 0 && <details><summary>Earlier text ({r.history.length})</summary><ul className="ruled tight">{r.history.map((h, k) => <li key={k} className="small"><span className="grow">{cols.filter(f => h.data[f.name] !== r.data[f.name] && !f.system).map(f => `${f.label}: ${shown(f, h.data[f.name])}`).join('; ') || 'No visible change'}</span><span className="mute">{fmtWhen(h.at)}</span></li>)}</ul></details>}
@@ -299,51 +304,94 @@ function SplitEntry({ row, mode, save, close }) {
   );
 }
 
-// DEC-3, HK-17: the owner types the sentence. L5 for the Anchor, L11 for the freeze.
+// DEC-3, HK-17: the owner types the sentence. L5 for the Anchor, L11 for the freeze, L20 for an Official Seat Card.
+const DECLARE = {
+  lock: { fn: 'lockAnchor', sentence: COPY.anchorDeclaration, title: 'Lock my Anchor', done: 'Locked your Anchor.',
+    help: 'Only you can lock it, once your coach\'s four-question test has passed and your own checks are done.' },
+  freeze: { fn: 'freezeWorkflow', sentence: COPY.freezeDeclaration, title: 'Freeze my workflow', done: 'Froze your workflow',
+    help: 'Only on the result Held, with a complete chain. Once frozen, it changes only by a deliberate decision.' },
+  official: { fn: 'makeCardOfficial', sentence: COPY.officialDeclaration, title: 'Make my card Official', done: 'Made your card Official',
+    help: `Only on the seat result “Seat decided without me”. ${COPY.officialLocked}` },
+};
+const LOCKED = { lock: 'Locked', freeze: 'Frozen', official: 'Official' };
 function Declare({ kind, rec, apply }) {
-  const sentence = kind === 'lock' ? COPY.anchorDeclaration : COPY.freezeDeclaration;
+  const d = DECLARE[kind];
   const [typed, setTyped] = useState('');
   const toast = useToast();
   const [busy, run] = useBusy();
   const go = e => {
     e.preventDefault();
     run(async () => {
-      try { const out = await hkCall(kind === 'lock' ? 'lockAnchor' : 'freezeWorkflow', { declaration: typed }); apply(out); toast(kind === 'lock' ? 'Locked your Anchor. ' + (out.notice || '') : 'Froze your workflow'); }
+      try { const out = await hkCall(d.fn, { declaration: typed }); apply(out); toast(d.done + (out.notice ? ' ' + out.notice : '')); }
       catch (err) { toast(err.message, true); }
     });
   };
   return (
     <form className="box" onSubmit={go}>
-      <h3>{kind === 'lock' ? 'Lock my Anchor' : 'Freeze my workflow'}</h3>
-      <p className="small">{kind === 'lock' ? 'Only you can lock it, once your coach\'s four-question test has passed and your own checks are done.' : 'Only on the result Held, with a complete chain. Once frozen, it changes only by a deliberate decision.'}</p>
-      <Field label={`Type: “${sentence}”`} id={'dc-' + kind}><input id={'dc-' + kind} type="text" value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" /></Field>
-      <button className="btn" disabled={busy || !typed.trim()}>{busy ? 'Saving…' : kind === 'lock' ? 'Lock my Anchor' : 'Freeze my workflow'}</button>
-      {rec.versionNo && <p className="help" style={{ marginTop: 8 }}>This takes version {rec.versionNo}.</p>}
+      <h3>{d.title}</h3>
+      <p className="small">{d.help}</p>
+      <Field label={`Type: “${d.sentence}”`} id={'dc-' + kind}><input id={'dc-' + kind} type="text" value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" /></Field>
+      <button className="btn" disabled={busy || !typed.trim()}>{busy ? 'Saving…' : d.title}</button>
+      {rec.versionNo && kind !== 'official' && <p className="help" style={{ marginTop: 8 }}>This takes version {rec.versionNo}.</p>}
     </form>
   );
 }
 
-// L6, L12: after a lock or a freeze, a change is a new, dated decision with a reason. Never a quiet edit.
-function Decision({ def, top, save, lock }) {
-  const editable = top.filter(f => !f.system);
+// L6, L12, L21: after a lock, a freeze or an Official card, a change is a new, dated decision with a reason. Never a
+// quiet edit. A change can be to the record's own fields or to a row's (a Seat Card's limit, for example).
+function Decision({ def, top, rec, save, lock }) {
+  const editable = [...top.filter(f => !f.system).map(f => ({ key: f.name, f, label: f.label })),
+    ...def.tables.flatMap(t => (rec.rows[t.name] || []).filter(r => !r.withdrawn).flatMap(r => def.fields.filter(f => f.table === t.name && !f.system)
+      .map(f => ({ key: `${t.name}:${r.rowId}:${f.name}`, f, label: `${t.itemLabel} ${r.code ?? ''}: ${f.label}`, table: t.name, rowId: r.rowId }))))];
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(editable[0]?.name || '');
+  const [key, setKey] = useState(editable[0]?.key || '');
   const [value, setValue] = useState('');
   const [reason, setReason] = useState('');
-  const f = editable.find(x => x.name === name);
+  const c = editable.find(x => x.key === key), f = c?.f;
+  const values = () => (c.table ? { [c.table]: [{ rowId: c.rowId, [f.name]: fromInput(f, value) }] } : { [f.name]: fromInput(f, value) });
   return (
     <section className="box">
-      <h3>{lock.kind === 'freeze' ? 'Frozen' : 'Locked'} on {fmtDate(lock.at.slice(0, 10))}</h3>
+      <h3>{LOCKED[lock.kind]} on {fmtDate(lock.at.slice(0, 10))}</h3>
       <p className="small">Version {lock.versionNo}. A later change is a new, dated decision with a reason, in the change log.</p>
       {!open ? <button className="btn sm alt" onClick={() => setOpen(true)}>Record a change</button> : (
-        <form onSubmit={async e => { e.preventDefault(); if (await save('recordChange', { values: { [name]: fromInput(f, value) }, reason })) setOpen(false); }}>
-          <Field label="What changes" id="dz-f"><select id="dz-f" value={name} onChange={e => setName(e.target.value)}>{editable.map(x => <option key={x.name} value={x.name}>{x.label}</option>)}</select></Field>
+        <form onSubmit={async e => { e.preventDefault(); if (await save('recordChange', { values: values(), reason })) setOpen(false); }}>
+          <Field label="What changes" id="dz-f"><select id="dz-f" value={key} onChange={e => { setKey(e.target.value); setValue(''); }}>{editable.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
           {f && <div className="field"><label className="f" id="dz-v-l" htmlFor="dz-v">New value</label><Input f={f} id="dz-v" value={value} set={setValue} commit={() => {}} /></div>}
           <Field label="Why" id="dz-r"><textarea id="dz-r" value={reason} onChange={e => setReason(e.target.value)} required /></Field>
           <button className="btn">Record the change</button>
         </form>
       )}
     </section>
+  );
+}
+
+// M5-Q11: the seat holder is picked from the Person Register; someone not in it yet is added there, from here. The
+// name goes only into the register's private field (V2).
+const STAGES = ['Enquiry', 'Quotation', 'Approval', 'Delivery', 'Invoicing', 'Payment']; // DEC-1
+function AddPerson({ reload }) {
+  const [open, setOpen] = useState(false);
+  const [v, setV] = useState({ name_private: '', function: '', step_in_chain: '', what_they_touch: '' });
+  const toast = useToast();
+  const [busy, run] = useBusy();
+  const set = (k, x) => setV(Object.assign({}, v, { [k]: x }));
+  const add = e => {
+    e.preventDefault();
+    run(async () => {
+      try { const out = await hkCall('addRow', { recordId: 'M1-C', table: 'register', values: v }); toast(`Added ${out.row.code} to your Person Register`); setOpen(false); await reload(); }
+      catch (err) { toast(err.message, true); }
+    });
+  };
+  if (!open) return <section className="box"><h3>Not in your Person Register?</h3><p className="small">Add the person there, then choose them as the seat holder.</p><button className="btn sm alt" onClick={() => setOpen(true)}>Add a person</button></section>;
+  return (
+    <form className="box" onSubmit={add}>
+      <h3>Add a person</h3>
+      <p className="small">They join your Person Register with the next number. Their name stays private.</p>
+      <Field label="Name (private)" id="ap-n"><input id="ap-n" type="text" value={v.name_private} onChange={e => set('name_private', e.target.value)} autoComplete="off" required /></Field>
+      <Field label="What they do (their seat)" id="ap-f"><input id="ap-f" type="text" value={v.function} onChange={e => set('function', e.target.value)} required /></Field>
+      <Field label="Where they sit in the chain" id="ap-s"><select id="ap-s" value={v.step_in_chain} onChange={e => set('step_in_chain', e.target.value)} required><option value="">Choose…</option>{STAGES.map(s => <option key={s}>{s}</option>)}</select></Field>
+      <Field label="What they touch" id="ap-t"><input id="ap-t" type="text" value={v.what_they_touch} onChange={e => set('what_they_touch', e.target.value)} required /></Field>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? 'Adding…' : 'Add the person'}</button><button type="button" className="btn quiet" onClick={() => setOpen(false)}>Close</button></div>
+    </form>
   );
 }
 
@@ -354,7 +402,7 @@ function Versions({ where, def, n }) {
       <h3>Versions</h3>
       <Load q={q} what="the versions">{list => list.length ? (
         <ul className="ruled tight">
-          {list.map(v => <li key={v.id} className="small"><span className="grow"><b>Version {v.versionNo}</b>{v.reason ? `: ${v.reason}` : ''}{v.pinnedBy ? `. Tested in ${v.pinnedBy}` : ''}{v.lockedAt ? `. ${def.record === 'M2-F' ? 'Locked' : 'Frozen'}` : ''}</span><span className="mute">{fmtDate(v.on)}</span></li>)}
+          {list.map(v => <li key={v.id} className="small"><span className="grow"><b>Version {v.versionNo}</b>{v.reason ? `: ${v.reason}` : ''}{v.pinnedBy ? `. Tested in ${v.pinnedBy}` : ''}{v.lockedAt ? `. ${def.record === 'M2-F' ? 'Locked' : ['M5-C', 'M5-H'].includes(def.record) ? 'Official' : 'Frozen'}` : ''}</span><span className="mute">{fmtDate(v.on)}</span></li>)}
         </ul>
       ) : <p className="small mute">Each save of {def.title} keeps a version.</p>}</Load>
     </section>

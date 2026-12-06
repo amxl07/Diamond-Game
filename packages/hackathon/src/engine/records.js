@@ -8,23 +8,30 @@
 //   backDated?, createdAt, updatedAt }. Rows are never removed and rowIds never reused (L10).
 import { Refusal, refuse, clone, istDate } from '@diamond/core/lib/util.js';
 import { newId } from '@diamond/core/store/memory-store.js';
-import { RECORDS, missionRecords, MISSIONS } from '../config/programme.js';
+import { RECORDS, missionRecords, MISSIONS, GROWS } from '../config/programme.js';
 import { SCAN_PLAN } from '../config/generated/scan-plan.js';
+import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { setting } from '../config/settings.js';
 import { COPY } from '../config/copy.js';
 import { normalise, filled, isYes } from './fields.js';
 import { scan } from './flags.js';
 import { CUSTOM } from './flags-custom/index.js';
+import { PREFILL as HANDOVER_PREFILL } from './flags-custom/B3L5.js';
 import { nextCode, checkGroup, groupNo } from './codes.js';
-import { contradictionResult, chainRowComplete, distinctPeopleCount } from './calcs.js';
+import { CALC, contradictionResult, chainRowComplete, distinctPeopleCount } from './calcs.js';
 import { nowIso, reach, seesPrivate } from './access.js';
 import * as V from './versions.js';
 import * as M from './missions.js';
 import * as D from './derived.js';
-import { items as day1Items } from './day1.js';
+import { items as day1Items, latestDay1 } from './day1.js';
+import { addDays } from '@diamond/core/lib/util.js';
 
 const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it is split or its words restored
 const RUNS = ['M4-E', 'test_log'];    // L10: a run stays on the log; it is edited, never withdrawn
+// The logs and the date each row is for. A row is added as it happens and is never withdrawn (L10, L23); the system
+// stamps it (A3, A8, G6, G20) and one saved on a later day than its date is back-dated.
+const LOGS = { 'M4-E.test_log': 'log_date', 'M5-F.override_log': 'override_date', 'M5-G.observed_decisions': 'obs_date' };
+const logDate = (def, t) => LOGS[`${def.record}.${t.name}`];
 const is = (def, t, [r, n]) => def.record === r && t.name === n;
 const label = f => f.label || f.name;
 const stable = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k2 => [k2, v[k2]])) : v));
@@ -81,6 +88,18 @@ function clean(def, level, input, where) {
   return out;
 }
 
+// The places a row link may point to: one ([record, table]) or several (`rows`, M5-A's source_ref).
+const sourcesOf = spec => spec.rows || [spec.row];
+async function rowByCode(ctx, ownerId, spec, code) {
+  for (const [target, table] of sourcesOf(spec)) {
+    for (const r of await findAll(ctx, ownerId, target)) {
+      const hit = (r.rows[table] || []).find(x => String(x.code) === String(code));
+      if (hit) return { ...hit, recordId: target, instance: r.instance };
+    }
+  }
+  return null;
+}
+
 // A4: a link holds the target's code or id, and the target must exist, belong to this owner and not be withdrawn.
 async function checkLink(ctx, rec, def, key, value, spec, where, row) {
   if (value === null || spec.derived) return value;
@@ -96,12 +115,12 @@ async function checkLink(ctx, rec, def, key, value, spec, where, row) {
     if (!pairs.some(r => !r.withdrawn && r.data.group_id === g)) refuse('input', `${cite} ${where}${label(f)}: “${value}” is not a Failure Group in your ${RECORDS[spec.group].title}.`);
     return g;
   }
-  const [target, table] = spec.row;
-  const title = RECORDS[target].title;
-  const hit = (await findAll(ctx, rec.ownerId, target)).flatMap(r => r.rows[table] || []).find(r => String(r.code) === String(value));
+  const title = sourcesOf(spec).map(([t]) => RECORDS[t].title).join(' or ');
+  const hit = await rowByCode(ctx, rec.ownerId, spec, value);
   if (!hit) refuse('input', `${cite} ${where}${label(f)}: “${value}” is not in your ${title}.`);
   if (hit.withdrawn) refuse('input', `${cite} ${where}${label(f)}: “${value}” was withdrawn from your ${title}. Choose another.`);
   if (spec.confirmed && !hit.data.owner_confirmed) refuse('input', `${cite} ${where}${label(f)}: confirm ${value} first. Only owner-confirmed Pain Scan entries can be used.`);
+  if (spec.chosen && !isYes(hit.data.selected)) refuse('input', `${cite} ${where}${label(f)}: ${value} is not one of the three decisions you chose. Only a chosen decision can have a Seat Card or be handed over.`);
   if (spec.contradiction && contradictionResult(hit.data) !== 'Contradiction')
     refuse('input', `L4 ${where}${label(f)}: an evidence chain row needs a contradiction whose test result is “Contradiction”. ${value} is not one.`);
   return value;
@@ -125,20 +144,25 @@ const merge = (data, values) => {
 const tableOf = (def, name) => def.tables[name] || refuse('input', `${def.title} has no table “${name}”.`);
 const rowAt = (rec, t, rowId) => rec.rows[t.name].find(r => r.rowId === rowId) || refuse('input', `${t.label}: there is no row ${rowId}.`);
 const rowWhere = (t, row) => (row ? `${t.itemLabel} ${row.code ?? ''}`.trim() : 'New ' + t.itemLabel.toLowerCase()) + ', ';
-function stamp(t, row) { // A3: a run saved on a later day than its log date is back-dated
-  if (t.name !== 'test_log') return;
-  row.backDated = !!(row.data.log_date && istDate(Date.parse(row.data.entry_timestamp)) > row.data.log_date);
+function stamp(def, t, row) { // A3, A8: a log row saved on a later day than its date is back-dated
+  const d = logDate(def, t);
+  if (d) row.backDated = !!(row.data[d] && istDate(Date.parse(row.data.entry_timestamp)) > row.data[d]);
+}
+// HK-52: a table that grows once its mission is Confirmed (the Person Register, for Mission 5's seat holder).
+async function grows(ctx, rec, def, t) {
+  const missionId = GROWS[`${def.record}.${t.name}`];
+  return !!missionId && (await ctx.store.one('hk_missions', { ownerId: rec.ownerId, missionId }))?.state === 'Confirmed';
 }
 
 export async function addRowIn(ctx, rec, def, t, input) {
   const active = rec.rows[t.name].filter(r => !r.withdrawn).length;
-  if (t.max != null && active + 1 > t.max) refuse('input', `${t.label}: ${t.max} at most.`);
+  if (t.max != null && active + 1 > t.max && !(await grows(ctx, rec, def, t))) refuse('input', `${t.label}: ${t.max} at most.`);
   const values = await checkLinks(ctx, rec, def, clean(def, t.columns, input, rowWhere(t, null)), t.name, rowWhere(t, null), null);
   const at = nowIso(ctx);
   const row = { rowId: 'r' + ++rec.rowSeq, data: merge({}, values), history: [], withdrawn: null, createdAt: at, updatedAt: at };
   if (t.code) { const c = nextCode(t, rec.rows[t.name], rec.instance); row.seq = c.seq; row.code = c.code; row.data[t.code.field] = c.code; }
-  if (is(def, t, RUNS)) row.data.entry_timestamp = at; // the system's time, never the owner's (A3, G6)
-  stamp(t, row);
+  if (logDate(def, t)) row.data.entry_timestamp = at; // the system's time, never the owner's (A3, A8, G6, G20)
+  stamp(def, t, row);
   rec.rows[t.name].push(row);
   return row;
 }
@@ -153,12 +177,13 @@ export async function editRowIn(ctx, rec, def, t, rowId, input) {
   row.history.push({ data: row.data, at: nowIso(ctx), by: ctx.user.id });
   row.data = next;
   row.updatedAt = nowIso(ctx);
-  stamp(t, row);
+  stamp(def, t, row);
   return row;
 }
 export function withdrawRowIn(ctx, rec, def, t, rowId, reason) {
   const row = rowAt(rec, t, rowId);
   if (is(def, t, RUNS)) refuse('rule', 'L10 A run stays on the test log, breaks as well as passes. If it was logged wrong, edit it: your coach still sees what it said before.');
+  if (logDate(def, t)) refuse('rule', `L23 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
   if (row.withdrawn) refuse('rule', `${rowWhere(t, row)}this row was withdrawn already.`);
   if (!filled(reason)) refuse('input', 'Say why you are withdrawing it. The row stays, with your reason, for your coach.');
   row.withdrawn = { reason: String(reason).trim(), at: nowIso(ctx), by: ctx.user.id };
@@ -227,7 +252,35 @@ async function derive(ctx, rec, def) {
     if (flow) rec.data.flow_ref = flow.id;
     if (!filled(rec.data.line1_bottleneck) && filled(note?.data.bottleneck_sentence)) rec.data.line1_bottleneck = note.data.bottleneck_sentence;
   }
+  if (id === 'M5-B') { // P18: built on the workflow Mission 4 left; a link already made stays if there is none
+    const v = await D.workflowVersion(ctx, ownerId);
+    if (v) rec.data.workflow_ref = v.id;
+  }
+  if (id === 'M5-D') rec.data = merge(rec.data, CALC.holdrole(rec.data)); // A12: the People Role Map, never typed
+  if (id === 'M5-E') { // A9: the card, its limit and escalation, the holder and the Day 1 count are links, not copies
+    const { holder, cards, card } = await D.handoverCard(ctx, ownerId);
+    const tested = await D.testedCard(ctx, cards, (await D.handover(ctx, ownerId)).testId);
+    const day1 = (await latestDay1(ctx, ownerId, 'D1V3'))?.data.owner_overrides_total;
+    const m = await ctx.store.one('hk_missions', { ownerId, missionId: 'M5' });
+    for (const [k, v] of Object.entries(HANDOVER_PREFILL)) if (!filled(rec.data[k])) rec.data[k] = v; // A13: 7 days unless set
+    const start = rec.data.test_start_date, length = rec.data.test_length_days;
+    rec.data = merge(rec.data, {
+      seat_card_ref: card?.code ?? null, seat_holder_ref: holder?.data.seat_holder_ref ?? null,
+      limit_shown: card?.data.limit_text ?? null, escalation_shown: card?.data.escalation_condition ?? null,
+      card_version_pinned: tested?.versionNo ?? null, standby_week_used: !!m?.standbyUsedAt,
+      test_end_date: start && length ? addDays(start, length - 1 + (m?.standbyUsedAt ? setting('standby.days') : 0)) : null, // S10
+      ...(Number.isInteger(day1) ? { day1_override_baseline: day1 } : {}), // P2: from Day 1 when it was imported; typed otherwise
+    });
+  }
+  if (id === 'M5-H') { // A11: the counts and the seat result from the latest test's logs. L22: the Adjusted card's version.
+    const h = await D.handover(ctx, ownerId, rec), cards = await find(ctx, ownerId, 'M5-C', null);
+    const tested = await D.testedCard(ctx, cards, h.testId);
+    const adjusted = String(rec.data.card_status ?? '').startsWith('Adjusted') && tested && cards.versionNo > tested.versionNo ? cards.versionNo : null;
+    rec.data = merge(rec.data, { ...Object.fromEntries(RESULT_M5.map(k => [k, h[k] ?? null])), adjusted_version_no: adjusted });
+  }
 }
+const RESULT_M5 = ['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
+  'overrides_logged', 'overrides_by_reason', 'most_common_reason', 'seat_result'];
 
 // L1, P6, E3: a Pain Scan record S{n}, catch-up scans included, is created only when Scan Plan slot n shows Agreed
 // with consent recorded; it is with the slot's person, and it is saved only with consent confirmed.
@@ -295,6 +348,14 @@ async function flagsFor(ctx, rec, def) {
     if (filled(copied) && filled(rec.data.line1_bottleneck) && rec.data.line1_bottleneck !== copied)
       out.push({ field: 'line1_bottleneck', key: 'L8', coach: true, message: 'Line 1 is not the same as the Bottleneck Note. It is copied from there and changes only to correct a typo.' });
   }
+  if (def.record === 'M5-C') { // F12: B3L3's hint on each card, where M5-Q2 keeps B3L3's answers
+    const rows = active.seat_cards;
+    out.push(...CUSTOM.B3L3.hints({ decision_owners: rows.map(r => r.data) }, WORKSHEETS.B3L3).map(({ row, table, ...h }) => ({ ...h, table: 'seat_cards', rowId: rows[row].rowId })));
+  }
+  if (def.record === 'M5-H') { // HK-49: the warnings in B3L5's result message are hints on the seat result
+    const h = await D.handover(ctx, rec.ownerId, rec);
+    out.push(...CUSTOM.B3L5.hints(h.values, WORKSHEETS.B3L5).filter(x => !x.table));
+  }
   return out;
 }
 
@@ -315,19 +376,31 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
   if (def.record === 'M1-D1') await consent(ctx, rec, found);
   const changed = !sameValue(before, { data: rec.data, rows: rec.rows });
   if (opts.decision && !changed) refuse('input', 'Nothing changed. A decision changes something and says why.');
-  if (changed) await M.guardTest(ctx, owner, def, before, rec); // P10, L9
-  let restartsTest = null;
-  if (changed && rec.pinnedBy) restartsTest = await V.restart(ctx, rec, def, before, opts, (await D.testResult(ctx, owner.id)).result === 'Did not hold');
+  if (changed) await M.guardTest(ctx, owner, def, before, rec); // P10, P17, L9, L19
+  let restartsTest = null; // L9, L19: only the owner's own change restarts a test, never a value the app works out
+  if (changed && rec.pinnedBy && !sameValue(owned(def, before), owned(def, rec))) restartsTest = await V.restart(ctx, rec, def, before, opts, await testEnded(ctx, owner, def));
   const flagsOpen = await flagsFor(ctx, rec, def);
   if (changed || !found || !sameValue(flagsOpen, rec.flagsOpen)) {
     rec.flagsOpen = flagsOpen;
     rec.updatedAt = nowIso(ctx);
     const version = changed && (def.versioned || rec.versionNo != null) ? await V.bump(ctx, rec, def, opts) : null;
+    if (opts.decision) await V.logDecision(ctx, rec, version, opts.reason); // before the save, so the lock and the change log keep it
     if (found) await ctx.store.update('hk_records', rec.id, rec); else await ctx.store.insert('hk_records', rec);
-    if (opts.decision) await V.logDecision(ctx, rec, version, opts.reason);
     await refresh(ctx, owner, def, opts.depth || 0);
   }
   return { rec, out, restartsTest };
+}
+
+// What the owner wrote: the record without the fields the app fills in.
+const ownFields = (fields, data) => Object.fromEntries(Object.entries(data || {}).filter(([k]) => !fields.find(f => f.name === k)?.system));
+const owned = (def, x) => ({ data: ownFields(def.top, x.data),
+  rows: Object.fromEntries(Object.entries(x.rows).map(([t, list]) => [t, list.map(r => ({ ...r, data: ownFields(def.tables[t]?.columns || [], r.data) }))])) });
+
+// L13: a Mission 4 test that reads Did not hold has ended. L22: a handover test has ended once the owner decides the
+// card's status. Either way a later change asks for no confirmation and restarts nothing.
+async function testEnded(ctx, owner, def) {
+  if (def.mission === 'M5') return filled((await find(ctx, owner.id, 'M5-H', null))?.data.card_status);
+  return (await D.testResult(ctx, owner.id)).result === 'Did not hold';
 }
 
 // Records whose derived values or warnings come from another record's values, written again when it changes. A
@@ -335,6 +408,7 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
 const DEPENDENTS = {
   'M1-C': ['M1-E', 'M2-A'], 'M1-D1': ['M2-A', 'M2-B'], 'M1-D2': ['M2-C'], 'M1-E': ['M1-E'],
   'M2-A': ['M2-B', 'M2-C'], 'M2-B': ['M2-C'], 'M2-C': ['M2-B'], 'M3-D': ['M3-E', 'M3-F'], 'M3-E': ['M3-F'], 'M4-E': ['M4-F'],
+  'M4-A': ['M5-B'], 'M4-G': ['M5-B'], 'M5-C': ['M5-E'], 'M5-D': ['M5-E'], 'M5-E': ['M5-H'], 'M5-F': ['M5-E', 'M5-H'], 'M5-G': ['M5-E', 'M5-H'],
 };
 async function refresh(ctx, owner, def, depth) {
   if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
@@ -349,6 +423,8 @@ async function refresh(ctx, owner, def, depth) {
 async function applyValues(ctx, rec, def, values) {
   if (def.record === 'M2-F' && values?.lock_status === 'Locked' && !rec.lock)
     refuse('rule', 'L5 Locking the Anchor is its own step. Only you can lock it, once your coach\'s four-question test has passed and your own checks are done.');
+  if (def.record === 'M5-H' && String(values?.card_status ?? '').startsWith('Official') && !String(rec.data.card_status ?? '').startsWith('Official'))
+    refuse('rule', `L20 Making the card Official is its own step: only you can do it, once your seat result is “Seat decided without me”, by typing “${COPY.officialDeclaration}”`);
   const top = {};
   for (const [k, v] of Object.entries(values || {})) {
     if (!def.tables[k]) { top[k] = v; continue; }
@@ -364,31 +440,36 @@ function strip(def, data, keepPrivate) {
   const priv = new Set(def.fields.filter(f => f.private).map(f => f.name));
   return Object.fromEntries(Object.entries(data).filter(([k]) => !priv.has(k)));
 }
-async function resolve(ctx, def, rec, keepPrivate) { // A4: show linked values by reading the target
+export async function resolve(ctx, def, rec, keepPrivate) { // A4: show linked values by reading the target
   const linked = {};
   for (const [key, spec] of Object.entries(def.links)) {
     const [t, name] = key.includes('.') ? key.split('.') : [null, key];
     const values = (t ? rec.rows[t].map(r => r.data[name]) : [rec.data[name]]).flat().filter(v => v != null);
     for (const v of values) {
       if (linked[v] || spec.newGroup || spec.group) continue;
-      if (spec.row) {
-        const [target, table] = spec.row;
-        for (const r of await findAll(ctx, rec.ownerId, target)) {
-          const hit = (r.rows[table] || []).find(x => String(x.code) === String(v));
-          if (hit) linked[v] = { recordId: target, instance: r.instance, code: hit.code, data: strip(RECORDS[target], hit.data, keepPrivate), withdrawn: hit.withdrawn };
-        }
+      if (spec.row || spec.rows) {
+        const hit = await rowByCode(ctx, rec.ownerId, spec, v);
+        if (hit) linked[v] = { recordId: hit.recordId, instance: hit.instance, code: hit.code, data: strip(RECORDS[hit.recordId], hit.data, keepPrivate), withdrawn: hit.withdrawn };
       } else if (spec.record) {
         const r = await ctx.store.get('hk_records', v);
-        if (r && r.ownerId === rec.ownerId) linked[v] = { recordId: r.recordId, instance: r.instance, data: strip(RECORDS[r.recordId], r.data, keepPrivate) };
+        if (r && r.ownerId === rec.ownerId) linked[v] = { recordId: r.recordId, title: RECORDS[r.recordId].title, instance: r.instance, data: strip(RECORDS[r.recordId], r.data, keepPrivate) };
       } else if (spec.version) {
         const x = await ctx.store.get('hk_versions', v);
-        if (x && x.ownerId === rec.ownerId) linked[v] = V.present(x, keepPrivate);
+        if (x && x.ownerId === rec.ownerId) linked[v] = { ...V.present(x, keepPrivate), title: RECORDS[x.recordId].title };
       }
     }
   }
   return linked;
 }
+// M5-C card_status: worked out when the card is read, so a pinned or Official card never changes for it (L19, L21).
+async function withCardStatus(ctx, rec, def) {
+  if (def.record !== 'M5-C' || !rec.ownerId) return rec;
+  const { card } = await D.handoverCard(ctx, rec.ownerId), decided = (await find(ctx, rec.ownerId, 'M5-H', null))?.data.card_status;
+  const at = { handoverCode: card?.code ?? null, pinned: !!rec.pinnedBy, decided };
+  return { ...rec, rows: { ...rec.rows, seat_cards: rec.rows.seat_cards.map(r => ({ ...r, data: { ...r.data, card_status: D.cardStatus(r, at) } })) } };
+}
 export async function view(ctx, rec, def) {
+  rec = await withCardStatus(ctx, rec, def);
   const keep = seesPrivate(ctx);
   const rows = Object.fromEntries(Object.entries(rec.rows).map(([t, list]) => [t, list.map(r => ({
     ...r, data: strip(def, r.data, keep), history: r.history.map(h => ({ ...h, data: strip(def, h.data, keep) })) }))]));
@@ -412,16 +493,17 @@ export const publicDef = def => ({
 
 // The choices for each link field the owner picks (A4): the target's live rows (confirmed entries only for P5,
 // contradictions only for L4), and the Failure Groups so far.
-const SUMMARY = ['function', 'verbatim_text', 'conflict_restated', 'issue_line', 'what_happened', 'answer', 'original_complaint'];
+const SUMMARY = ['function', 'verbatim_text', 'conflict_restated', 'issue_line', 'what_happened', 'answer', 'original_complaint', 'decision_text', 'order_ref'];
 const short = s => (s.length > 70 ? s.slice(0, 67) + '…' : s);
 async function linkOptions(ctx, rec, def) {
   const out = {};
   for (const [key, spec] of Object.entries(def.links)) {
     if (spec.derived) continue;
-    if (spec.row) {
-      const [target, table] = spec.row;
-      const rows = (await findAll(ctx, rec.ownerId, target)).sort((a, b) => (a.instance ?? 0) - (b.instance ?? 0)).flatMap(r => r.rows[table] || [])
-        .filter(x => !x.withdrawn && (!spec.confirmed || x.data.owner_confirmed) && (!spec.contradiction || contradictionResult(x.data) === 'Contradiction'));
+    if (spec.row || spec.rows) {
+      const rows = [];
+      for (const [target, table] of sourcesOf(spec))
+        rows.push(...(await findAll(ctx, rec.ownerId, target)).sort((a, b) => (a.instance ?? 0) - (b.instance ?? 0)).flatMap(r => r.rows[table] || [])
+          .filter(x => !x.withdrawn && (!spec.confirmed || x.data.owner_confirmed) && (!spec.contradiction || contradictionResult(x.data) === 'Contradiction') && (!spec.chosen || isYes(x.data.selected))));
       out[key] = rows.map(x => { const k = SUMMARY.find(n => typeof x.data[n] === 'string'); return { value: String(x.code), label: k ? `${x.code}: ${short(x.data[k])}` : String(x.code) }; });
     } else if (spec.group || spec.newGroup) {
       const pairs = (await find(ctx, rec.ownerId, 'M3-E', null))?.rows.pairs || [];

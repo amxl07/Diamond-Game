@@ -15,11 +15,12 @@
 //                  submittedAt, feedbackAt, resubmissionDueOn, confirmedAt, standbyUsedAt, standbyUntil, history,
 //                  extraAttempt: { at, by, reason, rule, dueOn, allows } }
 import { refuse, istDate, addDays } from '@diamond/core/lib/util.js';
-import { MISSIONS, IN_SCOPE, OPENS, RECORDS, WORKFLOW } from '../config/programme.js';
+import { MISSIONS, IN_SCOPE, OPENS, RECORDS, WORKFLOW, HANDOVER } from '../config/programme.js';
 import { COACH_RECORDS } from '../config/generated/coach-records.js';
 import { setting } from '../config/settings.js';
 import { COPY } from '../config/copy.js';
-import { filled } from './fields.js';
+import { filled, isYes } from './fields.js';
+import { SEAT_DECIDED } from './calcs.js';
 import { scan } from './flags.js';
 import { nowIso } from './access.js';
 import { lockNotReady } from './flags-custom/B1_D2V2.js';
@@ -100,22 +101,29 @@ export async function guardWrite(ctx, owner, def) {
   if (m.final) refuse('rule', `R4 ${name(def.mission)} has had its one resubmission. Your coach and the programme team will talk to you about what happens next.`);
   const marked = await markedRecords(ctx, m);
   const standbyActive = !!m.standbyUntil && istDate(ctx.now()) <= m.standbyUntil;
-  if (!marked.has(def.record) && def.record !== 'M4-E' && !(await followsResult(ctx, owner, def))) refuse('rule', markedMessage(def, marked));
+  if (!marked.has(def.record) && !LOG_TABLE[def.record] && !(await followsResult(ctx, owner, def))) refuse('rule', markedMessage(def, marked));
   return { m, marked, standbyActive };
 }
 // L11, L13: the freeze or the Failure Note follows the test result, so it can always be written; on Did not hold,
-// so can the revised Version B the Failure Note names.
+// so can the revised Version B the Failure Note names. HK-53: Mission 5's result and card status (M5-H) likewise,
+// and on Adjusted, the Seat Cards it changes (L22).
 async function followsResult(ctx, owner, def) {
-  if (def.record === 'M4-G') return true;
+  if (def.record === 'M4-G' || def.record === 'M5-H') return true;
+  if (def.record === 'M5-C') return String((await find(ctx, owner.id, 'M5-H', null))?.data.card_status ?? '').startsWith('Adjusted');
   return def.record === 'M4-A' && (await D.testResult(ctx, owner.id)).result === 'Did not hold';
 }
+// The test logs: a resubmission adds no rows to them, except in a standby week (R7, S10).
+const LOG_TABLE = { 'M4-E': 'test_log', 'M5-F': 'override_log', 'M5-G': 'observed_decisions' };
 // After the change (nothing is stored yet): a resubmission adds no runs to the Test Log, except in a standby week (R7).
 export function guardChange(g, def, before, rec) {
-  if (g.m.state !== 'Needs resubmission' || def.record !== 'M4-E') return;
-  const n = before.rows.test_log.length;
-  if (rec.rows.test_log.length > n && !g.standbyActive) refuse('rule', 'R7 A resubmission fixes what your coach marked. It adds no runs to the Test Log, except in a standby week.');
-  const editedRuns = !sameValue(before.rows.test_log, rec.rows.test_log.slice(0, n)) || !sameValue(before.data, rec.data);
-  if (editedRuns && !g.marked.has('M4-E')) refuse('rule', markedMessage(def, g.marked));
+  const table = LOG_TABLE[def.record];
+  if (g.m.state !== 'Needs resubmission' || !table) return;
+  const n = before.rows[table].length;
+  if (rec.rows[table].length > n && !g.standbyActive)
+    refuse('rule', def.record === 'M4-E' ? 'R7 A resubmission fixes what your coach marked. It adds no runs to the Test Log, except in a standby week.'
+      : `R7 A resubmission fixes what your coach marked. It adds nothing to your ${def.title}, except in a standby week.`);
+  const edited = !sameValue(before.rows[table], rec.rows[table].slice(0, n)) || !sameValue(before.data, rec.data);
+  if (edited && !g.marked.has(def.record)) refuse('rule', markedMessage(def, g.marked));
 }
 function markedMessage(def, marked) {
   const titles = [...marked].map(id => RECORDS[id]?.title).filter(Boolean);
@@ -131,27 +139,56 @@ export async function markedRecords(ctx, m) {
   return out;
 }
 
-/* ---------------- the Mission 4 test (P10, L9) ---------------- */
+/* ---------------- the tests: Mission 4's (P10, L9) and Mission 5's handover test (P17, L19) ---------------- */
+// Each test has its rules record (with the start date), the records pinned when it starts, its logs, and its start
+// gate. Test ids are T{n} in Mission 4 and H{n} in Mission 5, so a restart of one never touches the other's pins.
+const TESTS = {
+  M4: { rules: 'M4-D', pinned: WORKFLOW, logs: { 'M4-E': 'test_log' }, prefix: 'T',
+    noStart: 'L9 Write your Test Rules, with the test start date, before you log a run.' },
+  M5: { rules: 'M5-E', pinned: HANDOVER, logs: { 'M5-F': 'override_log', 'M5-G': 'observed_decisions' }, prefix: 'H',
+    noStart: 'L19 Write your Handover Rules, with the test start date, before you log an override or a decision.' },
+};
 // P10: no test start date and no test log until the Bottleneck Note is Named with at least two incidents.
-// L9, HK-25: the first run of a test starts it. The workflow's current versions are pinned as test T{n}, and every run
-// carries the test it was logged in. A run logged when the workflow is not all pinned by one test (after a restart,
-// or a revised Version B after Did not hold) starts the next test.
-export async function guardTest(ctx, owner, def, before, rec) {
-  const dated = def.record === 'M4-D' && filled(rec.data.test_start_date) && rec.data.test_start_date !== before.data.test_start_date;
-  const fresh = def.record === 'M4-E' ? rec.rows.test_log.filter(r => !r.testId) : [];
-  if (!dated && !fresh.length) return;
+async function gateM4(ctx, owner) {
   if (!(await D.bottleneck(ctx, owner.id)).named)
     refuse('rule', 'P10 No test can start until your Bottleneck Note is Named, with at least two incidents. Work with the sample set in the session, and finish your catch-up tracing first.');
+}
+// P17: no test start date and no log rows until the handover Seat Card is complete (a measurable form, empty chair Yes,
+// name crossed out Yes), M5-D names one willing person, and the seat holder has been told out loud.
+async function gateM5(ctx, owner, rules) {
+  const { holder, card } = await D.handoverCard(ctx, owner.id), missing = [];
+  if (!card) missing.push('a Seat Card for the decision you hand over first (Seat Holder and People Role Map)');
+  else {
+    if (!['uses_amount', 'uses_category', 'uses_count_or_frequency', 'uses_condition'].some(k => isYes(card.data[k]))) missing.push(`a measurable form for the limit on ${card.code}`);
+    if (!isYes(card.data.empty_chair)) missing.push(`the empty-chair test answered Yes on ${card.code}`);
+    if (!isYes(card.data.name_crossed_out)) missing.push(`your name crossed out on ${card.code}`);
+  }
+  if (holder?.data.one_willing_person !== true || !filled(holder?.data.seat_holder_ref)) missing.push('one willing person named as the seat holder');
+  if (rules?.data.announced_out_loud !== true) missing.push('the seat holder told out loud');
+  if (missing.length) refuse('rule', `P17 The handover test cannot start yet. Still needed: ${missing.join('; ')}.`);
+}
+// L9, L19, HK-25: the first log row of a test starts it. The current versions are pinned as the test, and every row
+// carries the test it was logged in. A row logged when the pinned records are not all pinned by one test (after a
+// restart, or once the test has ended) starts the next test.
+export async function guardTest(ctx, owner, def, before, rec) {
+  const t = TESTS[def.mission];
+  if (!t) return;
+  const dated = def.record === t.rules && filled(rec.data.test_start_date) && rec.data.test_start_date !== before.data.test_start_date;
+  const table = t.logs[def.record], fresh = table ? rec.rows[table].filter(r => !r.testId) : [];
+  if (!dated && !fresh.length) return;
+  const rules = def.record === t.rules ? rec : await find(ctx, owner.id, t.rules, null);
+  if (def.mission === 'M4') await gateM4(ctx, owner); else await gateM5(ctx, owner, rules);
   if (!fresh.length) return;
-  if (!filled((await find(ctx, owner.id, 'M4-D', null))?.data.test_start_date)) refuse('rule', 'L9 Write your Test Rules, with the test start date, before you log a run.');
-  const recs = (await Promise.all(WORKFLOW.map(id => find(ctx, owner.id, id, null)))).filter(Boolean);
+  if (!filled(rules?.data.test_start_date)) refuse('rule', t.noStart);
+  const recs = (await Promise.all(t.pinned.map(id => find(ctx, owner.id, id, null)))).filter(Boolean);
   const pins = new Set(recs.map(r => r.pinnedBy ?? null));
   let testId = pins.size === 1 && !pins.has(null) ? [...pins][0] : null;
   if (!testId) {
-    const no = t => Number(String(t ?? '').slice(1)) || 0;
-    testId = 'T' + (Math.max(0, ...rec.rows.test_log.map(r => no(r.testId)), ...recs.map(r => no(r.pinnedBy))) + 1);
+    const no = x => Number(String(x ?? '').slice(1)) || 0;
+    const logged = [rec.rows[table], ...await Promise.all(Object.entries(t.logs).filter(([id]) => id !== def.record).map(async ([id, tb]) => (await find(ctx, owner.id, id, null))?.rows[tb] || []))].flat();
+    testId = t.prefix + (Math.max(0, ...logged.map(r => no(r.testId)), ...recs.map(r => no(r.pinnedBy))) + 1);
     for (const r of recs) if (r.pinnedBy) await ctx.store.update('hk_records', r.id, { pinnedBy: null });
-    await V.pin(ctx, owner.id, testId, WORKFLOW);
+    await V.pin(ctx, owner.id, testId, t.pinned);
   }
   for (const r of fresh) r.testId = testId;
 }
@@ -324,6 +361,25 @@ export async function freezeWorkflow(ctx, owner, { declaration }) {
   if (!sameSentence(declaration, COPY.freezeDeclaration)) refuse('input', `L11 Type the declaration: “${COPY.freezeDeclaration}”`);
   await write(ctx, owner, RECORDS['M4-G'], null, async rec => { rec.data = { ...rec.data, freeze_declaration: declaration.trim(), chain_complete: true }; return {}; });
   return V.freeze(ctx, owner.id);
+}
+
+// L20 (M5-Q7): only the owner makes the card Official, only on the seat result "Seat decided without me" (at least
+// three real decisions and at least one without the owner), with the typed declaration. The server stamps the time.
+// L21: the Seat Cards and the result are then read-only; a later change is a dated decision.
+export async function makeCardOfficial(ctx, owner, { declaration }) {
+  const m = await missionRow(ctx, owner, 'M5');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M5'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M5'));
+  const h = await D.handover(ctx, owner.id);
+  if (h.seat_result !== SEAT_DECIDED)
+    refuse('rule', `L20 A card is made Official only on the seat result “${SEAT_DECIDED}”: at least three real decisions, and at least one without you. `
+      + (h.seat_result ? `Your logs say “${h.seat_result}”. Choose Adjusted or Withdrawn, or keep testing.` : 'Your logs and your result are not complete yet.'));
+  if (!sameSentence(declaration, COPY.officialDeclaration)) refuse('input', `L20 Type the declaration: “${COPY.officialDeclaration}”`);
+  if ((await find(ctx, owner.id, 'M5-C', null))?.lock) refuse('rule', 'Your Seat Card is Official already.');
+  const official = RECORDS['M5-H'].fields.find(f => f.name === 'card_status').choices.find(c => c.startsWith('Official'));
+  const at = nowIso(ctx);
+  await write(ctx, owner, RECORDS['M5-H'], null, async rec => { rec.data = { ...rec.data, card_status: official, official_declaration: declaration.trim(), official_timestamp: at }; return {}; });
+  return V.makeOfficial(ctx, owner.id, at);
 }
 
 /* ---------------- the owner's home ---------------- */
