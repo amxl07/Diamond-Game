@@ -38,4 +38,4 @@ npm run setup -- you@example.com "Your Name"   # new Supabase database: table an
 - `lib/api.js` picks the transport: HTTP to `VITE_API_BASE`, or the in-browser demo when built with `--mode demo`.
 - Item forms are generated from `ITEM_TYPES` field definitions. A new field in `config/items.js` appears in the form, the detail view and the ledger summary without screen changes.
 - Copy is plain, sentence case and in the member's terms. A button says what it does ("Submit for review"), and its toast uses the same verb ("Submitted").
-- The design system lives in `styles/app.css`: a bound ledger look, binding red for structure and anything that needs someone, and brass only for what is earned.
+- The design system lives in `styles/app.css`, in the client's brand (The Freedom Sequence): navy ink, indigo for action, coral as a small accent, ivory page; green, red, amber and gold keep their status meanings. The logo is the client's artwork in `assets/brand` (`components/Logo.jsx`), never redrawn.

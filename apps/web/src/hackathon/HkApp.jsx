@@ -4,6 +4,7 @@
 // "Download my data" (HK-41) and "Ask to erase my data" (HK-42).
 import { useEffect, useState } from 'react';
 import { icons } from '../components/icons.jsx';
+import { Logo } from '../components/Logo.jsx';
 import { initials } from '../components/ui.jsx';
 import { useRoute } from '../lib/hooks.js';
 import { setHkViewer } from '../lib/api.js';
@@ -23,12 +24,6 @@ const NAV = {
 const ROLE_NAME = { owner: 'Owner', coach: 'Coach', admin: 'Administrator' };
 // Pages under another page in the navigation: a review is part of the queue, an owner's file of Owners.
 const PARENT = { review: '', record: 'mission', scorecard: 'scorecards', owner: 'owners' };
-
-const RodMark = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <path d="M12 3v18" /><circle cx="12" cy="6" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="18" r="2" />
-  </svg>
-);
 
 function page(me, p) {
   const [a, b, c, d] = p;
@@ -76,7 +71,7 @@ export default function HkApp({ me, parts, both, signOut, refresh }) {
   const isOn = path => (path === 'owners' && parts[0] === 'owner') || here === path;
   const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
   const sub = me.role === 'owner' ? me.business : ROLE_NAME[me.role];
-  const brand = <a className="brand" href={hkHref('')}><span className="brand-mark"><RodMark /></span><span><b>Be The Rod</b><small>Hackathon</small></span></a>;
+  const brand = <a className="brand" href={hkHref('')}><Logo /><b>Be The Rod Hackathon</b></a>;
   const switchTo = both && <a className="switch" href={diamondHref()}>Open the Diamond Game</a>;
   return (
     <div className="hk">

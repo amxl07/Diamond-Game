@@ -11,7 +11,7 @@ web
 - **Members:** owner-operators of small businesses (textiles, bakeries, clinics, trading) on a twelve-month programme, in Kerala and nearby (Kochi and similar). They open the site **on their phones**, in short moments during the working day. Comfort varies: some are busy or less confident with apps and English, so every screen has to say plainly what it is and what to do next.
 - **Coaches:** work **on laptops**, each with about five members. They clear a review queue, decide gates, run spot-checks and keep watch on alerts.
 - **Cluster partners:** on laptops; see a summary of their members and confirm witnessed runs.
-- **Hub admin:** on a laptop; enrols people, assigns coaches and partners, files CA statements, handles integrity cases, settings and the audit log.
+- **Community admin:** on a laptop; enrols people, assigns coaches and partners, files CA statements, handles integrity cases, settings and the audit log.
 - **Chartered accountants:** reach one public page with a single-use code to upload a signed statement. No account.
 
 ## Product Purpose
@@ -41,7 +41,9 @@ Progress is proved, not claimed: an Evidence Ledger nothing can delete, seals th
 
 - Names: "Diamond Game" and "The Freedom Sequence". The seven seal names and step names are fixed.
 - Voice: plain, sentence case, in the member's terms. A button says what it does and its toast uses the same verb.
-- No logo, colours or typefaces are fixed; the look is open.
+- Brand (given by the client, 6 Dec 2026): **The Freedom Sequence** logo, in two versions (navy for light surfaces, white for the navy panel and dark mode), kept in `apps/web/src/assets/brand` with their backgrounds removed. Never redraw or recolour it.
+- Colours: Deep Navy `#16223C` (ink, sign-in panel, dark surfaces), Royal Indigo `#5457E7` (actions and selection), Warm Coral `#F28C72` (accent: flags and small details, never text on white), Ivory `#F8FAFD` (page). Status colours (green, red, amber, gold) keep their meanings.
+- Type: a calm, clear, sturdy sans-serif (Inter). Brand words: Steady, Clear, Free. Motif: a straight vertical rod with a widening spiral.
 - Standing preference (chosen 28 Nov 2026): the category standard, a clean modern app, played straight. The quality bar is the Indian finance apps members already use: Groww, Zerodha Kite and Razorpay.
 
 ## Evidence on Hand

@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { call, hkCall, getTransport, ApiError, onHackathonPage } from './lib/api.js';
 import { useRoute, ToastCtx } from './lib/hooks.js';
-import { icons, Mark } from './components/icons.jsx';
+import { icons } from './components/icons.jsx';
+import { Logo } from './components/Logo.jsx';
 import { Loading, Problem, initials } from './components/ui.jsx';
 import { MemberHome } from './screens/member/Home.jsx';
 import { Steps } from './screens/member/Steps.jsx';
@@ -111,7 +112,7 @@ export default function App() {
   const current = '/' + (parts[0] || '');
   const isOn = path => (path === '' ? !parts[0] : parts[0] === path) || (path === 'readiness' && ['member', 'screen', 'npr'].includes(parts[0]) && me.role === 'coach') || (path === '' && ['gate', 'review'].includes(parts[0]) && me.role === 'coach') || (path === 'people' && ['member', 'npr', 'screen'].includes(parts[0]) && me.role === 'admin') || (path === 'steps' && parts[0] === 'screen' && me.role === 'member');
   const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
-  const brand = <a className="brand" href="#/"><span className="brand-mark"><Mark /></span><span><b>Diamond Game</b><small>The Freedom Sequence</small></span></a>;
+  const brand = <a className="brand" href="#/"><Logo /><b>Diamond Game</b></a>;
   const meRow = <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{ROLE_NAME[me.role]}</span></span></div>;
   return (
     <ToastCtx.Provider value={showToast}>

@@ -5,19 +5,20 @@ import { call, hkCall, getTransport } from '../../lib/api.js';
 import { useCall } from '../../lib/hooks.js';
 import { readFile } from '../../lib/format.js';
 import { Load, Field, useBusy, initials } from '../../components/ui.jsx';
-import { icons, Mark } from '../../components/icons.jsx';
+import { icons } from '../../components/icons.jsx';
+import { Logo } from '../../components/Logo.jsx';
 
-const Brand = () => <a className="brand" href="#/"><span className="brand-mark"><Mark /></span><span><b>Diamond Game</b><small>The Freedom Sequence</small></span></a>;
-const RodMark = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v18" /><circle cx="12" cy="6" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="18" r="2" /></svg>;
+const Brand = () => <a className="brand" href="#/"><Logo /><b>Diamond Game</b></a>;
+const PanelBrand = () => <a className="brand" href="#/"><Logo onNavy /></a>;
 
-// The sign-in frame: a blue side that says what this is, and the form beside it (stacked on a phone). On /hackathon
+// The sign-in frame: a navy side with the Freedom Sequence logo that says what this is, and the form beside it (stacked on a phone). On /hackathon
 // it carries the Hackathon's name (D5-5); Diamond's own page does not change.
 function AuthFrame({ title, children, hk }) {
   useEffect(() => { if (hk) document.title = 'Be The Rod Hackathon'; }, [hk]);
   if (hk) return (
     <div className="auth hk">
       <aside className="auth-side">
-        <a className="brand" href="#/"><span className="brand-mark"><RodMark /></span><span><b>Be The Rod</b><small>Hackathon</small></span></a>
+        <PanelBrand />
         <h1>{title}</h1>
         <p>A 90-day programme of nine missions. Your coach confirms each mission before the next one opens.</p>
         <ul className="facts">
@@ -32,7 +33,7 @@ function AuthFrame({ title, children, hk }) {
   return (
     <div className="auth">
       <aside className="auth-side">
-        <Brand />
+        <PanelBrand />
         <h1>{title}</h1>
         <p>A twelve-month programme for owner-operators. Your business, running without you.</p>
         <ul className="facts">
@@ -184,7 +185,7 @@ export function SignIn({ onIn, hk }) {
   })(); }, []);
   const pick = async id => { const r = await t.login(id); if (r.ok) onIn(); else setErr(r.error); };
   return (
-    <AuthFrame title={hk ? 'Be The Rod Hackathon' : 'The Freedom Sequence'} hk={hk}>
+    <AuthFrame title={hk ? 'Be The Rod Hackathon' : 'Diamond Game'} hk={hk}>
       {t && t.mode === 'password' && <PasswordSignIn t={t} onIn={onIn} hk={hk} />}
       {t && t.mode !== 'password' && (
         <section>

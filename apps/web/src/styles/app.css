@@ -1,34 +1,37 @@
-/* Diamond Game design system: the category standard, played straight, at the craft of Groww, Kite and Razorpay.
-   Ground   cool neutral with white cards; slate ink.
-   Colour   one blue for action and selection. green = done or met, red = needs someone, amber = waiting,
+/* The Freedom Sequence design system, shared by the Diamond Game and the Be The Rod Hackathon.
+   Brand    Deep Navy #16223C (ink, the sign-in panel, dark surfaces), Royal Indigo #5457E7 (action and selection),
+            Warm Coral #F28C72 (accent: flags and small brand details, never text), Ivory #F8FAFD (page).
+            Steady, clear, free. The logo is the client's artwork (assets/brand), never redrawn.
+   Colour   indigo for action; green = done or met, red = needs someone, amber = waiting,
             gold = earned (seals and certified work only).
-   Type     Inter, tabular figures for every number.
+   Type     Inter (a calm, sturdy sans-serif), tabular figures for every number.
    Layout   white side nav above 960px; app bar and bottom tabs on phones; content up to 1200px. */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/inter-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/inter-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4f6f9, #0b0f17);
-  --surface: light-dark(#ffffff, #121826);
-  --surface-2: light-dark(#f7f9fc, #171f30);
-  --ink: light-dark(#0f172a, #e7ebf3);
-  --ink-2: light-dark(#475569, #a9b3c7);
-  --ink-3: light-dark(#5f6b7f, #8e99ae);
-  --line: light-dark(#e4e9f0, #232c3e);
-  --line-2: light-dark(#cfd7e2, #313c52);
-  --primary: light-dark(#2155d6, #7d9cff);
-  --primary-hover: light-dark(#1b47b8, #9ab3ff);
-  --primary-ink: light-dark(#1b47b8, #a8beff);
-  --primary-soft: light-dark(#edf2fe, #1b2645);
-  --on-primary: light-dark(#ffffff, #0b0f17);
+  --navy: #16223c; --coral: #f28c72;
+  --bg: light-dark(#f8fafd, #0e1628);
+  --surface: light-dark(#ffffff, #16223c);
+  --surface-2: light-dark(#f2f5fb, #1c2a48);
+  --ink: light-dark(#16223c, #e6e9f5);
+  --ink-2: light-dark(#3d4867, #b1b8cf);
+  --ink-3: light-dark(#5a6480, #939cb6);
+  --line: light-dark(#e3e7f0, #27324f);
+  --line-2: light-dark(#c5ccdc, #3a4870);
+  --primary: light-dark(#5457e7, #9b9df6);
+  --primary-hover: light-dark(#4245cf, #b3b5f9);
+  --primary-ink: light-dark(#4245cf, #b8baf9);
+  --primary-soft: light-dark(#eeeefd, #23244a);
+  --on-primary: light-dark(#ffffff, #0e1628);
   --good: light-dark(#047857, #4fdc9d); --good-soft: light-dark(#e8f6ef, #0f2b20);
   --bad: light-dark(#bf2530, #ff8d8f); --bad-soft: light-dark(#fdeeee, #3a1619);
   --wait: light-dark(#9a4d00, #ffb866); --wait-soft: light-dark(#fff4e4, #33230f);
   --gold: light-dark(#8a5f00, #f3c54f); --gold-soft: light-dark(#fdf6e3, #2d2410); --gold-line: light-dark(#ead28f, #6d5622); --gold-fill: light-dark(#d39e1f, #e8b73e);
-  --shadow-1: 0 1px 2px rgb(15 23 42 / .05), 0 1px 3px rgb(15 23 42 / .04);
-  --shadow-2: 0 8px 24px -8px rgb(15 23 42 / .16), 0 2px 6px rgb(15 23 42 / .06);
-  --shadow-3: 0 24px 48px -12px rgb(15 23 42 / .28);
+  --shadow-1: 0 1px 2px rgb(22 34 60 / .05), 0 1px 3px rgb(22 34 60 / .04);
+  --shadow-2: 0 8px 24px -8px rgb(22 34 60 / .16), 0 2px 6px rgb(22 34 60 / .06);
+  --shadow-3: 0 24px 48px -12px rgb(22 34 60 / .28);
   --r: 12px; --r-sm: 9px;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --side: 252px;
@@ -60,11 +63,11 @@ svg.ic.sm { width: 16px; height: 16px; }
 /* ---------- app shell ---------- */
 .app { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); padding: 18px 14px 14px; }
-.brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; padding: 4px 8px 20px; }
-.brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; flex: none; }
-.brand-mark svg { width: 20px; height: 20px; }
-.brand b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
-.brand small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.3; }
+/* the brand: the Freedom Sequence logo (the client's artwork, navy or white by surface) with the product's name */
+.brand { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink); text-decoration: none; padding: 0 8px 18px; text-align: center; border-radius: 10px; }
+.brand picture { display: block; line-height: 0; }
+.brand-logo { display: block; width: 156px; height: auto; }
+.brand b { display: block; font-size: 14.5px; font-weight: 650; letter-spacing: .01em; line-height: 1.25; color: var(--ink-2); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav a { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 8px 12px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: 15px; font-weight: 500; transition: background .15s, color .15s; }
 .nav a:hover { background: var(--surface-2); color: var(--ink); }
@@ -85,9 +88,9 @@ main:focus { outline: none; }
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { display: none; }
   .appbar { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 12px 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); }
-  .appbar .brand { padding: 0; gap: 9px; flex: 1; }
-  .appbar .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
-  .appbar .brand b { font-size: 16px; }
+  .appbar .brand { flex-direction: row; align-items: center; padding: 0; gap: 10px; flex: 1; text-align: left; }
+  .appbar .brand-logo { width: 60px; }
+  .appbar .brand b { font-size: 16px; color: var(--ink); }
   .appbar .avatar { width: 34px; height: 34px; font-size: 13px; }
   .appbar button { background: none; border: 0; padding: 2px; border-radius: 50%; cursor: pointer; }
   main { padding: 18px 16px 104px; }
@@ -393,16 +396,15 @@ a.fig:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); text-dec
 @container main (max-width: 520px) { .stepcard { grid-template-columns: minmax(0, 1fr); } .stepno { width: 34px; height: 34px; } }
 
 /* sign-in and public pages */
-.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); background: var(--surface); }
-.auth-side { background: var(--primary); color: #fff; padding: 40px clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 28px; }
-.auth-side .brand { color: #fff; padding: 0; }
-.auth-side .brand-mark { background: #fff; color: var(--primary); }
-.auth-side .brand small { color: rgb(255 255 255 / .78); }
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); background: light-dark(#ffffff, #0e1628); }
+.auth-side { background: var(--navy); color: #fff; padding: 40px clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 28px; }
+.auth-side .brand { padding: 0; align-items: flex-start; align-self: flex-start; }
+.auth-side .brand-logo { width: clamp(200px, 21vw, 270px); }
 .auth-side h1 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.03em; line-height: 1.1; margin-top: auto; max-width: 15ch; }
 .auth-side p { color: rgb(255 255 255 / .86); font-size: 17px; max-width: 46ch; margin: 0; }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; margin-bottom: auto; }
 .facts li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15.5px; color: rgb(255 255 255 / .94); }
-.facts span { width: 36px; height: 36px; border-radius: 10px; background: rgb(255 255 255 / .14); display: grid; place-items: center; }
+.facts span { width: 36px; height: 36px; border-radius: 10px; background: rgb(255 255 255 / .08); color: var(--coral); display: grid; place-items: center; }
 .facts svg { width: 19px; height: 19px; }
 .auth-main { display: flex; flex-direction: column; justify-content: center; padding: 40px clamp(20px, 5vw, 72px); container: main / inline-size; }
 .auth-main > * { width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; }
@@ -411,7 +413,8 @@ a.fig:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); text-dec
 .auth-foot { font-size: 14px; color: var(--ink-3); margin-top: 28px; }
 @media (max-width: 860px) {
   .auth { grid-template-columns: minmax(0, 1fr); }
-  .auth-side { padding: 24px 20px 26px; gap: 14px; }
+  .auth-side { padding: 22px 20px 26px; gap: 14px; }
+  .auth-side .brand-logo { width: 150px; }
   .auth-side h1 { font-size: 26px; margin-top: 8px; }
   .auth-side p { font-size: 15px; }
   .facts { display: none; }
@@ -426,7 +429,7 @@ a.fig:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); text-dec
 .accts button span.l { display: block; font-size: 13.5px; color: var(--ink-3); }
 .accts button > svg { color: var(--ink-3); width: 18px; height: 18px; }
 .public { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
-.public .brand { padding: 0 0 22px; }
+.public .brand { padding: 0 0 22px; align-items: flex-start; text-align: left; }
 .public h1 { font-size: clamp(26px, 3.2vw, 34px); margin-bottom: 8px; }
 main.bare { max-width: none; padding: 0; }
 
@@ -443,17 +446,10 @@ main.bare { max-width: none; padding: 0; }
   @keyframes fade { from { opacity: 0; } }
 }
 
-/* ---------- the Hackathon (Be The Rod): Diamond's system, with the Hackathon's own accent ----------
-   navy for text, indigo for actions, coral for flags (the client's worksheet kit). Coral is a border and an icon;
-   flag text uses a deeper coral so it stays readable. Scoped to .hk, so Diamond's screens do not change. */
+/* ---------- the Hackathon (Be The Rod): the same brand system, plus coral flags ----------
+   Coral is a border and an icon; flag text uses a deeper coral so it stays readable. */
 .hk {
-  --ink: light-dark(#16223c, #e6e9f5);
-  --ink-2: light-dark(#3d4867, #b1b8cf);
-  --primary: light-dark(#5457e7, #9b9df6);
-  --primary-hover: light-dark(#4245cf, #b3b5f9);
-  --primary-ink: light-dark(#4245cf, #b8baf9);
-  --primary-soft: light-dark(#eeeefd, #23244a);
-  --flag: light-dark(#9c3b22, #f6a48f); --flag-soft: light-dark(#fff1ec, #3a221b); --flag-line: #f28c72;
+  --flag: light-dark(#9c3b22, #f6a48f); --flag-soft: light-dark(#fff1ec, #3a221b); --flag-line: var(--coral);
   color: var(--ink);
 }
 .side .switch { margin-top: auto; display: flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--primary-ink); text-decoration: none; }
