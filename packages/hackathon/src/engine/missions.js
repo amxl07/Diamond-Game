@@ -6,12 +6,14 @@
 //   Submitted --(coach: fix or flag, with feedback)--> Needs resubmission
 //   Needs resubmission --(owner fixes what was marked, within the window: R1, R2, R7)--> Resubmitted
 //   Resubmitted --(coach: no fix)--> Confirmed;  --(still a fix)--> Needs resubmission, final (R4, D4-2)
+//   Needs resubmission, final or past its window --(the admin's one extra attempt, D4-2)--> Needs resubmission, open again
 //
 // Dates never open or close a mission (P1). Mission 1 opens when the owner is enrolled; every other mission starts
 // Locked. A mission's row is written at its first change; until then it reads as its starting state.
 //
 //   hk_missions: { ownerId, cohortId, missionId, state, final, openedAt, submissionCount, lastSubmissionId,
-//                  submittedAt, feedbackAt, resubmissionDueOn, confirmedAt, standbyUsedAt, standbyUntil, history }
+//                  submittedAt, feedbackAt, resubmissionDueOn, confirmedAt, standbyUsedAt, standbyUntil, history,
+//                  extraAttempt: { at, by, reason, rule, dueOn, allows } }
 import { refuse, istDate, addDays } from '@diamond/core/lib/util.js';
 import { MISSIONS, IN_SCOPE, OPENS, RECORDS, WORKFLOW } from '../config/programme.js';
 import { COACH_RECORDS } from '../config/generated/coach-records.js';
@@ -216,12 +218,37 @@ export function resubmissionDue(m) {
 export async function resubmit(ctx, owner, { missionId, ownerNote }) {
   inScope(missionId);
   const m = await missionRow(ctx, owner, missionId);
-  if (m.state === 'Needs resubmission' && (m.final || m.submissionCount >= 2))
+  if (m.state === 'Needs resubmission' && (m.final || m.submissionCount >= allowed(m)))
     refuse('rule', `R4 You have used your one resubmission for ${name(missionId)}. Your coach and the programme team will talk to you about what happens next.`);
   if (m.state !== 'Needs resubmission') refuse('rule', `R1 You can resubmit ${name(missionId)} once, after your coach asks for changes.`);
   const due = resubmissionDue(m);
   if (istDate(ctx.now()) > due) refuse('rule', `R2 The resubmission window closed on ${due}. It is ${setting('resubmission.windowDays')} days from your coach's feedback.`);
-  return file(ctx, owner, m, 2, ownerNote);
+  return file(ctx, owner, m, m.submissionCount + 1, ownerNote);
+}
+
+// How many submissions a mission allows: the first and the one resubmission (R4), and one more after the admin's
+// extra attempt in the R4 case (D4-2). After an R2 grant the one resubmission is still the one to make.
+const allowed = m => m.extraAttempt?.allows ?? 2;
+
+// D4-2: the admin's one extra attempt per mission, with a written reason. It is for a mission that cannot move on:
+// a fix remains after the one resubmission (R4), or the resubmission window closed unused (R2). It opens a new
+// window of resubmission.windowDays from today and allows one more resubmission. The state stays Needs
+// resubmission; the mission's history records the grant.
+export async function grantExtra(ctx, owner, { missionId, reason }) {
+  inScope(missionId);
+  if (!setting('resubmission.adminMayGrantExtra')) refuse('rule', 'D4-2 Extra attempts are switched off for this programme.');
+  const m = await missionRow(ctx, owner, missionId), today = istDate(ctx.now());
+  if (m.extraAttempt) refuse('rule', `D4-2 ${name(missionId)} has had its one extra attempt already, on ${istDate(Date.parse(m.extraAttempt.at))}.`);
+  const rule = m.state !== 'Needs resubmission' ? null : m.final ? 'R4' : today > resubmissionDue(m) ? 'R2' : null;
+  if (!rule) refuse('rule', `D4-2 An extra attempt is for a mission that cannot move on: a fix remains after the one resubmission (R4), or the resubmission window closed unused (R2). ${name(missionId)} is ${m.state}${m.state === 'Needs resubmission' ? ', inside its window' : ''}.`);
+  if (typeof reason !== 'string' || reason.trim().length < 3) refuse('input', 'D4-2 Write the reason for the extra attempt.');
+  const at = nowIso(ctx), dueOn = addDays(today, setting('resubmission.windowDays'));
+  const extraAttempt = { at, by: ctx.user.id, reason: reason.trim(), rule, dueOn, allows: m.submissionCount + 1 };
+  const next = { ...m, final: false, resubmissionDueOn: dueOn, extraAttempt,
+    history: [...(m.history || []), { from: m.state, to: m.state, at, by: ctx.user.id, grant: 'Extra attempt', reason: extraAttempt.reason }] };
+  const { id, ...patch } = next;
+  await ctx.store.update('hk_missions', id, patch);
+  return next;
 }
 
 /* ---------------- the coach's decision (called by coach.js) ---------------- */
@@ -235,7 +262,7 @@ export async function decided(ctx, owner, sub, status) {
     if (next) { const n = await missionRow(ctx, owner, next.id); if (n.state === 'Locked') await move(ctx, n, 'Open', { openedAt: at }); }
     return done;
   }
-  const final = sub.submissionNo >= 2; // R4, D4-2: after the one resubmission the next mission stays locked
+  const final = sub.submissionNo >= allowed(m); // R4, D4-2: after the one resubmission the next mission stays locked
   return move(ctx, m, 'Needs resubmission', { final, feedbackAt: at, resubmissionDueOn: final ? null : addDays(istDate(ctx.now()), setting('resubmission.windowDays')) });
 }
 

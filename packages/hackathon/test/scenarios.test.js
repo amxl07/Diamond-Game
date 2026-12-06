@@ -23,7 +23,9 @@ test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29 SC-S8)', async () =
   assert.equal((await w.store.find('users', { email: 'owner.c@example.com' })).length, 1, 'one account per person');
 
   const c = (fn, args) => w.B.call(fn, enrolled.userId, args);
-  assert.deepEqual(ok(await c('me')), { id: enrolled.userId, name: 'Owner C (illustrative)', role: 'owner', ownerId: enrolled.ownerId, cohortId: cohort.id, business: 'Chandran Prints (illustrative)', diamondRole: null });
+  assert.deepEqual(ok(await c('me')), { id: enrolled.userId, name: 'Owner C (illustrative)', role: 'owner', ownerId: enrolled.ownerId, cohortId: cohort.id, business: 'Chandran Prints (illustrative)', diamondRole: null, privacy: { version: 1, acknowledgedAt: null } });
+  refused(await c('home'), 'rule', /^HK-40 /); // the privacy notice comes first
+  ok(await c('acknowledgePrivacy'));
   assert.deepEqual(await states(c), { M1: 'Open', M2: 'Locked', M3: 'Locked', M4: 'Locked', M5: 'Locked', M6: 'Locked', M7: 'Locked', M8: 'Locked', M9: 'Locked' });
   assert.equal((await w.store.one('hk_missions', { ownerId: enrolled.ownerId, missionId: 'M1' })).state, 'Open', 'enrolment writes Mission 1\'s row');
   assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, ['scores', 'npr', 'fires', 'overrides'], 'P2 shows them');
@@ -31,6 +33,7 @@ test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29 SC-S8)', async () =
   ok(await c('importDay1', { file: JSON.stringify(baselineProfileFile()) })); // D1V3_baseline-profile.json
   const base = ok(await c('getScorecard', { stage: 'baseline' }));
   assert.deepEqual([base.owner_only_fires_this_week, base.owner_overrides_this_week, base.day1_fires, base.day1_overrides], [9, 6, 9, 6]);
+  ok(await w.B.call('acknowledgePrivacy', coach.userId));
   assert.ok(ok(await w.B.call('owners', coach.userId)).some(o => o.ownerId === enrolled.ownerId), 'the coach sees the new owner');
 });
 

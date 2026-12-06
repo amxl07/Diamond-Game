@@ -90,6 +90,8 @@ Status: **Source** = stated in the client's files · **Confirmed** = the client 
 | HK-42 | Erasure on request | The owner asks in the app ("Ask to erase my data") or by email. The admin confirms, the app emails a 48-hour notice, then redacts: each of the owner's rows keeps its id, dates and state, and loses all content and history. The account is redacted too if it has no Diamond role. Done within 30 days. Audit rows hold no content and stay one year. Redaction, never a deleted row. | `erasure.{onRequest:true, noticeHours:48, withinDays:30}` | Decided |
 | HK-43 | How long data is kept | 12 months after the cohort ends, so alumni can come back and the Diamond step (M9-M) can use it. The daily job lists cohorts that are due; the admin runs the erasure for the cohort, with the 48-hour notice. Audit and view-log rows: one year, then redacted. | `retention.{monthsAfterCohortEnd:12, logDays:365}` | Decided |
 | HK-44 | Demo data dates | Relative to today, so the demo never looks stale in front of the client. | none | Decided |
+| HK-45 | The privacy notice's `{support}` before `HK_SUPPORT_EMAIL` is set | The notice reads "or email the programme team". Set `HK_SUPPORT_EMAIL` in Vercel and the address takes its place. | none | Default |
+| HK-46 | What an erasure keeps, and what follows it | Each row keeps its ids, state and status, codes (row codes, stages, the coach's check outcomes, so the cohort's patterns still count), dates, numbers and yes or no values; every text becomes empty and every list or object empty. The erased owner leaves the Hackathon: their people row is marked erased, so they have no Hackathon role, and the coach's queue, the owner lists and the admin's cases skip them. The log redaction after `retention.logDays` clears the user and owner ids and the details, and keeps what was done and when. | none | Default |
 
 ## Mission 5 (approved draft, 5 December 2026)
 
@@ -115,3 +117,4 @@ The draft in `spec/hackathon/drafts/M5/` is approved as written. Its twelve open
 | Date | Change |
 | --- | --- |
 | 2026-12-05 | Every open item decided (D3-1 to D5-6, S9, HK-1 to HK-34), HK-35 to HK-44 added, the Mission 5 draft approved. D4-2 changed to allow the admin's extra attempt. |
+| 2026-12-06 | Phase 6: HK-45 and HK-46 added as defaults. |

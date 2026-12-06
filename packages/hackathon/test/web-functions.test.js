@@ -50,7 +50,7 @@ test('K10 the coach\'s owner file shows the missions, what is missing, scorecard
   refused(await w.as('ben')('ownerFile', { ownerId: 'own_a' }), 'assign');
   refused(await a('ownerFile', { ownerId: 'own_a' }), 'role');
   ok(await w.as('admin')('ownerFile', { ownerId: 'own_a' }));
-  assert.ok((await w.store.find('viewLog', { userId: 'u_admin', ownerId: 'own_a' })).some(v => v.what === 'Opened the owner file'));
+  assert.ok((await w.store.find('hk_view_log', { userId: 'u_admin', ownerId: 'own_a' })).some(v => v.what === 'Opened the owner file'));
   const list = ok(await w.as('asha')('owners'));
   assert.deepEqual(list.map(o => [o.ownerId, o.current.missionId, o.current.calendar]), [['own_a', 'M2', null]], 'cohort 1 has no calendar in the test world');
 });
@@ -69,10 +69,13 @@ test('HK-29 HK-7 the admin lists cohorts and people, assigns a coach, and makes 
   ok(await w.as('ben')('getRecord', { recordId: 'M1-A', ownerId: 'own_a' }));
   refused(await admin('signInLink', { userId: 'u_nobody' }), 'input');
   const link = ok(await admin('signInLink', { userId: 'u_a' }));
-  assert.match(link.path, /^#\/set-password\/[\w-]{20,}$/);
-  // The password and sign-in are Diamond's own, unchanged: one account across programmes.
+  assert.match(link.path, /^hackathon#\/set-password\/[\w-]{20,}$/, 'D5-5: the link opens the /hackathon page');
+  assert.equal(link.days, 7);
+  // The password is chosen through the Hackathon (its own audit row), and the sign-in is Diamond's own, unchanged:
+  // one account across programmes.
   const diamond = createBackend({ store: w.store });
-  assert.equal(ok(await diamond.call('setPassword', null, { token: link.path.split('/').pop(), password: 'packaging-2026' })).userId, 'u_a');
+  assert.equal(ok(await w.B.call('setPassword', null, { token: link.path.split('/').pop(), password: 'packaging-2026' })).userId, 'u_a');
+  assert.equal((await w.store.find('audit', {})).length, 0, 'HK-36: nothing in the Diamond audit log');
   assert.equal(ok(await diamond.call('signIn', null, { email: 'u_a@example.com', password: 'packaging-2026' })).userId, 'u_a');
   refused(await w.as('asha')('signInLink', { userId: 'u_a' }), 'role');
   void cohort;
@@ -87,11 +90,11 @@ test('D5-4 HK-12 the admin exports one owner\'s data as JSON, without staff name
   assert.ok(data.hk_records.length >= 10);
   assert.ok(!out.json.includes('Suresh Kumar'), 'name_private stays out');
   assert.ok(data.hk_records.find(r => r.recordId === 'M1-C').rows.register.length === 8);
-  assert.ok((await w.store.find('viewLog', { userId: 'u_admin' })).some(v => v.what === 'Exported the owner\'s data'));
+  assert.ok((await w.store.find('hk_view_log', { userId: 'u_admin' })).some(v => v.what === 'Exported the owner\'s data'));
   refused(await w.as('asha')('exportOwner', { ownerId: 'own_a' }), 'role');
   const log = ok(await w.as('admin')('auditLog'));
   assert.ok(log.audit.some(x => x.action === 'Exported an owner\'s data' && x.who === 'Admin' && x.business === 'Lakshmi Packaging (illustrative)'));
-  assert.ok(log.views.every(x => x.programme === 'hackathon'));
+  assert.ok(log.views.some(x => x.what === "Exported the owner's data"));
 });
 
 test('HK-1 the daily job counts what needs someone today and keeps the count in the audit log; only the job runs it', async () => {
@@ -99,9 +102,9 @@ test('HK-1 the daily job counts what needs someone today and keeps the count in 
   refused(await w.as('admin')('dailyJob'), 'role');
   w.tick(14); // two programme weeks ended with no check-in
   const out = ok(await w.B.call('dailyJob', '__job__', {}));
-  assert.deepEqual(out, { on: '2026-12-18', checkinAlerts: 2, resubmissionCases: 0, standbyEnded: 0 });
-  const row = (await w.store.find('audit', { action: 'Daily job' }))[0];
-  assert.deepEqual([row.userId, row.programme], ['job', 'hackathon']);
+  assert.deepEqual(out, { on: '2026-12-18', checkinAlerts: 2, resubmissionCases: 0, standbyEnded: 0, erased: 0, dueForErasure: 0, logsRedacted: 0 });
+  const row = (await w.store.find('hk_audit', { action: 'Daily job' }))[0];
+  assert.equal(row.userId, 'job');
 });
 
 test('V11 the dev account list shows the Hackathon people only when dev sign-in is on', async () => {

@@ -1,20 +1,24 @@
 // The Hackathon shell (Be The Rod, Silver): the role's navigation and the routes under #/hk. It uses Diamond's
-// design system with the Hackathon accent (.hk in styles/app.css). Every screen reaches data through hkCall().
+// design system with the Hackathon accent (.hk in styles/app.css). Every screen reaches data through hkCall(). Before
+// anything else, a person acknowledges the privacy notice (HK-40); it stays in the account menu with the owner's
+// "Download my data" (HK-41) and "Ask to erase my data" (HK-42).
 import { useEffect, useState } from 'react';
 import { icons } from '../components/icons.jsx';
 import { initials } from '../components/ui.jsx';
 import { useRoute } from '../lib/hooks.js';
-import { hkHref } from './parts.jsx';
+import { setHkViewer } from '../lib/api.js';
+import { hkHref, diamondHref } from './parts.jsx';
+import { PrivacyGate, AccountPage, AccountLinks } from './Privacy.jsx';
 import { OwnerHome, MissionPage, Day1Page } from './Owner.jsx';
 import { RecordPage } from './Record.jsx';
 import { Scorecards, ScorecardPage } from './Scorecard.jsx';
 import { Queue, ReviewPage, OwnersPage, OwnerFilePage, PatternsPage } from './Coach.jsx';
-import { AdminHome, PeoplePage, SettingsPage, AuditPage } from './Admin.jsx';
+import { AdminHome, PeoplePage, SettingsPage, AuditPage, ErasurePage } from './Admin.jsx';
 
 const NAV = {
   owner: [['', 'Home', 'home'], ['mission', 'Mission', 'steps'], ['scorecards', 'Scorecards', 'target'], ['day1', 'Day 1', 'calendar']],
   coach: [['', 'Queue', 'queue'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports']],
-  admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit']],
+  admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports'], ['erasure', 'Erasure', 'shield'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit']],
 };
 const ROLE_NAME = { owner: 'Owner', coach: 'Coach', admin: 'Administrator' };
 // Pages under another page in the navigation: a review is part of the queue, an owner's file of Owners.
@@ -28,6 +32,7 @@ const RodMark = () => (
 
 function page(me, p) {
   const [a, b, c, d] = p;
+  if (a === 'account') return <AccountPage me={me} />;
   if (me.role === 'owner') {
     if (!a) return <OwnerHome />;
     if (a === 'mission') return <MissionPage key={b || 'current'} missionId={b} />;
@@ -52,21 +57,25 @@ function page(me, p) {
     if (a === 'people') return <PeoplePage />;
     if (a === 'settings') return <SettingsPage />;
     if (a === 'audit') return <AuditPage />;
+    if (a === 'erasure') return <ErasurePage />;
   }
   return <div className="empty"><p>There is no such page for your role.</p><a href={hkHref('')}>Go to your home</a></div>;
 }
 
-export default function HkApp({ me, parts, both, signOut }) {
+export default function HkApp({ me, parts, both, signOut, refresh }) {
   const route = useRoute();
   const [more, setMore] = useState(false);
   useEffect(() => { setMore(false); }, [route]);
+  useEffect(() => { document.title = 'Be The Rod Hackathon'; return () => { document.title = 'Diamond Game'; }; }, []); // D5-6: the page says where it is
+  setHkViewer(me.role); // HK-38: an owner's screens show refusals without their rule IDs
+  if (!me.privacy?.acknowledgedAt) return <div className="hk"><main className="bare" id="hkmain"><PrivacyGate onDone={refresh} signOut={signOut} /></main></div>;
   const nav = NAV[me.role];
   const here = PARENT[parts[0]] ?? parts[0] ?? '';
   const isOn = path => (path === 'owners' && parts[0] === 'owner') || here === path;
   const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
   const sub = me.role === 'owner' ? me.business : ROLE_NAME[me.role];
   const brand = <a className="brand" href={hkHref('')}><span className="brand-mark"><RodMark /></span><span><b>Be The Rod</b><small>Hackathon</small></span></a>;
-  const switchTo = both && <a className="switch" href="#/">Open the Diamond Game</a>;
+  const switchTo = both && <a className="switch" href={diamondHref()}>Open the Diamond Game</a>;
   return (
     <div className="hk">
       <a className="skip" href="#hkmain" onClick={e => { e.preventDefault(); document.getElementById('hkmain').focus(); }}>Skip to content</a>
@@ -77,6 +86,7 @@ export default function HkApp({ me, parts, both, signOut }) {
             {nav.map(([p, l, i]) => <a key={p} href={hkHref(p)} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
           </nav>
           {switchTo}
+          <nav className="acct" aria-label="Your account"><AccountLinks me={me} /></nav>
           <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{sub}</span></span>
             <button className="iconbtn" onClick={signOut} aria-label="Sign out" title="Sign out">{icons.logout}</button></div>
         </aside>
@@ -96,7 +106,8 @@ export default function HkApp({ me, parts, both, signOut }) {
             <div className="grab" />
             <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{sub}</span></span></div>
             {nav.length > 5 && nav.slice(4).map(([p, l, i]) => <a key={p} href={hkHref(p)}>{icons[i]} {l}</a>)}
-            {both && <a href="#/">{icons.home} Open the Diamond Game</a>}
+            <AccountLinks me={me} sheet />
+            {both && <a href={diamondHref()}>{icons.home} Open the Diamond Game</a>}
             <button className="row" onClick={signOut}>{icons.logout} Sign out</button>
           </div>
         </div>

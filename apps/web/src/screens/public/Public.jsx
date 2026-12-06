@@ -1,16 +1,34 @@
 // Public pages: the CA statement upload (no sign-in; a single-use code ties it to a reading), sign-in,
 // and choosing a password from the link the Hub sends.
 import { useEffect, useState } from 'react';
-import { call, getTransport } from '../../lib/api.js';
+import { call, hkCall, getTransport } from '../../lib/api.js';
 import { useCall } from '../../lib/hooks.js';
 import { readFile } from '../../lib/format.js';
 import { Load, Field, useBusy, initials } from '../../components/ui.jsx';
 import { icons, Mark } from '../../components/icons.jsx';
 
 const Brand = () => <a className="brand" href="#/"><span className="brand-mark"><Mark /></span><span><b>Diamond Game</b><small>The Freedom Sequence</small></span></a>;
+const RodMark = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v18" /><circle cx="12" cy="6" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="18" r="2" /></svg>;
 
-// The sign-in frame: a blue side that says what this is, and the form beside it (stacked on a phone).
-function AuthFrame({ title, children }) {
+// The sign-in frame: a blue side that says what this is, and the form beside it (stacked on a phone). On /hackathon
+// it carries the Hackathon's name (D5-5); Diamond's own page does not change.
+function AuthFrame({ title, children, hk }) {
+  useEffect(() => { if (hk) document.title = 'Be The Rod Hackathon'; }, [hk]);
+  if (hk) return (
+    <div className="auth hk">
+      <aside className="auth-side">
+        <a className="brand" href="#/"><span className="brand-mark"><RodMark /></span><span><b>Be The Rod</b><small>Hackathon</small></span></a>
+        <h1>{title}</h1>
+        <p>A 90-day programme of nine missions. Your coach confirms each mission before the next one opens.</p>
+        <ul className="facts">
+          <li><span>{icons.steps}</span>One mission at a time, from Mirror to Climb</li>
+          <li><span>{icons.target}</span>A scorecard at the start and at three checkpoints</li>
+          <li><span>{icons.shield}</span>Your work stays between you and your coach</li>
+        </ul>
+      </aside>
+      <div className="auth-main">{children}</div>
+    </div>
+  );
   return (
     <div className="auth">
       <aside className="auth-side">
@@ -69,7 +87,7 @@ export function CaUpload() {
             </div>
             {msg && !msg.ok && <p className="err" role="alert">{msg.text}</p>}
             <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send the statement'}</button>
-            <p className="help" style={{ marginTop: 12 }}>Nothing about the business is shown on this page. If the code doesn’t match, your statement is still kept and the Hub checks it with the owner.</p>
+            <p className="help" style={{ marginTop: 12 }}>Nothing about the business is shown on this page. If the code doesn’t match, your statement is still kept and the Community checks it with the owner.</p>
           </form>
         )}</Load>
       )}
@@ -77,11 +95,34 @@ export function CaUpload() {
   );
 }
 
-const ROLE = { member: 'Members', coach: 'Coaches', partner: 'Cluster partners', admin: 'Hub admin' };
+const ROLE = { member: 'Members', coach: 'Coaches', partner: 'Cluster partners', admin: 'Community admin' };
 const HK_ROLE = { owner: 'Hackathon owners', coach: 'Hackathon coaches', admin: 'Hackathon admin' };
 const OFFLINE = 'The server is not answering. Check your connection and try again.';
 
-function PasswordSignIn({ t, onIn }) {
+// D5-5, on /hackathon only: a forgotten or first password, without asking the admin. The answer is the same for
+// every email, so it says nothing about who is enrolled.
+function EmailLink() {
+  const [email, setEmail] = useState('');
+  const [said, setSaid] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, run] = useBusy();
+  const submit = e => {
+    e.preventDefault(); setErr(''); setSaid('');
+    run(async () => { try { setSaid((await hkCall('requestSignInLink', { email })).message); } catch (x) { setErr(x.code === 'input' ? x.message : OFFLINE); } });
+  };
+  return (
+    <form onSubmit={submit} className="sect" aria-labelledby="el-h">
+      <h2 id="el-h" style={{ fontSize: 18 }}>First time, or forgotten your password?</h2>
+      <p className="sub">We email you a link to choose a password. It works once, for 1 hour.</p>
+      <Field label="Email" id="el-e" wide><input id="el-e" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required aria-describedby={err ? 'el-err' : said ? 'el-ok' : undefined} aria-invalid={err ? true : undefined} /></Field>
+      {err && <p className="err" role="alert" id="el-err">{err}</p>}
+      {said && <p className="note" role="status" id="el-ok"><span>{said}</span></p>}
+      <button className="btn alt block" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+    </form>
+  );
+}
+
+function PasswordSignIn({ t, onIn, hk }) {
   const [v, setV] = useState({ email: '', password: '' });
   const [err, setErr] = useState('');
   const [busy, run] = useBusy();
@@ -92,20 +133,20 @@ function PasswordSignIn({ t, onIn }) {
   return (
     <form onSubmit={submit}>
       <h2>Sign in</h2>
-      <p className="sub">Use the email the Hub enrolled you with.</p>
+      <p className="sub">{hk ? 'Use the email you were enrolled in the Hackathon with.' : 'Use the email the Community enrolled you with.'}</p>
       <div>
-        <Field label="Email" id="em" wide><input id="em" type="email" autoComplete="username" value={v.email} onChange={e => setV(Object.assign({}, v, { email: e.target.value }))} required /></Field>
-        <Field label="Password" id="pw" wide><input id="pw" type="password" autoComplete="current-password" value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required /></Field>
+        <Field label="Email" id="em" wide><input id="em" type="email" autoComplete="username" value={v.email} onChange={e => setV(Object.assign({}, v, { email: e.target.value }))} required aria-describedby={err ? 'si-err' : undefined} aria-invalid={err ? true : undefined} /></Field>
+        <Field label="Password" id="pw" wide><input id="pw" type="password" autoComplete="current-password" value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required aria-describedby={err ? 'si-err' : undefined} aria-invalid={err ? true : undefined} /></Field>
       </div>
-      {err && <p className="err" role="alert">{err}</p>}
+      {err && <p className="err" role="alert" id="si-err">{err}</p>}
       <button className="btn block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      <p className="help" style={{ marginTop: 14 }}>First time, or forgotten your password? Ask the Hub to send you a sign-in link.</p>
+      {!hk && <p className="help" style={{ marginTop: 14 }}>First time, or forgotten your password? Ask the Community to send you a sign-in link.</p>}
     </form>
   );
 }
 
 // Opened from the link the Hub sends (#/set-password/<link>). The link works once, for 7 days.
-export function SetPassword({ link, onIn }) {
+export function SetPassword({ link, onIn, hk }) {
   const [v, setV] = useState({ password: '', again: '' });
   const [err, setErr] = useState('');
   const [busy, run] = useBusy();
@@ -113,11 +154,11 @@ export function SetPassword({ link, onIn }) {
     e.preventDefault(); setErr('');
     if (v.password !== v.again) { setErr('The two passwords are different.'); return; }
     run(async () => {
-      try { const r = await (await getTransport()).setPassword(link, v.password); if (r.ok) { location.hash = '/'; onIn(); } else setErr(r.error); } catch (x) { setErr(OFFLINE); }
+      try { const r = await (await getTransport()).setPassword(link, v.password, hk); if (r.ok) { location.hash = '/'; onIn(); } else setErr(r.error); } catch (x) { setErr(OFFLINE); }
     });
   };
   return (
-    <AuthFrame title="Welcome to the Diamond Game">
+    <AuthFrame title={hk ? 'Welcome to the Be The Rod Hackathon' : 'Welcome to the Diamond Game'} hk={hk}>
       <form onSubmit={submit}>
         <h2>Choose your password</h2>
         <p className="sub">You’ll use it with your email to sign in from now on.</p>
@@ -132,7 +173,7 @@ export function SetPassword({ link, onIn }) {
   );
 }
 
-export function SignIn({ onIn }) {
+export function SignIn({ onIn, hk }) {
   const [t, setT] = useState(null);
   const [accts, setAccts] = useState(null);
   const [err, setErr] = useState('');
@@ -143,8 +184,8 @@ export function SignIn({ onIn }) {
   })(); }, []);
   const pick = async id => { const r = await t.login(id); if (r.ok) onIn(); else setErr(r.error); };
   return (
-    <AuthFrame title="The Freedom Sequence">
-      {t && t.mode === 'password' && <PasswordSignIn t={t} onIn={onIn} />}
+    <AuthFrame title={hk ? 'Be The Rod Hackathon' : 'The Freedom Sequence'} hk={hk}>
+      {t && t.mode === 'password' && <PasswordSignIn t={t} onIn={onIn} hk={hk} />}
       {t && t.mode !== 'password' && (
         <section>
           <h2>{t.mode === 'demo' ? 'Choose who to be' : 'Choose a test account'}</h2>
@@ -163,7 +204,8 @@ export function SignIn({ onIn }) {
           {t.mode === 'demo' && <p style={{ marginTop: 20 }}><button className="btn sm quiet" onClick={() => t.reset()}>Reset the demo data</button></p>}
         </section>
       )}
-      <p className="auth-foot">Chartered accountant with a reference code? <a href="#/ca">Upload a CA statement</a>.</p>
+      {hk && t && <EmailLink />}
+      {!hk && <p className="auth-foot">Chartered accountant with a reference code? <a href="#/ca">Upload a CA statement</a>.</p>}
     </AuthFrame>
   );
 }

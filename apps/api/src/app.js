@@ -27,12 +27,14 @@ export function createApp({ withBackend, withHk, auth, jobSecret, staticDir, dev
   if (withHk) app.post('/api/hk/call/:fn', (req, res) => answer(req, res, async b => b.call(req.params.fn, await auth.resolve(req), req.body || {}), withHk));
 
   // Password sign-in: the core checks the password, and this layer turns the user id it returns into a session.
-  const session = fn => (req, res) => answer(req, res, async b => {
+  const session = (fn, run) => (req, res) => answer(req, res, async b => {
     const out = await b.call(fn, null, req.body || {});
     return out.ok ? { ok: true, data: { token: auth.issue(out.data.userId) } } : out;
-  });
+  }, run);
   app.post('/api/auth/login', session('signIn'));
   app.post('/api/auth/set-password', session('setPassword'));
+  // A Hackathon link (/hackathon#/set-password/...): the same credentials, the Hackathon's own audit row (HK-36).
+  if (withHk) app.post('/api/hk/auth/set-password', session('setPassword', withHk));
 
   // Daily job: close habit weeks, refresh gate readiness, raise reminders. Vercel Schedules calls it with
   // GET and "Authorization: Bearer <CRON_SECRET>".

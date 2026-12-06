@@ -1,6 +1,6 @@
 // The administrator's functions (D5-4: statuses and counts; content only through a logged view). Enrolment (HK-29):
 // one account per person across programmes, so an existing account with the same email is used; a person has one
-// Hackathon role. Sign-in links come with the API (Phase 5).
+// Hackathon role. Also the extra attempt (D4-2), erasure (HK-42) and retention (HK-43), and the first admin's setup.
 import { refuse, isDate, addDays, istDate } from '@diamond/core/lib/util.js';
 import { makeLink } from '@diamond/core/lib/passwords.js';
 import { HK_TABLES } from '../index.js';
@@ -11,6 +11,7 @@ import { audit, nowIso, reach, viewLog } from '../engine/access.js';
 import * as C from '../engine/coach.js';
 import * as M from '../engine/missions.js';
 import * as CI from '../engine/checkin.js';
+import * as PV from '../engine/privacy.js';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const text = (v, what) => (typeof v === 'string' && v.trim().length >= 2 ? v.trim() : refuse('input', `Enter ${what}.`));
@@ -23,8 +24,43 @@ async function person(ctx, a) {
   return user;
 }
 
+// npm run setup -- you@example.com "Your Name" --hackathon (apps/api/src/setup.js): the first Hackathon admin on a real
+// database, where no Hackathon admin exists yet to add people. The account with that email is used, keeping any
+// Diamond role, or made with none. Safe to run again: it prints a new link, and the old one stops working.
+export async function setupHackathonAdmin(store, { email: raw, name, now = Date.now() }) {
+  const email = String(raw || '').trim().toLowerCase();
+  if (!EMAIL.test(email) || !String(name || '').trim()) throw new Error('Usage: npm run setup -- you@example.com "Your Name" --hackathon');
+  const user = (await store.one('users', { email })) || await store.insert('users', { email, name: String(name).trim(), role: null, active: true, label: '' });
+  if (user.active === false) throw new Error(email + ' has an account that is switched off.');
+  const person = await store.one('hk_people', { userId: user.id });
+  if (person && person.role !== 'admin') throw new Error(`${email} is in the Hackathon already, as ${person.role}. A person has one Hackathon role (HK-29).`);
+  if (!person) await store.insert('hk_people', { userId: user.id, role: 'admin', ownerId: null });
+  const ctx = { store, now: () => now, user, role: 'setup' };
+  const link = await makeLink(ctx, user);
+  await audit(ctx, person ? 'Setup made a sign-in link' : 'Setup added the first admin', user.name);
+  return { user, added: !person, link: { ...link, path: 'hackathon' + link.path } };
+}
+
 export function register(def) {
   def('resubmissionCases', ['admin'], async ctx => C.resubmissionCases(ctx)); // R2, R4, D4-2
+
+  // D4-2: one extra attempt per mission, with a written reason. The owner and the coach are told (emails held until
+  // Phase 6b); the coach sees the reason on the owner and in the queue.
+  def('grantExtraAttempt', ['admin'], async (ctx, a) => {
+    const owner = await reach(ctx, a.ownerId);
+    const m = await M.grantExtra(ctx, owner, a);
+    const n = m.missionId.slice(1), vars = { n, date: m.extraAttempt.dueOn, link: 'hackathon#/hk/mission/' + m.missionId };
+    for (const id of [owner.userId, owner.coachId]) await PV.held(ctx, 'extraAttempt', await ctx.store.get('users', id), vars, owner.id);
+    await audit(ctx, 'Granted an extra attempt', `Mission ${n} (${m.extraAttempt.rule}): ${m.extraAttempt.reason}`, owner.id);
+    return { ownerId: owner.id, missionId: m.missionId, state: m.state, resubmissionDueOn: m.resubmissionDueOn, extraAttempt: m.extraAttempt };
+  });
+
+  // HK-42 and HK-43: erasure requests and due cohorts, scheduled with the 48-hour notice, cancelled or run.
+  def('erasures', ['admin'], async ctx => ({ requests: await PV.requests(ctx), dueCohorts: await PV.dueCohorts(ctx) }));
+  def('scheduleErasure', ['admin'], async (ctx, a) => PV.schedule(ctx, a));
+  def('cancelErasure', ['admin'], async (ctx, a) => PV.cancel(ctx, a));
+  def('eraseNow', ['admin'], async (ctx, a) => PV.eraseNow(ctx, a));
+  def('eraseCohort', ['admin'], async (ctx, a) => PV.eraseCohort(ctx, a));
 
   // HK-7: the cohort calendar is a pace guide only (P1). Weeks count from the start date.
   def('createCohort', ['admin'], async (ctx, a) => {
@@ -58,7 +94,7 @@ export function register(def) {
     return (await ctx.store.find('hk_cohorts', {})).map(c => ({ ...c, owners: owners.filter(o => o.cohortId === c.id).length }));
   });
   def('people', ['admin'], async ctx => {
-    const people = await ctx.store.find('hk_people', {}), owners = await ctx.store.find('hk_owners', {});
+    const people = (await ctx.store.find('hk_people', {})).filter(p => !p.erasedAt), owners = await ctx.store.find('hk_owners', {});
     const user = async id => (await ctx.store.get('users', id)) || {};
     const out = { coaches: [], owners: [], admins: [] };
     for (const p of people) {
@@ -79,11 +115,14 @@ export function register(def) {
     await audit(ctx, 'Assigned a coach', owner.business, owner.id);
     return { ownerId: owner.id, coachId: a.coachId };
   });
-  // The shared sign-in link (@diamond/core): it works for 7 days and the person chooses their password with it.
+  // The invite (D5-5): the shared sign-in link (@diamond/core), 7 days, on the /hackathon page so the person lands in
+  // the Hackathon. Emailed from Phase 6b; until then the email is held in the audit log and the admin sends the link.
   def('signInLink', ['admin'], async (ctx, a) => {
     const user = a.userId ? await ctx.store.get('users', a.userId) : null;
-    if (!user || user.active === false || !(await ctx.store.one('hk_people', { userId: user.id }))) refuse('input', 'Choose a person in the Hackathon.');
-    const link = await makeLink(ctx, user);
+    const person = user ? await ctx.store.one('hk_people', { userId: user.id }) : null;
+    if (!user || user.active === false || !person || person.erasedAt) refuse('input', 'Choose a person in the Hackathon.');
+    const made = await makeLink(ctx, user), link = { ...made, path: 'hackathon' + made.path };
+    await PV.held(ctx, 'invite', user, { link: link.path, app: '' }, person.ownerId);
     await audit(ctx, 'Made a sign-in link', user.name);
     return link;
   });
@@ -108,21 +147,24 @@ export function register(def) {
     const users = await ctx.store.find('users', {}), owners = await ctx.store.find('hk_owners', {});
     const who = id => users.find(u => u.id === id)?.name || (id === 'job' ? 'Scheduled job' : 'Public');
     const business = id => owners.find(o => o.id === id)?.business || '';
-    const list = async t => (await ctx.store.find(t, { programme: 'hackathon' })).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 400).map(x => ({ ...x, who: who(x.userId), business: business(x.ownerId) }));
-    return { audit: await list('audit'), views: await list('viewLog') };
+    const list = async t => (await ctx.store.find(t, {})).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 400).map(x => ({ ...x, who: who(x.userId), business: business(x.ownerId) }));
+    return { audit: await list('hk_audit'), views: await list('hk_view_log') }; // HK-36: the Hackathon's own logs
   });
 
   // The daily job (Vercel Schedules, GET /api/hk/jobs/daily). Windows, standby weeks and missed check-ins are worked
-  // out from dates whenever they are read, so nothing here changes a state: it counts what needs someone today and
-  // keeps the count in the audit log. The notices that follow them come with HK-5.
+  // out from dates whenever they are read, so no mission state changes here: it counts what needs someone today and
+  // keeps the count in the audit log. It also runs the erasures a person scheduled whose time has come (HK-42), counts
+  // the cohorts due for erasure (HK-43, a person erases them) and redacts log rows older than a year (HK-43). The
+  // notices that follow come with HK-5 (Phase 6b).
   def('dailyJob', 'job', async ctx => {
     const today = istDate(ctx.now()), alerts = [];
     for (const o of await ctx.store.find('hk_owners', { status: 'Active' })) if ((await CI.status(ctx, o)).alert) alerts.push(o.id);
     const summary = {
       on: today, checkinAlerts: alerts.length, resubmissionCases: (await C.resubmissionCases(ctx)).length,
       standbyEnded: (await ctx.store.find('hk_standby', {})).filter(s => s.until === addDays(today, -1)).length,
+      erased: await PV.runDue(ctx), dueForErasure: (await PV.dueCohorts(ctx)).length, logsRedacted: await PV.redactLogs(ctx),
     };
-    await audit(ctx, 'Daily job', `${summary.checkinAlerts} check-in alerts, ${summary.resubmissionCases} resubmission cases, ${summary.standbyEnded} standby weeks ended yesterday`);
+    await audit(ctx, 'Daily job', `${summary.checkinAlerts} check-in alerts, ${summary.resubmissionCases} resubmission cases, ${summary.standbyEnded} standby weeks ended yesterday, ${summary.erased} erasures run, ${summary.dueForErasure} cohorts due for erasure, ${summary.logsRedacted} log rows redacted`);
     return summary;
   });
 }

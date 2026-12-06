@@ -32,7 +32,7 @@ if (!(await store.find('hk_people', {})).length && process.env.SEED !== '0') {
 }
 
 const backend = createBackend({ store, blobs, allowDevLogin: true, allowClock: process.env.ALLOW_CLOCK === '1' });
-const hk = createHackathonBackend({ store, allowDevLogin: true });
+const hk = createHackathonBackend({ store, allowDevLogin: true, supportEmail: process.env.HK_SUPPORT_EMAIL || null });
 const auth = sessions({ secret: process.env.DEV_SESSION_SECRET || 'local-dev-secret-change-me' });
 const webDist = path.join(here, '..', '..', 'web', 'dist');
 const app = createApp({ withBackend: (req, fn) => fn(backend), withHk: (req, fn) => fn(hk), auth, devLogin: true, jobSecret: process.env.JOB_SECRET || 'local-job', staticDir: fs.existsSync(webDist) ? webDist : null });

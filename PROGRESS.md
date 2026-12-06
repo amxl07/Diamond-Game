@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 4 December 2026.
+Last updated 6 December 2026.
 
 ## Done
 
@@ -32,7 +32,7 @@ Last updated 4 December 2026.
 
 ## Hackathon (Be The Rod, Silver)
 
-Branch `hackathon`. The build kit is in `docs/hackathon/`, `prompts/hackathon/` and `spec/hackathon/source/`.
+Phases 0 to 5 were committed straight to `main`, not to a `hackathon` branch (the review of 4 December found it). From Phase 6 each phase has its own branch, checked on its Vercel preview and then merged (HK-39); Phase 6 is `hackathon-phase6`. The build kit is in `docs/hackathon/`, `prompts/hackathon/` and `spec/hackathon/source/`.
 
 ### Phase 0: spec import (3 December 2026)
 
@@ -189,15 +189,51 @@ Owners, coaches and admins use the Hackathon in the same web app as Diamond, on 
   - The walk found two problems, both fixed. The review's label and value grid wrapped values one word per line, so labels now sit above values. A Confirm clicked straight after the last check could race that check's draft save, so draft saves now queue and the decision waits for them.
 - New defaults: HK-31 to HK-34.
 
+### Phase 6: review fixes and the 5 December decisions (6 December 2026)
+
+Branch `hackathon-phase6`. The 5 December kit is committed first on the branch. Diamond's 30 tests and the Hackathon's 236 pass on both stores.
+
+- **The review's fixes.**
+  - **Own audit and view logs (HK-36).** Hackathon refusals, audit rows and admin views go to `hk_audit` and `hk_view_log`; Diamond's `audit` and `viewLog` get nothing. A Hackathon link's password is chosen through the Hackathon's own `setPassword` (`POST /api/hk/auth/set-password`), so that row is the Hackathon's too.
+  - **Labels (HK-35).** The 27 labels from the review are in `config/copy.js`. The raw-name fallback is gone, and a test fails if any field reaches a screen without a label.
+  - **Rule IDs (HK-38).** The owner's screens show a refusal's words only, and the "Still to do" list has no IDs. Coaches and admins still see them, and the messages and tests keep them. The one place that read an ID (the L9 restart dialog) now reads it from the refusal.
+  - **Demo dates (HK-44).** The demo cohort is built on its own clock, then every date moves by whole weeks so today falls in its last week. Cohort weeks still start on a Monday.
+  - **The first Hackathon admin.** `npm run setup -- you@example.com "Your Name" --hackathon` (the logic is `setupHackathonAdmin`, tested on the memory store), documented in `docs/deploy-vercel.md`.
+- **The two Diamond changes.**
+  - **HK-37.** Diamond's admin People page lists staff with a Diamond role. A "Show all accounts" switch shows every account, with "No Diamond role" beside Hackathon-only people.
+  - **HK-8.** "Community" for "Hub" on the sign-in and set-password pages, the admin title, the role name and four messages (an NPR chain, a CA statement, an expired link). Code comments keep "Hub". No Diamond test asserted the old words.
+  - Also shared, with Diamond's behaviour unchanged: `makeLink` takes an optional `{ hours }`; without it Diamond's 7-day link is as it was.
+- **Extra attempt (D4-2).** `grantExtraAttempt({ ownerId, missionId, reason })` for the admin. It works after the final review (R4) or once the window closed unused (R2), once per mission, and needs a reason. It gives a new 7-day window and one more resubmission. The grant is in the mission's history and in `hk_audit`. The owner's next step shows the new date. The coach sees "Extra attempt granted" and the reason in the queue, the owner list and the owner file. The admin's Overview has "Grant an extra attempt" beside each stuck owner.
+- **Privacy (D5-4).**
+  - **Notice (HK-40).** The one door refuses everything but `me`, `privacyNotice` and `acknowledgePrivacy` until the current version is acknowledged (`hk_privacy`). The web app shows the notice first; it stays under "Privacy notice" in the account menu.
+  - **Self-export (HK-41).** `exportMyData` returns every row of the owner's, private fields included. Coach records come as the owner sees them (D4-4). "Download my data" is in the account menu, and the download is logged.
+  - **Erasure (HK-42).** The owner asks ("Ask to erase my data", with a confirmation). The admin's Erasure page lists requests with their due date and can schedule one (48 hours' notice, the warning email held), cancel it with a reason before the time, or erase now once the time has passed. The daily job runs the erasures whose time has come. Every row of the owner's keeps only its structure (HK-46) and gets `erasedAt`. The account is redacted only without a Diamond role. One `hk_audit` row holds the counts.
+  - **Retention (HK-43).** The daily job counts cohorts 12 months past their end (start + 13 weeks); the Erasure page lists them under "Due for erasure", and "Erase cohort" schedules each owner's erasure with the notice. The job also redacts `hk_audit` and `hk_view_log` rows over a year old. That is the one redaction no person schedules.
+- **The `/hackathon` entry (D5-5).** `vercel.json` rewrites `/hackathon` to the app. The page signs in with the Hackathon's name and opens the Hackathon, also for people in Diamond; "Open the Diamond Game" leaves the page. "Email me a sign-in link" answers the same for every email. Only a Hackathon person gets a link (1 hour, once, at most one per email per 15 minutes; a limited request is answered the same and sends nothing). The admin's "Make a sign-in link" is the 7-day invite, now on the `/hackathon` page.
+- **Emails until Phase 6b.** The invite, the sign-in link, the extra attempt (owner and coach) and the erasure warnings are written to `hk_audit` as "Email held: <subject>", with the recipient and the body from the decision log. A sign-in link's body carries the link, so the admin can pass it on by hand.
+- **Accessibility (D5-6), what was checked.**
+  - Labels: every record field has one (test HK-35). The new forms (sign-in link, erasure, extra attempt, cancel) use labelled fields. Help texts on Hackathon forms are tied to their inputs (`HkField`, and `aria-describedby` in the record editor).
+  - Errors: the record editor's save errors have `role="alert"`, `aria-invalid` and `aria-describedby` on the field. Sign-in and sign-in-link errors are tied to their inputs and announced. Owner refusals are toasts with `role="alert"`.
+  - Keyboard: the privacy notice and the sign-in-link form were driven by keyboard in Chrome (Tab to "I've read this", Enter acknowledges; the email typed and sent with Enter). The owner's home, mission and account page, the coach's queue and the admin's audit log were opened in Chrome; the erase confirmation, the extra-attempt dialog and the admin's Erasure page were not, before the dev server stopped. Check them on the preview, with the keyboard. The Hackathon's focus ring is a solid 3 px ring in the accent.
+  - Contrast, worked out for the Hackathon tokens in light and dark: text 4.98:1 or more (ink-3 on the page background is the lowest), buttons 5.39:1 or more, and the focus ring 4.98:1 or more against every surface.
+  - Motion: under `prefers-reduced-motion: reduce`, nothing in `.hk` transitions or animates (the toasts and dialogs already moved only with no-preference).
+  - The page title is "Be The Rod Hackathon" on Hackathon screens.
+  - **Not checked in a browser yet: 320 px width and 200% zoom.** The dev server was stopped when the machine ran low on memory. The new screens use the same stacked tables, form grids and lists that the Phase 5 walk passed at 390 px. Check them on the preview.
+  - Known gap: the shared `Dialog` (Diamond's) sets `aria-modal` and returns focus on close, but does not trap Tab inside the dialog.
+- Tests: `extra-attempt.test.js` (D4-2, R2, R4), `privacy.test.js` (HK-40 to HK-43, with a sentinel in every text of a full Mission 1 to 4 journey), `phase6.test.js` (HK-35, HK-36, HK-38, HK-44, D5-5 and the setup). The existing tests now read the new log tables and acknowledge the notice.
+- `npm run test:pg` was run as three chunks of the same files with `--test-concurrency=2`, because memory was short: 148, 51 and 67 tests, 266 in all, about 8 minutes.
+- New defaults: HK-45 and HK-46.
+
 ### Open
 
-- 27 APP_DERIVED and GAP fields have no client label, for example M2-A `person_ref_a` and M4-E `entry_timestamp`. The screens show the field name in plain words ("Person ref a") until the client approves wording.
-- **Diamond's admin "people" list** shows every account in `users`, so Hackathon coaches and owners enrolled in the shared database will appear there with no Diamond role (HK-29). Hiding them is a Diamond change: ask before making it.
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
 - **Worksheet warnings on a choice change.** The F9 prompts reach the coach, and the owner sees "which was it?" and the clean-log question on the Test Log. "A scenario that does not match the log" is not ported yet.
 - **Checkpoint 3's P6 evidence rule** (links to M9-C to M9-H) waits for Mission 9.
-- **`npm run test:pg` takes about 11 minutes.** PGlite handles every query in-process, and Phase 4 adds queries: derived values and their dependent records are written again on save.
-- The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
+- **`npm run test:pg` is slow** and memory-hungry (every test file runs its own in-process Postgres). On this machine, run it in chunks with `--test-concurrency=2`.
 - **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
-- **The demo data's dates** are fixed (November and December 2026), and the dev server runs on real time.
-- Next: Phase 6, the pilot (`prompts/hackathon/07-phase-6-pilot.md`).
+- **The 320 px and 200% zoom check** of the new screens, and a keyboard pass of the erase confirmation, the extra-attempt dialog and the Erasure page (D5-6), on the preview.
+- **Hackathon rows written to Diamond's `audit` before Phase 6** (the daily job's rows, if `main` ran it in production) stay there: nothing is deleted. Diamond's admin can tell them by `programme: "hackathon"`.
+- **An erased owner's email can stay in Diamond's sign-in throttle** if they ever typed a wrong password: that row's id is `login:<email>`, and an id cannot change.
+- **K5's `resubmission_count`** is 0 to 1 in the client's coach record spec; after an extra attempt (D4-2) the third coach record says 2. Ask the client to allow 2.
+- The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
+- Next: Phase 6b, the emails and the preview pilot (`prompts/hackathon/07b-phase-6b-notices-and-pilot.md`).

@@ -403,10 +403,9 @@ const DEF_KEYS = ['name', 'label', 'kind', 'choices', 'required', 'required_when
 export const publicDef = def => ({
   record: def.record, title: def.title, mission: def.mission, cardinality: def.cardinality, note: def.note || null, specId: def.worksheets[0] || null,
   instance: def.instance && { kind: def.instance.kind, count: def.instance.count }, versioned: def.versioned,
-  // A field the app works out with no client label (APP_DERIVED, GAP) shows its name in plain words until the client
-  // approves wording for it.
-  fields: def.fields.filter(f => !f.hidden).map(f => ({ ...Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null).map(k => [k, f[k]])),
-    label: f.label || f.name.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) })),
+  // Every field carries its label: the client's, or for the fields the app works out (APP_DERIVED, GAP) the label in
+  // config/copy.js (HK-35).
+  fields: def.fields.filter(f => !f.hidden).map(f => Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null).map(k => [k, f[k]]))),
   tables: Object.values(def.tables).map(t => ({ name: t.name, label: t.label, itemLabel: t.itemLabel, min: t.min, max: t.max, code: t.code?.field || null })),
   links: Object.fromEntries(Object.entries(def.links).map(([k, x]) => [k, x.derived ? 'derived' : x.newGroup ? 'newGroup' : x.group ? 'group' : x.version ? 'version' : x.record ? 'record' : 'row'])),
 });

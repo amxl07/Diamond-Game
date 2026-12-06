@@ -3,7 +3,7 @@
   "buildCommand": "VITE_AUTH_MODE=password npm run build",
   "outputDirectory": "apps/web/dist",
   "regions": ["hnd1"],
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }, { "source": "/hackathon", "destination": "/index.html" }],
   "schedules": {
     "daily-job": { "schedule": "0 1 * * *", "timezone": "Asia/Kolkata", "path": "/api/jobs/daily", "requestMethod": "GET" },
     "hk-daily-job": { "schedule": "30 1 * * *", "timezone": "Asia/Kolkata", "path": "/api/hk/jobs/daily", "requestMethod": "GET" }

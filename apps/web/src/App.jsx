@@ -1,8 +1,9 @@
 // The shell: who is signed in, the role's navigation and the routes. Every screen gets its data through call().
 // One account across programmes: the Hackathon (routes under #/hk, src/hackathon) is loaded only for its people,
-// and a person in both gets a switch in the account menu.
+// and a person in both gets a switch in the account menu. The /hackathon page (D5-5) signs in with the Hackathon's
+// name and opens the Hackathon, also for people who are in Diamond too.
 import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { call, hkCall, getTransport, ApiError } from './lib/api.js';
+import { call, hkCall, getTransport, ApiError, onHackathonPage } from './lib/api.js';
 import { useRoute, ToastCtx } from './lib/hooks.js';
 import { icons, Mark } from './components/icons.jsx';
 import { Loading, Problem, initials } from './components/ui.jsx';
@@ -95,12 +96,13 @@ export default function App() {
   const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.bad ? icons.alert : icons.check}<span>{toast.text}</span></div>;
 
   if (parts[0] === 'ca') return <ToastCtx.Provider value={showToast}><main className="bare"><CaUpload /></main>{toastEl}</ToastCtx.Provider>;
-  if (parts[0] === 'set-password' && parts[1]) return <main className="bare"><SetPassword link={parts[1]} onIn={whoami} /></main>;
-  if (me === undefined) return <main className="bare"><Loading what="the Diamond Game" /></main>;
-  if (!me) return <ToastCtx.Provider value={showToast}><main className="bare">{err && <Problem error={err} retry={whoami} />}<SignIn onIn={whoami} /></main>{toastEl}</ToastCtx.Provider>;
-  if (me.hk && (parts[0] === 'hk' || !me.diamond)) return (
+  const hkPage = onHackathonPage();
+  if (parts[0] === 'set-password' && parts[1]) return <main className="bare"><SetPassword link={parts[1]} onIn={whoami} hk={hkPage} /></main>;
+  if (me === undefined) return <main className="bare"><Loading what={hkPage ? 'the Hackathon' : 'the Diamond Game'} /></main>;
+  if (!me) return <ToastCtx.Provider value={showToast}><main className="bare">{err && <Problem error={err} retry={whoami} />}<SignIn onIn={whoami} hk={hkPage} /></main>{toastEl}</ToastCtx.Provider>;
+  if (me.hk && (parts[0] === 'hk' || !me.diamond || (hkPage && !parts[0]))) return (
     <ToastCtx.Provider value={showToast}>
-      <Suspense fallback={<main className="bare"><Loading what="the Hackathon" /></main>}><HkApp me={me.hk} parts={parts[0] === 'hk' ? parts.slice(1) : []} both={me.diamond} signOut={signOut} /></Suspense>
+      <Suspense fallback={<main className="bare"><Loading what="the Hackathon" /></main>}><HkApp me={me.hk} parts={parts[0] === 'hk' ? parts.slice(1) : []} both={me.diamond} signOut={signOut} refresh={whoami} /></Suspense>
       {toastEl}
     </ToastCtx.Provider>
   );

@@ -5,22 +5,22 @@ import { world, ok, refused, register } from './world.js';
 
 test('me returns the caller\'s Hackathon role, owner id and business, and whether they also have a Diamond role', async () => {
   const { as, store } = await world();
-  assert.deepEqual(ok(await as('a')('me')), { id: 'u_a', name: 'Owner A', role: 'owner', ownerId: 'own_a', cohortId: 'coh_1', business: 'Lakshmi Packaging (illustrative)', diamondRole: null });
-  assert.deepEqual(ok(await as('asha')('me')), { id: 'u_asha', name: 'Asha', role: 'coach', ownerId: null, cohortId: null, business: null, diamondRole: null });
+  assert.deepEqual(ok(await as('a')('me')), { id: 'u_a', name: 'Owner A', role: 'owner', ownerId: 'own_a', cohortId: 'coh_1', business: 'Lakshmi Packaging (illustrative)', diamondRole: null, privacy: { version: 1, acknowledgedAt: '2026-11-30T04:30:00.000Z' } });
+  assert.deepEqual(ok(await as('asha')('me')), { id: 'u_asha', name: 'Asha', role: 'coach', ownerId: null, cohortId: null, business: null, diamondRole: null, privacy: { version: 1, acknowledgedAt: '2026-11-30T04:30:00.000Z' } });
   await store.update('users', 'u_b', { role: 'member' }); // one account across programmes
   assert.equal(ok(await as('b')('me')).diamondRole, 'member');
   refused(await as('a')('noSuchFunction'), 'nofn');
   refused(await as('nobody')('me'), 'auth');
 });
 
-test('V11 a person with no Hackathon role reaches nothing, and the refusal is audited; me only says they are not in it', async () => {
+test('V11 HK-36 a person with no Hackathon role reaches nothing, and the refusal is in the Hackathon audit log; me only says they are not in it', async () => {
   const { as, store } = await world();
   refused(await as('none')('getRecord', { recordId: 'M1-C' }), 'role');
   assert.equal(ok(await as('none')('me')).role, null);
-  const audit = await store.find('audit', { userId: 'u_none' });
+  const audit = await store.find('hk_audit', { userId: 'u_none' });
   assert.equal(audit.length, 1, 'me is asked on every page load, so it writes no audit row');
   assert.match(audit[0].action, /^Refused getRecord/);
-  assert.equal(audit[0].programme, 'hackathon');
+  assert.equal((await store.find('audit', {})).length, 0, 'nothing in the Diamond audit log');
 });
 
 test('V1 an owner reads and writes only their own records', async () => {
@@ -34,7 +34,7 @@ test('V1 an owner reads and writes only their own records', async () => {
   // B's own copy of the same record is a different record; A's is untouched.
   ok(await as('b')('saveRecord', { recordId: 'M1-B', values: { business_in_scope: 'The steel yard' } }));
   assert.equal(ok(await as('a')('getRecord', { recordId: 'M1-B' })).data.business_in_scope, 'The packaging unit in Kochi');
-  const audit = await store.find('audit', { userId: 'u_b' });
+  const audit = await store.find('hk_audit', { userId: 'u_b' });
   assert.equal(audit.filter(r => r.detail.startsWith('assign')).length, 5);
 });
 
@@ -54,13 +54,13 @@ test('V2 an admin sees statuses; opening content is logged and leaves out privat
   ok(await as('a')('saveRecord', { recordId: 'M1-C', values: { register: register() } }));
   const mission = ok(await as('admin')('getMission', { missionId: 'M1', ownerId: 'own_a' }));
   assert.equal(mission.records.find(r => r.recordId === 'M1-C').saved.length, 1);
-  assert.equal((await store.find('viewLog', { ownerId: 'own_a' })).length, 0, 'a status view is not logged');
+  assert.equal((await store.find('hk_view_log', { ownerId: 'own_a' })).length, 0, 'a status view is not logged');
   const rec = ok(await as('admin')('getRecord', { recordId: 'M1-C', ownerId: 'own_a' }));
   assert.ok(rec.rows.register.every(r => !('name_private' in r.data)));
   assert.equal(rec.rows.register[0].data.function, 'Prepares the enquiry paperwork');
-  const log = await store.find('viewLog', { ownerId: 'own_a' });
+  const log = await store.find('hk_view_log', { ownerId: 'own_a' });
   assert.equal(log.length, 1);
-  assert.equal(log[0].programme, 'hackathon');
+  assert.equal((await store.find('viewLog', {})).length, 0, 'nothing in the Diamond view log');
   assert.equal(log[0].userId, 'u_admin');
   refused(await as('admin')('saveRecord', { recordId: 'M1-B', ownerId: 'own_a', values: { business_in_scope: 'x' } }), 'role');
 });

@@ -1,6 +1,8 @@
 // Small pieces every Hackathon screen shares: state words, flags, gap lists, links to records, and the Rod.
+import { cloneElement } from 'react';
 import { icons } from '../components/icons.jsx';
 import { fmtDate } from '../lib/format.js';
+import { isOwnerViewer, onHackathonPage } from '../lib/api.js';
 
 export const hkHref = path => '#/hk' + (path ? '/' + path : '');
 // A record's page: the owner's own, or (for the coach and admin) an owner's.
@@ -13,16 +15,16 @@ const TONE = { Confirmed: 'good', Open: 'ink', Submitted: 'wait', Resubmitted: '
 export const StatePill = ({ state, final }) => <span className={'pill ' + (TONE[state] ?? '')}>{state}{final ? ' (final)' : ''}</span>;
 
 // Flags warn and never block (F1). They describe the writing, never the person (F6).
-export function Flags({ list }) {
+export function Flags({ list, id }) {
   if (!list || !list.length) return null;
   return (
-    <ul className="flags" aria-label="Flags">
+    <ul className="flags" aria-label="Flags" id={id}>
       {list.map((f, i) => <li key={i}>{icons.alert}<span>{f.message}</span></li>)}
     </ul>
   );
 }
 
-// What stops a submission, each with its rule ID and a link to the record (P14).
+// What stops a submission, each with a link to the record (P14), and its rule ID for coaches and admins (HK-38).
 export function Gaps({ gaps, ownerId, limit }) {
   if (!gaps || !gaps.length) return null;
   const shown = limit ? gaps.slice(0, limit) : gaps;
@@ -30,7 +32,7 @@ export function Gaps({ gaps, ownerId, limit }) {
     <ul className="checks">
       {shown.map((g, i) => (
         <li key={i} className="no"><span className="n">{icons.circle}</span>
-          <span>{g.recordId ? <a href={recordHref(g.recordId, g.instance, ownerId)}>{g.message}</a> : g.message} <span className="mute tiny">{g.rule}</span></span></li>
+          <span>{g.recordId ? <a href={recordHref(g.recordId, g.instance, ownerId)}>{g.message}</a> : g.message} {!isOwnerViewer() && <span className="mute tiny">{g.rule}</span>}</span></li>
       ))}
       {limit && gaps.length > limit && <li className="no"><span /><span className="mute">And {gaps.length - limit} more.</span></li>}
     </ul>
@@ -76,3 +78,22 @@ export function Rod({ missions, ownerName }) {
 }
 
 export const On = ({ d }) => (d ? <span className="nowrap">{fmtDate(d)}</span> : null);
+
+// Back to Diamond from the /hackathon page leaves that page (D5-5).
+export const diamondHref = () => (onHackathonPage() ? '/#/' : '#/');
+
+// A JSON file the server made (an export), saved through the browser.
+export function saveJson({ json, filename }) {
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Diamond's Field, with its help tied to the input it describes (D5-6). ui.jsx's Field stays as Diamond has it.
+export const HkField = ({ label, help, id, wide, children }) => (
+  <div className={'field' + (wide ? ' wide' : '')}>
+    <label className="f" htmlFor={id}>{label}</label>
+    {help && <p className="help" id={id + '-h'}>{help}</p>}
+    {help ? cloneElement(children, { 'aria-describedby': id + '-h' }) : children}
+  </div>
+);

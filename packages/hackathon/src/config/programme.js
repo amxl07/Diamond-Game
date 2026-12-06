@@ -3,6 +3,7 @@
 // definitions themselves come from config/generated/records.js and are never edited here.
 import { RECORDS as GENERATED } from './generated/records.js';
 import { WORKSHEETS } from './generated/worksheets.js';
+import { LABELS } from './copy.js';
 
 export const MISSIONS = [
   { id: 'M1', no: 1, name: 'Mirror', step: 'P1 Anchor' }, { id: 'M2', no: 2, name: 'Anchor', step: 'P1 Anchor' },
@@ -97,7 +98,8 @@ function build(r) {
   const tableOf = f => moved[f.name] || f.table || null;
   const system = new Set(SYSTEM[r.record] || []);
   const inst = INSTANCE[r.record] || null;
-  const fields = r.fields.map(f => ({ ...f, kind: KINDS[`${r.record}.${f.name}`] || f.kind, table: tableOf(f), system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]) }));
+  const fields = r.fields.map(f => ({ ...f, label: f.label || LABELS[`${r.record}.${f.name}`] || null, kind: KINDS[`${r.record}.${f.name}`] || f.kind, table: tableOf(f),
+    system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]) })); // HK-35: no field without a label
   const tables = {};
   for (const f of fields) if (f.table) (tables[f.table] ||= { name: f.table, columns: [] }).columns.push(f);
   for (const t of Object.values(tables)) {

@@ -18,4 +18,49 @@ export const COPY = {
   rescueAndEscalation: 'You answered Yes to both. Which was it? If your stated condition was met and used, that is the system working, not a rescue. If you stepped in because you had a feeling, that is a rescue. Answer one of them No.',
   // F11: self-check answers sit beside the notes and carry no penalty.
   selfCheck: 'A self-check answer carries no penalty. The notes decide.',
+  // D5-5: "Email me a sign-in link" answers the same way whoever asks.
+  linkAnswer: 'If this email is enrolled in the Hackathon, a link is on its way.',
 };
+
+// HK-35: labels for the 27 fields the client's files leave without one (REVIEW-2026-12-04.md), until the client
+// approves wording. Screens never show a raw field name.
+export const LABELS = {
+  'M1-D2.scan_id': 'Scan',
+  'M2-A.person_ref_a': 'Person (entry A)', 'M2-A.person_ref_b': 'Person (entry B)',
+  'M2-A.seat_a': 'Seat (entry A)', 'M2-A.seat_b': 'Seat (entry B)', 'M2-A.test_result': 'Contradiction test result',
+  'M2-C.scan_id_a': 'Scan (entry A)', 'M2-C.scan_id_b': 'Scan (entry B)', 'M2-C.chain_complete': 'Evidence chain complete',
+  'M2-F.version_no': 'Version', 'M4-A.version_no': 'Version',
+  'M2-F.solution_words_found': 'Solution words found', 'M3-D.solution_words_found': 'Solution words found',
+  'M2-F.names_found': 'Names found', 'M3-A.anchor_version_ref': 'Locked Anchor version', 'M3-D.verdict_words_found': 'Verdict words found',
+  'M3-D.linked_fire_no': 'Linked fire', 'M3-E.pair_id': 'Pair', 'M3-F.owner_rescue_count': 'Owner rescues',
+  'M4-A.bottleneck_ref': 'Bottleneck Note', 'M4-A.failure_group_id': 'Failure group', 'M4-A.flow_ref': 'Workflow',
+  'M4-E.entry_timestamp': 'Logged at', 'M4-G.frozen_version_no': 'Frozen version', 'M4-G.status': 'Status',
+  'M4-G.change_log': 'Change log', 'M4-G.revised_version_no': 'Revised version',
+};
+
+export { ruleIds } from './rule-ids.js'; // HK-38
+
+// HK-40: the privacy notice, version 1, as written in DECISION-LOG-2026-12-05.md. {support} is HK_SUPPORT_EMAIL.
+export const PRIVACY_NOTICE = {
+  title: 'Your data in the Be The Rod Hackathon',
+  sections: [
+    ['What we keep.', 'What you write in your missions, check-ins and scorecards, and the names you add to your Person Register. It is stored with this app\'s hosting providers.'],
+    ['Who sees it.', 'You, and the coach assigned to you. The programme admin sees your progress. If the admin opens your work, the app records it, and staff names stay hidden from them. Other owners never see your work.'],
+    ['What we never do.', 'No AI reads your work, and nothing you write is sent anywhere else. Our emails only name the mission.'],
+    ['How long.', 'Until 12 months after your cohort ends. Then it is erased, and we email you 48 hours before.'],
+    ['Your choices.', 'Download everything you wrote at any time ("Download my data" in your account). Ask us to erase it ("Ask to erase my data", or email {support}). We do it within 30 days and email you 48 hours before. A short record that something happened (who, what and when, with none of your words) is kept for one year.'],
+    ['Staff names.', 'Write them only in the fields marked private.'],
+  ],
+  button: 'I\'ve read this',
+};
+
+// HK-5: the emails Phase 6 triggers, word for word from the decision log. Until Phase 6b sends them, each is written
+// to hk_audit as "Email held". No owner content beyond the mission's number and name.
+export const EMAILS = {
+  invite: { subject: 'Your place in the Be The Rod Hackathon', body: 'You have been enrolled in the Be The Rod Hackathon. Set your password with this link. It works once, for 7 days: {link}. After that, sign in at {app}/hackathon.' },
+  signInLink: { subject: 'Your sign-in link', body: 'Choose a new password with this link. It works once, for 1 hour: {link}. If you did not ask for it, ignore this email.' },
+  extraAttempt: { subject: 'Mission {n}: one more attempt', body: 'The programme team has given one more attempt at Mission {n}. The new window closes on {date}: {link}' },
+  erasureWarning: { subject: 'Your Hackathon data will be erased on {date}', body: 'As you asked, your Hackathon data will be erased on {date} at {time} IST. To keep a copy, download it first: {link}. If this is a mistake, reply to this email.' },
+  retentionWarning: { subject: 'Your Hackathon data will be erased on {date}', body: 'Your cohort ended 12 months ago, so your Hackathon data will be erased on {date} at {time} IST. To keep a copy, download it first: {link}. If this is a mistake, reply to this email.' },
+};
+export const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));

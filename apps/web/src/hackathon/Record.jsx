@@ -48,21 +48,22 @@ async function typedFlags(specId, f, text) {
 }
 
 /* ---------------- one field ---------------- */
-function Input({ f, id, value, set, commit, options, disabled }) {
+// a11y: aria-describedby (the help, the save note and the flags) and aria-invalid when a save failed (D5-6).
+function Input({ f, id, value, set, commit, options, disabled, a11y = {} }) {
   const choices = options ? options.map(o => [o.value, o.label]) : (f.choices || []).map(c => [c, c]);
-  if (f.kind === 'checkbox') return <label className="check"><input id={id} type="checkbox" checked={value} disabled={disabled} onChange={e => { set(e.target.checked); commit(e.target.checked); }} /><span>{f.label}</span></label>;
+  if (f.kind === 'checkbox') return <label className="check"><input id={id} {...a11y} type="checkbox" checked={value} disabled={disabled} onChange={e => { set(e.target.checked); commit(e.target.checked); }} /><span>{f.label}</span></label>;
   if (f.kind === 'multi_select') return (
-    <div className="choices" role="group" aria-labelledby={id + '-l'}>
+    <div className="choices" role="group" aria-labelledby={id + '-l'} {...a11y}>
       {choices.map(([c, l]) => <label key={c}><input type="checkbox" disabled={disabled} checked={value.includes(c)} onChange={e => { const next = e.target.checked ? [...value, c] : value.filter(x => x !== c); set(next); commit(next); }} />{l}</label>)}
     </div>
   );
   if ((f.kind === 'select' || f.kind === 'yes_no') && !options && choices.length <= 4 && choices.every(([, l]) => l.length < 48)) return (
-    <div className="choices" role="radiogroup" aria-labelledby={id + '-l'}>
+    <div className="choices" role="radiogroup" aria-labelledby={id + '-l'} {...a11y}>
       {choices.map(([c, l]) => <label key={c}><input type="radio" name={id} disabled={disabled} checked={value === c} onChange={() => { set(c); commit(c); }} />{l}</label>)}
     </div>
   );
   if (f.kind === 'select' || f.kind === 'yes_no' || f.kind === 'link' || options) return (
-    <select id={id} value={value} disabled={disabled} onChange={e => { set(e.target.value); commit(e.target.value); }}>
+    <select id={id} {...a11y} value={value} disabled={disabled} onChange={e => { set(e.target.value); commit(e.target.value); }}>
       <option value="">Choose…</option>
       {choices.map(([c, l]) => <option key={c} value={c}>{l}</option>)}
       {value && !choices.some(([c]) => c === value) && <option value={value}>{value}</option>}
@@ -72,14 +73,14 @@ function Input({ f, id, value, set, commit, options, disabled }) {
     const notProven = value === 'not proven';
     return (
       <div className="row">
-        <input id={id} type="date" value={notProven ? '' : value} disabled={disabled || notProven} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />
+        <input id={id} {...a11y} type="date" value={notProven ? '' : value} disabled={disabled || notProven} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />
         {f.not_proven && <label className="check"><input type="checkbox" checked={notProven} disabled={disabled} onChange={e => { const x = e.target.checked ? 'not proven' : ''; set(x); commit(x); }} /><span>Not proven</span></label>}
       </div>
     );
   }
-  if (f.kind === 'long_text') return <textarea id={id} value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
-  if (f.kind === 'number') return <input id={id} type="number" inputMode="decimal" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />;
-  return <input id={id} type="text" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
+  if (f.kind === 'long_text') return <textarea id={id} {...a11y} value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
+  if (f.kind === 'number') return <input id={id} {...a11y} type="number" inputMode="decimal" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />;
+  return <input id={id} {...a11y} type="text" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
 }
 
 function FieldRow({ f, value, flags, options, onSave, readOnly, draftKey, specId }) {
@@ -112,10 +113,11 @@ function FieldRow({ f, value, flags, options, onSave, readOnly, draftKey, specId
   return (
     <div className="field">
       {f.kind !== 'checkbox' && <label className="f" id={id + '-l'} htmlFor={id}>{f.label}{f.required ? '' : <span className="mute tiny"> (optional)</span>}</label>}
-      {f.rule_text && <p className="help">{f.rule_text}</p>}
-      <Input f={f} id={id} value={draft} set={set} commit={commit} options={options} />
-      {note && <p className={'tiny ' + (state === 'error' ? 'err' : 'mute')} role={state === 'error' ? 'alert' : 'status'}>{note}</p>}
-      <Flags list={live ?? flags} />
+      {f.rule_text && <p className="help" id={id + '-h'}>{f.rule_text}</p>}
+      <Input f={f} id={id} value={draft} set={set} commit={commit} options={options}
+        a11y={{ 'aria-describedby': [f.rule_text && id + '-h', note && id + '-n', (live ?? flags)?.length && id + '-fl'].filter(Boolean).join(' ') || undefined, 'aria-invalid': state === 'error' || undefined }} />
+      {note && <p id={id + '-n'} className={'tiny ' + (state === 'error' ? 'err' : 'mute')} role={state === 'error' ? 'alert' : 'status'}>{note}</p>}
+      <Flags list={live ?? flags} id={id + '-fl'} />
     </div>
   );
 }
@@ -139,7 +141,7 @@ function Editor({ first, viewer, ownerId }) {
   const save = async (fn, args, confirmed = false) => {
     try { apply(await hkCall(fn, Object.assign({}, where, args, confirmed ? { confirmRestart: true } : {}))); return true; }
     catch (e) {
-      if (e instanceof ApiError && /^L9 Your test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
+      if (e instanceof ApiError && e.rules.includes('L9') && /Your test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
       toast(e.message, true); return false;
     }
   };

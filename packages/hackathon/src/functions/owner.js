@@ -7,6 +7,7 @@ import * as S from '../engine/standby.js';
 import * as SC from '../engine/scorecard.js';
 import * as D1 from '../engine/day1.js';
 import * as CI from '../engine/checkin.js';
+import * as PV from '../engine/privacy.js';
 import { ownerView } from '../engine/coach.js';
 import { own, ownerFor, seesPrivate } from '../engine/access.js';
 
@@ -54,4 +55,9 @@ export function register(def) {
   def('saveDay1', ['owner'], async (ctx, a) => D1.type(ctx, await own(ctx, a), a));
   def('getCheckins', READERS, async (ctx, a) => CI.status(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the weekly check-ins' })));
   def('saveCheckin', ['owner'], async (ctx, a) => CI.save(ctx, await own(ctx, a), a));
+
+  // The owner's own data (D5-4): "Download my data" (HK-41) and "Ask to erase my data" (HK-42).
+  def('exportMyData', ['owner'], async (ctx, a) => PV.exportMine(ctx, await own(ctx, a)));
+  def('requestErasure', ['owner'], async (ctx, a) => PV.request(ctx, await own(ctx, a), a));
+  def('myErasure', ['owner'], async (ctx, a) => PV.myRequest(ctx, await own(ctx, a)));
 }

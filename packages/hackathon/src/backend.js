@@ -3,8 +3,11 @@
 //   Check 2, your role: the person's Hackathon role (hk_people) must be one the function lists. A person with no
 //            Hackathon role reaches nothing (V11).
 //   Check 3, assignment: each function reaches an owner's records only through access.reach() (V1, V8).
-// Refusals of checks 1 to 3 go to the audit log, marked programme "hackathon". There is no delete anywhere.
+//   Then the privacy notice: a Hackathon person reaches nothing else until they have acknowledged its current version
+//            (HK-40).
+// Refusals of checks 1 to 3 go to the Hackathon's own audit log, hk_audit (HK-36). There is no delete anywhere.
 import { Refusal, clone } from '@diamond/core/lib/util.js';
+import { setting } from './config/settings.js';
 import { register as owner } from './functions/owner.js';
 import { register as coach } from './functions/coach.js';
 import { register as shared } from './functions/shared.js';
@@ -12,10 +15,13 @@ import { register as admin } from './functions/admin.js';
 
 const AUDITED = ['auth', 'role', 'assign', 'nofn', 'rate'];
 
+const NO_NOTICE = ['me', 'privacyNotice', 'acknowledgePrivacy']; // HK-40: what a person reaches before acknowledging
+
 async function who(store, userId) {
   const user = userId ? await store.get('users', userId) : null;
   if (!user || user.active === false) throw new Refusal('auth', 'Sign in first.');
-  const person = await store.one('hk_people', { userId: user.id });
+  const found = await store.one('hk_people', { userId: user.id });
+  const person = found && !found.erasedAt ? found : null; // HK-42: an erased owner is no longer in the Hackathon
   return { user, person, role: person?.role || null };
 }
 
@@ -26,11 +32,12 @@ export async function engineCtx(store, now, userId) {
 
 // roles: a list of Hackathon roles; 'any' for anyone signed in, Hackathon role or not (only `me`, which tells the web
 // app which programmes a person is in); 'public' for no one signed in (the dev account list); 'job' for the
-// scheduled job. `me` is never audited: the web app asks it on every page load.
-export function createHackathonBackend({ store, clock = () => Date.now(), allowDevLogin = false }) {
+// scheduled job. `me` is never audited: the web app asks it on every page load. supportEmail (HK_SUPPORT_EMAIL) goes
+// into the privacy notice.
+export function createHackathonBackend({ store, clock = () => Date.now(), allowDevLogin = false, supportEmail = null }) {
   const FN = {};
   const def = (name, roles, fn) => { if (FN[name]) throw new Error('Duplicate function ' + name); FN[name] = { roles, fn }; };
-  owner(def); coach(def); admin(def); shared(def, { allowDevLogin });
+  owner(def); coach(def); admin(def); shared(def, { allowDevLogin, supportEmail });
 
   async function call(name, userId, args) {
     const f = FN[name];
@@ -46,13 +53,15 @@ export function createHackathonBackend({ store, clock = () => Date.now(), allowD
           if (!ctx.role) throw new Refusal('role', 'You are not in the Hackathon.');       // V11
           if (!f.roles.includes(ctx.role)) throw new Refusal('role', 'Your role cannot do this.'); // check 2
         }
+        if (ctx.role && !NO_NOTICE.includes(name) && !(await store.one('hk_privacy', { userId: ctx.user.id, version: setting('privacy.noticeVersion') })))
+          throw new Refusal('rule', 'HK-40 Read the privacy notice first, then carry on.');
       }
       return { ok: true, data: clone(await f.fn(ctx, clone(args || {}))) };
     } catch (e) {
       if (e instanceof Refusal) {
         if (AUDITED.includes(e.code) && name !== 'me') {
           try {
-            await store.insert('audit', { userId: ctx.user?.id ?? null, role: ctx.role || 'public', action: 'Refused ' + name, detail: e.code + ': ' + e.message, programme: 'hackathon', at: new Date(clock()).toISOString() });
+            await store.insert('hk_audit', { userId: ctx.user?.id ?? null, role: ctx.role || 'public', action: 'Refused ' + name, detail: e.code + ': ' + e.message, at: new Date(clock()).toISOString() });
           } catch (_) { /* the audit must never mask the refusal */ }
         }
         return { ok: false, code: e.code, error: e.message, details: e.details };

@@ -27,6 +27,6 @@ async function inTransaction(make, fn) {
 }
 
 const withBackend = (req, fn) => inTransaction(client => createBackend({ store: new PgStore(client), blobs }), fn);
-const withHk = (req, fn) => inTransaction(client => createHackathonBackend({ store: new PgStore(client, 'diamond.rows', [...TABLES, ...HK_TABLES]) }), fn);
+const withHk = (req, fn) => inTransaction(client => createHackathonBackend({ store: new PgStore(client, 'diamond.rows', [...TABLES, ...HK_TABLES]), supportEmail: process.env.HK_SUPPORT_EMAIL || null }), fn);
 
 export default createApp({ withBackend, withHk, auth: sessions({ secret: process.env.SESSION_SECRET }), jobSecret: process.env.CRON_SECRET });

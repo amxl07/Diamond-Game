@@ -2,8 +2,13 @@
 // the Hackathon's one door on a simulated clock, like Diamond's seed. Every business, person and example here is
 // invented and illustrative (U3). The record values and mission steps are also the tests' journey (test/journey.js).
 //
-//   buildDemoCohort({ store }) -> { store, B, now, ids }
+//   buildDemoCohort({ store, today }) -> { store, B, now, ids }
+//
+// HK-44: the story is built on its own clock (its "today" is DEMO_TODAY), then every date in it moves by whole weeks
+// so that `today` (by default the real date in India) falls in the demo's last week: the demo never looks stale,
+// and cohort weeks still start on a Monday.
 import { MemoryStore, TABLES } from '@diamond/core';
+import { istDate, isDate, addDays, diffDays } from '@diamond/core/lib/util.js';
 import { HK_TABLES } from '../index.js';
 import { createHackathonBackend } from '../backend.js';
 import { COACH_RECORDS } from '../config/generated/coach-records.js';
@@ -193,8 +198,13 @@ export const baselineProfileFile = () => ({
   flags_open: [],
 });
 
-export async function buildDemoCohort({ store } = {}) {
-  store ||= new MemoryStore(null, [...TABLES, ...HK_TABLES]);
+const DEMO_TODAY = '2026-12-10';
+// Every date and timestamp in the rows, moved by `days` (a whole number of weeks). Timestamps keep their time.
+export const shiftDates = (rows, days) => JSON.parse(JSON.stringify(rows).replace(/\d{4}-\d{2}-\d{2}/g, d => (isDate(d) ? addDays(d, days) : d)));
+
+export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {}) {
+  const target = store || new MemoryStore(null, [...TABLES, ...HK_TABLES]);
+  store = new MemoryStore(null, [...TABLES, ...HK_TABLES]);
   let clock = Date.parse('2026-10-26T10:00:00+05:30');
   const B = createHackathonBackend({ store, clock: () => clock });
   const at = (d, h = 10) => { clock = Date.parse(`${d}T${String(h).padStart(2, '0')}:00:00+05:30`); };
@@ -204,11 +214,13 @@ export async function buildDemoCohort({ store } = {}) {
   const admin = await store.insert('users', { name: 'Programme admin (illustrative)', email: 'hk-admin@example.com', role: null, active: true, label: '' });
   await store.insert('hk_people', { userId: admin.id, role: 'admin', ownerId: null });
   const A = as(admin.id);
+  ok(await A('acknowledgePrivacy')); // HK-40: everyone in the demo has read the notice; it stays in the account menu
 
   const cohort = ok(await A('createCohort', { name: 'Be The Rod, cohort 1 (illustrative)', startDate: '2026-11-02', liveCallDay: 'Thursday' }));
   const coaches = [];
   for (const [name, email] of [['Asha Menon (illustrative)', 'asha.coach@example.com'], ['Benny Joseph (illustrative)', 'benny.coach@example.com']])
     coaches.push(ok(await A('addCoach', { name, email })).userId);
+  for (const id of coaches) ok(await as(id)('acknowledgePrivacy'));
   at('2026-11-02');
   const people = [
     ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Biju Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Sreeja Pillai', 'Lakshmi Packaging', 'Kochi', 0],
@@ -217,7 +229,9 @@ export async function buildDemoCohort({ store } = {}) {
   const owners = [];
   const enrol = async ([name, business, city, coach]) => {
     const email = name.toLowerCase().replace(/\s+/g, '.') + '@example.com';
-    return { ...ok(await A('enrolOwner', { name: `${name} (illustrative)`, email, business: `${business} (illustrative)`, city, cohortId: cohort.id, coachId: coaches[coach] })), coach };
+    const o = ok(await A('enrolOwner', { name: `${name} (illustrative)`, email, business: `${business} (illustrative)`, city, cohortId: cohort.id, coachId: coaches[coach] }));
+    ok(await as(o.userId)('acknowledgePrivacy'));
+    return { ...o, coach };
   };
   for (const p of people.slice(1)) owners[people.indexOf(p)] = await enrol(p);
   const [, o2, o3, o4, o5, o6] = owners.map(o => o && as(o.userId));
@@ -263,5 +277,11 @@ export async function buildDemoCohort({ store } = {}) {
   for (const [i, o] of [o2, o3, o4, o5, o6].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
     if (!(i === 0 && weekStart >= '2026-11-23')) ok(await o('saveCheckin', { weekStart, firesThisWeek: 3, overridesThisWeek: 2, slotDaysKept: 5, needFromCoach: '' }));
 
-  return { store, B, now: () => clock, ids: { admin: admin.id, cohortId: cohort.id, coaches, owners: owners.map(o => ({ ownerId: o.ownerId, userId: o.userId })) } };
+  // HK-44: move the story to today, in whole weeks, and copy it into the target store.
+  const days = Math.floor(diffDays(DEMO_TODAY, today) / 7) * 7;
+  const moved = shiftDates(store.dump(), days);
+  for (const t of [...TABLES, ...HK_TABLES]) for (const row of moved[t] || []) await target.insert(t, row);
+  clock += days * 86400000;
+  return { store: target, B: createHackathonBackend({ store: target, clock: () => clock }), now: () => clock,
+    ids: { admin: admin.id, cohortId: cohort.id, coaches, owners: owners.map(o => ({ ownerId: o.ownerId, userId: o.userId })) } };
 }

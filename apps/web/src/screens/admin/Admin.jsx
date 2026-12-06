@@ -13,7 +13,7 @@ export function AdminHome() {
   const [busy, run] = useBusy();
   return (
     <>
-      <Head title="Hub administration" sub="Enrolment, assignments, CA statements, integrity cases and the rule settings." />
+      <Head title="Community administration" sub="Enrolment, assignments, CA statements, integrity cases and the rule settings." />
       <Load q={q} what="the overview">{d => (
         <div className="stack">
           <div className="g3">
@@ -47,6 +47,7 @@ export function People() {
   const [busy, run] = useBusy();
   const [dlg, setDlg] = useState(null);
   const [link, setLink] = useState(null);
+  const [all, setAll] = useState(false); // HK-37: accounts with no Diamond role (Hackathon-only people) only on request
   const toast = useToast();
   const makeLink = (userId, name) => run(async () => {
     const r = await act('passwordLink', { userId }, { ok: 'Link made.' });
@@ -82,8 +83,8 @@ export function People() {
               </tbody>
             </table>
           </div>
-          <h2 className="sect">Staff</h2>
-          <ul className="ruled">{d.users.filter(u => u.role !== 'member').map(u => <li key={u.id}><span className="grow">{u.name}<div className="tiny mute">{u.email}</div></span><Pill>{u.role === 'partner' ? 'Cluster partner' : u.role === 'coach' ? 'Coach' : 'Admin'}</Pill>{u.active && <button className="btn sm quiet" disabled={busy} onClick={() => makeLink(u.id, u.name)}>Make sign-in link</button>}</li>)}</ul>
+          <div className="head sect"><h2 className="grow" style={{ margin: 0 }}>{all ? 'All accounts' : 'Staff'}</h2><label className="check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /><span>Show all accounts</span></label></div>
+          <ul className="ruled">{d.users.filter(u => (all ? true : u.role && u.role !== 'member')).map(u => <li key={u.id}><span className="grow">{u.name}<div className="tiny mute">{u.email}</div></span><Pill>{u.role === 'partner' ? 'Cluster partner' : u.role === 'coach' ? 'Coach' : u.role === 'member' ? 'Member' : u.role === 'admin' ? 'Admin' : 'No Diamond role'}</Pill>{u.active && u.role && <button className="btn sm quiet" disabled={busy} onClick={() => makeLink(u.id, u.name)}>Make sign-in link</button>}</li>)}</ul>
           <h2 className="sect">Cohorts</h2>
           <ul className="ruled">{d.cohorts.map(c => <li key={c.id}><span className="grow">{c.name}</span><span className="small mute">Intake {c.intakeYear}{c.pilot ? ', pilot' : ''}</span></li>)}</ul>
           {dlg && <PeopleDialog dlg={dlg} d={d} busy={busy} onClose={() => setDlg(null)} submit={(fn, args, ok) => run(async () => { if (await act(fn, args, { ok })) { setDlg(null); q.reload(); } })} />}

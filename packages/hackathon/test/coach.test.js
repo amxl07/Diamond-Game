@@ -63,7 +63,7 @@ test('K4 L16 only the owner\'s assigned coach writes the coach record', async ()
   refused(await w.as('a')('saveCoachRecord', { submissionId: sid, checks: passAll('M1'), status: 'Confirmed' }), 'role');
   refused(await w.as('asha')('saveCoachRecord', { submissionId: 'sub_none', checks: passAll('M1'), status: 'Confirmed' }), 'assign');
   assert.equal(await state(w, 'M1'), 'Submitted');
-  assert.equal((await w.store.find('audit', { userId: 'u_ben' })).length, 2, 'refusals are audited');
+  assert.equal((await w.store.find('hk_audit', { userId: 'u_ben' })).length, 2, 'refusals are audited');
 });
 
 test('HK-20 a saved status is final; minutes can be added, and lock verified is ticked only after the owner locks the Anchor', async () => {
@@ -172,6 +172,7 @@ test('HK-2 the coach\'s queue: oldest first, with working days waiting against t
   await w.store.insert('hk_owners', { id: 'own_c', userId: 'u_c', cohortId: 'coh_1', coachId: 'u_asha', business: 'Meena Prints (illustrative)', city: 'Kochi', status: 'Active', enrolledAt: '2026-11-30' });
   await w.store.insert('hk_people', { id: 'hp_c', userId: 'u_c', role: 'owner', ownerId: 'own_c' });
   const c = (fn, args) => w.B.call(fn, 'u_c', args);
+  ok(await c('acknowledgePrivacy'));
   await m1Submitted(w); // Friday 4 December
   w.tick(3);
   await doM1(c);

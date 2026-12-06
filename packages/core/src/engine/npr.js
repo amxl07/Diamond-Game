@@ -54,8 +54,8 @@ async function issueCode(ctx, r, due) {
 /* ---------- member enters a reading ---------- */
 export async function saveReading(ctx, eng, input) {
   const chain = await currentChain(ctx, eng.memberId);
-  if (!chain || chain.status === 'Completed') refuse('rule', chain ? 'Your chain is complete. Talk to the Hub about the next one.' : 'No NPR chain is open.');
-  if (chain.status === 'Ended') refuse('rule', 'This chain has ended. The Hub opens a new one.');
+  if (!chain || chain.status === 'Completed') refuse('rule', chain ? 'Your chain is complete. Talk to the Community about the next one.' : 'No NPR chain is open.');
+  if (chain.status === 'Ended') refuse('rule', 'This chain has ended. The Community opens a new one.');
   for (const k of ['revenue', 'reportedProfit', 'ownerPayBooked']) if (!Number.isSafeInteger(input[k])) refuse('input', 'Enter revenue, after-tax profit and owner pay booked as amounts.');
   if (input.revenue <= 0) refuse('input', 'Revenue excluding GST must be more than zero.');
   if (input.ownerPayBooked < 0) refuse('input', 'Owner pay booked cannot be negative.');
@@ -193,7 +193,7 @@ export async function caUpload(ctx, a, putBlob) {
   const st = await ctx.store.insert('caStatements', { readingId: null, memberId: null, codeEntered: code, fileId: file.id, basis: a.basis, statementDate: a.statementDate,
     membershipNo: String(a.membershipNo).trim().slice(0, 20), caName: String(a.caName || '').trim().slice(0, 120), receivedAt: nowIso(ctx), status: 'Unmatched' });
   if (!r || !r.caCodeActive || r.status !== 'Active') {
-    await fail('We could not match this code to an open reading. Your statement is kept and the Hub will check it with the business owner.');
+    await fail('We could not match this code to an open reading. Your statement is kept and the Community will check it with the business owner.');
   }
   await acceptStatement(ctx, st, r);
   await tryPost(ctx, r.id);

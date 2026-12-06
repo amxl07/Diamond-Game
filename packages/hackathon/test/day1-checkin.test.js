@@ -50,7 +50,7 @@ test('V2 HK-12 the admin sees Day 1 inputs without the private figures, and the 
   const seen = ok(await w.as('admin')('getDay1', { ownerId: 'own_a' })).worksheets.find(x => x.worksheetId === 'D1V3').latest.data;
   assert.deepEqual(['revenue_reported', 'costs_reported', 'benchmark_name'].filter(k => k in seen), []);
   assert.equal(seen.npr_percent, 10);
-  assert.ok((await w.store.find('viewLog', { userId: 'u_admin' })).some(v => v.what === 'Opened the Day 1 inputs'));
+  assert.ok((await w.store.find('hk_view_log', { userId: 'u_admin' })).some(v => v.what === 'Opened the Day 1 inputs'));
   const coach = ok(await w.as('asha')('getDay1', { ownerId: 'own_a' })).worksheets.find(x => x.worksheetId === 'D1V3').latest.data;
   assert.equal(coach.revenue_reported, 420000000, 'the coach sees private fields (V8)');
   refused(await w.as('ben')('getDay1', { ownerId: 'own_a' }), 'assign');

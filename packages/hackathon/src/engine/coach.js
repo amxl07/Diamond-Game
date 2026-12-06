@@ -123,12 +123,15 @@ export function ownerView(cr) {
   };
 }
 
+// D4-2: the coach sees an extra attempt the admin granted, with its reason, on the owner and in the queue.
+const extra = m => m.extraAttempt ? { at: m.extraAttempt.at, reason: m.extraAttempt.reason, dueOn: m.extraAttempt.dueOn } : null;
+
 /* ---------------- the coach's queue (HK-2: a target, shown, never enforced) ---------------- */
 const addWorkingDays = (d, n) => { let c = d, k = 0; while (k < n) { c = addDays(c, 1); if (isWorkingDay(c)) k++; } return c; };
 
 export async function queue(ctx) {
   const today = istDate(ctx.now()), target = setting('coach.reviewTargetWorkingDays'), items = [];
-  for (const owner of await ctx.store.find('hk_owners', { coachId: ctx.user.id })) {
+  for (const owner of (await ctx.store.find('hk_owners', { coachId: ctx.user.id })).filter(o => !o.erasedAt)) {
     for (const m of await M.missionsOf(ctx, owner)) {
       if (!UNDER_REVIEW.includes(m.state)) continue;
       const sub = await ctx.store.get('hk_submissions', m.lastSubmissionId), cr = await M.coachRecordOf(ctx, sub.id);
@@ -137,6 +140,7 @@ export async function queue(ctx) {
         submissionId: sub.id, ownerId: owner.id, business: owner.business, missionId: m.missionId, missionName: M.missionOf(m.missionId).name,
         round: sub.submissionNo, submittedAt: sub.submittedAt, submittedOn, workingDaysWaiting: workingDaysBetween(addDays(submittedOn, 1), today),
         targetWorkingDays: target, dueBy, overdue: today > dueBy, started: !!cr, hasNote: !!sub.ownerNoteToCoach, standby: !!sub.standbyId,
+        extraAttempt: extra(m),
       });
     }
   }
@@ -147,13 +151,13 @@ export async function queue(ctx) {
 // check-in alert (HK-1). An admin sees every owner.
 export async function owners(ctx) {
   const out = [], today = istDate(ctx.now());
-  for (const o of await ctx.store.find('hk_owners', ctx.role === 'admin' ? {} : { coachId: ctx.user.id })) {
+  for (const o of (await ctx.store.find('hk_owners', ctx.role === 'admin' ? {} : { coachId: ctx.user.id })).filter(o => !o.erasedAt)) {
     const all = await M.missionsOf(ctx, o), cohort = await ctx.store.get('hk_cohorts', o.cohortId);
     const current = all.find(m => IN_SCOPE.includes(m.missionId) && m.state !== 'Confirmed') || null;
     const window = current && cohort?.calendar?.find(c => c.mission === current.missionId);
     out.push({ ownerId: o.id, business: o.business, city: o.city, cohortId: o.cohortId, cohort: cohort?.name ?? null, status: o.status, checkinAlert: (await CI.status(ctx, o)).alert,
       current: current && { missionId: current.missionId, state: current.state, final: !!current.final, standbyUntil: current.standbyUntil, standbyUsed: !!current.standbyUsedAt,
-        resubmissionDueOn: M.resubmissionDue(current), calendar: window ? { from: window.from, to: window.to, behind: today > window.to } : null },
+        resubmissionDueOn: M.resubmissionDue(current), extraAttempt: extra(current), calendar: window ? { from: window.from, to: window.to, behind: today > window.to } : null },
       missions: all.map(m => ({ missionId: m.missionId, state: m.state, final: !!m.final })) });
   }
   return out;
@@ -162,7 +166,7 @@ export async function owners(ctx) {
 // One owner's file for the coach (and the admin, logged): missions, what is missing, scorecards, check-ins, reviews.
 export async function ownerFile(ctx, owner) {
   const missions = (await M.missionsOf(ctx, owner)).map(m => ({ ...M.stationOf(m.missionId), state: m.state, final: !!m.final,
-    standbyUntil: m.standbyUntil, resubmissionDueOn: M.resubmissionDue(m), submittedAt: m.submittedAt, confirmedAt: m.confirmedAt }));
+    standbyUntil: m.standbyUntil, resubmissionDueOn: M.resubmissionDue(m), submittedAt: m.submittedAt, confirmedAt: m.confirmedAt, extraAttempt: extra(m) }));
   const subs = await ctx.store.find('hk_submissions', { ownerId: owner.id });
   const reviews = [];
   for (const s of subs) { const cr = await M.coachRecordOf(ctx, s.id); reviews.push({ submissionId: s.id, missionId: s.missionId, submissionNo: s.submissionNo, submittedAt: s.submittedAt, status: cr?.status ?? null, decidedAt: cr?.decidedAt ?? null }); }
@@ -274,15 +278,16 @@ export async function patterns(ctx, { cohortId, missionId }) {
 
 /* ---------------- for the admin (R2, R4, D4-2) ---------------- */
 // Owners whose mission cannot move on in the app: the one resubmission is used and a fix remains, or the window
-// closed. The programme team handles these outside the app.
+// closed. The admin may grant one extra attempt per mission (D4-2); after that, the programme team talks to them.
 export async function resubmissionCases(ctx) {
   const today = istDate(ctx.now()), out = [];
   for (const m of await ctx.store.find('hk_missions', { state: 'Needs resubmission' })) {
     const due = M.resubmissionDue(m);
     if (!m.final && today <= due) continue;
     const o = await ctx.store.get('hk_owners', m.ownerId);
+    if (o.erasedAt) continue;
     out.push({ ownerId: o.id, business: o.business, cohortId: o.cohortId, coachId: o.coachId, missionId: m.missionId,
-      rule: m.final ? 'R4' : 'R2', final: !!m.final, resubmissionDueOn: due, feedbackAt: m.feedbackAt });
+      rule: m.final ? 'R4' : 'R2', final: !!m.final, resubmissionDueOn: due, feedbackAt: m.feedbackAt, extraAttempt: extra(m) });
   }
   return out;
 }

@@ -6,7 +6,7 @@ import { hkCall, ApiError } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
 import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui.jsx';
 import { icons } from '../components/icons.jsx';
-import { Rod, StatePill, Gaps, recordHref, hkHref, On } from './parts.jsx';
+import { Rod, StatePill, Gaps, recordHref, hkHref, On, HkField } from './parts.jsx';
 
 /* ---------------- home ---------------- */
 export function OwnerHome() {
@@ -156,7 +156,7 @@ function SubmitBox({ m, current, reload }) {
     <form className="box sect" onSubmit={submit}>
       <h2>{verb} Mission {m.missionId.slice(1)} for review</h2>
       <p className="sub" style={{ marginTop: 0 }}>Your coach reviews exactly what you send. It stays as it is until the review is done.</p>
-      <Field label="A note to your coach (optional)" id="sub-n" help="Say why, if something is short: fewer than three contradictions or orders, too few runs, or a case you think was misclassified."><textarea id="sub-n" value={note} onChange={e => setNote(e.target.value)} /></Field>
+      <HkField label="A note to your coach (optional)" id="sub-n" help="Say why, if something is short: fewer than three contradictions or orders, too few runs, or a case you think was misclassified."><textarea id="sub-n" value={note} onChange={e => setNote(e.target.value)} /></HkField>
       {gaps && <div className="panel" style={{ marginBottom: 14 }}><p className="f">Not ready yet</p><Gaps gaps={gaps} /></div>}
       <button className="btn" disabled={busy}>{busy ? `${verb === 'Submit' ? 'Submitting' : 'Resubmitting'}…` : `${verb} Mission ${m.missionId.slice(1)}`}</button>
     </form>

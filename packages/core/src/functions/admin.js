@@ -75,7 +75,7 @@ export function register(def) {
     if (password.length < 10 || password.length > 200) refuse('input', 'Use a password of at least 10 characters.');
     const cred = a.token ? await ctx.store.one('credentials', { linkHash: await sha256(String(a.token)) }) : null;
     const user = cred && cred.linkUntil > ctx.now() ? await ctx.store.get('users', cred.id) : null;
-    if (!user || user.active === false) refuse('auth', 'This link has expired or was already used. Ask the Hub for a new one.');
+    if (!user || user.active === false) refuse('auth', 'This link has expired or was already used. Ask the Community for a new one.');
     const salt = randomToken();
     await ctx.store.update('credentials', cred.id, { salt, iterations: ITERATIONS, hash: await pbkdf2(password, salt, ITERATIONS), linkHash: null, linkUntil: null, setAt: E.nowIso(ctx) });
     await E.audit(ctx, 'Set password', user.name, user.memberId);

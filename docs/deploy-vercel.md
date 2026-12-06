@@ -10,7 +10,7 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | Files | Supabase Storage, private bucket `evidence` | `SupabaseBlobs` in `apps/api/src/blobs/blobs.js` |
 | Sign-in | Email and password, checked by the core | `signIn`, `setPassword`, `passwordLink` in `packages/core/src/functions/admin.js` |
 | Daily job | Vercel Schedules, 01:00 IST | `schedules` in `vercel.json` → `GET /api/jobs/daily` |
-| Hackathon | The same function, table, sign-in and secret | `POST /api/hk/call/:fn`; its daily job at 01:30 IST → `GET /api/hk/jobs/daily` |
+| Hackathon | The same function, table, sign-in and secret | `POST /api/hk/call/:fn`; its daily job at 01:30 IST → `GET /api/hk/jobs/daily`; its own page `/hackathon` (a rewrite in `vercel.json`) |
 
 ## 1. Create the Supabase project
 
@@ -37,6 +37,8 @@ The web app and the API run on one Vercel project. Supabase holds the data (Post
 | `CRON_SECRET` | another random string (Vercel Schedules sends it to the daily job) |
 | `DATABASE_CA` | recommended: the text of Supabase's certificate (**Database settings**, **SSL configuration**, Download certificate). With it, the API checks it is talking to your database. Without it, the connection is still encrypted. |
 
+| `HK_SUPPORT_EMAIL` | the Hackathon's support address, shown in its privacy notice ("email …"). Until it is set, the notice says "email the programme team" |
+
    Make the random strings with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 3. Deploy. Open `https://<your-site>/api/health`; it should answer `{"ok":true}`.
 
@@ -51,6 +53,18 @@ npm run setup -- you@example.com "Your Name"
 ```
 
 This creates the table (only if it is missing), adds you as admin and prints a sign-in link. Open it, choose a password, and you are in. Running it again is safe; it prints a new link.
+
+### The first Hackathon admin
+
+Only a Hackathon admin can add Hackathon people, so the first one comes from the same script:
+
+```bash
+npm run setup -- you@example.com "Your Name" --hackathon
+```
+
+It uses the account with that email if there is one, and keeps its Diamond role (an admin of both programmes uses one account). Otherwise it makes an account with no Diamond role. It adds you as the Hackathon admin and prints a link to `https://<your-site>/hackathon#/set-password/…`. Open it, choose a password, read the privacy notice, and you are in the Hackathon. Running it again is safe: it prints a new link, and the earlier link stops working.
+
+Then put the plain link `https://<your-site>/hackathon` in the Community. It shows the Hackathon's sign-in and opens the Hackathon after it, also for people who are in Diamond too. Its "Email me a sign-in link" lets Hackathon people choose a new password themselves (a link for 1 hour, one request per email every 15 minutes). Until the emails come (Phase 6b), that link is written to the Hackathon's **Audit** page instead of being sent, so pass it on by hand.
 
 ## 4. Add people
 

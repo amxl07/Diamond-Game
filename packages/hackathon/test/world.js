@@ -29,6 +29,8 @@ const SEED = {
     { id: 'hp_a', userId: 'u_a', role: 'owner', ownerId: 'own_a' },
     { id: 'hp_b', userId: 'u_b', role: 'owner', ownerId: 'own_b' },
   ],
+  // HK-40: everyone in the test world has acknowledged the privacy notice (privacy.test.js checks the gate itself).
+  hk_privacy: ['u_admin', 'u_asha', 'u_ben', 'u_a', 'u_b'].map(userId => ({ id: 'hpv_' + userId, userId, version: 1, at: '2026-11-30T04:30:00.000Z' })),
 };
 export const WHO = { admin: 'u_admin', asha: 'u_asha', ben: 'u_ben', a: 'u_a', b: 'u_b', none: 'u_none' };
 

@@ -1,12 +1,13 @@
 // The administrator's screens (D5-4: statuses and counts; content only through a logged view): cohorts and their
 // calendar, people (enrol owners, add coaches, assign, sign-in links), owners stuck after a resubmission (D4-2), the
-// settings with their decision IDs, and the audit and view logs.
+// settings with their decision IDs, the audit and view logs, and erasure (HK-42, HK-43).
 import { useState } from 'react';
 import { SETTINGS } from '@diamond/hackathon/config/settings.js';
 import { useHk, useHkAct } from '../lib/hooks.js';
 import { fmtWhen } from '../lib/format.js';
 import { Head, Load, Field, Pill, Empty, Dialog, Tabs, useBusy } from '../components/ui.jsx';
-import { hkHref, On } from './parts.jsx';
+import { hkHref, On, HkField } from './parts.jsx';
+import { ErasureStatus } from './Privacy.jsx';
 
 /* ---------------- overview: cohorts and stuck owners ---------------- */
 export function AdminHome() {
@@ -17,14 +18,40 @@ export function AdminHome() {
       <section className="sect" style={{ marginTop: 0 }}>
         <h2>Owners to talk to</h2>
         <Load q={cases} what="the cases">{list => list.length ? (
-          <ul className="ruled box">{list.map(c => <li key={c.ownerId + c.missionId}><span className="grow"><a href={hkHref('owner/' + c.ownerId)}>{c.business}</a>, Mission {c.missionId.slice(1)}</span>
-            <Pill t="bad">{c.rule === 'R4' ? 'A fix remains after the one resubmission' : 'The resubmission window closed'}</Pill></li>)}</ul>
+          <ul className="ruled box">{list.map(c => <li key={c.ownerId + c.missionId}><span className="grow"><a href={hkHref('owner/' + c.ownerId)}>{c.business}</a>, Mission {c.missionId.slice(1)}
+            {c.extraAttempt && <div className="tiny mute">Extra attempt used: {c.extraAttempt.reason}</div>}</span>
+            <Pill t="bad">{c.rule === 'R4' ? 'A fix remains after the one resubmission' : 'The resubmission window closed'}</Pill>
+            {!c.extraAttempt && <ExtraAttempt c={c} reload={cases.reload} />}</li>)}</ul>
         ) : <Empty>No owner is stuck after a resubmission.</Empty>}</Load>
       </section>
       <section className="sect">
         <h2>Cohorts</h2>
         <Load q={cohorts} what="the cohorts">{list => <div className="stack">{list.map(c => <Cohort key={c.id} c={c} />)}<NewCohort reload={cohorts.reload} /></div>}</Load>
       </section>
+    </>
+  );
+}
+
+// D4-2: one extra attempt per mission, with a written reason. The owner gets a new 7-day window and one more
+// resubmission; the coach sees the reason.
+function ExtraAttempt({ c, reload }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const act = useHkAct();
+  const [busy, run] = useBusy();
+  const go = e => { e.preventDefault(); run(() => act('grantExtraAttempt', { ownerId: c.ownerId, missionId: c.missionId, reason }, { ok: 'Granted an extra attempt', after: () => { setOpen(false); reload(); } })); };
+  return (
+    <>
+      <button className="btn sm alt" onClick={() => setOpen(true)}>Grant an extra attempt</button>
+      {open && (
+        <Dialog title={`An extra attempt at Mission ${c.missionId.slice(1)}`} onClose={() => setOpen(false)}>
+          <form onSubmit={go}>
+            <p>{c.business} gets a new 7-day window and one more resubmission. This is once per mission. The owner and their coach are told, and the coach sees your reason.</p>
+            <Field label="Reason" id="xa-r" wide><textarea id="xa-r" value={reason} onChange={e => setReason(e.target.value)} required minLength={3} /></Field>
+            <button className="btn" disabled={busy}>{busy ? 'Granting…' : 'Grant an extra attempt'}</button>
+          </form>
+        </Dialog>
+      )}
     </>
   );
 }
@@ -52,7 +79,7 @@ function NewCohort({ reload }) {
       <h3>Create a cohort</h3>
       <div className="formgrid">
         <Field label="Name" id="co-n"><input id="co-n" type="text" value={v.name} onChange={e => setV(Object.assign({}, v, { name: e.target.value }))} required /></Field>
-        <Field label="Start date" id="co-d" help="The default 13-week calendar is set from it."><input id="co-d" type="date" value={v.startDate} onChange={e => setV(Object.assign({}, v, { startDate: e.target.value }))} required /></Field>
+        <HkField label="Start date" id="co-d" help="The default 13-week calendar is set from it."><input id="co-d" type="date" value={v.startDate} onChange={e => setV(Object.assign({}, v, { startDate: e.target.value }))} required /></HkField>
       </div>
       <button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create the cohort'}</button>
     </form>
@@ -87,8 +114,8 @@ function LinkButton({ userId, name }) {
       <button className="btn sm quiet" onClick={() => act('signInLink', { userId }, { ok: 'Made a sign-in link', after: setLink })}>Make a sign-in link</button>
       {link && (
         <Dialog title={'Sign-in link for ' + name} onClose={() => setLink(null)}>
-          <p>Send this link to {name} yourself. It works once, for {link.days} days, and a new link stops this one.</p>
-          <p><input type="text" readOnly value={location.origin + location.pathname + link.path} onFocus={e => e.target.select()} aria-label="The sign-in link" /></p>
+          <p>Send this link to {name} yourself; from Phase 6b the app emails it. It works once, for {link.days} days, and a new link stops this one.</p>
+          <p><input type="text" readOnly value={location.origin + '/' + link.path} onFocus={e => e.target.select()} aria-label="The sign-in link" /></p>
         </Dialog>
       )}
     </>
@@ -158,6 +185,58 @@ function AddCoach({ done }) {
       </div>
       <button className="btn" disabled={busy}>{busy ? 'Adding…' : 'Add the coach'}</button>
     </form>
+  );
+}
+
+/* ---------------- erasure (HK-42, HK-43) ---------------- */
+export function ErasurePage() {
+  const q = useHk('erasures', {});
+  const act = useHkAct();
+  const [cancel, setCancel] = useState(null);
+  const [reason, setReason] = useState('');
+  const [busy, run] = useBusy();
+  const after = () => { setCancel(null); setReason(''); q.reload(); };
+  return (
+    <>
+      <Head title="Erasure" sub="Owners who asked to erase their data, and cohorts 12 months after they ended. Erasure redacts every row: it keeps the dates, states and counts, and nothing the owner wrote. The owner is told 48 hours before." />
+      <Load q={q} what="the requests">{d => (
+        <>
+          <section className="sect" style={{ marginTop: 0 }}>
+            <h2>Requests</h2>
+            {d.requests.length ? (
+              <div className="scroll"><table className="stack-t">
+                <thead><tr><th>Owner</th><th>Status</th><th>Due by</th><th /></tr></thead>
+                <tbody>{d.requests.map(r => (
+                  <tr key={r.id}>
+                    <td data-l="Owner">{r.business || 'Erased owner'}<div className="tiny mute">{r.source === 'retention' ? 'Retention' : 'Asked'} {fmtWhen(r.requestedAt)}</div></td>
+                    <td data-l="Status"><ErasureStatus s={r.status} />{r.status === 'Scheduled' && <div className="tiny mute">Erases {fmtWhen(r.eraseAt)}</div>}{r.erasedAt && <div className="tiny mute">{fmtWhen(r.erasedAt)}</div>}</td>
+                    <td data-l="Due by"><On d={r.dueBy} /></td>
+                    <td data-l="">{r.status === 'Requested' && <button className="btn sm" disabled={busy} onClick={() => run(() => act('scheduleErasure', { requestId: r.id }, { ok: 'Scheduled the erasure', after }))}>Schedule the erasure</button>}
+                      {r.canEraseNow && <button className="btn sm bad" disabled={busy} onClick={() => run(() => act('eraseNow', { requestId: r.id }, { ok: 'Erased the owner\'s data', after }))}>Erase now</button>}
+                      {['Requested', 'Scheduled'].includes(r.status) && !r.canEraseNow && <button className="btn sm quiet" onClick={() => setCancel(r)}>Cancel the erasure</button>}</td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            ) : <Empty>No one has asked to erase their data.</Empty>}
+          </section>
+          <section className="sect">
+            <h2>Due for erasure</h2>
+            {d.dueCohorts.length ? (
+              <ul className="ruled box">{d.dueCohorts.map(c => <li key={c.cohortId}><span className="grow"><b>{c.name}</b><div className="tiny mute">Ended <On d={c.endedOn} />; due since <On d={c.dueSince} />. {c.owners} {c.owners === 1 ? 'owner' : 'owners'}.</div></span>
+                <button className="btn sm" disabled={busy} onClick={() => run(() => act('eraseCohort', { cohortId: c.cohortId }, { ok: r => `Scheduled ${r.scheduled} erasures`, after }))}>Erase cohort</button></li>)}</ul>
+            ) : <Empty>No cohort is due. A cohort is due 12 months after it ends.</Empty>}
+          </section>
+          {cancel && (
+            <Dialog title="Cancel the erasure" onClose={() => setCancel(null)}>
+              <form onSubmit={e => { e.preventDefault(); run(() => act('cancelErasure', { requestId: cancel.id, reason }, { ok: 'Cancelled the erasure', after })); }}>
+                <Field label="Why it is cancelled" id="ce-r" wide><textarea id="ce-r" value={reason} onChange={e => setReason(e.target.value)} required minLength={3} /></Field>
+                <button className="btn" disabled={busy}>Cancel the erasure</button>
+              </form>
+            </Dialog>
+          )}
+        </>
+      )}</Load>
+    </>
   );
 }
 

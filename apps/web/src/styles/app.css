@@ -488,3 +488,24 @@ main.bare { max-width: none; padding: 0; }
 .rod-cp .rod-txt b { font-size: 13.5px; }
 .kv.stacked { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .kv.stacked dd { margin-bottom: 10px; overflow-wrap: anywhere; }
+
+/* ---------- the Hackathon: privacy notice, account menu, and the accessibility pass (D5-6, WCAG 2.2 AA) ---------- */
+/* A solid focus ring in the accent (at least 3:1 against every surface), instead of the softened one. */
+.hk :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.hk input:focus-visible, .hk select:focus-visible, .hk textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+.hk [aria-invalid="true"] { border-color: var(--bad); }
+/* Nothing moves for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .hk *, .hk *::before, .hk *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+.side .acct { display: grid; gap: 2px; margin-top: auto; }
+.side .switch + .acct { margin-top: 2px; }
+.side .acct + .me { margin-top: 8px; }
+.side button.switch { background: none; border: 0; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; width: 100%; }
+.side .acct .switch { margin-top: 0; font-weight: 500; color: var(--ink-2); }
+.side .acct .switch:hover { color: var(--primary-ink); }
+.hk .btn.bad { background: var(--bad); border-color: var(--bad); color: var(--on-primary); }
+.hk .btn.bad:hover { background: color-mix(in srgb, var(--bad) 88%, black); }
+.notice p { margin: 0 0 12px; max-width: 68ch; line-height: 1.55; }
+.gate { max-width: 760px; margin: clamp(16px, 6vh, 64px) auto; }
+.gate h1 { margin-top: 0; }

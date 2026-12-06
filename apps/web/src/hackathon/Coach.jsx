@@ -6,7 +6,7 @@ import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
 import { Head, Load, Pill, Empty, KV, Field, Choices, useBusy } from '../components/ui.jsx';
-import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On } from './parts.jsx';
+import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On, saveJson, HkField } from './parts.jsx';
 import { shown } from './Record.jsx';
 
 /* ---------------- queue ---------------- */
@@ -21,7 +21,8 @@ export function Queue() {
           <tbody>{list.map(i => (
             <tr key={i.submissionId}>
               <td data-l="Owner">{i.business}</td>
-              <td data-l="Mission">Mission {i.missionId.slice(1)}. {i.missionName}{i.round > 1 ? ', resubmission' : ''}{i.standby ? ', standby week used' : ''}</td>
+              <td data-l="Mission">Mission {i.missionId.slice(1)}. {i.missionName}{i.round > 1 ? ', resubmission' : ''}{i.standby ? ', standby week used' : ''}
+                {i.extraAttempt && <div className="tiny"><Pill t="wait">Extra attempt granted</Pill> {i.extraAttempt.reason}</div>}</td>
               <td data-l="Submitted">{fmtWhen(i.submittedAt)}</td>
               <td data-l="Waiting" className="r num">{i.workingDaysWaiting} of {i.targetWorkingDays}{i.overdue ? <> <Pill t="bad">Past the target</Pill></> : null}</td>
               <td data-l=""><a className="btn sm" href={hkHref('review/' + i.submissionId)}>{i.started ? 'Continue the review' : 'Review it'}</a></td>
@@ -114,7 +115,7 @@ function Review({ d, reload }) {
           </section>
           {!decided ? (
             <section className="box">
-              <Field label="Your feedback to the owner" id="fb" help="Plain facts about the evidence. Needed for a resubmission."><textarea id="fb" value={feedback} onChange={e => setFeedback(e.target.value)} /></Field>
+              <HkField label="Your feedback to the owner" id="fb" help="Plain facts about the evidence. Needed for a resubmission."><textarea id="fb" value={feedback} onChange={e => setFeedback(e.target.value)} /></HkField>
               {!all && <p className="help">Answer every check to decide (K1).</p>}
               {all && fixes.length > 0 && <p className="help">Confirmed needs no check marked “Needs fixing” (K2).</p>}
               <div className="row">
@@ -151,7 +152,7 @@ export function OwnersPage({ viewer }) {
               <td data-l="Now">{o.current ? <>Mission {o.current.missionId.slice(1)} <StatePill state={o.current.state} final={o.current.final} /></> : 'Missions 1 to 4 confirmed'}</td>
               <td data-l="Calendar">{o.current?.calendar ? <><On d={o.current.calendar.from} /> to <On d={o.current.calendar.to} />{o.current.calendar.behind ? <> <Pill t="wait">Past the window</Pill></> : null}</> : '–'}</td>
               <td data-l="Standby">{o.current?.standbyUsed ? <>Used, until <On d={o.current.standbyUntil} /></> : '–'}</td>
-              <td data-l="Resubmit by">{o.current?.resubmissionDueOn ? <On d={o.current.resubmissionDueOn} /> : '–'}</td>
+              <td data-l="Resubmit by">{o.current?.resubmissionDueOn ? <On d={o.current.resubmissionDueOn} /> : '–'}{o.current?.extraAttempt && <div className="tiny mute">Extra attempt granted</div>}</td>
               <td data-l="Check-ins">{o.checkinAlert ? <Pill t="bad">Two missed in a row</Pill> : 'On track'}</td>
             </tr>
           ))}</tbody>
@@ -169,11 +170,8 @@ export function OwnerFilePage({ ownerId, viewer }) {
 function OwnerFile({ f, viewer }) {
   const c = f.current;
   const act = useHkAct();
-  const download = () => act('exportOwner', { ownerId: f.owner.id }, { ok: 'Exported the owner\'s data', after: r => {
-    const url = URL.createObjectURL(new Blob([r.json], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = r.filename; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } });
+  const download = () => act('exportOwner', { ownerId: f.owner.id }, { ok: 'Exported the owner\'s data', after: saveJson });
+  const extra = f.missions.find(m => m.missionId === c.missionId)?.extraAttempt; // D4-2
   return (
     <>
       <Head title={f.owner.business} back={['hk/owners', 'Owners']} sub={<>{f.owner.city}. {f.cohort?.name}. Enrolled <On d={f.owner.enrolledAt} />.</>}>
@@ -184,6 +182,7 @@ function OwnerFile({ f, viewer }) {
           <section className="box">
             <div className="card-head"><h2>Mission {c.missionId.slice(1)}. {c.name}</h2><StatePill state={c.state} final={c.final} /></div>
             <p>{c.nextAction}</p>
+            {extra && <p className="note"><span><b>Extra attempt granted</b> {fmtWhen(extra.at)}. Resubmit by <On d={extra.dueOn} />. Reason: {extra.reason}</span></p>}
             {c.missing?.length > 0 && <Gaps gaps={c.missing} ownerId={f.owner.id} limit={8} />}
           </section>
           <section className="box">
