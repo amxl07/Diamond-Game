@@ -516,20 +516,23 @@ async function linkOptions(ctx, rec, def) {
 }
 
 export async function getRecord(ctx, args) {
-  let rec, def;
+  let rec, def, owner;
   if (args.id) {
     rec = await ctx.store.get('hk_records', args.id);
     if (!rec) refuse('assign', 'Not found, or this owner is not assigned to you.');
-    await reach(ctx, rec.ownerId, { content: true, what: 'Opened ' + rec.recordId, ref: rec.id });
+    owner = await reach(ctx, rec.ownerId, { content: true, what: 'Opened ' + rec.recordId, ref: rec.id });
     def = RECORDS[rec.recordId];
   } else {
     def = defFor(args.recordId);
     const instance = instanceOf(def, args.instance);
     const ownerId = ctx.role === 'owner' ? (args.ownerId ?? ctx.person.ownerId) : args.ownerId;
-    const owner = await reach(ctx, ownerId, { content: true, what: 'Opened ' + def.record });
+    owner = await reach(ctx, ownerId, { content: true, what: 'Opened ' + def.record });
     rec = (await find(ctx, owner.id, def.record, instance)) || { ...blank(ctx, owner, def, instance), id: null, createdAt: null, updatedAt: null };
   }
-  return { ...(await view(ctx, rec, def)), def: publicDef(def) };
+  // For the owner: why the record can't be written now (a Locked mission, one under review, or one not marked for the
+  // resubmission), in the words a save would be refused with, so the screen shows it read-only instead.
+  const readOnly = ctx.role === 'owner' ? await M.guardWrite(ctx, owner, def).then(() => null, e => { if (e instanceof Refusal) return e.message; throw e; }) : null;
+  return { ...(await view(ctx, rec, def)), def: publicDef(def), readOnly };
 }
 
 export async function mission(ctx, owner, missionId) {

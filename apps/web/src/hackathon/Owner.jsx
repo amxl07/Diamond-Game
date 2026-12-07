@@ -109,12 +109,15 @@ function Mission({ h, missionId, reloadHome }) {
 function MissionBody({ m, current, reload }) {
   const gaps = current?.missing || [];
   const records = m.records.filter(r => r.store !== 'coach');
+  const locked = m.state === 'Locked', review = ['Submitted', 'Resubmitted'].includes(m.state);
   return (
     <>
       <Head title={`Mission ${m.missionId.slice(1)}. ${m.name}`} sub={m.step}><StatePill state={m.state} final={m.final} /></Head>
+      {locked && <p className="note"><span>This mission opens when your coach confirms the one before it. Here is what it will ask for.</span></p>}
+      {review && <p className="note"><span>Your coach is reviewing this mission. You can read your records; they stay as you sent them until the review is done.</span></p>}
       {m.day1 && <Day1Items p={m.day1} />}
-      <div className="g2 sect" style={{ marginTop: m.day1 ? 20 : 0 }}>
-        {records.map(r => <RecordCard key={r.recordId} r={r} gaps={gaps.filter(g => g.recordId === r.recordId)} />)}
+      <div className="g2 sect" style={{ marginTop: m.day1 || locked || review ? 20 : 0 }}>
+        {records.map(r => <RecordCard key={r.recordId} r={r} gaps={gaps.filter(g => g.recordId === r.recordId)} locked={locked} view={review} />)}
       </div>
       {m.missionId === 'M5' && m.state !== 'Locked' && <HandoverTest />}
       {['Open', 'Needs resubmission'].includes(m.state) && current && <SubmitBox m={m} current={current} reload={reload} />}
@@ -123,18 +126,20 @@ function MissionBody({ m, current, reload }) {
   );
 }
 
-// A record as a card: complete, how much is missing, how many flags; a link to each scan, order or slot.
-function RecordCard({ r, gaps }) {
+// A record as a card: complete, how much is missing, how many flags; a link to each scan, order or slot. A Locked
+// mission's cards have no links (nothing can be written yet); under review they read "View".
+function RecordCard({ r, gaps, locked, view }) {
   const flags = r.saved.reduce((n, s) => n + s.flags, 0);
   const status = gaps.length ? <Pill t="wait">{plural(gaps.length, 'thing')} to do</Pill> : r.saved.length ? <Pill t="good">Complete</Pill> : null;
-  const links = r.store === 'scorecard' ? [[recordHref('M3-G'), 'Open the scorecard']]
+  const links = locked ? []
+    : r.store === 'scorecard' ? [[recordHref('M3-G'), 'Open the scorecard']]
     : r.instance ? Array.from({ length: r.instance.count }, (_, i) => [recordHref(r.recordId, i + 1), `${r.instance.kind[0].toUpperCase() + r.instance.kind.slice(1)} ${i + 1}${r.saved.some(s => s.instance === i + 1) ? '' : ' (not started)'}`])
-      : [[recordHref(r.recordId), r.saved.length ? 'Open' : 'Start']];
+      : [[recordHref(r.recordId), view ? 'View' : r.saved.length ? 'Open' : 'Start']];
   return (
     <section className="item">
       <div className="top-line"><span className="title">{r.title}</span>{status}</div>
       <p className="small mute" style={{ margin: '4px 0 10px' }}>{r.recordId}{flags ? `. ${plural(flags, 'flag')}` : ''}{r.saved.some(s => s.locked) ? '. Locked' : ''}{r.saved.some(s => s.pinned) ? '. In a test' : ''}</p>
-      <div className="row">{links.map(([href, l]) => <a key={href} className="btn sm alt" href={href}>{l}</a>)}</div>
+      {links.length > 0 && <div className="row">{links.map(([href, l]) => <a key={href} className="btn sm alt" href={href}>{l}</a>)}</div>}
     </section>
   );
 }

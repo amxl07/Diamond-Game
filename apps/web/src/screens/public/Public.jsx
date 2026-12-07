@@ -124,12 +124,12 @@ function EmailLink() {
 }
 
 function PasswordSignIn({ t, onIn, hk }) {
-  const [v, setV] = useState({ email: '', password: '' });
+  const [v, setV] = useState({ email: '', password: '', remember: true });
   const [err, setErr] = useState('');
   const [busy, run] = useBusy();
   const submit = e => {
     e.preventDefault(); setErr('');
-    run(async () => { try { const r = await t.signIn(v.email, v.password); if (r.ok) onIn(); else setErr(r.error); } catch (x) { setErr(OFFLINE); } });
+    run(async () => { try { const r = await t.signIn(v.email, v.password, v.remember); if (r.ok) onIn(); else setErr(r.error); } catch (x) { setErr(OFFLINE); } });
   };
   return (
     <form onSubmit={submit}>
@@ -138,6 +138,8 @@ function PasswordSignIn({ t, onIn, hk }) {
       <div>
         <Field label="Email" id="em" wide><input id="em" type="email" autoComplete="username" value={v.email} onChange={e => setV(Object.assign({}, v, { email: e.target.value }))} required aria-describedby={err ? 'si-err' : undefined} aria-invalid={err ? true : undefined} /></Field>
         <Field label="Password" id="pw" wide><input id="pw" type="password" autoComplete="current-password" value={v.password} onChange={e => setV(Object.assign({}, v, { password: e.target.value }))} required aria-describedby={err ? 'si-err' : undefined} aria-invalid={err ? true : undefined} /></Field>
+        <div className="field"><label className="check"><input type="checkbox" checked={v.remember} onChange={e => setV(Object.assign({}, v, { remember: e.target.checked }))} aria-describedby="si-rm" /><span>Keep me signed in on this device</span></label>
+          <p className="help" id="si-rm">For 30 days. Untick it on a shared or office computer.</p></div>
       </div>
       {err && <p className="err" role="alert" id="si-err">{err}</p>}
       <button className="btn block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>

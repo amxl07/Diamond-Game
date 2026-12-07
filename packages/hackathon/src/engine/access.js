@@ -34,9 +34,13 @@ export async function ownerFor(ctx, args, opts) {
 }
 
 // Only the owner writes their own records. Coaches and admins never do (the role check refuses them first).
+// The lock makes one owner's calls run one after another: a write reads a record, changes it and writes it back, and
+// the record screen saves each field on its own, so two saves can arrive together.
 export async function own(ctx, args) {
   if (ctx.role !== 'owner') refuse('role', 'Only the owner writes their own records.');
-  return reach(ctx, args.ownerId ?? ctx.person.ownerId);
+  const owner = await reach(ctx, args.ownerId ?? ctx.person.ownerId);
+  await ctx.store.lock('hk_owner:' + owner.id);
+  return owner;
 }
 
 // Private fields are for the owner and the coach (V2, V8). Everyone else gets the record without them.

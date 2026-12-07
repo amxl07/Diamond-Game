@@ -29,7 +29,7 @@ export function createApp({ withBackend, withHk, auth, jobSecret, staticDir, dev
   // Password sign-in: the core checks the password, and this layer turns the user id it returns into a session.
   const session = (fn, run) => (req, res) => answer(req, res, async b => {
     const out = await b.call(fn, null, req.body || {});
-    return out.ok ? { ok: true, data: { token: auth.issue(out.data.userId) } } : out;
+    return out.ok ? { ok: true, data: { token: auth.issue(out.data.userId, req.body?.remember === true) } } : out;
   }, run);
   app.post('/api/auth/login', session('signIn'));
   app.post('/api/auth/set-password', session('setPassword'));

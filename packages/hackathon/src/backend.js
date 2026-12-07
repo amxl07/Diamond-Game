@@ -43,7 +43,17 @@ export function createHackathonBackend({ store, clock = () => Date.now(), allowD
   const def = (name, roles, fn) => { if (FN[name]) throw new Error('Duplicate function ' + name); FN[name] = { roles, fn }; };
   owner(def); coach(def); admin(def); shared(def, { allowDevLogin, supportEmail });
 
-  async function call(name, userId, args) {
+  // One call at a time in this backend. On Vercel each request has its own backend and transaction, and own() locks
+  // the owner in the database; the dev server, the demo and the tests share one backend with no transactions, so this
+  // stops two calls from interleaving their reads and writes there.
+  let last = Promise.resolve();
+  function call(name, userId, args) {
+    const run = last.then(() => dispatch(name, userId, args));
+    last = run.catch(() => {});
+    return run;
+  }
+
+  async function dispatch(name, userId, args) {
     const f = FN[name];
     const ctx = { store, now: clock, mail, user: null, person: null, role: null };
     try {
@@ -70,8 +80,8 @@ export function createHackathonBackend({ store, clock = () => Date.now(), allowD
         }
         return { ok: false, code: e.code, error: e.message, details: e.details };
       }
-      if (typeof console !== 'undefined') console.error('[hackathon] ' + name, e);
-      return { ok: false, code: 'bug', error: 'Something went wrong in ' + name + ': ' + e.message };
+      if (typeof console !== 'undefined') console.error('[hackathon] ' + name, e); // the details stay in the server log
+      return { ok: false, code: 'bug', error: 'Something went wrong on our side. Try again; if it keeps happening, tell the programme team.' };
     }
   }
   return { call, functions: () => Object.keys(FN).sort() };

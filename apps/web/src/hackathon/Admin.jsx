@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { SETTINGS } from '@diamond/hackathon/config/settings.js';
 import { useHk, useHkAct } from '../lib/hooks.js';
 import { fmtWhen, plural } from '../lib/format.js';
-import { Head, Load, Field, Pill, Empty, Dialog, Tabs, useBusy } from '../components/ui.jsx';
+import { Head, Load, Field, Pill, Empty, Dialog, Tabs, Confirm, useBusy } from '../components/ui.jsx';
 import { hkHref, On, HkField } from './parts.jsx';
 import { ErasureStatus } from './Privacy.jsx';
 
@@ -15,7 +15,8 @@ export function AdminHome() {
   const cohorts = useHk('cohorts', {}), cases = useHk('resubmissionCases', {});
   return (
     <>
-      <Head title="Overview" sub="Cohorts, their calendar, and the owners whose mission cannot move on in the app." />
+      <Head title="Overview" sub="What needs someone today, the owners whose mission cannot move on in the app, and the cohorts." />
+      <Headline cases={cases.data} />
       <section className="sect" style={{ marginTop: 0 }}>
         <h2>Owners to talk to</h2>
         <Load q={cases} what="the cases">{list => list.length ? (
@@ -31,6 +32,23 @@ export function AdminHome() {
       </section>
     </>
   );
+}
+
+// The overview's first row: counts of what needs someone, each opening the page where it is handled. Counts only.
+function Headline({ cases }) {
+  const owners = useHk('owners', {}).data, mail = useHk('outbox', { status: 'failed' }).data, erase = useHk('erasures', {}).data;
+  const n = (list, test) => (list ? list.filter(test).length : '–');
+  const figs = [
+    ['owners', n(owners, o => ['Submitted', 'Resubmitted'].includes(o.current?.state)), 'Reviews waiting'],
+    ['owners', n(owners, o => o.current?.calendar?.behind), 'Owners past their calendar window'],
+    ['owners', n(owners, o => o.checkinAlert), 'Owners who missed two check-ins'],
+    [null, cases ? cases.length : '–', 'Owners stuck after a resubmission'], // listed just below
+    ['emails', mail ? mail.counts.failed : '–', 'Emails that failed'],
+    ['erasure', n(erase?.requests, r => ['Requested', 'Scheduled'].includes(r.status)), 'Erasure requests open'],
+  ];
+  return <div className="figures">{figs.map(([to, v, label]) => to == null
+    ? <div key={label} className="fig"><b>{v}</b><span>{label}</span></div>
+    : <a key={label} className="fig" href={hkHref(to)}><b>{v}</b><span>{label}</span></a>)}</div>;
 }
 
 // D4-2: one extra attempt per mission, with a written reason. The owner gets a new 7-day window and one more
@@ -60,7 +78,7 @@ function ExtraAttempt({ c, reload }) {
 function Cohort({ c }) {
   return (
     <details className="item">
-      <summary>{c.name}: starts <On d={c.startDate} />, {c.owners} {c.owners === 1 ? 'owner' : 'owners'}</summary>
+      <summary><span>{c.name}: starts <On d={c.startDate} />, {c.owners} {c.owners === 1 ? 'owner' : 'owners'}</span></summary>
       <p className="small mute">The calendar is a pace guide only. Dates never open or close a mission (P1, HK-7).</p>
       <div className="scroll"><table>
         <thead><tr><th>Mission</th><th>From</th><th>To</th><th>Checkpoint</th></tr></thead>
@@ -115,9 +133,10 @@ const invited = (done, r) => `${done} ${r.invite === 'sent' ? 'The invite is on 
 function LinkButton({ userId, name }) {
   const act = useHkAct();
   const [link, setLink] = useState(null);
+  const [busy, run] = useBusy(); // each invite makes a new link and stops the last one, so one at a time
   return (
     <>
-      <button className="btn sm quiet" onClick={() => act('signInLink', { userId }, { ok: 'Sent the invite', after: setLink })}>Send the invite</button>
+      <button className="btn sm quiet" disabled={busy} onClick={() => run(() => act('signInLink', { userId }, { ok: 'Sent the invite', after: setLink }))}>{busy ? 'Sending…' : 'Send the invite'}</button>
       {link && (
         <Dialog title={'Invite for ' + name} onClose={() => setLink(null)}>
           <p>{link.email === 'sent' ? `We emailed the invite to ${name}.` : link.email === 'held' ? 'Emails are held on this site, so nothing was sent. Send this link yourself.' : 'The email did not go (see Emails). Send this link yourself.'} It works once, for {link.days} days, and a new invite stops this link.</p>
@@ -130,6 +149,8 @@ function LinkButton({ userId, name }) {
 
 function Owners({ p, cohorts, reload }) {
   const act = useHkAct();
+  const [change, setChange] = useState(null); // { o, coach }: a coach picked in the list, waiting to be confirmed
+  const [busy, run] = useBusy();
   const cohort = id => cohorts.find(c => c.id === id)?.name || '';
   if (!p.owners.length) return <Empty>No owners yet. Enrol one.</Empty>;
   return (
@@ -139,12 +160,21 @@ function Owners({ p, cohorts, reload }) {
         <tr key={o.ownerId}>
           <td data-l="Owner"><a href={hkHref('owner/' + o.ownerId)}>{o.business}</a><div className="tiny mute">{o.name}, {o.email}</div></td>
           <td data-l="Cohort">{cohort(o.cohortId)}<div className="tiny mute">Enrolled <On d={o.enrolledAt} /></div></td>
-          <td data-l="Coach"><select aria-label={'Coach for ' + o.business} value={o.coachId} onChange={e => act('assignCoach', { ownerId: o.ownerId, coachId: e.target.value }, { ok: 'Assigned the coach', after: reload })}>
+          <td data-l="Coach"><select aria-label={'Coach for ' + o.business} value={o.coachId} onChange={e => setChange({ o, coach: p.coaches.find(c => c.userId === e.target.value) })}>
             {p.coaches.map(c => <option key={c.userId} value={c.userId}>{c.name}</option>)}</select></td>
           <td data-l=""><LinkButton userId={o.userId} name={o.name} /></td>
         </tr>
       ))}</tbody>
-    </table></div>
+    </table>
+    {change && (
+      <Dialog title={`Make ${change.coach.name} the coach for ${change.o.business}?`} onClose={() => setChange(null)}>
+        <p>From now on {change.coach.name} sees this owner's work and reviews it. The change is kept in the owner's history.</p>
+        <div className="row" style={{ marginTop: 16 }}>
+          <button className="btn quiet" onClick={() => setChange(null)}>Keep the current coach</button>
+          <button className="btn" disabled={busy} onClick={() => run(() => act('assignCoach', { ownerId: change.o.ownerId, coachId: change.coach.userId }, { ok: 'Assigned the coach', after: () => { setChange(null); reload(); } }))}>{busy ? 'Assigning…' : 'Assign the coach'}</button>
+        </div>
+      </Dialog>
+    )}</div>
   );
 }
 
@@ -218,7 +248,10 @@ export function ErasurePage() {
                     <td data-l="Status"><ErasureStatus s={r.status} />{r.status === 'Scheduled' && <div className="tiny mute">Erases {fmtWhen(r.eraseAt)}</div>}{r.erasedAt && <div className="tiny mute">{fmtWhen(r.erasedAt)}</div>}</td>
                     <td data-l="Due by"><On d={r.dueBy} /></td>
                     <td data-l="">{r.status === 'Requested' && <button className="btn sm" disabled={busy} onClick={() => run(() => act('scheduleErasure', { requestId: r.id }, { ok: 'Scheduled the erasure', after }))}>Schedule the erasure</button>}
-                      {r.canEraseNow && <button className="btn sm bad" disabled={busy} onClick={() => run(() => act('eraseNow', { requestId: r.id }, { ok: 'Erased the owner\'s data', after }))}>Erase now</button>}
+                      {r.canEraseNow && <Confirm className="btn sm bad" disabled={busy} label="Erase now" title={`Erase ${r.business || 'this owner'}'s data now?`} yes="Erase now" no="Keep it for now"
+                        onYes={() => act('eraseNow', { requestId: r.id }, { ok: 'Erased the owner\'s data', after })}>
+                        <p>Everything the owner wrote in the Hackathon is removed for good, and they leave it. Dates, states and counts stay. This can't be undone.</p>
+                      </Confirm>}
                       {['Requested', 'Scheduled'].includes(r.status) && !r.canEraseNow && <button className="btn sm quiet" onClick={() => setCancel(r)}>Cancel the erasure</button>}</td>
                   </tr>
                 ))}</tbody>
@@ -229,7 +262,10 @@ export function ErasurePage() {
             <h2>Due for erasure</h2>
             {d.dueCohorts.length ? (
               <ul className="ruled box">{d.dueCohorts.map(c => <li key={c.cohortId}><span className="grow"><b>{c.name}</b><div className="tiny mute">Ended <On d={c.endedOn} />; due since <On d={c.dueSince} />. {c.owners} {c.owners === 1 ? 'owner' : 'owners'}.</div></span>
-                <button className="btn sm" disabled={busy} onClick={() => run(() => act('eraseCohort', { cohortId: c.cohortId }, { ok: r => `Scheduled ${r.scheduled} erasures`, after }))}>Erase cohort</button></li>)}</ul>
+                <Confirm className="btn sm" disabled={busy} label="Erase cohort" title={`Erase ${c.name}?`} yes="Schedule the erasures" no="Not now"
+                  onYes={() => act('eraseCohort', { cohortId: c.cohortId }, { ok: r => `Scheduled ${r.scheduled} erasures`, after })}>
+                  <p>An erasure is scheduled for each of its {c.owners} {c.owners === 1 ? 'owner' : 'owners'}. Each is told 48 hours before, and each can be cancelled until then.</p>
+                </Confirm></li>)}</ul>
             ) : <Empty>No cohort is due. A cohort is due 12 months after it ends.</Empty>}
           </section>
           {cancel && (

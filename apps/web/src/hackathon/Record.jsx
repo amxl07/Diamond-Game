@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { YES_NO } from '@diamond/hackathon/engine/fields.js';
 import { COPY } from '@diamond/hackathon/config/copy.js';
+import { ruleIds } from '@diamond/hackathon/config/rule-ids.js';
 import { hkCall, ApiError } from '../lib/api.js';
 import { useHk, useToast } from '../lib/hooks.js';
 import { fmtWhen, fmtDate } from '../lib/format.js';
@@ -133,21 +134,26 @@ function Editor({ first, viewer, ownerId }) {
   const toast = useToast();
   const def = first.def, mine = viewer === 'owner';
   const where = { recordId: def.record, ...(rec.instance ? { instance: rec.instance } : {}) };
-  const write = mine && !rec.lock;
+  // first.readOnly: the server's reason the owner can't write now (a Locked mission, one under review, or one not
+  // marked for the resubmission). Shown instead of fields that would refuse every save.
+  const write = mine && !rec.lock && !first.readOnly;
   const apply = out => {
     const r = out.record || out;
     setRec(Object.assign({}, r, { def }));
     if (r.restartsTest) toast('Saved. The test restarts: your next run starts a new test, and the runs so far stay on record.');
     else if (out.notice) toast(out.notice);
   };
-  // Every change goes through here; a change that would restart a running test asks first (L9).
-  const save = async (fn, args, confirmed = false) => {
+  // Every change goes through here; a change that would restart a running test asks first (L9). Changes go one at a
+  // time, in the order made, so each starts from the record the last one returned.
+  const queue = useRef(Promise.resolve());
+  const send = async (fn, args, confirmed) => {
     try { apply(await hkCall(fn, Object.assign({}, where, args, confirmed ? { confirmRestart: true } : {}))); return true; }
     catch (e) {
       if (e instanceof ApiError && (e.rules.includes('L9') || e.rules.includes('L19')) && /test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
       toast(e.message, true); return false;
     }
   };
+  const save = (fn, args, confirmed = false) => (queue.current = queue.current.then(() => send(fn, args, confirmed)));
   const top = def.fields.filter(f => !f.table);
   const flagsFor = (name, rowId) => (rec.flagsOpen || []).filter(x => x.field === name && (x.rowId || null) === (rowId || null));
   const back = mine ? hkHref('mission/' + def.mission) : hkHref('owner/' + ownerId);
@@ -160,6 +166,7 @@ function Editor({ first, viewer, ownerId }) {
         {rec.pinnedBy && !rec.lock && <Pill t="wait">In test {rec.pinnedBy}</Pill>}
         {rec.reissue && !rec.lock && <Pill t="bad">Reissue directed</Pill>}
       </Head>
+      {mine && first.readOnly && !rec.lock && <p className="note"><span>{ruleIds(first.readOnly).text}</span></p>}
       {rec.reissue && !rec.lock && <p className="note bad"><span>Your coach directed a reissue: {rec.reissue.reason}</span></p>}
       {rec.attempts?.length > 0 && <p className="note"><span>{rec.attempts.length === 1 ? 'One person' : rec.attempts.length + ' people'} declined for this slot. {COPY.declined}</span></p>}
       <div className="split">
@@ -278,11 +285,12 @@ function NewRow({ t, cols, rec, save, specId }) {
 
 function Withdraw({ row, t, save, close }) {
   const [reason, setReason] = useState('');
+  const [busy, run] = useBusy();
   return (
     <Dialog title={`Withdraw ${t.itemLabel.toLowerCase()} ${row.code ?? ''}`} onClose={close}>
       <p>The row stays, with your reason, for your coach. Nothing is deleted.</p>
       <Field label="Why are you withdrawing it?" id="wd-r"><textarea id="wd-r" value={reason} onChange={e => setReason(e.target.value)} /></Field>
-      <button className="btn" onClick={async () => { if (await save('withdrawRow', { table: t.name, rowId: row.rowId, reason })) close(); }}>Withdraw it</button>
+      <button className="btn" disabled={busy} onClick={() => run(async () => { if (await save('withdrawRow', { table: t.name, rowId: row.rowId, reason })) close(); })}>{busy ? 'Withdrawing…' : 'Withdraw it'}</button>
     </Dialog>
   );
 }
@@ -290,16 +298,17 @@ function Withdraw({ row, t, save, close }) {
 // L3: an entry is never overwritten. Split it into two, or restore the words someone actually said.
 function SplitEntry({ row, mode, save, close }) {
   const [parts, setParts] = useState(mode === 'split' ? [row.data.verbatim_text, ''] : [row.data.verbatim_text]);
-  const go = async () => {
+  const [busy, run] = useBusy();
+  const go = () => run(async () => {
     const ok = mode === 'split' ? await save('splitEntry', { rowId: row.rowId, parts: parts.map(p => ({ verbatim_text: p })) }) : await save('restoreEntry', { rowId: row.rowId, verbatim_text: parts[0] });
     if (ok) close();
-  };
+  });
   return (
     <Dialog title={mode === 'split' ? `Split ${row.code}` : `Restore the words of ${row.code}`} onClose={close}>
       <p>{row.code} stays as it was. The new words take the next code, and you confirm each one.</p>
       {parts.map((p, i) => <Field key={i} label={mode === 'split' ? `Part ${i + 1}, their exact words` : 'Their exact words'} id={'sp' + i}><textarea id={'sp' + i} value={p} onChange={e => setParts(parts.map((x, k) => (k === i ? e.target.value : x)))} /></Field>)}
       {mode === 'split' && <p><button className="btn sm quiet" onClick={() => setParts([...parts, ''])}>Add another part</button></p>}
-      <button className="btn" onClick={go}>{mode === 'split' ? 'Split it' : 'Restore the words'}</button>
+      <button className="btn" disabled={busy} onClick={go}>{busy ? 'Saving…' : mode === 'split' ? 'Split it' : 'Restore the words'}</button>
     </Dialog>
   );
 }
@@ -347,6 +356,7 @@ function Decision({ def, top, rec, save, lock }) {
   const [key, setKey] = useState(editable[0]?.key || '');
   const [value, setValue] = useState('');
   const [reason, setReason] = useState('');
+  const [busy, run] = useBusy();
   const c = editable.find(x => x.key === key), f = c?.f;
   const values = () => (c.table ? { [c.table]: [{ rowId: c.rowId, [f.name]: fromInput(f, value) }] } : { [f.name]: fromInput(f, value) });
   return (
@@ -354,11 +364,11 @@ function Decision({ def, top, rec, save, lock }) {
       <h3>{LOCKED[lock.kind]} on {fmtDate(lock.at.slice(0, 10))}</h3>
       <p className="small">Version {lock.versionNo}. A later change is a new, dated decision with a reason, in the change log.</p>
       {!open ? <button className="btn sm alt" onClick={() => setOpen(true)}>Record a change</button> : (
-        <form onSubmit={async e => { e.preventDefault(); if (await save('recordChange', { values: values(), reason })) setOpen(false); }}>
+        <form onSubmit={e => { e.preventDefault(); run(async () => { if (await save('recordChange', { values: values(), reason })) setOpen(false); }); }}>
           <Field label="What changes" id="dz-f"><select id="dz-f" value={key} onChange={e => { setKey(e.target.value); setValue(''); }}>{editable.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
           {f && <div className="field"><label className="f" id="dz-v-l" htmlFor="dz-v">New value</label><Input f={f} id="dz-v" value={value} set={setValue} commit={() => {}} /></div>}
           <Field label="Why" id="dz-r"><textarea id="dz-r" value={reason} onChange={e => setReason(e.target.value)} required /></Field>
-          <button className="btn">Record the change</button>
+          <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Record the change'}</button>
         </form>
       )}
     </section>

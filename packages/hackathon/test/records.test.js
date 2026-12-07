@@ -7,6 +7,26 @@ import { testReady } from './journey.js';
 const rowsOf = (rec, table) => rec.rows[table];
 const codes = (rec, table) => rec.rows[table].map(r => r.code);
 
+// The record screen saves each field on its own, so two saves can arrive together (two quick ticks, two tabs).
+test('two saves of one record at the same moment keep one record and both values', async () => {
+  const { as, store } = await world();
+  const save = values => as('a')('saveRecord', { recordId: 'M1-B', values });
+  await Promise.all([save({ operational_scope: 'Workshop' }), save({ exclusions: 'Nothing' })]);                               // a new record
+  await Promise.all([save({ business_in_scope: 'One business' }), save({ operational_scope: 'Workshop and showroom' })]);     // an existing one
+  assert.equal((await store.find('hk_records', { ownerId: 'own_a', recordId: 'M1-B' })).length, 1);
+  const d = ok(await as('a')('getRecord', { recordId: 'M1-B' })).data;
+  assert.deepEqual([d.business_in_scope, d.operational_scope, d.exclusions], ['One business', 'Workshop and showroom', 'Nothing']);
+});
+
+test('getRecord tells the owner when a record cannot be written now, in the words a save would be refused with', async () => {
+  const { as } = await world({ fresh: true });
+  assert.equal(ok(await as('a')('getRecord', { recordId: 'M1-B' })).readOnly, null);                // Mission 1 is open
+  const locked = ok(await as('a')('getRecord', { recordId: 'M2-A' })).readOnly;                     // Mission 2 is Locked
+  assert.match(locked, /^P3/);
+  assert.equal(refused(await as('a')('saveRecord', { recordId: 'M2-A', values: {} }), 'rule').error, locked);
+  assert.equal(ok(await as('asha')('getRecord', { recordId: 'M2-A', ownerId: 'own_a' })).readOnly, null); // staff never write
+});
+
 test('A1 every record carries owner, cohort, mission, created and updated', async () => {
   const { as, tick } = await world();
   const first = ok(await as('a')('saveRecord', { recordId: 'M1-B', values: { business_in_scope: 'The packaging unit in Kochi' } }));

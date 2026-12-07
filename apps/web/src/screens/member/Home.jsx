@@ -39,7 +39,7 @@ export function HomeBody({ d, reload, viewer }) {
           <div key={i} className={'todo' + (a.tone === 'flag' ? ' bad' : '')}>
             <span className="tic">{a.tone === 'flag' ? icons.alert : icons.bell}</span>
             <p>{a.text}</p>
-            {me && a.go && <a className="btn sm" href={'#/' + a.go}>{a.act || 'Open'}</a>}
+            {me && a.go && <a className={'btn sm' + (i ? ' alt' : '')} href={'#/' + a.go}>{a.act || 'Open'}</a>}
           </div>
         )) : <p className="allclear">{icons.check}<span>{me ? 'Nothing needs you right now. Keep this week’s habit going.' : 'Nothing needs attention.'}</span></p>}
       </section>
@@ -99,7 +99,8 @@ export function WeekPanel({ w, reload, readOnly }) {
   const [editPlan, setEditPlan] = useState(!w.plan);
   const [answers, setAnswers] = useState({});
   const [pause, setPause] = useState(null);
-  const save = (part, value, ok) => run(async () => { if (await act('saveWeek', { part, value }, { ok })) reload(); });
+  // done: closes the form, only once the save went through, so a failed save leaves the answers there to try again.
+  const save = (part, value, ok, done) => run(async () => { if (await act('saveWeek', { part, value }, { ok })) { done?.(); reload(); } });
   const dis = readOnly || busy || !!w.pause;
   const tinyDone = DAYS.filter(([k]) => w.tiny[k]).length;
   const done = [!!w.bandwidth, !!w.plan, tinyDone === 3, !!w.evidence && w.questions.every(q => q.answer)];
@@ -120,7 +121,7 @@ export function WeekPanel({ w, reload, readOnly }) {
         <li className={cls(0)}><St /><div>
           <h3>Monday: how much room do you have?</h3>
           {editBw && !readOnly ? (
-            <form onSubmit={e => { e.preventDefault(); save('bandwidth', bw, 'Bandwidth saved.'); setEditBw(false); }}>
+            <form onSubmit={e => { e.preventDefault(); save('bandwidth', bw, 'Bandwidth saved.', () => setEditBw(false)); }}>
               {w.bandwidthQuestions.map(q => (
                 <fieldset key={q.k} style={{ border: 0, padding: 0, margin: '0 0 12px' }}>
                   <legend className="f">{q.q}</legend>
@@ -138,7 +139,7 @@ export function WeekPanel({ w, reload, readOnly }) {
         <li className={cls(1)}><St /><div>
           <h3>Your if-then plan</h3>
           {editPlan && !readOnly ? (
-            <form onSubmit={e => { e.preventDefault(); save('plan', { barrier, text: plan }, 'Plan saved.'); setEditPlan(false); }}>
+            <form onSubmit={e => { e.preventDefault(); save('plan', { barrier, text: plan }, 'Plan saved.', () => setEditPlan(false)); }}>
               <p className="help">What usually gets in the way? Pick one, then write the plan as “If …, then I …”.</p>
               <Choices name="barrier" value={barrier} options={w.barriers.map(b => b.id)} labels={w.barriers.map(b => b.name)} onChange={id => { setBarrier(id); const b = w.barriers.find(x => x.id === id); if (b && (!plan || plan === w.pillarPlan)) setPlan(b.template); }} />
               <textarea style={{ marginTop: 10 }} aria-label="If-then plan" value={plan} onChange={e => setPlan(e.target.value)} rows={2} />
@@ -185,7 +186,7 @@ export function WeekPanel({ w, reload, readOnly }) {
       {!readOnly && !w.pause && (
         <div style={{ marginTop: 8, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
           {pause === null ? <button className="btn sm quiet" onClick={() => setPause('')} disabled={w.pausesUsed >= w.pausesAllowed}>Take a pause week ({w.pausesAllowed - w.pausesUsed} left)</button> : (
-            <form onSubmit={e => { e.preventDefault(); save('pause', { reason: pause }, 'Pause week set. It still counts as a full week.'); setPause(null); }}>
+            <form onSubmit={e => { e.preventDefault(); save('pause', { reason: pause }, 'Pause week set. It still counts as a full week.', () => setPause(null)); }}>
               <label className="f" htmlFor="pz">One line: why pause this week?</label>
               <input id="pz" type="text" value={pause} onChange={e => setPause(e.target.value)} required />
               <div className="row" style={{ marginTop: 8 }}><button className="btn sm">Pause this week</button><button type="button" className="btn sm quiet" onClick={() => setPause(null)}>Cancel</button></div>

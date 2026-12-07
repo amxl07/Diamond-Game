@@ -52,8 +52,8 @@ export function createBackend({ store, blobs, now = () => Date.now(), allowDevLo
         }
         return { ok: false, code: e.code, error: e.message, details: e.details };
       }
-      if (typeof console !== 'undefined') console.error('[diamond] ' + name, e);
-      return { ok: false, code: 'bug', error: 'Something went wrong in ' + name + ': ' + e.message };
+      if (typeof console !== 'undefined') console.error('[diamond] ' + name, e); // the details stay in the server log
+      return { ok: false, code: 'bug', error: 'Something went wrong on our side. Try again; if it keeps happening, tell the Community.' };
     }
   }
   async function userByEmail(email) { return store.one('users', { email: String(email || '').toLowerCase() }); }

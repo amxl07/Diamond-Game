@@ -1,4 +1,7 @@
-// Sessions: a signed token (HMAC-SHA256, valid 12 hours) that the web app sends as a Bearer header.
+// Sessions: a signed token (HMAC-SHA256) that the web app sends as a Bearer header. It is valid 12 hours, or 30 days
+// when the person ticks "Keep me signed in on this device" (members open the site on their own phones many times a day).
+// ponytail: tokens are not stored, so one cannot be ended early (a password change leaves it working); switching the
+// account off (active: false) still stops it at once. Add a per-user token version if early sign-out is needed.
 // No cookies, so no cross-site request forgery. Passwords are checked by the core (signIn, setPassword);
 // this file only issues and verifies tokens. devRouter() adds the test-account picker for local development
 // and is never mounted on Vercel.
@@ -8,7 +11,7 @@ import crypto from 'node:crypto';
 export function sessions({ secret }) {
   if (!secret || secret.length < 16) throw new Error('SESSION_SECRET must be at least 16 characters.');
   const sign = payload => crypto.createHmac('sha256', secret).update(payload).digest('base64url');
-  const issue = userId => { const p = `${userId}.${Date.now() + 12 * 3600000}`; return `${p}.${sign(p)}`; };
+  const issue = (userId, remember = false) => { const p = `${userId}.${Date.now() + (remember ? 30 * 86400000 : 12 * 3600000)}`; return `${p}.${sign(p)}`; };
   const verify = token => {
     const parts = String(token || '').split('.');
     if (parts.length !== 3) return null;

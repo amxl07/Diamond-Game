@@ -92,7 +92,7 @@ function Card({ c, viewer, ownerId, reload }) {
               <div style={{ marginTop: 10 }}>
                 <div className="field"><p className="f" id={'ss-' + r0.code}>My score</p>
                   {ownerEdit ? <Choices name={'ss-' + r0.code} value={r.self_score == null ? '' : String(r.self_score)} options={SCORES} onChange={v => set(r0.code, 'self_score', v)} /> : <p className="ro">{r0.self_score ?? '–'}</p>}</div>
-                <div className="field"><p className="f">Records that prove it{r.self_score >= 3 && checkpoint ? '' : <span className="mute tiny"> (needed for a 3 or more)</span>}</p>
+                <div className="field"><p className="f">Records that prove it<span className="mute tiny">{r.self_score >= 3 ? ' (needed for this score)' : ' (needed for a 3 or more)'}</span></p>
                   {ownerEdit ? (c.evidenceOptions[r0.code].length ? (
                     <div className="choices">{c.evidenceOptions[r0.code].map(o => <label key={o.id}><input type="checkbox" checked={r.evidence_links.includes(o.id)} onChange={e => set(r0.code, 'evidence_links', e.target.checked ? [...r.evidence_links, o.id] : r.evidence_links.filter(x => x !== o.id))} />{o.title}</label>)}</div>
                   ) : <p className="help">No records for this parameter yet.</p>) : <p className="ro">{r0.evidence.map(e => e.title).join(', ') || '–'}</p>}</div>

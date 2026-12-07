@@ -51,6 +51,9 @@ export class PgStore {
     await this.db.query(`update ${this.t} set doc = $3 where tbl = $1 and id = $2`, [t, id, JSON.stringify(next)]);
     return util.clone(next);
   }
+  // Held until the transaction ends (each Vercel request is one), so two requests that read, change and write back the
+  // same rows run one after the other. A transaction-level lock, so it works through Supabase's transaction pooler.
+  async lock(key) { await this.db.query('select pg_advisory_xact_lock(hashtext($1))', [key]); }
 }
 
 // A small pool per Vercel instance. Use Supabase's transaction pooler URL (port 6543): it shares a few real

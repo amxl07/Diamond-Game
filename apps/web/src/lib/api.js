@@ -17,9 +17,20 @@ let hkViewer = null;
 export const setHkViewer = role => { hkViewer = role; };
 export const isOwnerViewer = () => hkViewer === 'owner';
 
+// The sign-in token: in this tab only (sessionStorage), or kept on the device (localStorage) when the person ticked
+// "Keep me signed in on this device", so the phone stays signed in after the tab or the browser closes.
 let token = null;
-try { token = sessionStorage.getItem('dg_token'); } catch (e) { token = null; }
-const saveToken = t => { token = t; try { t ? sessionStorage.setItem('dg_token', t) : sessionStorage.removeItem('dg_token'); } catch (e) { /* storage unavailable */ } };
+try { token = sessionStorage.getItem('dg_token') || localStorage.getItem('dg_token'); } catch (e) { token = null; }
+const saveToken = (t, remember) => {
+  token = t;
+  try { sessionStorage.removeItem('dg_token'); localStorage.removeItem('dg_token'); if (t) (remember ? localStorage : sessionStorage).setItem('dg_token', t); } catch (e) { /* storage unavailable */ }
+};
+
+// When the server says a sign-in this page holds has ended (expired, or the account switched off), forget it and tell
+// the shell, which shows the sign-in page on the same address, so signing in again returns to where the person was.
+let onEnded = () => {};
+export const onSignInEnded = fn => { onEnded = fn; };
+const check = r => { if (!r.ok && r.code === 'auth' && token) { saveToken(null); onEnded(); } return r; };
 
 function httpTransport() {
   const post = async (path, body) => {
@@ -33,7 +44,7 @@ function httpTransport() {
     hkCall: (fn, args) => post('/hk/call/' + fn, args),
     accounts: async () => { const r = await fetch(API_BASE + '/dev/accounts'); return r.json(); },
     login: async userId => { const r = await post('/dev/login', { userId }); if (r.ok) saveToken(r.data.token); return r; },
-    signIn: async (email, password) => { const r = await post('/auth/login', { email, password }); if (r.ok) saveToken(r.data.token); return r; },
+    signIn: async (email, password, remember) => { const r = await post('/auth/login', { email, password, remember }); if (r.ok) saveToken(r.data.token, remember); return r; },
     setPassword: async (link, password, hk) => { const r = await post(hk ? '/hk/auth/set-password' : '/auth/set-password', { token: link, password }); if (r.ok) saveToken(r.data.token); return r; },
     logout: async () => { saveToken(null); }
   };
@@ -48,13 +59,13 @@ export async function getTransport() {
 }
 export async function call(fn, args) {
   const t = await getTransport();
-  const r = await t.call(fn, args || {});
+  const r = check(await t.call(fn, args || {}));
   if (!r.ok) throw new ApiError(r.error || 'Request failed', r.code, r.details);
   return r.data;
 }
 export async function hkCall(fn, args) {
   const t = await getTransport();
-  const r = await t.hkCall(fn, args || {});
+  const r = check(await t.hkCall(fn, args || {}));
   if (!r.ok) { const { ids, text } = ruleIds(r.error || 'Request failed'); throw new ApiError(isOwnerViewer() ? text : r.error || 'Request failed', r.code, r.details, ids); }
   return r.data;
 }

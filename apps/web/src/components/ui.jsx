@@ -31,7 +31,7 @@ export function Problem({ error, retry }) {
   return (
     <div className="note bad" role="alert">
       <p><strong>{error && error.code === 'auth' ? 'You are signed out.' : 'This could not be opened.'}</strong> {error ? error.message : ''}</p>
-      {retry && <p><button className="btn sm quiet" onClick={retry}>Try again</button></p>}
+      {retry && error?.code !== 'auth' && <p><button className="btn sm quiet" onClick={retry}>Try again</button></p>}
     </div>
   );
 }
@@ -85,6 +85,27 @@ export function Dialog({ title, onClose, children, wide }) {
         {children}
       </div>
     </div>
+  );
+}
+
+// A button for something that cannot be taken back: it says what will happen and asks first. The way out comes first,
+// so the dialog's focus (and Enter) lands on it.
+export function Confirm({ label, title, yes, no = 'Cancel', onYes, className = 'btn', disabled, children }) {
+  const [open, setOpen] = useState(false);
+  const [busy, run] = useBusy();
+  return (
+    <>
+      <button type="button" className={className} disabled={disabled} onClick={() => setOpen(true)}>{label}</button>
+      {open && (
+        <Dialog title={title} onClose={() => setOpen(false)}>
+          {children}
+          <div className="row" style={{ marginTop: 16 }}>
+            <button type="button" className="btn quiet" onClick={() => setOpen(false)}>{no}</button>
+            <button type="button" className={className.replace(/\bsm\b/, '')} disabled={busy} onClick={() => run(async () => { await onYes(); setOpen(false); })}>{busy ? 'Working…' : yes}</button>
+          </div>
+        </Dialog>
+      )}
+    </>
   );
 }
 

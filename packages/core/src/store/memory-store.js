@@ -6,6 +6,8 @@
 //   one(table, where)         -> first match | null
 //   insert(table, row)        -> row (an `id` is assigned if missing)
 //   update(table, id, patch)  -> updated row
+//   lock(key)                 -> waits until no other transaction holds `key`, then holds it to the end of this one
+//                                (Postgres). A no-op here: a backend on a MemoryStore runs one call at a time.
 //
 // MemoryStore keeps everything in plain objects. It backs the tests, the in-browser demo and
 // (with a JSON file underneath) the local development server.
@@ -44,4 +46,5 @@ export class MemoryStore {
     const cur = this.table(t).get(id); if (!cur) throw new Error(`No row ${id} in ${t}`);
     const next = Object.assign(cur, clone(patch), { id }); return clone(next);
   }
+  async lock() {}
 }

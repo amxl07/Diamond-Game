@@ -3,7 +3,7 @@
 // and a person in both gets a switch in the account menu. The /hackathon page (D5-5) signs in with the Hackathon's
 // name and opens the Hackathon, also for people who are in Diamond too.
 import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { call, hkCall, getTransport, ApiError, onHackathonPage } from './lib/api.js';
+import { call, hkCall, getTransport, ApiError, onHackathonPage, onSignInEnded } from './lib/api.js';
 import { useRoute, ToastCtx } from './lib/hooks.js';
 import { icons } from './components/icons.jsx';
 import { Logo } from './components/Logo.jsx';
@@ -91,9 +91,17 @@ export default function App() {
   }, []);
   useEffect(() => { whoami(); }, [whoami]);
   useEffect(() => { setMore(false); }, [route]);
+  // A sign-in that ended (12 hours, or 30 days when kept) shows the sign-in page here, on the same address.
+  useEffect(() => onSignInEnded(() => { setMe(null); setErr(new ApiError('Sign in again to carry on where you were.', 'auth')); }), []);
 
   const parts = route.split('/').filter(Boolean);
-  const signOut = async () => { const t = await getTransport(); await t.logout(); location.hash = '/'; setMe(null); };
+  // Signing out also forgets the Hackathon's unsaved field drafts (Record.jsx), so the next person on a shared phone or
+  // computer can't read them.
+  const signOut = async () => {
+    const t = await getTransport(); await t.logout();
+    try { Object.keys(localStorage).filter(k => k.startsWith('hkdraft:')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
+    location.hash = '/'; setMe(null);
+  };
   const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.bad ? icons.alert : icons.check}<span>{toast.text}</span></div>;
 
   if (parts[0] === 'ca') return <ToastCtx.Provider value={showToast}><main className="bare"><CaUpload /></main>{toastEl}</ToastCtx.Provider>;

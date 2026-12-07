@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
-import { Head, Load, Pill, Empty, KV, Field, Choices, useBusy } from '../components/ui.jsx';
+import { Head, Load, Pill, Empty, KV, Field, Choices, Confirm, useBusy } from '../components/ui.jsx';
 import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest } from './parts.jsx';
 import { shown } from './Record.jsx';
 
@@ -24,7 +24,7 @@ export function Queue() {
               <td data-l="Mission">Mission {i.missionId.slice(1)}. {i.missionName}{i.round > 1 ? ', resubmission' : ''}{i.standby ? ', standby week used' : ''}
                 {i.extraAttempt && <div className="tiny"><Pill t="wait">Extra attempt granted</Pill> {i.extraAttempt.reason}</div>}</td>
               <td data-l="Submitted">{fmtWhen(i.submittedAt)}</td>
-              <td data-l="Waiting" className="r num">{i.workingDaysWaiting} of {i.targetWorkingDays}{i.overdue ? <> <Pill t="bad">Past the target</Pill></> : null}</td>
+              <td data-l="Waiting" className="r num">{i.workingDaysWaiting} <span className="mute">(target {i.targetWorkingDays})</span>{i.overdue ? <> <Pill t="bad">Past the target</Pill></> : null}</td>
               <td data-l=""><a className="btn sm" href={hkHref('review/' + i.submissionId)}>{i.started ? 'Continue the review' : 'Review it'}</a></td>
             </tr>
           ))}</tbody>
@@ -120,8 +120,15 @@ function Review({ d, reload }) {
               {!all && <p className="help">Answer every check to decide (K1).</p>}
               {all && fixes.length > 0 && <p className="help">Confirmed needs no check marked “Needs fixing” (K2).</p>}
               <div className="row">
-                <button className="btn good" disabled={busy || !all || fixes.length > 0} onClick={() => decide('Confirmed')}>Confirm Mission {s.missionId.slice(1)}</button>
-                <button className="btn quiet" disabled={busy || !all || !marked.length || !feedback.trim()} onClick={() => decide('Needs resubmission')}>Ask for a resubmission</button>
+                <Confirm className="btn good" disabled={busy || !all || fixes.length > 0} label={`Confirm Mission ${s.missionId.slice(1)}`} title={`Confirm Mission ${s.missionId.slice(1)} for ${d.owner.business}?`}
+                  yes={`Confirm Mission ${s.missionId.slice(1)}`} no="Not yet" onYes={() => decide('Confirmed')}>
+                  <p>The owner is told, and the next mission opens for them. A confirmation can't be taken back.</p>
+                </Confirm>
+                <Confirm className="btn quiet" disabled={busy || !all || !marked.length || !feedback.trim()} label="Ask for a resubmission" title={`Ask ${d.owner.business} for a resubmission?`}
+                  yes="Ask for a resubmission" no="Not yet" onYes={() => decide('Needs resubmission')}>
+                  <p>{s.submissionNo > 1 ? 'This is their resubmission, so the mission stays as it is and the programme team talks to them about what happens next.'
+                    : 'They see your feedback and the checks you marked, and have one resubmission, within 7 days.'} A decision can't be taken back.</p>
+                </Confirm>
               </div>
             </section>
           ) : (
