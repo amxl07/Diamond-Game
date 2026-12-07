@@ -1,43 +1,127 @@
-// The owner's screens: home (the Rod, the one next step, the coach's feedback, this week's check-in), a mission's
-// records and its submission, and the Day 1 inputs.
+// The owner's screens: home (the mission card, this week's check-in, the Rod), the check-in, a mission's records and
+// its submission, and the Day 1 inputs.
 import { useState } from 'react';
 import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall, ApiError } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
 import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui.jsx';
 import { icons } from '../components/icons.jsx';
+import { NextStep, Rod, RodDots, DoNow } from '../components/steady.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
-import { Rod, StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest } from './parts.jsx';
+import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf } from './parts.jsx';
 
-/* ---------------- home ---------------- */
+/* ---------------- home (Steady: docs/design/STEADY.md, the Hackathon owner home) ---------------- */
 export function OwnerHome() {
   const q = useHk('home', {});
-  return <Load q={q} what="your home">{d => <HomeBody d={d} reload={q.reload} />}</Load>;
+  return <Load q={q} what="your home">{d => <HomeBody d={d} />}</Load>;
 }
 
-function HomeBody({ d, reload }) {
-  const c = d.current;
+function HomeBody({ d }) {
+  const c = d.current, month = monthOf(c.missionId);
+  // The coach's decision sits in the mission card while the mission needs resubmission; on its own card otherwise.
+  const feedback = d.feedback && c.state !== 'Needs resubmission' ? d.feedback : null;
+  return (
+    <div className="home">
+      <header className="home-head"><h1>{d.business}</h1>{month && <p className="sub">{month}</p>}</header>
+      <MissionCard d={d} />
+      <div className="home-cols">
+        {setting('checkin.enabled') && <div className="hc-main stack"><CheckinNow status={d.checkins} /></div>}
+        <div className="hc-side"><RodCard missions={d.missions} /></div>
+        {(feedback || d.day1) && <div className="hc-more stack">{feedback && <Feedback f={feedback} />}{d.day1 && <Day1Items p={d.day1} />}</div>}
+      </div>
+    </div>
+  );
+}
+
+// The current mission: what is left before you submit and the way back in; under review, the coach's target; when it
+// needs resubmission, what to fix and by when. A white card over the navy header on a phone, a navy panel from 960 px.
+function MissionCard({ d }) {
+  const c = d.current, n = c.missionId.slice(1), f = d.feedback;
+  const inApp = d.missions.find(m => m.missionId === c.missionId)?.inApp;
+  const go = { label: `Continue Mission ${n}`, href: hkHref('mission/' + c.missionId) }, look = { label: `Open Mission ${n}`, href: go.href };
+  const review = ['Submitted', 'Resubmitted'].includes(c.state), again = c.state === 'Needs resubmission';
+  // The window to resubmit is open while the next step names its date (the server words it).
+  const canResubmit = again && !c.final && !!c.resubmissionDueOn && c.nextAction.includes(c.resubmissionDueOn);
+  const standby = c.standbyUntil && <>Standby week until <On d={c.standbyUntil} /></>;
+  const card = { title: `Mission ${n}. ${c.name}`, badge: <StatePill state={c.state} final={c.final} />, className: 'lift' };
+  if (!inApp) return <NextStep {...card} why={c.nextAction} />;
+  if (review) return <NextStep {...card} why={c.nextAction} second={look} foot={`Your coach reviews within ${plural(setting('coach.reviewTargetWorkingDays'), 'working day')}.`} />;
+  if (again) return (
+    <NextStep {...card} why={canResubmit ? null : c.nextAction} main={canResubmit ? go : null} second={canResubmit ? null : look} foot={canResubmit ? <>Resubmit by <On d={c.resubmissionDueOn} />.</> : standby}>
+      {f?.feedback && <blockquote>{f.feedback}</blockquote>}
+      {f?.marked?.length > 0 && <><p className="f">Checks to work on</p>
+        <ul className="ms-rows">{f.marked.map(m => <li key={m.name} className="ms-row"><span className="ms-st" aria-hidden="true" /><span><b>{m.label}</b><small>{m.outcomeLabel}</small></span></li>)}</ul></>}
+      {c.marked?.length > 0 && <p className="ms-links">You can change: {c.marked.map(m => <a key={m.recordId} href={recordHref(m.recordId)}>{m.title}</a>)}</p>}
+      {c.missing?.length > 0 && <ToDo missionId={c.missionId} gaps={c.missing} />}
+    </NextStep>
+  );
+  return (
+    <NextStep {...card} why={c.missing?.length ? null : c.nextAction} main={go} foot={standby}>
+      {c.missing?.length > 0 && <ToDo missionId={c.missionId} gaps={c.missing} />}
+    </NextStep>
+  );
+}
+
+// What stops a submission, one row per record with a link to it (P14). The titles come from the mission's records.
+function ToDo({ missionId, gaps }) {
+  const q = useHk('getMission', { missionId });
+  const recs = q.data?.records;
+  if (!recs) return q.error ? <Gaps gaps={gaps} limit={6} /> : <p className="ms-wait"><span className="skel line" /></p>;
+  const rows = [];
+  for (const g of gaps) {
+    const key = g.recordId ? g.recordId + '/' + (g.instance ?? '') : 'gap' + rows.length;
+    const row = rows.find(r => r.key === key);
+    if (row) row.gaps.push(g); else rows.push({ key, g, gaps: [g] });
+  }
+  const shown = rows.slice(0, 6);
   return (
     <>
-      <div className="hello"><h1>{d.business}</h1><p className="sub">Be The Rod Hackathon. One mission at a time; your coach confirms each one before the next opens.</p></div>
-      <div className="home-grid">
-        <div className="stack">
-          <section className="box upnext">
-            <div className="card-head"><h2>Mission {c.missionId.slice(1)}. {c.name}</h2><StatePill state={c.state} final={c.final} /></div>
-            <p className="goal">{c.nextAction}</p>
-            {c.resubmissionDueOn && c.state === 'Needs resubmission' && !c.final && <p className="small mute">Resubmit by <On d={c.resubmissionDueOn} />.</p>}
-            {c.standbyUntil && <p className="small mute">Standby week until <On d={c.standbyUntil} />.</p>}
-            {c.missing?.length > 0 && <><p className="f" style={{ marginTop: 14 }}>Still to do before you submit</p><Gaps gaps={c.missing} limit={6} /></>}
-            {c.marked?.length > 0 && <p className="small" style={{ marginTop: 10 }}>You can change: {c.marked.map(m => <a key={m.recordId} href={recordHref(m.recordId)} style={{ marginRight: 8 }}>{m.title}</a>)}</p>}
-            <p style={{ marginTop: 14 }}><a className="btn" href={hkHref('mission/' + c.missionId)}>Open Mission {c.missionId.slice(1)}</a></p>
-          </section>
-          {d.feedback && <Feedback f={d.feedback} />}
-          {d.day1 && <Day1Items p={d.day1} />}
-          <CheckinBox status={d.checkins} reload={reload} />
-        </div>
-        <aside className="box"><div className="card-head"><h2>The Rod</h2><span>Nine missions, three checkpoints</span></div><Rod missions={d.missions} /></aside>
-      </div>
+      <p className="ms-left">{rows.length === 1 ? 'One thing' : plural(rows.length, 'thing')} left before you submit:</p>
+      <ul className="ms-rows">
+        {shown.map(({ key, g, gaps: list }) => {
+          const r = g.recordId && recs.find(x => x.recordId === g.recordId);
+          const started = r && r.saved.some(s => (s.instance ?? null) === (g.instance ?? null));
+          const title = r ? r.title + (g.instance && r.instance ? ` (${r.instance.kind} ${g.instance})` : '') : g.message;
+          const sub = r ? (started ? plural(list.length, 'thing') + ' to do' : 'Not started') : null;
+          const inner = <><span className="ms-st" aria-hidden="true" /><span><b>{title}</b>{sub && <small>{sub}</small>}</span>{g.recordId && icons.next}</>;
+          return <li key={key}>{g.recordId ? <a className="ms-row" href={recordHref(g.recordId, g.instance)}>{inner}</a> : <span className="ms-row">{inner}</span>}</li>;
+        })}
+      </ul>
+      {rows.length > shown.length && <p className="ms-more">And {rows.length - shown.length} more.</p>}
     </>
+  );
+}
+
+// This week's check-in (HK-1) lives on its own screen; the home says when it is missing, and the gap in words.
+function CheckinNow({ status }) {
+  const done = status.checkins.some(c => c.weekStart === status.currentWeek);
+  if (done) return <p className="quietline">{icons.check}<span>Checked in this week</span></p>;
+  const gap = status.missed.length;
+  return <DoNow title={gap ? `${plural(gap, 'week')} without a check-in` : "This week's check-in"} why="Four quick answers about this week." action={{ label: 'Check in', href: hkHref('checkin') }} />;
+}
+
+// The Rod: nine numbered dots on a phone, with what comes next; from 960 px the vertical rod with the three months and
+// the checkpoints between the missions. Confirmed is coral, the current mission ringed, the rest later.
+const CP = { 1: 'your first scorecard', 2: 'your second scorecard', 3: 'the final scorecard' };
+function RodCard({ missions }) {
+  const byId = Object.fromEntries(missions.map(m => [m.missionId, m]));
+  const current = missions.find(m => m.state !== 'Confirmed' && m.state !== 'Locked') || null;
+  const kind = m => (m.state === 'Confirmed' ? 'done' : m === current ? 'now' : 'later');
+  const after = current && (current.checkpoint ? `Checkpoint ${current.checkpoint}, ${CP[current.checkpoint]}` : (m => m && `Mission ${m.no}. ${m.name}`)(missions[missions.indexOf(current) + 1]));
+  const stops = GROUPS.flatMap(([heading, ids]) => [{ heading }, ...ids.filter(id => byId[id]).flatMap(id => {
+    const m = byId[id];
+    const st = { title: `Mission ${m.no}. ${m.name}`, sub: m.step + (!m.inApp && m.state !== 'Locked' ? ', not in the app yet' : ''), when: m.state + (m.final ? ' (final)' : ''), state: kind(m) };
+    return m.checkpoint ? [st, { title: `Checkpoint ${m.checkpoint}`, sub: m.checkpoint === 3 ? 'The final scorecard' : 'Scorecard', state: m.state === 'Confirmed' ? 'done' : 'later', cp: true }] : [st];
+  })]);
+  return (
+    <section className="box rodcard" aria-labelledby="rod-h">
+      <div className="card-head"><h2 id="rod-h">The Rod</h2><span>{missions.filter(m => m.state === 'Confirmed').length} of {missions.length} confirmed</span></div>
+      <div className="rod-phone">
+        <RodDots label="The Rod, nine missions" stops={missions.map(m => ({ n: m.no, title: `Mission ${m.no}. ${m.name}`, state: kind(m) }))} />
+        {after && <p className="rod-next">Next: {after}.</p>}
+      </div>
+      <div className="rod-laptop"><Rod label="The Rod, nine missions and three checkpoints" stops={stops} /></div>
+    </section>
   );
 }
 
@@ -64,8 +148,14 @@ function Day1Items({ p }) {
   );
 }
 
-// HK-1: this week's check-in. A second save for the same week corrects it.
-function CheckinBox({ status, reload }) {
+/* ---------------- the weekly check-in (HK-1) ---------------- */
+export function CheckinPage() {
+  const q = useHk('getCheckins', {});
+  return <Load q={q} what="your check-in">{s => <CheckinForm status={s} reload={q.reload} />}</Load>;
+}
+
+// This week's check-in. A second save for the same week corrects it.
+function CheckinForm({ status, reload }) {
   const week = status.currentWeek, saved = status.checkins.find(c => c.weekStart === week);
   const [v, setV] = useState({ firesThisWeek: saved?.firesThisWeek ?? '', overridesThisWeek: saved?.overridesThisWeek ?? '', slotDaysKept: saved?.slotDaysKept ?? '', needFromCoach: saved?.needFromCoach ?? '' });
   const act = useHkAct();
@@ -74,17 +164,19 @@ function CheckinBox({ status, reload }) {
   const num = x => (x === '' ? null : Number(x));
   const save = e => { e.preventDefault(); run(() => act('saveCheckin', { weekStart: week, firesThisWeek: num(v.firesThisWeek), overridesThisWeek: num(v.overridesThisWeek), slotDaysKept: num(v.slotDaysKept), needFromCoach: v.needFromCoach }, { ok: 'Saved your check-in', after: reload })); };
   return (
-    <form className="box" onSubmit={save}>
-      <div className="card-head"><h2>This week's check-in</h2><span>Week of <On d={week} />{saved ? ', saved' : ''}</span></div>
-      {status.missed.length > 0 && <p className="note bad"><span>{plural(status.missed.length, 'week')} without a check-in.</span></p>}
-      <div className="formgrid" style={{ marginTop: 12 }}>
-        <Field label="Owner-only fires this week" id="ci-f"><input id="ci-f" type="number" inputMode="numeric" min="0" value={v.firesThisWeek} onChange={e => set('firesThisWeek', e.target.value)} required /></Field>
-        <Field label="Owner overrides this week" id="ci-o"><input id="ci-o" type="number" inputMode="numeric" min="0" value={v.overridesThisWeek} onChange={e => set('overridesThisWeek', e.target.value)} required /></Field>
-        <Field label="Days I kept my 20-minute slot (0 to 7)" id="ci-s"><input id="ci-s" type="number" inputMode="numeric" min="0" max="7" value={v.slotDaysKept} onChange={e => set('slotDaysKept', e.target.value)} required /></Field>
-        <Field label="One thing I need from my coach" id="ci-n" wide><textarea id="ci-n" value={v.needFromCoach} onChange={e => set('needFromCoach', e.target.value)} /></Field>
-      </div>
-      <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save my check-in'}</button>
-    </form>
+    <>
+      <Head title="This week's check-in" sub={<>Week of <On d={week} />{saved ? ', saved' : ''}</>} back={['hk', 'Home']} />
+      <form className="box checkin" onSubmit={save}>
+        {status.missed.length > 0 && <p className="note bad"><span>{plural(status.missed.length, 'week')} without a check-in.</span></p>}
+        <div className="formgrid" style={{ marginTop: status.missed.length ? 16 : 0 }}>
+          <Field label="Owner-only fires this week" id="ci-f"><input id="ci-f" type="number" inputMode="numeric" min="0" value={v.firesThisWeek} onChange={e => set('firesThisWeek', e.target.value)} required /></Field>
+          <Field label="Owner overrides this week" id="ci-o"><input id="ci-o" type="number" inputMode="numeric" min="0" value={v.overridesThisWeek} onChange={e => set('overridesThisWeek', e.target.value)} required /></Field>
+          <Field label="Days I kept my 20-minute slot (0 to 7)" id="ci-s"><input id="ci-s" type="number" inputMode="numeric" min="0" max="7" value={v.slotDaysKept} onChange={e => set('slotDaysKept', e.target.value)} required /></Field>
+          <Field label="One thing I need from my coach" id="ci-n" wide><textarea id="ci-n" value={v.needFromCoach} onChange={e => set('needFromCoach', e.target.value)} /></Field>
+        </div>
+        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save my check-in'}</button>
+      </form>
+    </>
   );
 }
 

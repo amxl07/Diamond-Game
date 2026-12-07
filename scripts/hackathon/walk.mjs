@@ -1,8 +1,9 @@
 // The browser walk (Phase 5): every Hackathon route for owner, coach and admin, and Diamond's routes for every role,
 // at 390 px and 1280 px, with no console errors and no "could not be opened". Then, with --flows, the scripted flows:
-// a full Mission 1 from enrolment to Confirmed, a resubmission, a refused Anchor lock that succeeds after the coach's
-// checks, a Mission 4 test restart after a Version B edit, a standby week, and Mission 5 from mid-test to Confirmed. Screenshots of the sign-in page, every
-// role's home, the coach review and an owner's form at both widths go to docs/hackathon/screens/ (SCHEME=dark for dark mode).
+// a full Mission 1 from enrolment to Confirmed with a weekly check-in, a resubmission, a refused Anchor lock that
+// succeeds after the coach's checks, a Mission 4 test restart after a Version B edit, a standby week, and Mission 5 from
+// mid-test to Confirmed. Screenshots of the sign-in page, every role's home, the coach review and an owner's form at
+// both widths go to docs/hackathon/screens/ (SCHEME=dark for dark mode).
 //
 // Playwright is not a dependency of this repository. Point PLAYWRIGHT at an installed copy (a module name or a file
 // URL), and run against a dev server started on fresh data (the flows change it):
@@ -74,7 +75,7 @@ const m5Review = rahulFile.reviews.find(r => r.missionId === 'M5').submissionId;
 const hkRoutes = {
   owner: ['hk', 'hk/mission', 'hk/mission/M1', 'hk/mission/M2', 'hk/mission/M3', 'hk/mission/M4', 'hk/record/M1-A', 'hk/record/M1-C', 'hk/record/M1-E/2', 'hk/record/M1-D2/1',
     'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G',
-    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id), 'hk/day1', 'hk/scorecards', 'hk/scorecard/baseline', 'hk/scorecard/checkpoint_1'],
+    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id), 'hk/day1', 'hk/checkin', 'hk/scorecards', 'hk/scorecard/baseline', 'hk/scorecard/checkpoint_1'],
   coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
@@ -157,6 +158,15 @@ if (flows) {
   await w.page.getByRole('button', { name: "I've read this" }).click(); // HK-40: the notice comes first
   await w.page.locator('main').getByText(/Mission 1\. Mirror/).first().waitFor({ timeout: 10000 }).catch(() => {}); await settle(w.page);
   step('The new owner signs in from the picker and lands on the Hackathon home', /Mission 1\. Mirror/.test(await w.page.locator('main').innerText()));
+  // HK-1: the home asks for this week's check-in; its form is a screen of its own, and the home then says it is done.
+  await w.page.getByRole('link', { name: 'Check in', exact: true }).click(); await settle(w.page);
+  await w.page.getByLabel('Owner-only fires this week').fill('2');
+  await w.page.getByLabel('Owner overrides this week').fill('1');
+  await w.page.getByLabel(/^Days I kept my 20-minute slot/).fill('5');
+  await w.page.getByRole('button', { name: 'Save my check-in' }).click();
+  step('The owner checks in from the home on the check-in screen (HK-1)', /Saved your check-in/.test(await toast(w.page, /Saved your check-in/)));
+  await open(w.page, 'hk');
+  step('The home then says the check-in is done', /Checked in this week/.test(await w.page.locator('main').innerText()));
   // In the browser: the boundary (fields save on blur), the first fire (a new row) and Scan Plan slot 1.
   await open(w.page, 'hk/record/M1-B');
   const b = S.boundary();
@@ -186,7 +196,7 @@ if (flows) {
   const c = await session(asha.id, WIDTHS[1]);
   step('The coach confirms Mission 1 in the browser (K1, K2: Confirm is enabled once every check passes)', /Confirmed Mission 1/.test(await decide(c.page, sub1.submissionId)));
   await open(w.page, 'hk');
-  step('Mission 2 opens and the Rod shows Mission 1 Confirmed (P3)', /Mission 2\. Anchor/.test(await w.page.locator('main').innerText()) && (await w.page.locator('.rod-st.done').count()) === 1);
+  step('Mission 2 opens and the Rod shows Mission 1 Confirmed (P3)', /Mission 2\. Anchor/.test(await w.page.locator('main').innerText()) && (await w.page.locator('.roddots .done').count()) === 1);
 
   // 2. A resubmission: the coach asks for one, the owner fixes what was marked and resubmits, the coach confirms.
   const sreeja = person(a => /Lakshmi Packaging/.test(a.hkLabel || ''), 'owner with Mission 1 waiting');
@@ -277,7 +287,7 @@ if (flows) {
   const sub6 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Thomas Printers') && q.missionId === 'M5');
   step('The coach confirms Mission 5 in the browser (twelve checks, M5-I)', /Confirmed Mission 5/.test(await decide(c.page, sub6.submissionId)));
   await open(ni.page, 'hk');
-  step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P15)', (await ni.page.locator('.rod-st.done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
+  step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P15)', (await ni.page.locator('.roddots .done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
 
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.

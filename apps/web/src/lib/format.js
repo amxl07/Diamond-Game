@@ -4,6 +4,7 @@ export const { fmtRupees, parseRupees, fmtPct, fmtChange } = util;
 const D = s => new Date(s.length === 10 ? s + 'T00:00:00Z' : s);
 export const fmtDate = s => (s ? D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: s.length === 10 ? 'UTC' : undefined }) : '');
 export const fmtShort = s => (s ? D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: s.length === 10 ? 'UTC' : undefined }) : '');
+export const fmtDayMonth = s => (s ? D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: s.length === 10 ? 'UTC' : undefined }) : ''); // "7 December"
 export const fmtWhen = s => (s ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 export const paiseToInput = p => (p == null ? '' : (p < 0 ? '-' : '') + Math.floor(Math.abs(p) / 100).toLocaleString('en-IN') + '.' + String(Math.abs(p) % 100).padStart(2, '0'));

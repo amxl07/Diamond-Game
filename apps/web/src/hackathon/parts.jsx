@@ -13,7 +13,7 @@ export const recordHref = (recordId, instance, ownerId) =>
     : hkHref(['record', ownerId, recordId, instance].filter(x => x != null && x !== '').join('/'));
 
 // Mission states in the client's words, with a tone. Colour is never the only signal: the word is always shown.
-const TONE = { Confirmed: 'good', Open: 'ink', Submitted: 'wait', Resubmitted: 'wait', 'Needs resubmission': 'bad', Locked: '' };
+const TONE = { Confirmed: 'good', Open: 'act', Submitted: 'wait', Resubmitted: 'wait', 'Needs resubmission': 'bad', Locked: '' };
 export const StatePill = ({ state, final }) => <span className={'pill ' + (TONE[state] ?? '')}>{state}{final ? ' (final)' : ''}</span>;
 
 // Flags warn and never block (F1). They describe the writing, never the person (F6).
@@ -44,7 +44,8 @@ export function Gaps({ gaps, ownerId, limit }) {
 // The Rod, the Hackathon's signature: nine missions on one vertical line in three month groups, with Checkpoints 1,
 // 2 and 3 as rings on the line. Confirmed stations are solid, the current one is highlighted with its state, the
 // rest are outlined. Every station has its words beside it.
-const GROUPS = [['Month 1: seeing what is real', ['M1', 'M2', 'M3']], ['Month 2: building what holds', ['M4', 'M5', 'M6']], ['Month 3: knowing, keeping and growing', ['M7', 'M8', 'M9']]];
+export const GROUPS = [['Month 1: seeing what is real', ['M1', 'M2', 'M3']], ['Month 2: building what holds', ['M4', 'M5', 'M6']], ['Month 3: knowing, keeping and growing', ['M7', 'M8', 'M9']]];
+export const monthOf = missionId => (GROUPS.find(([, ids]) => ids.includes(missionId)) || [])[0] || null;
 export function Rod({ missions, ownerName }) {
   const byId = Object.fromEntries(missions.map(m => [m.missionId, m]));
   const current = missions.find(m => m.state !== 'Confirmed' && m.state !== 'Locked') || null;

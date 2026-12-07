@@ -10,15 +10,19 @@ function Act({ a, cls }) {
 }
 
 // 1. The next-step panel: the next thing in plain words, one line on why, a coral main button and an outlined second
-// one. `aside` holds a Ring. At most one per screen.
-export function NextStep({ title, why, main, second, aside, level = 2 }) {
+// one. `aside` holds a Ring. At most one per screen. `badge` sits beside the heading (a status pill), `children` go
+// between the line and the buttons, and `foot` is a quiet line under them (a date). The class `lift` turns it into a
+// white card over the navy header on a phone (the Hackathon's mission card); it stays a navy panel from 960 px.
+export function NextStep({ title, why, main, second, aside, badge, children, foot, className, level = 2 }) {
   const H = 'h' + level;
   return (
-    <section className="nextstep">
+    <section className={'nextstep' + (className ? ' ' + className : '')}>
       <div className="ns-body">
-        <H>{title}</H>
+        {badge ? <div className="ns-head"><H>{title}</H>{badge}</div> : <H>{title}</H>}
         {why && <p>{why}</p>}
+        {children}
         {(main || second) && <div className="row"><Act a={main} cls="btn coral" /><Act a={second} cls="btn alt" /></div>}
+        {foot && <p className="ns-foot">{foot}</p>}
       </div>
       {aside && <div className="ns-aside">{aside}</div>}
     </section>
@@ -31,7 +35,7 @@ export function Ring({ value, total, label, note, size = 132 }) {
   const part = total > 0 ? Math.min(1, Math.max(0, value / total)) : 0;
   return (
     <div className="ring">
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${value} of ${total}`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${value} of ${total}${label ? ' ' + label.toLowerCase() : ''}`}>
         <circle className="ring-track" cx={mid} cy={mid} r={r} strokeWidth={w} />
         {part > 0 && <circle className="ring-arc" cx={mid} cy={mid} r={r} strokeWidth={w} strokeDasharray={`${part * c} ${c}`} transform={`rotate(-90 ${mid} ${mid})`} />}
         <text className="ring-fig" x={mid} y={mid + 2} textAnchor="middle">{value}</text>

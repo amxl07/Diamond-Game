@@ -99,7 +99,7 @@ test('HK-5 HK-1 the weekly check-in reminder goes on the last day of a week with
   assert.equal((await job(w)).checkinReminders, 1);
   const [ci] = await outbox(w, { kind: 'checkin' });
   assert.deepEqual([ci.to, ci.subject, ci.body.split('\n').at(-1)], ['u_b@example.com', 'Your weekly check-in', 'You can turn reminders off in your account.']);
-  assert.equal(firstLine(ci), 'This week\'s check-in takes two minutes: https://hk.example/hackathon#/hk');
+  assert.equal(firstLine(ci), 'This week\'s check-in takes two minutes: https://hk.example/hackathon#/hk/checkin', 'the link opens the check-in screen');
 
   // Owner B turns reminders off: no more reminders, but service notices still go.
   assert.equal(ok(await b('me')).reminders, true);

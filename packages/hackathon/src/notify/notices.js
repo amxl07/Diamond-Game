@@ -60,7 +60,7 @@ export async function daily(ctx) {
     // The last day of a programme week with no check-in for it.
     const lastDay = addDays(ci.currentWeek, 6) === today && ci.currentWeek >= ci.start && !ci.checkins.some(c => c.weekStart === ci.currentWeek);
     if (lastDay && setting('notify.checkinReminder') && setting('checkin.enabled')
-      && await notify(ctx, 'checkin', user, { link: '#/hk' }, { ownerId: o.id, key: `checkin:${o.id}:${ci.currentWeek}` })) out.checkinReminders++;
+      && await notify(ctx, 'checkin', user, { link: '#/hk/checkin' }, { ownerId: o.id, key: `checkin:${o.id}:${ci.currentWeek}` })) out.checkinReminders++;
   }
 
   for (const p of (await ctx.store.find('hk_people', { role: 'coach' })).filter(p => !p.erasedAt)) {
