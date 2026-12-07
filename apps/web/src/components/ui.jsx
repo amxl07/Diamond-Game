@@ -74,7 +74,15 @@ export function Dialog({ title, onClose, children, wide }) {
   useEffect(() => {
     const prev = document.activeElement;
     const el = ref.current; if (el) { const f = el.querySelector('input, select, textarea, button:not(.iconbtn)'); if (f) f.focus(); }
-    const key = e => { if (e.key === 'Escape') onClose(); };
+    // Escape closes; Tab and Shift+Tab go round the dialog's own controls (a dialog opened inside it traps its own).
+    const key = e => {
+      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Tab' || !el || el.querySelector('.dialog')) return;
+      const f = [...el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(x => x.getClientRects().length);
+      if (!f.length) return;
+      const at = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (e.shiftKey ? (at === first || !el.contains(at)) : (at === last || !el.contains(at))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    };
     window.addEventListener('keydown', key);
     return () => { window.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus(); };
   }, []);

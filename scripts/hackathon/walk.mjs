@@ -1,8 +1,8 @@
 // The browser walk (Phase 5): every Hackathon route for owner, coach and admin, and Diamond's routes for every role,
 // at 390 px and 1280 px, with no console errors and no "could not be opened". Then, with --flows, the scripted flows:
 // a full Mission 1 from enrolment to Confirmed, a resubmission, a refused Anchor lock that succeeds after the coach's
-// checks, a Mission 4 test restart after a Version B edit, a standby week, and Mission 5 from mid-test to Confirmed. Screenshots of the owner home and the
-// coach review at both widths go to docs/hackathon/screens/.
+// checks, a Mission 4 test restart after a Version B edit, a standby week, and Mission 5 from mid-test to Confirmed. Screenshots of the sign-in page, every
+// role's home, the coach review and an owner's form at both widths go to docs/hackathon/screens/ (SCHEME=dark for dark mode).
 //
 // Playwright is not a dependency of this repository. Point PLAYWRIGHT at an installed copy (a module name or a file
 // URL), and run against a dev server started on fresh data (the flows change it):
@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8787';
-const SHOTS = fileURLToPath(new URL('../../docs/hackathon/screens/', import.meta.url));
+const SCHEME = process.env.SCHEME || 'light'; // SCHEME=dark walks in dark mode; SHOTS_DIR puts the screenshots elsewhere
+const SHOTS = process.env.SHOTS_DIR ? process.env.SHOTS_DIR.replace(/[\\/]?$/, '/') : fileURLToPath(new URL('../../docs/hackathon/screens/', import.meta.url));
 const WIDTHS = [[390, 844], [1280, 900]];
 const flows = process.argv.includes('--flows') || process.argv.includes('--only-flows'), walk = !process.argv.includes('--only-flows');
 
@@ -32,7 +33,7 @@ let visited = 0;
 
 // A page signed in as userId at a width; errors on the console or the page are collected.
 async function session(userId, [width, height]) {
-  const context = await browser.newContext({ viewport: { width, height } });
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: SCHEME });
   const token = userId ? await tokenFor(userId) : null;
   if (token) await context.addInitScript(t => { try { sessionStorage.setItem('dg_token', t); } catch (e) { /* ignore */ } }, token);
   const page = await context.newPage();
@@ -55,6 +56,8 @@ async function visit(page, route, who, width) {
   const text = await page.locator('main').innerText();
   const bad = page.errors.splice(0).filter(e => !(who === 'signed out' && /status of 401/.test(e))); // the sign-in page asks who you are first
   if (/This could not be opened|There is no such page/.test(text)) bad.push('Page says: ' + text.split('\n').find(l => /could not|no such page/.test(l)));
+  const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wider > 1) bad.push(`The page is ${wider}px wider than the screen`);
   if (bad.length) problems.push(`${who} ${width}px #/${route}: ${bad.join(' | ')}`);
 }
 
@@ -94,13 +97,14 @@ for (const size of walk ? WIDTHS : []) {
   }
 }
 
-// Screenshots: the owner home and the coach review, at both widths.
+// Screenshots at both widths: the sign-in page, every role's home in both programmes, the coach review and one of an
+// owner's forms.
+const shots = [['sign-in', null, ''], ['owner-home', george.id, 'hk'], ['owner-form', george.id, 'hk/record/M4-E'], ['coach-review', benny.id, 'hk/review/' + queue[0].submissionId],
+  ['hk-coach-home', benny.id, 'hk'], ['hk-admin-home', hkAdmin.id, 'hk'], ...['member', 'coach', 'partner', 'admin'].map(r => ['diamond-' + r + '-home', person(a => a.role === r, r).id, ''])];
 mkdirSync(SHOTS, { recursive: true });
-for (const size of WIDTHS) {
-  const o = await session(george.id, size); await open(o.page, 'hk');
-  await o.page.screenshot({ path: `${SHOTS}owner-home-${size[0]}.png`, fullPage: true }); await o.context.close();
-  const c = await session(benny.id, size); await open(c.page, 'hk/review/' + queue[0].submissionId);
-  await c.page.screenshot({ path: `${SHOTS}coach-review-${size[0]}.png`, fullPage: true }); await c.context.close();
+for (const size of WIDTHS) for (const [name, id, route] of shots) {
+  const x = await session(id, size); await open(x.page, route);
+  await x.page.screenshot({ path: `${SHOTS}${name}-${size[0]}.png`, fullPage: true }); await x.context.close();
 }
 console.log(`Walk: ${visited} page visits at ${WIDTHS.map(w => w[0]).join(' and ')} px.`);
 
@@ -123,6 +127,8 @@ const decide = async (page, submissionId, { fix, feedback } = {}) => {
   if (feedback) await page.getByLabel('Your feedback to the owner').fill(feedback);
   const name = feedback ? 'Ask for a resubmission' : /^Confirm Mission/;
   await page.getByRole('button', { name }).click();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // past its last control, Tab goes round the dialog
+  if (!(await page.getByRole('dialog').evaluate(d => d.contains(document.activeElement)))) problems.push('Tab left the dialog “' + name + '”');
   await page.getByRole('dialog').getByRole('button', { name }).click(); // the decision asks first
   return toast(page, feedback ? /Asked for a resubmission/ : /^Confirmed Mission/);
 };

@@ -120,7 +120,7 @@ export default function App() {
   const current = '/' + (parts[0] || '');
   const isOn = path => (path === '' ? !parts[0] : parts[0] === path) || (path === 'readiness' && ['member', 'screen', 'npr'].includes(parts[0]) && me.role === 'coach') || (path === '' && ['gate', 'review'].includes(parts[0]) && me.role === 'coach') || (path === 'people' && ['member', 'npr', 'screen'].includes(parts[0]) && me.role === 'admin') || (path === 'steps' && parts[0] === 'screen' && me.role === 'member');
   const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
-  const brand = <a className="brand" href="#/"><Logo /><b>Diamond Game</b></a>;
+  const brand = <a className="brand" href="#/"><Logo onNavy /><b>Diamond Game</b></a>; // on the navy frame in both themes
   const meRow = <div className="me"><span className="avatar">{initials(me.name)}</span><span className="who"><b>{me.name}</b><span>{ROLE_NAME[me.role]}</span></span></div>;
   return (
     <ToastCtx.Provider value={showToast}>

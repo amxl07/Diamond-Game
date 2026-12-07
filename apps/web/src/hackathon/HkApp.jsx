@@ -1,5 +1,5 @@
 // The Hackathon shell (Be The Rod, Silver): the role's navigation and the routes under #/hk. It uses Diamond's
-// design system with the Hackathon accent (.hk in styles/app.css). Every screen reaches data through hkCall(). Before
+// design system, Steady (styles/app.css). Every screen reaches data through hkCall(). Before
 // anything else, a person acknowledges the privacy notice (HK-40); it stays in the account menu with the owner's
 // "Download my data" (HK-41) and "Ask to erase my data" (HK-42).
 import { useEffect, useState } from 'react';
@@ -71,14 +71,15 @@ export default function HkApp({ me, parts, both, signOut, refresh }) {
   const isOn = path => (path === 'owners' && parts[0] === 'owner') || here === path;
   const phone = nav.length > 5 ? nav.slice(0, 4) : nav;
   const sub = me.role === 'owner' ? me.business : ROLE_NAME[me.role];
-  const brand = <a className="brand" href={hkHref('')}><Logo /><b>Be The Rod Hackathon</b></a>;
+  // On the navy frame in both themes; the phone header has the short name.
+  const brand = name => <a className="brand" href={hkHref('')}><Logo onNavy /><b>{name}</b></a>;
   const switchTo = both && <a className="switch" href={diamondHref()}>Open the Diamond Game</a>;
   return (
     <div className="hk">
       <a className="skip" href="#hkmain" onClick={e => { e.preventDefault(); document.getElementById('hkmain').focus(); }}>Skip to content</a>
       <div className="app">
         <aside className="side">
-          {brand}
+          {brand('Be The Rod Hackathon')}
           <nav className="nav" aria-label="Main">
             {nav.map(([p, l, i]) => <a key={p} href={hkHref(p)} aria-current={isOn(p) ? 'page' : undefined}>{icons[i]}{l}</a>)}
           </nav>
@@ -88,7 +89,7 @@ export default function HkApp({ me, parts, both, signOut, refresh }) {
             <button className="iconbtn" onClick={signOut} aria-label="Sign out" title="Sign out">{icons.logout}</button></div>
         </aside>
         <header className="appbar">
-          {brand}
+          {brand('Be The Rod')}
           <button onClick={() => setMore(true)} aria-haspopup="dialog" aria-label={'Account: ' + me.name}><span className="avatar">{initials(me.name)}</span></button>
         </header>
         <main id="hkmain" tabIndex={-1} key={parts.join('/')}>{page(me, parts)}</main>

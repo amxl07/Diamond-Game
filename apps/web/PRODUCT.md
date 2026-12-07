@@ -41,9 +41,10 @@ Progress is proved, not claimed: an Evidence Ledger nothing can delete, seals th
 
 - Names: "Diamond Game" and "The Freedom Sequence". The seven seal names and step names are fixed.
 - Voice: plain, sentence case, in the member's terms. A button says what it does and its toast uses the same verb.
-- Brand (given by the client, 6 Dec 2026): **The Freedom Sequence** logo, in two versions (navy for light surfaces, white for the navy panel and dark mode), kept in `apps/web/src/assets/brand` with their backgrounds removed. Never redraw or recolour it.
-- Colours: Deep Navy `#16223C` (ink, sign-in panel, dark surfaces), Royal Indigo `#5457E7` (actions and selection), Warm Coral `#F28C72` (accent: flags and small details, never text on white), Ivory `#F8FAFD` (page). Status colours (green, red, amber, gold) keep their meanings.
-- Type: a calm, clear, sturdy sans-serif (Inter). Brand words: Steady, Clear, Free. Motif: a straight vertical rod with a widening spiral.
+- Brand (given by the client, 6 Dec 2026): **The Freedom Sequence** logo, in two versions (navy for light surfaces, white for the navy frame, the sign-in panel and dark mode), kept in `apps/web/src/assets/brand` with their backgrounds removed. Never redraw or recolour it.
+- Design direction: **Steady**, chosen by the client on 7 Dec 2026 (`docs/design/STEADY.md`, reference screens in `docs/design/steady/`). A navy frame that holds still, one clear next step on every screen, and coral that shows movement.
+- Colours, one meaning each: Deep Navy `#16223C` (the sidebar and phone header, next-step panels, ink, "done" ticks); Warm Coral `#F28C72` (progress and "now": earned seals, confirmed missions, rings and bars, where you are, the active nav icon, the avatar, the main button inside a navy panel; never text on white or ivory, where coral ink `#A6442A` carries it); Royal Indigo `#5457E7` (every other action and the focus ring); Ivory `#F8FAFD` (page). **Earned is coral**, not gold. Green = met or clear, red = needs someone, amber = waiting (the Hackathon's flags are amber). Status is always in words as well as colour.
+- Type: **Hanken Grotesk** (headings, the next-step panel, nav, buttons, big single figures) with **Inter** (body, forms, tables, every figure that lines up, and the rupee sign, which Hanken Grotesk lacks). Brand words: Steady, Clear, Free. Motif: a straight vertical rod with a widening spiral; the rod carries the year's seals and the Hackathon's nine missions.
 - Standing preference (chosen 28 Nov 2026): the category standard, a clean modern app, played straight. The quality bar is the Indian finance apps members already use: Groww, Zerodha Kite and Razorpay.
 
 ## Evidence on Hand
