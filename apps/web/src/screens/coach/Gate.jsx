@@ -94,7 +94,7 @@ export function ReadinessTable() {
             <tbody>
               {d.rows.map(r => (
                 <tr key={r.memberId}>
-                  <td><a href={'#/member/' + r.memberId} style={{ fontWeight: 600 }}>{r.name}</a><div className="tiny mute">Year {r.year}</div></td>
+                  <td className="col-name"><a href={'#/member/' + r.memberId} className="strong">{r.name}</a><div className="tiny mute">Year {r.year}</div></td>
                   {r.cells.map((c, i) => <td key={i}>{!c ? <span className="mute">–</span> : c.status === 'Certified' ? <Pill t="gold">Earned</Pill>
                     : c.status === 'Ready for review' ? <a href={'#/gate/' + c.id}><Pill t="wait">Ready</Pill></a>
                       : <span className="small" title={c.failing.join('\n')}>{c.failing.length} open</span>}</td>)}

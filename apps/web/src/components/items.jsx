@@ -130,6 +130,8 @@ export function ItemForm({ type, item, lists, screen, extra, hide, onDone, onCan
 
   const shown = def.fields.filter(f => !(hide || []).includes(f.k));
   const main = shown.filter(f => !f.strong), strong = shown.filter(f => f.strong);
+  // A long form says how far it is: the answers it needs, filled so far.
+  const needed = main.filter(f => f.req), filled = needed.filter(f => { const x = vv[f.k]; return Array.isArray(x) ? x.length > 0 : x !== '' && x != null && x !== false; }).length;
   const today = new Date().toISOString().slice(0, 10);
   const renderField = f => {
     const id = 'f-' + type + '-' + f.k;
@@ -168,7 +170,7 @@ export function ItemForm({ type, item, lists, screen, extra, hide, onDone, onCan
       case 'refs': {
         const opts = refs[f.ref] || [];
         input = opts.length ? (
-          <div className="stack" style={{ maxHeight: 260, overflow: 'auto', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 12px' }}>
+          <div className="stack" style={{ maxHeight: 260, overflow: 'auto', border: '1px solid var(--line)', borderRadius: 'var(--r-btn)', padding: '8px 12px' }}>
             {opts.map(o => (
               <label key={o.id} className="check" style={{ marginTop: 8 }}>
                 <input type="checkbox" checked={val.includes(o.id)} onChange={e => set(f.k, e.target.checked ? val.concat(o.id) : val.filter(x => x !== o.id))} />
@@ -200,7 +202,10 @@ export function ItemForm({ type, item, lists, screen, extra, hide, onDone, onCan
 
   return (
     <form className="formcard" onSubmit={submit}>
-      <h3>{title || (item ? 'Edit ' : 'Log ') + label(type).toLowerCase()}</h3>
+      <div className="card-head">
+        <h3>{title || (item ? 'Edit ' : 'Log ') + label(type).toLowerCase()}</h3>
+        {needed.length > 3 && <span className="num" aria-live="polite">{filled} of {needed.length} answered</span>}
+      </div>
       {sug && (
         <div className="note" style={{ margin: '6px 0 14px' }}>
           The system suggests <strong>{sug.name}</strong>, direction <strong>{sug.direction}</strong>. Keep it, or change either and say why.
@@ -284,7 +289,7 @@ export function ItemCard({ it, viewer, editable, lists, onChanged, sensitivity, 
         {viewer === 'member' && editable && def.lockable && !it.locked && it.status !== 'Superseded' && <button type="button" className="btn sm alt" onClick={() => setMode('lock')}>Lock</button>}
         {viewer === 'member' && editable && it.status !== 'Superseded' && !def.single && <button type="button" className="btn sm quiet" onClick={() => setMode('replace')}>Replace</button>}
         {(viewer === 'member' || viewer === 'coach') && it.status !== 'Superseded' && <button type="button" className="btn sm quiet" onClick={() => setMode('note')}>Add correction note</button>}
-        {canWitness && <button type="button" className="btn sm good" onClick={() => setMode('witness')}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'Confirm I witnessed this'}</button>}
+        {canWitness && <button type="button" className="btn sm" onClick={() => setMode('witness')}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'Confirm I witnessed this'}</button>}
       </div>
       {open && <div style={{ marginTop: 12 }}><KV rows={rows} />{it.spotCheck && it.spotCheck.note ? <p className="small" style={{ marginTop: 8 }}>Spot-check note: {it.spotCheck.note}</p> : null}</div>}
       <FileChips files={it.files} />

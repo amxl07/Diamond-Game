@@ -1,43 +1,51 @@
 // Admin (Component 6): sees everything with an audit trail, but cannot set a status, add a review or delete.
 import { useState } from 'react';
 import { useCall, useAct } from '../../lib/hooks.js';
-import { fmtDate, fmtWhen } from '../../lib/format.js';
+import { fmtDate, fmtWhen, plural } from '../../lib/format.js';
 import { Head, Load, Pill, Tabs, Empty, useBusy, Dialog, Field, KV, Choices } from '../../components/ui.jsx';
+import { NextStep } from '../../components/steady.jsx';
 import { openStoredFile } from '../../components/items.jsx';
 import { useToast } from '../../lib/hooks.js';
 import { ReasonDialog } from '../Npr.jsx';
+
+// The one thing waiting for the admin: a Falsified finding to decide, then CA statements to attach, then overdue ones.
+function adminStep(d) {
+  if (d.falsified) return { title: `${plural(d.falsified, 'Falsified finding')} for you`, why: 'Decide about the NPR chain, then close the case.', main: { label: 'Open integrity cases', href: '#/integrity' } };
+  if (d.holding) return { title: `${plural(d.holding, 'unmatched CA statement')} to attach`, why: 'Its code did not match an open reading. Check with the member, then attach it to the right reading.', main: { label: 'Open CA statements', href: '#/holding' } };
+  if (d.overdue) return { title: `${plural(d.overdue, 'CA statement')} overdue`, why: 'Readings whose CA statement is past its due date. Their coaches have an alert too.', main: { label: 'Open CA statements', href: '#/holding' } };
+  return { title: 'Nothing is waiting', why: 'Unmatched CA statements and Falsified findings show here when they need you.' };
+}
 
 export function AdminHome() {
   const q = useCall('adminHome', {});
   const act = useAct();
   const [busy, run] = useBusy();
   return (
-    <>
-      <Head title="Community administration" sub="Enrolment, assignments, CA statements, integrity cases and the rule settings." />
-      <Load q={q} what="the overview">{d => (
-        <div className="stack">
-          <div className="g3">
-            <a className="box stat" href="#/people" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Members</span><span className="big">{d.active}</span><span className="small mute">active, of {d.members} enrolled</span></a>
-            <a className="box stat" href="#/holding" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Unmatched CA statements</span><span className="big" style={d.holding ? { color: 'var(--bad)' } : null}>{d.holding}</span><span className="small mute">{d.overdue} CA statements overdue</span></a>
-            <a className="box stat" href="#/integrity" style={{ textDecoration: 'none', color: 'inherit' }}><span className="lbl">Falsified findings for you</span><span className="big" style={d.falsified ? { color: 'var(--bad)' } : null}>{d.falsified}</span><span className="small mute">Decide about the NPR chain</span></a>
+    <Load q={q} what="the overview">{d => (
+      <div className="home">
+        <header className="home-head"><h1>Community administration</h1><p className="sub">Enrolment, assignments, CA statements, integrity cases and the rule settings.</p></header>
+          <NextStep {...adminStep(d)} />
+          <div className="figures">
+            <a className="fig" href="#/people"><b>{d.active}<small> of {d.members}</small></b><span>Members active</span><em>of those enrolled</em></a>
+            <a className="fig" href="#/holding"><b className={d.holding ? 'ink-bad' : undefined}>{d.holding}</b><span>Unmatched CA statements</span><em>{d.overdue} CA statements overdue</em></a>
+            <a className="fig" href="#/integrity"><b className={d.falsified ? 'ink-bad' : undefined}>{d.falsified}</b><span>Falsified findings for you</span><em>Decide about the NPR chain</em></a>
           </div>
           <section className="box">
             <h2>Witness Leader</h2>
             <p className="small mute">A completed chain: baseline plus three credited improvements, three Cycle Closed seals, no skipped renewal.</p>
             {d.eligible.length ? (
-              <ul className="ruled">
+              <ul className="ruled tight">
                 {d.eligible.map(e => (
                   <li key={e.chainId}>
                     <span className="grow"><strong>{e.name}</strong><div className="small mute">{e.cycles} Cycle Closed seals, {e.consecutive ? 'consecutive years' : 'a renewal was skipped'}</div></span>
-                    <button className="btn sm gold" disabled={busy || !e.ok} onClick={() => run(async () => { if (await act('issueWitnessLeader', { chainId: e.chainId }, { ok: 'Certificate issued.' })) q.reload(); })}>Issue certificate</button>
+                    <button className="btn sm" disabled={busy || !e.ok} onClick={() => run(async () => { if (await act('issueWitnessLeader', { chainId: e.chainId }, { ok: 'Certificate issued.' })) q.reload(); })}>Issue certificate</button>
                   </li>
                 ))}
               </ul>
-            ) : <Empty>No completed chain is waiting for a certificate.</Empty>}
+            ) : <Empty>No completed chain is waiting for a certificate. A member shows here once their NPR chain is complete.</Empty>}
           </section>
-        </div>
-      )}</Load>
-    </>
+      </div>
+    )}</Load>
   );
 }
 
@@ -69,7 +77,7 @@ export function People() {
               <tbody>
                 {d.members.map(m => (
                   <tr key={m.id}>
-                    <td data-l="Member"><a href={'#/member/' + m.id} style={{ fontWeight: 600 }}>{m.name}</a><div className="tiny mute">{m.business}{m.city ? ', ' + m.city : ''}</div></td>
+                    <td data-l="Member" className="col-name"><a href={'#/member/' + m.id} className="strong">{m.name}</a><div className="tiny mute">{m.business}{m.city ? ', ' + m.city : ''}</div></td>
                     <td data-l="Year" className="small">{m.label}{m.status !== 'Active' ? <div><Pill t="gone">{m.status}</Pill></div> : null}</td>
                     <td data-l="Coach and partner" className="small">{m.coach}<div className="mute">{m.partner}</div></td>
                     <td data-l="Board" className="small">{m.consent === 'Yes' ? 'Named' : 'Member ' + m.displayNo}</td>
@@ -145,7 +153,7 @@ export function Holding() {
           <section>
             <h2>Unmatched statements</h2>
             {d.statements.length ? (
-              <ul className="ruled">
+              <ul className="ruled box">
                 {d.statements.map(s => (
                   <li key={s.id}>
                     <div className="grow"><strong>Code entered: {s.codeEntered || '(none)'}</strong><div className="small mute">{s.caName || 'CA'}, ICAI {s.membershipNo}. {s.basis}, dated {fmtDate(s.statementDate)}. Received {fmtWhen(s.receivedAt)}.</div></div>
@@ -157,7 +165,7 @@ export function Holding() {
                   </li>
                 ))}
               </ul>
-            ) : <Empty>No unmatched statements.</Empty>}
+            ) : <Empty>No unmatched statements. A statement whose code matches no open reading shows here.</Empty>}
           </section>
           <section>
             <h2>Readings waiting for a CA statement</h2>
@@ -166,7 +174,7 @@ export function Holding() {
                 <thead><tr><th>Member</th><th>Reading</th><th>Code</th><th>Due</th></tr></thead>
                 <tbody>{d.readings.map(r => <tr key={r.id}><td data-l="Member"><a href={'#/npr/' + r.memberId}>{r.member}</a></td><td data-l="Reading">FY {r.fy}, {r.role}</td><td data-l="Code" className="num">{r.code || '–'}</td><td data-l="Due">{r.overdue ? <Pill t="bad">Overdue since {fmtDate(r.due)}</Pill> : fmtDate(r.due)}</td></tr>)}</tbody>
               </table>
-            ) : <Empty>None.</Empty>}
+            ) : <Empty>No reading is waiting for a CA statement.</Empty>}
           </section>
         </div>
       )}</Load>
@@ -183,7 +191,7 @@ export function IntegrityCases() {
     <>
       <Head title="Integrity cases" sub="Every concern, open or settled. A Falsified finding comes to you to decide what happens to the NPR chain." />
       <Load q={q} what="cases">{list => list.length ? (
-        <ul className="ruled">
+        <ul className="ruled box">
           {list.map(c => (
             <li key={c.id}>
               <div className="grow"><strong><a href={'#/member/' + c.memberId}>{c.member}</a></strong>: {c.reason}<div className="small mute">Raised {fmtWhen(c.at)}</div></div>
@@ -195,7 +203,7 @@ export function IntegrityCases() {
             </li>
           ))}
         </ul>
-      ) : <Empty>No integrity cases.</Empty>}</Load>
+      ) : <Empty>No integrity cases. A concern a coach raises shows here, open or settled.</Empty>}</Load>
       {dlg && <ReasonDialog title="Close the case as Falsified" label="Your decision and what follows" help="Points on the lineage stay withdrawn. End the NPR chain from the member’s NPR page if the finding touches the figures." busy={busy} onClose={() => setDlg(null)}
         onSubmit={note => run(async () => { if (await act('settleConcern', { id: dlg.id, outcome: 'Falsified', note }, { ok: 'Closed.' })) { setDlg(null); q.reload(); } })} />}
     </>

@@ -155,13 +155,15 @@ function Editor({ first, viewer, ownerId }) {
   };
   const save = (fn, args, confirmed = false) => (queue.current = queue.current.then(() => send(fn, args, confirmed)));
   const top = def.fields.filter(f => !f.table);
+  // How far the record is: its required answers, saved so far (shown on a longer record the owner is writing).
+  const asked = top.filter(f => !f.system && f.required), answered = asked.filter(f => { const v = rec.data[f.name]; return Array.isArray(v) ? v.length > 0 : f.kind === 'checkbox' ? v === true : v != null && v !== ''; }).length;
   const flagsFor = (name, rowId) => (rec.flagsOpen || []).filter(x => x.field === name && (x.rowId || null) === (rowId || null));
   const back = mine ? hkHref('mission/' + def.mission) : hkHref('owner/' + ownerId);
   const key = (name, rowId) => `hkdraft:${rec.ownerId}:${def.record}:${rec.instance ?? ''}:${rowId || ''}:${name}`;
   return (
     <>
       <Head title={def.title + (rec.instance ? ` ${rec.instance}` : '')} back={[back.slice(2), mine ? `Mission ${def.mission.slice(1)}` : 'Owner file']}
-        sub={<>{def.record}{rec.versionNo ? `. Version ${rec.versionNo}` : ''}</>}>
+        sub={mine ? (rec.versionNo ? `Version ${rec.versionNo}` : null) : <>{def.record}{rec.versionNo ? `. Version ${rec.versionNo}` : ''}</>}>
         {rec.lock && <Pill t="good">{LOCKED[rec.lock.kind]}</Pill>}
         {rec.pinnedBy && !rec.lock && <Pill t="wait">In test {rec.pinnedBy}</Pill>}
         {rec.reissue && !rec.lock && <Pill t="bad">Reissue directed</Pill>}
@@ -173,6 +175,7 @@ function Editor({ first, viewer, ownerId }) {
         <div className="stack">
           {top.length > 0 && (
             <section className="box">
+              {write && asked.length > 3 && <p className="h-note form-count num" aria-live="polite">{answered} of {asked.length} answered</p>}
               {top.map(f => <FieldRow key={f.name} f={f} value={rec.data[f.name]} flags={flagsFor(f.name)} options={rec.options?.[f.name]} readOnly={!write} specId={def.specId} linked={rec.linked}
                 draftKey={key(f.name)} onSave={v => save('saveRecord', { values: { [f.name]: v } })} />)}
             </section>

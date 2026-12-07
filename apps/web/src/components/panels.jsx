@@ -69,7 +69,7 @@ export function WeeklyReport({ weekly }) {
             <div className="hbars">
               {l.weeks.slice(0, 8).map(w => [
                 <span key={'a' + w.week} className="mute nowrap">Week of {fmtDate(w.week)}</span>,
-                <span key={'b' + w.week} className="meter"><i style={{ width: Math.min(100, w.count * 20) + '%' }} /></span>,
+                <span key={'b' + w.week} className="meter plain"><i style={{ width: Math.min(100, w.count * 20) + '%' }} /></span>,
                 <span key={'c' + w.week} className="num">{w.count}</span>
               ])}
             </div>

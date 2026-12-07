@@ -7,16 +7,31 @@ import { SETTINGS } from '@diamond/hackathon/config/settings.js';
 import { useHk, useHkAct } from '../lib/hooks.js';
 import { fmtWhen, plural } from '../lib/format.js';
 import { Head, Load, Field, Pill, Empty, Dialog, Tabs, Confirm, useBusy } from '../components/ui.jsx';
+import { NextStep } from '../components/steady.jsx';
 import { hkHref, On, HkField } from './parts.jsx';
 import { ErasureStatus } from './Privacy.jsx';
 
-/* ---------------- overview: cohorts and stuck owners ---------------- */
+/* ---------------- overview: one next step, what needs someone, stuck owners and cohorts ---------------- */
+// The one thing waiting for the admin: erasure requests open (they have a date to meet), then owners stuck after a
+// resubmission, then emails that failed. Null while the counts load.
+function adminStep(erase, cases, mail) {
+  if (!erase || !cases || !mail) return null;
+  const open = erase.requests.filter(r => ['Requested', 'Scheduled'].includes(r.status)).sort((a, b) => (a.dueBy < b.dueBy ? -1 : 1));
+  if (open.length) return { title: `${plural(open.length, 'erasure request')} open`, why: <>The first is due by <On d={open[0].dueBy} />. Schedule each erasure, or cancel it with a reason.</>, main: { label: 'Open the requests', href: hkHref('erasure') } };
+  if (cases.length) { const c = cases[0]; return { title: `${plural(cases.length, 'owner')} stuck after a resubmission`, why: `${c.business}, Mission ${c.missionId.slice(1)}: their mission cannot move on in the app. Talk to them, or grant an extra attempt below.`, main: { label: 'Open the owner file', href: hkHref('owner/' + c.ownerId) } }; }
+  if (mail.counts.failed) return { title: `${plural(mail.counts.failed, 'email')} failed`, why: 'Send each again, or pass its link on by hand.', main: { label: 'Open the emails', href: hkHref('emails') } };
+  return { title: 'Nothing is waiting', why: 'Erasure requests, owners stuck after a resubmission and emails that failed show here when they need you.' };
+}
+
 export function AdminHome() {
   const cohorts = useHk('cohorts', {}), cases = useHk('resubmissionCases', {});
+  const owners = useHk('owners', {}), mail = useHk('outbox', { status: 'failed' }), erase = useHk('erasures', {});
+  const step = adminStep(erase.data, cases.data, mail.data);
   return (
-    <>
-      <Head title="Overview" sub="What needs someone today, the owners whose mission cannot move on in the app, and the cohorts." />
-      <Headline cases={cases.data} />
+    <div className="home">
+      <header className="home-head"><h1>Overview</h1><p className="sub">What needs someone today, the owners whose mission cannot move on in the app, and the cohorts.</p></header>
+      {step ? <NextStep {...step} /> : <NextStep title="Checking what is waiting…" />}
+      <Headline owners={owners.data} cases={cases.data} mail={mail.data} erase={erase.data} />
       <section className="sect" style={{ marginTop: 0 }}>
         <h2>Owners to talk to</h2>
         <Load q={cases} what="the cases">{list => list.length ? (
@@ -24,20 +39,19 @@ export function AdminHome() {
             {c.extraAttempt && <div className="tiny mute">Extra attempt used: {c.extraAttempt.reason}</div>}</span>
             <Pill t="bad">{c.rule === 'R4' ? 'A fix remains after the one resubmission' : 'The resubmission window closed'}</Pill>
             {!c.extraAttempt && <ExtraAttempt c={c} reload={cases.reload} />}</li>)}</ul>
-        ) : <Empty>No owner is stuck after a resubmission.</Empty>}</Load>
+        ) : <Empty>No owner is stuck after a resubmission. An owner shows here when a fix remains after their one resubmission, or its window closes.</Empty>}</Load>
       </section>
       <section className="sect">
         <h2>Cohorts</h2>
         <Load q={cohorts} what="the cohorts">{list => <div className="stack">{list.map(c => <Cohort key={c.id} c={c} />)}<NewCohort reload={cohorts.reload} /></div>}</Load>
       </section>
-    </>
+    </div>
   );
 }
 
-// The overview's first row: counts of what needs someone, each opening the page where it is handled. Counts only.
-function Headline({ cases }) {
-  const owners = useHk('owners', {}).data, mail = useHk('outbox', { status: 'failed' }).data, erase = useHk('erasures', {}).data;
-  const n = (list, test) => (list ? list.filter(test).length : '–');
+// The overview's figures: counts of what needs someone, each opening the page where it is handled. Counts only.
+function Headline({ owners, cases, mail, erase }) {
+  const n =(list, test) => (list ? list.filter(test).length : '–');
   const figs = [
     ['owners', n(owners, o => ['Submitted', 'Resubmitted'].includes(o.current?.state)), 'Reviews waiting'],
     ['owners', n(owners, o => o.current?.calendar?.behind), 'Owners past their calendar window'],
@@ -136,7 +150,7 @@ function LinkButton({ userId, name }) {
   const [busy, run] = useBusy(); // each invite makes a new link and stops the last one, so one at a time
   return (
     <>
-      <button className="btn sm quiet" disabled={busy} onClick={() => run(() => act('signInLink', { userId }, { ok: 'Sent the invite', after: setLink }))}>{busy ? 'Sending…' : 'Send the invite'}</button>
+      <button className="btn sm quiet nowrap" disabled={busy} onClick={() => run(() => act('signInLink', { userId }, { ok: 'Sent the invite', after: setLink }))}>{busy ? 'Sending…' : 'Send the invite'}</button>
       {link && (
         <Dialog title={'Invite for ' + name} onClose={() => setLink(null)}>
           <p>{link.email === 'sent' ? `We emailed the invite to ${name}.` : link.email === 'held' ? 'Emails are held on this site, so nothing was sent. Send this link yourself.' : 'The email did not go (see Emails). Send this link yourself.'} It works once, for {link.days} days, and a new invite stops this link.</p>
@@ -256,7 +270,7 @@ export function ErasurePage() {
                   </tr>
                 ))}</tbody>
               </table></div>
-            ) : <Empty>No one has asked to erase their data.</Empty>}
+            ) : <Empty>No one has asked to erase their data. Requests show here with the date each is due by.</Empty>}
           </section>
           <section className="sect">
             <h2>Due for erasure</h2>
@@ -312,7 +326,7 @@ export function AuditPage() {
             <thead><tr><th>When</th><th>Who</th><th>{tab === 'audit' ? 'What' : 'Opened'}</th><th>Owner</th></tr></thead>
             <tbody>{list.map(x => <tr key={x.id}><td data-l="When" className="nowrap">{fmtWhen(x.at)}</td><td data-l="Who">{x.who}</td><td data-l="What">{tab === 'audit' ? <>{x.action}{x.detail ? <div className="tiny mute">{x.detail}</div> : null}</> : x.what}</td><td data-l="Owner">{x.business}</td></tr>)}</tbody>
           </table></div>
-        ) : <Empty>Nothing yet.</Empty>;
+        ) : <Empty>{tab === 'audit' ? 'Nothing yet. Every action and refusal shows here, newest first.' : 'Nothing yet. Every time someone opens an owner’s content shows here.'}</Empty>;
       }}</Load>
     </>
   );

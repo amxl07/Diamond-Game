@@ -8,7 +8,7 @@ import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui
 import { icons } from '../components/icons.jsx';
 import { NextStep, Rod, RodDots, DoNow } from '../components/steady.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
-import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf } from './parts.jsx';
+import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf, plainCode } from './parts.jsx';
 
 /* ---------------- home (Steady: docs/design/STEADY.md, the Hackathon owner home) ---------------- */
 export function OwnerHome() {
@@ -103,14 +103,14 @@ function CheckinNow({ status }) {
 // The Rod: nine numbered dots on a phone, with what comes next; from 960 px the vertical rod with the three months and
 // the checkpoints between the missions. Confirmed is coral, the current mission ringed, the rest later.
 const CP = { 1: 'your first scorecard', 2: 'your second scorecard', 3: 'the final scorecard' };
-function RodCard({ missions }) {
+export function RodCard({ missions, codes }) {
   const byId = Object.fromEntries(missions.map(m => [m.missionId, m]));
   const current = missions.find(m => m.state !== 'Confirmed' && m.state !== 'Locked') || null;
   const kind = m => (m.state === 'Confirmed' ? 'done' : m === current ? 'now' : 'later');
   const after = current && (current.checkpoint ? `Checkpoint ${current.checkpoint}, ${CP[current.checkpoint]}` : (m => m && `Mission ${m.no}. ${m.name}`)(missions[missions.indexOf(current) + 1]));
   const stops = GROUPS.flatMap(([heading, ids]) => [{ heading }, ...ids.filter(id => byId[id]).flatMap(id => {
     const m = byId[id];
-    const st = { title: `Mission ${m.no}. ${m.name}`, sub: m.step + (!m.inApp && m.state !== 'Locked' ? ', not in the app yet' : ''), when: m.state + (m.final ? ' (final)' : ''), state: kind(m) };
+    const st = { title: `Mission ${m.no}. ${m.name}`, sub: (codes ? m.step : plainCode(m.step)) + (!m.inApp && m.state !== 'Locked' ? ', not in the app yet' : ''), when: m.state + (m.final ? ' (final)' : ''), state: kind(m) };
     return m.checkpoint ? [st, { title: `Checkpoint ${m.checkpoint}`, sub: m.checkpoint === 3 ? 'The final scorecard' : 'Scorecard', state: m.state === 'Confirmed' ? 'done' : 'later', cp: true }] : [st];
   })]);
   return (
@@ -129,7 +129,7 @@ function RodCard({ missions }) {
 function Feedback({ f }) {
   return (
     <section className="box">
-      <div className="card-head"><h2>Your coach's decision</h2><span>{f.recordCode}, submission {f.submissionNo}</span></div>
+      <div className="card-head"><h2>Your coach's decision</h2><span>{/^M\d+/.test(f.recordCode) ? `Mission ${f.recordCode.match(/^M(\d+)/)[1]}` : f.recordCode}, submission {f.submissionNo}</span></div>
       <p><Pill>{f.status}</Pill></p>
       {f.feedback && <blockquote>{f.feedback}</blockquote>}
       {f.marked?.length > 0 && <><p className="f">Checks to work on</p><ul className="ruled tight">{f.marked.map(m => <li key={m.name}><span className="grow">{m.label}</span><span className="pill bad">{m.outcomeLabel}</span></li>)}</ul></>}
@@ -204,7 +204,7 @@ function MissionBody({ m, current, reload }) {
   const locked = m.state === 'Locked', review = ['Submitted', 'Resubmitted'].includes(m.state);
   return (
     <>
-      <Head title={`Mission ${m.missionId.slice(1)}. ${m.name}`} sub={m.step}><StatePill state={m.state} final={m.final} /></Head>
+      <Head title={`Mission ${m.missionId.slice(1)}. ${m.name}`} sub={plainCode(m.step)}><StatePill state={m.state} final={m.final} /></Head>
       {locked && <p className="note"><span>This mission opens when your coach confirms the one before it. Here is what it will ask for.</span></p>}
       {review && <p className="note"><span>Your coach is reviewing this mission. You can read your records; they stay as you sent them until the review is done.</span></p>}
       {m.day1 && <Day1Items p={m.day1} />}
@@ -307,7 +307,7 @@ function Worksheet({ w, reload }) {
   const l = w.latest;
   return (
     <section className="item">
-      <div className="top-line"><span className="title">{w.worksheetId}. {w.title}</span>{l ? <Pill t="good">{l.source === 'import' ? 'Uploaded' : 'Typed'} {fmtWhen(l.savedAt)}</Pill> : <Pill>Not here yet</Pill>}</div>
+      <div className="top-line"><span className="title">{w.title}</span>{l ? <Pill t="good">{l.source === 'import' ? 'Uploaded' : 'Typed'} {fmtWhen(l.savedAt)}</Pill> : <Pill>Not here yet</Pill>}</div>
       <div className="row" style={{ marginTop: 10 }}>
         <label className="btn sm alt" style={{ position: 'relative' }}>{icons.upload} Upload the worksheet file
           <input type="file" accept=".json,application/json" onChange={upload} aria-label={'Upload the ' + w.title + ' file'} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} /></label>

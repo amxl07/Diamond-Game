@@ -6,16 +6,37 @@ import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall } from '../lib/api.js';
 import { plural, fmtWhen } from '../lib/format.js';
 import { Head, Load, Pill, Empty, KV, Field, Choices, Confirm, useBusy } from '../components/ui.jsx';
-import { Flags, Gaps, Rod, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest } from './parts.jsx';
+import { NextStep } from '../components/steady.jsx';
+import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest } from './parts.jsx';
 import { shown } from './Record.jsx';
+import { RodCard } from './Owner.jsx';
 
-/* ---------------- queue ---------------- */
+/* ---------------- queue (Steady: one next step, the oldest submission; the queue under it) ---------------- */
 export function Queue() {
   const q = useHk('queue', {});
+  return <Load q={q} what="the queue">{list => <QueueBody list={list} />}</Load>;
+}
+
+function QueueBody({ list }) {
+  const first = list[0], past = list.filter(i => i.overdue).length;
   return (
-    <>
-      <Head title="Review queue" sub="Oldest first. The target is a review within 3 working days; it is shown, never enforced." />
-      <Load q={q} what="the queue">{list => list.length ? (
+    <div className="home">
+      <header className="home-head"><h1>Review queue</h1><p className="sub">Oldest first. The target is a review within 3 working days; it is shown, never enforced.</p></header>
+      {first ? (
+        <NextStep title={`Mission ${first.missionId.slice(1)} from ${first.business}`} badge={past ? <Pill t="bad">{past} past the target</Pill> : null}
+          why={`${first.missionName}${first.round > 1 ? ', resubmission' : ''}. Waiting ${plural(first.workingDaysWaiting, 'working day')} (target ${first.targetWorkingDays}).`}
+          main={{ label: first.started ? 'Continue the review' : 'Review it', href: hkHref('review/' + first.submissionId) }}
+          second={{ label: 'Owner file', href: hkHref('owner/' + first.ownerId) }} />
+      ) : <NextStep title="Nothing is waiting for you" why="Missions your owners submit show here, oldest first." main={{ label: 'Open your owners', href: hkHref('owners') }} />}
+      {list.length > 0 && <QueueTable list={list} />}
+    </div>
+  );
+}
+
+function QueueTable({ list }) {
+  return (
+    <section aria-labelledby="q-all">
+      <h2 id="q-all">Waiting for review</h2>
         <div className="scroll"><table className="stack-t">
           <thead><tr><th>Owner</th><th>Mission</th><th>Submitted</th><th className="r">Working days waiting</th><th /></tr></thead>
           <tbody>{list.map(i => (
@@ -25,12 +46,11 @@ export function Queue() {
                 {i.extraAttempt && <div className="tiny"><Pill t="wait">Extra attempt granted</Pill> {i.extraAttempt.reason}</div>}</td>
               <td data-l="Submitted">{fmtWhen(i.submittedAt)}</td>
               <td data-l="Waiting" className="r num">{i.workingDaysWaiting} <span className="mute">(target {i.targetWorkingDays})</span>{i.overdue ? <> <Pill t="bad">Past the target</Pill></> : null}</td>
-              <td data-l=""><a className="btn sm" href={hkHref('review/' + i.submissionId)}>{i.started ? 'Continue the review' : 'Review it'}</a></td>
+              <td data-l=""><a className="btn sm alt nowrap" href={hkHref('review/' + i.submissionId)}>{i.started ? 'Continue the review' : 'Review it'}</a></td>
             </tr>
           ))}</tbody>
         </table></div>
-      ) : <Empty>Nothing is waiting for you.</Empty>}</Load>
-    </>
+    </section>
   );
 }
 
@@ -88,10 +108,13 @@ function Review({ d, reload }) {
   const decide = status => run(async () => { await drafts.current; return act('saveCoachRecord', { submissionId: d.submission.id, checks: answers, status, coachFeedback: feedback },
     { ok: status === 'Confirmed' ? `Confirmed Mission ${d.submission.missionId.slice(1)}` : 'Asked for a resubmission', after: reload }); });
   const s = d.submission;
+  // On a phone the checks come after the records: one tap takes the coach there, and focus with it.
+  const toChecks = () => { const el = document.getElementById('checks'); el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); };
   return (
     <>
       <Head title={`Mission ${s.missionId.slice(1)}. ${s.missionName}`} back={['hk', 'Queue']} sub={<>{d.owner.business}. Submission {s.submissionNo}, {fmtWhen(s.submittedAt)}. <a href={hkHref('owner/' + d.owner.id)}>Owner file</a></>}>
         {decided ? <Pill>{cr.status}</Pill> : <Pill t="wait">Waiting for you</Pill>}
+        <button type="button" className="btn sm alt phone-only" onClick={toChecks}>Go to the checks</button>
       </Head>
       {s.ownerNoteToCoach && <div className="note" style={{ marginBottom: 12 }}><p><strong>The owner's note:</strong> {s.ownerNoteToCoach}</p><Flags list={s.noteFlags} /></div>}
       {d.standby && <p className="note" style={{ marginBottom: 12 }}><span>A standby week was used, until <On d={d.standby.until} />: “{d.standby.note}” {d.standby.notice}</span></p>}
@@ -99,9 +122,9 @@ function Review({ d, reload }) {
       {d.handover?.length > 0 && <ByDay days={d.handover} />}
       <div className="split">
         <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} linked={d.linked} />)}</div>
-        <aside className="stack" id="checks">
+        <aside className="stack" id="checks" tabIndex={-1} aria-label="The checks">
           <section className="box">
-            <h2>{d.record.code}: {d.record.title}</h2>
+            <div className="card-head"><h2>{d.record.code}: {d.record.title}</h2>{!decided && <span className="num" aria-live="polite">{d.checks.filter(c => answers[c.name]).length} of {d.checks.length} answered</span>}</div>
             {d.checks.map(c => (
               <div key={c.name} className="field" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                 <p className="f" id={'ck-' + c.name}>{c.label}</p>
@@ -120,7 +143,7 @@ function Review({ d, reload }) {
               {!all && <p className="help">Answer every check to decide (K1).</p>}
               {all && fixes.length > 0 && <p className="help">Confirmed needs no check marked “Needs fixing” (K2).</p>}
               <div className="row">
-                <Confirm className="btn good" disabled={busy || !all || fixes.length > 0} label={`Confirm Mission ${s.missionId.slice(1)}`} title={`Confirm Mission ${s.missionId.slice(1)} for ${d.owner.business}?`}
+                <Confirm className="btn" disabled={busy || !all || fixes.length > 0} label={`Confirm Mission ${s.missionId.slice(1)}`} title={`Confirm Mission ${s.missionId.slice(1)} for ${d.owner.business}?`}
                   yes={`Confirm Mission ${s.missionId.slice(1)}`} no="Not yet" onYes={() => decide('Confirmed')}>
                   <p>The owner is told, and the next mission opens for them. A confirmation can't be taken back.</p>
                 </Confirm>
@@ -186,7 +209,7 @@ export function OwnersPage({ viewer }) {
             </tr>
           ))}</tbody>
         </table></div>
-      ) : <Empty>No owners yet.</Empty>}</Load>
+      ) : <Empty>{viewer === 'admin' ? 'No owners yet. Enrol them in People.' : 'No owners yet. Owners assigned to you show here.'}</Empty>}</Load>
     </>
   );
 }
@@ -228,7 +251,7 @@ function OwnerFile({ f, viewer }) {
           {f.missions.some(m => m.missionId === 'M5' && m.state !== 'Locked') && <HandoverTest ownerId={f.owner.id} />}
           <OwnerRecords ownerId={f.owner.id} missions={f.missions.filter(m => m.inApp && m.state !== 'Locked')} />
         </div>
-        <aside className="box"><div className="card-head"><h2>The Rod</h2></div><Rod missions={f.missions} ownerName={f.owner.business} /></aside>
+        <aside><RodCard missions={f.missions} codes /></aside>
       </div>
     </>
   );

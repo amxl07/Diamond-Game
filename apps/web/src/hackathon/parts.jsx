@@ -1,4 +1,4 @@
-// Small pieces every Hackathon screen shares: state words, flags, gap lists, links to records, and the Rod.
+// Small pieces every Hackathon screen shares: state words, flags, gap lists, links to records, and the months.
 import { cloneElement } from 'react';
 import { icons } from '../components/icons.jsx';
 import { fmtDate, plural } from '../lib/format.js';
@@ -41,44 +41,11 @@ export function Gaps({ gaps, ownerId, limit }) {
   );
 }
 
-// The Rod, the Hackathon's signature: nine missions on one vertical line in three month groups, with Checkpoints 1,
-// 2 and 3 as rings on the line. Confirmed stations are solid, the current one is highlighted with its state, the
-// rest are outlined. Every station has its words beside it.
+// The Hackathon's three months, each with its three missions (the Rod, in Owner.jsx).
 export const GROUPS = [['Month 1: seeing what is real', ['M1', 'M2', 'M3']], ['Month 2: building what holds', ['M4', 'M5', 'M6']], ['Month 3: knowing, keeping and growing', ['M7', 'M8', 'M9']]];
 export const monthOf = missionId => (GROUPS.find(([, ids]) => ids.includes(missionId)) || [])[0] || null;
-export function Rod({ missions, ownerName }) {
-  const byId = Object.fromEntries(missions.map(m => [m.missionId, m]));
-  const current = missions.find(m => m.state !== 'Confirmed' && m.state !== 'Locked') || null;
-  const kind = m => (m.state === 'Confirmed' ? 'done' : m === current ? 'now' : m.state === 'Locked' ? 'locked' : 'open');
-  return (
-    <figure className="rod" aria-label={(ownerName ? ownerName + ': ' : '') + 'the Rod, nine missions'}>
-      {GROUPS.map(([title, ids]) => (
-        <section key={title} className="rod-group">
-          <h3>{title}</h3>
-          <ol>
-            {ids.flatMap(id => {
-              const m = byId[id];
-              if (!m) return [];
-              const out = [
-                <li key={id} className={'rod-st ' + kind(m)} aria-current={m === current ? 'step' : undefined}>
-                  <span className="rod-dot" aria-hidden="true">{m.state === 'Confirmed' ? icons.check : m.no}</span>
-                  <span className="rod-txt"><b>Mission {m.no}. {m.name}</b><small>{m.step}{!m.inApp && m.state !== 'Locked' ? ', not in the app yet' : ''}</small></span>
-                  <span className="rod-state">{m.state}{m.final ? ' (final)' : ''}</span>
-                </li>,
-              ];
-              if (m.checkpoint) out.push(
-                <li key={id + 'cp'} className={'rod-cp ' + (m.state === 'Confirmed' ? 'done' : '')}>
-                  <span className="rod-ring" aria-hidden="true" />
-                  <span className="rod-txt"><b>Checkpoint {m.checkpoint}</b><small>{m.checkpoint === 3 ? 'The final scorecard' : 'Scorecard'}</small></span>
-                </li>);
-              return out;
-            })}
-          </ol>
-        </section>
-      ))}
-    </figure>
-  );
-}
+// A pillar or parameter without its code, for owners: 'P2 Flow' reads 'Flow'. Coaches keep the codes (HK-38).
+export const plainCode = s => String(s ?? '').replace(/^P\d+\s+/, '');
 
 export const On = ({ d }) => (d ? <span className="nowrap">{fmtDate(d)}</span> : null);
 

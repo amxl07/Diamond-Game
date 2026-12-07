@@ -42,13 +42,13 @@ function NprBody({ d, viewer, reload, memberId }) {
         : <button className="btn" onClick={() => setAdding(true)} style={{ alignSelf: 'flex-start' }}>Enter the FY {d.next.fy} {d.next.role === 'Baseline' ? 'baseline ' : ''}reading</button>)}
 
       <h2 className="sect">Readings</h2>
-      {!d.readings.length && <Empty>No readings yet.</Empty>}
+      {!d.readings.length && <Empty>{viewer === 'member' ? 'No readings yet. Your baseline is the first.' : 'No readings yet. The member enters the baseline first.'}</Empty>}
       {[...d.readings].reverse().map(r => <Reading key={r.id} r={r} chain={d.chains.find(c => c.id === r.chainId)} viewer={viewer} reload={reload} />)}
 
       {viewer === 'admin' && cur && !['Ended', 'Completed'].includes(cur.status) && (
         <section className="note bad">
           <p><strong>End the chain for falsified evidence.</strong> Use only after an integrity finding. The chain ends; a new one starts from a fresh baseline.</p>
-          <button className="btn sm" onClick={() => setEnding(true)}>End the chain</button>
+          <button className="btn sm alt" onClick={() => setEnding(true)}>End the chain</button>
           {ending && <ReasonDialog title="End the chain" label="The falsification finding" onClose={() => setEnding(false)} onSubmit={reason => run(async () => { if (await act('endChainFalsified', { memberId, reason }, { ok: 'Chain ended.' })) { setEnding(false); reload(); } })} busy={busy} />}
         </section>
       )}
@@ -90,7 +90,7 @@ function Reading({ r, chain, viewer, reload }) {
   return (
     <article className={'box' + (r.status === 'Superseded' ? ' item superseded' : '')}>
       <div className="row between" style={{ alignItems: 'baseline' }}>
-        <h3 style={{ margin: 0 }}>FY {r.fy} <span className="mute small" style={{ fontFamily: 'Public Sans' }}>{r.role}, version {r.version}{r.chainNo > 1 ? ', chain ' + r.chainNo : ''}</span></h3>
+        <h3 style={{ margin: 0 }}>FY {r.fy} <span className="h-note">{r.role}, version {r.version}{r.chainNo > 1 ? ', chain ' + r.chainNo : ''}</span></h3>
         <div className="row" style={{ gap: 8 }}><span className="big" style={{ fontSize: 32 }}>{r.npr}</span><Pill>{r.word}</Pill></div>
       </div>
       {r.changeText && r.changeText !== '–' && <p className="small mute">Change on the previous reading: {r.changeText} points.</p>}

@@ -216,7 +216,7 @@ export function Reports() {
               <h3>Not Yet results by failed check</h3>
               {Object.keys(r.notYetByCheck).length ? (
                 <div className="hbars">{Object.entries(r.notYetByCheck).map(([k, n]) => [
-                  <span key={'a' + k}>{k}</span>, <span key={'b' + k} className="meter" title={`${k}: failed in ${n} Not Yet reviews`}><i style={{ width: n / nyMax * 100 + '%' }} /></span>, <span key={'c' + k} className="num">{n}</span>])}</div>
+                  <span key={'a' + k}>{k}</span>, <span key={'b' + k} className="meter plain" title={`${k}: failed in ${n} Not Yet reviews`}><i style={{ width: n / nyMax * 100 + '%' }} /></span>, <span key={'c' + k} className="num">{n}</span>])}</div>
               ) : <p className="small mute">No Not Yet results yet.</p>}
             </section>
             <section className="box">

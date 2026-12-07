@@ -76,7 +76,8 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [more, setMore] = useState(false);
   const timer = useRef(null);
-  const showToast = useCallback((text, bad) => { clearTimeout(timer.current); setToast({ text, bad }); timer.current = setTimeout(() => setToast(null), bad ? 7000 : 4500); }, []);
+  // A done toast goes after a few seconds; an error stays until it is closed, or the person moves to another page.
+  const showToast = useCallback((text, bad) => { clearTimeout(timer.current); setToast({ text, bad }); if (!bad) timer.current = setTimeout(() => setToast(null), 4500); }, []);
 
   // The Hackathon's me first: it says whether the person is also in Diamond, so Diamond is asked only for its own
   // people (and, as before, for someone not signed in).
@@ -90,7 +91,7 @@ export default function App() {
     catch (e) { if (e instanceof ApiError && e.code === 'auth') setMe(null); else { setErr(e); setMe(null); } }
   }, []);
   useEffect(() => { whoami(); }, [whoami]);
-  useEffect(() => { setMore(false); }, [route]);
+  useEffect(() => { setMore(false); setToast(t => (t && t.bad ? null : t)); }, [route]);
   // A sign-in that ended (12 hours, or 30 days when kept) shows the sign-in page here, on the same address.
   useEffect(() => onSignInEnded(() => { setMe(null); setErr(new ApiError('Sign in again to carry on where you were.', 'auth')); }), []);
 
@@ -102,7 +103,7 @@ export default function App() {
     try { Object.keys(localStorage).filter(k => k.startsWith('hkdraft:')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
     location.hash = '/'; setMe(null);
   };
-  const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.bad ? icons.alert : icons.check}<span>{toast.text}</span></div>;
+  const toastEl = toast && <div className={'toast' + (toast.bad ? ' bad' : '')} role={toast.bad ? 'alert' : 'status'} onClick={() => setToast(null)}>{toast.bad ? icons.alert : icons.check}<span>{toast.text}</span>{toast.bad && <button type="button" className="toast-x" aria-label="Close the message">{icons.x}</button>}</div>;
 
   if (parts[0] === 'ca') return <ToastCtx.Provider value={showToast}><main className="bare"><CaUpload /></main>{toastEl}</ToastCtx.Provider>;
   const hkPage = onHackathonPage();

@@ -18,7 +18,7 @@ function ReviewBody({ d, reload }) {
     <>
       <Head title={a.name} back={['', 'Dashboard']} sub={<>{d.member.name}, {d.member.business}. <a href={'#/member/' + d.member.id}>Member file</a></>}>
         <Ladder status={a.status} round={a.round} result={a.result} />
-        {a.status === 'Ready for review' && <button className="btn sm alt phone-only" onClick={() => document.getElementById('rubric').scrollIntoView({ behavior: 'smooth' })}>Go to the review form</button>}
+        {a.status === 'Ready for review' && <button className="btn sm alt phone-only" onClick={() => { const el = document.getElementById('rubric'); el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); }}>Go to the review form</button>}
       </Head>
       <div className="split">
         <div className="stack">
@@ -29,7 +29,7 @@ function ReviewBody({ d, reload }) {
             </section>
           ))}
         </div>
-        <aside className="stack" id="rubric">
+        <aside className="stack" id="rubric" tabIndex={-1} aria-label="The review form">
           <section className="box">
             <h3>The standard</h3>
             <KV rows={[['Meets standard', a.meets], ['Strong', a.strong]]} />
@@ -105,7 +105,7 @@ function RubricForm({ d, reload }) {
         { ok: x => x.result === 'Not Yet' ? 'Not Yet recorded. It goes back to the member with your note.' : 'Certified, ' + x.result + '. ' + x.points + ' points added.' });
       if (r) go('');
     }); }}>
-      <h3>Your review, round {a.round}</h3>
+      <div className="card-head"><h3>Your review, round {a.round}</h3><span className="num" aria-live="polite">{d.rubric.filter(r => checks[r.k] && checks[r.k].pass !== undefined).length} of {d.rubric.length} checks marked</span></div>
       <p className="small mute">Started {fmtWhen(a.openedAt)}. Rounds after {d.freeRounds} wait in the second queue.</p>
       {d.rubric.map(r => (
         <fieldset key={r.k} style={{ border: 0, padding: 0, margin: '14px 0 0' }}>

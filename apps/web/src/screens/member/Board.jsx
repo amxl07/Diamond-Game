@@ -20,7 +20,7 @@ export function Board({ viewer }) {
             <thead><tr><th style={{ width: 70 }}>Rank</th><th>Member</th><th className="r">Points</th></tr></thead>
             <tbody>
               {d.rows.map((r, i) => (
-                <tr key={i} className={r.me ? 'me' : ''}>
+                <tr key={i} className={r.me ? 'you' : undefined}>
                   <td className="num">{r.rank}</td>
                   <td>{viewer !== 'member' && r.memberId ? <a href={'#/member/' + r.memberId}>{r.name}</a> : r.name}{r.me ? <span className="mute small"> (you)</span> : null}</td>
                   <td className="r num">{r.total}</td>

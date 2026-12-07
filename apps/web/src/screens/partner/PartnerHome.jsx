@@ -1,10 +1,12 @@
-// Cluster partner (Stage 4 §1): summary cards only (no staff names, no figures), plus the runs and loop reviews
-// waiting for their confirmation. Raw interview detail opens only for interviews they joined.
+// Cluster partner (Stage 4 §1), in Steady: one next step (the run or loop review that has waited longest for their
+// confirmation), then summary cards only (no staff names, no figures) and everything to confirm. Raw interview detail
+// opens only for interviews they joined.
 import { useState } from 'react';
 import { ITEM_TYPES } from '@diamond/core/config/items.js';
 import { useCall, useAct } from '../../lib/hooks.js';
 import { fmtDate, fmtRupees } from '../../lib/format.js';
-import { Head, Load, Pill, Tabs, Empty, useBusy, Dialog, KV } from '../../components/ui.jsx';
+import { Load, Pill, Tabs, Empty, useBusy, Dialog, KV, greeting } from '../../components/ui.jsx';
+import { NextStep } from '../../components/steady.jsx';
 
 export function PartnerHome({ tab: initial }) {
   const q = useCall('partnerHome', {});
@@ -13,25 +15,33 @@ export function PartnerHome({ tab: initial }) {
   return (
     <Load q={q} what="your members">{d => {
       const pending = d.witness.filter(w => !w.readOnly);
+      const next = [...pending].sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1))[0]; // the oldest first
       return (
-        <>
-          <Head title={d.name} sub="Cluster partner. You see summaries of each member’s work, and confirm the runs and reviews you witnessed." />
+        <div className="home">
+          <header className="home-head">
+            <h1>{greeting()}, {d.name.split(' ')[0]}</h1>
+            <p className="sub">Cluster partner. You see summaries of each member’s work, and confirm the runs and reviews you witnessed.</p>
+          </header>
+          {next ? (
+            <NextStep title={`Confirm ${next.member}’s ${next.kind.toLowerCase()}`} why={next.summary + (next.date ? ', on ' + fmtDate(next.date) : '') + '.'}
+              main={{ label: 'Open and confirm', onClick: () => setOpen(next) }} foot={pending.length > 1 ? (pending.length - 1) + ' more to confirm after it.' : null} />
+          ) : <NextStep title="Nothing is waiting for you" why="Runs and loop reviews you witnessed show here for you to confirm." />}
           <Tabs value={tab} onChange={setTab} tabs={[['members', 'Members', 0], ['witness', 'To confirm', pending.length]]} />
-          {tab === 'members' && (d.cards.length ? <div className="g2">{d.cards.map(c => <Card key={c.memberId} c={c} />)}</div> : <Empty>No members assigned to you.</Empty>)}
+          {tab === 'members' && (d.cards.length ? <div className="g2 top">{d.cards.map(c => <Card key={c.memberId} c={c} />)}</div> : <Empty>No members assigned to you yet. Their summaries show here once Admin assigns them.</Empty>)}
           {tab === 'witness' && (
             d.witness.length ? (
-              <ul className="ruled">
+              <ul className="ruled box">
                 {d.witness.map(w => (
                   <li key={w.id + (w.readOnly ? 'r' : '')}>
                     <div className="grow"><strong>{w.kind}</strong>: {w.summary}<div className="small mute">{w.member}{w.date ? ', ' + fmtDate(w.date) : ''}</div></div>
-                    <button className={'btn sm ' + (w.readOnly ? 'quiet' : 'good')} onClick={() => setOpen(w)}>{w.readOnly ? 'Read' : 'Open and confirm'}</button>
+                    <button className={'btn sm ' + (w.readOnly ? 'quiet' : 'alt')} onClick={() => setOpen(w)}>{w.readOnly ? 'Read' : 'Open and confirm'}</button>
                   </li>
                 ))}
               </ul>
-            ) : <Empty>Nothing waiting for you.</Empty>
+            ) : <Empty>Nothing waiting for you. Runs and loop reviews to confirm show here.</Empty>
           )}
           {open && <ItemDialog w={open} onClose={() => setOpen(null)} reload={q.reload} />}
-        </>
+        </div>
       );
     }}</Load>
   );
@@ -73,7 +83,7 @@ function ItemDialog({ w, onClose, reload }) {
                 <p className="small">{it.witness.required === 'partner_review' ? 'Confirm you reviewed this loop summary with the member.' : 'Confirm you saw this run happen as logged.'}</p>
                 <label className="f" htmlFor="wn">Note (optional)</label>
                 <input id="wn" type="text" value={note} onChange={e => setNote(e.target.value)} />
-                <div className="row" style={{ marginTop: 10 }}><button className="btn good" disabled={busy}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'I witnessed this'}</button></div>
+                <div className="row" style={{ marginTop: 10 }}><button className="btn" disabled={busy}>{it.witness.required === 'partner_review' ? 'Mark reviewed' : 'I witnessed this'}</button></div>
               </form>
             )}
           </>

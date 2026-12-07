@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall, ApiError } from '../lib/api.js';
 import { Head, Load, Field, Pill, Choices, KV, useBusy } from '../components/ui.jsx';
-import { Flags, Gaps, hkHref } from './parts.jsx';
+import { Flags, Gaps, hkHref, plainCode } from './parts.jsx';
 
 const STAGES = [['baseline', 'Baseline (Day 1)'], ['checkpoint_1', 'Checkpoint 1 (Mission 3)'], ['checkpoint_2', 'Checkpoint 2 (Mission 6)'], ['checkpoint_3', 'Checkpoint 3 (Mission 9)']];
 const SCORES = ['0', '1', '2', '3', '4', '5'];
@@ -81,6 +81,7 @@ function Card({ c, viewer, ownerId, reload }) {
           </div>
         ) : <p className="help" style={{ marginTop: 10 }}>At baseline these counts come from your Day 1 Baseline Profile.</p>}
       </section>
+      {ownerEdit && <p className="h-note form-count num" aria-live="polite">{c.rows.filter(r0 => rows[r0.code].self_score != null && rows[r0.code].self_score !== '').length} of {c.rows.length} scored</p>}
       <div className="stack">
         {c.rows.map(r0 => {
           const r = rows[r0.code];
@@ -88,7 +89,7 @@ function Card({ c, viewer, ownerId, reload }) {
           const flags = (c.flagsOpen || []).filter(f => f.code === r0.code);
           return (
             <section key={r0.code} className="item">
-              <div className="top-line"><span className="title">{r0.parameter}</span>{earlier.length > 0 && <span className="small mute">{earlier.map(([l, v]) => `${l}: ${v ?? '–'}`).join(' · ')}</span>}</div>
+              <div className="top-line"><span className="title">{owner ? plainCode(r0.parameter) : r0.parameter}</span>{earlier.length > 0 && <span className="small mute">{earlier.map(([l, v]) => `${l}: ${v ?? '–'}`).join(' · ')}</span>}</div>
               <div style={{ marginTop: 10 }}>
                 <div className="field"><p className="f" id={'ss-' + r0.code}>My score</p>
                   {ownerEdit ? <Choices name={'ss-' + r0.code} value={r.self_score == null ? '' : String(r.self_score)} options={SCORES} onChange={v => set(r0.code, 'self_score', v)} /> : <p className="ro">{r0.self_score ?? '–'}</p>}</div>

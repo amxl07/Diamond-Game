@@ -74,11 +74,11 @@ function TypeSection({ type, d, items, editable, viewer, sens, reload }) {
   return (
     <section>
       <div className="row between" style={{ marginBottom: 10 }}>
-        <h2 style={{ margin: 0 }}>{def.single ? label(type) : plural(type)} <span className="mute small" style={{ fontFamily: 'Public Sans' }}>{def.single ? '' : active.length + (def.max ? ' of ' + def.max : '')}</span></h2>
-        {editable && !full && !adding && <button className="btn sm" onClick={() => setAdding(true)}>{def.quick ? 'Log' : 'Add'} {label(type).toLowerCase()}</button>}
+        <h2 style={{ margin: 0 }}>{def.single ? label(type) : plural(type)} <span className="h-note num">{def.single ? '' : active.length + (def.max ? ' of ' + def.max : '')}</span></h2>
+        {editable && !full && !adding && <button className="btn sm alt" onClick={() => setAdding(true)}>{def.quick ? 'Log' : 'Add'} {label(type).toLowerCase()}</button>}
       </div>
       {adding && <ItemForm type={type} lists={d.lists} screen={d.screen.id} onDone={done} onCancel={() => setAdding(false)} />}
-      {!active.length && !adding && <Empty>{editable ? `No ${plural(type).toLowerCase()} yet.` : `Nothing logged yet.`}</Empty>}
+      {!active.length && !adding && <Empty>{editable ? `No ${plural(type).toLowerCase()} yet. ${def.quick ? 'Log' : 'Add'} the first with the button above.` : `Nothing logged yet.`}</Empty>}
       {active.map(it => editing === it.id
         ? <ItemForm key={it.id} type={type} item={it} lists={d.lists} screen={d.screen.id} onDone={done} onCancel={() => setEditing(null)} />
         : (
