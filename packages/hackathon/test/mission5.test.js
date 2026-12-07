@@ -238,7 +238,7 @@ test('L22 Adjusted needs what changed and a new Seat Card version later than the
   const missing = async () => ok(await a('home')).current.missing;
   assert.deepEqual(await missing(), [], 'Adjusted, with what changed and the new version, completes the mission (M5-Q9)');
   ok(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Withdrawn, status_reason: null } }));
-  assert.ok((await missing()).some(g => g.recordId === 'M5-H' && /Why \(plain facts\) is required/.test(g.message)), 'Withdrawn says why');
+  assert.ok((await missing()).some(g => g.recordId === 'M5-H' && /“Why \(plain facts\)”/.test(g.message)), 'Withdrawn says why');
   ok(await a('saveRecord', { recordId: 'M5-H', values: { status_reason: 'The seat holder was on leave for four of the seven days' } }));
   assert.deepEqual(await missing(), [], 'Withdrawn, with its reason, completes the mission too');
 });
@@ -307,7 +307,7 @@ test('P16 a Mission 5 submission lists every gap, each with its rule ID', async 
   assert.ok(gaps.every(g => g.rule && g.message), 'each gap names its rule');
   assert.ok(!gaps.some(g => g.recordId === 'M5-F'), 'L24: no override log is needed after No');
   assert.ok(gaps.some(g => g.rule === 'P16' && g.recordId === 'M5-G' && /Observed Decisions: not started/.test(g.message)));
-  assert.ok(gaps.some(g => g.recordId === 'M5-H' && /My decision is required/.test(g.message)));
+  assert.ok(gaps.some(g => g.recordId === 'M5-H' && /“My decision”/.test(g.message)));
 });
 
 test('F12 F13 the Bonus 3 flags warn on Mission 5 fields, and never block; limit fields skip the money flag', async () => {

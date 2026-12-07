@@ -30,7 +30,16 @@ export function createBackend({ store, blobs, now = () => Date.now(), allowDevLo
     });
   }
 
-  async function call(name, userId, args) {
+  // One call at a time in this backend, so two calls never interleave their reads and writes. On Vercel each request
+  // has its own backend and transaction, and the caller's lock below does the same job across requests.
+  let last = Promise.resolve();
+  function call(name, userId, args) {
+    const run = last.then(() => dispatch(name, userId, args));
+    last = run.catch(() => {});
+    return run;
+  }
+
+  async function dispatch(name, userId, args) {
     const f = FN[name];
     let user = null;
     const ctx = { store, blobs, now: clock, user: null };
@@ -42,6 +51,9 @@ export function createBackend({ store, blobs, now = () => Date.now(), allowDevLo
         if (!user || user.active === false) throw new Refusal('auth', 'Sign in first.');
         if (!f.roles.includes(user.role)) throw new Refusal('role', 'Your role cannot do this.'); // check 2
         ctx.user = user;
+        // A person's calls run one after another (two tabs, two quick taps): functions read a row, change it and write
+        // it back. A transaction lock in Postgres; nothing on a MemoryStore, where the queue above does it.
+        if (user.id !== 'job') await store.lock('user:' + user.id);
       }
       const data = await f.fn(ctx, clone(args || {}));
       return { ok: true, data: clone(data) };

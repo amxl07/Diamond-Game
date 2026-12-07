@@ -16,7 +16,7 @@ import { filled, isYes, isNo } from './fields.js';
 import { ADVICE } from './flags-custom/B3L1.js';
 import { scan } from './flags.js';
 import { nowIso, reach } from './access.js';
-import { find, privateNames, publicDef, resolve } from './records.js';
+import { find, privateNames, publicDef, readable, resolve } from './records.js';
 import * as M from './missions.js';
 import * as D from './derived.js';
 import * as V from './versions.js';
@@ -182,6 +182,10 @@ export async function ownerFile(ctx, owner) {
 }
 
 /* ---------------- the review screen's data (K10, F5, F9, F11, S6) ---------------- */
+// The spec's app_hint tells the app what to put beside a check ("Show the count of…"); the screen already does. The
+// coach reads it as where to look: "Show" becomes "Look at", and field names read as their labels (readable).
+export const coachHint = h => h && readable(h.replace(/\bShow:/g, 'Look for:').replace(/\bShow\b/g, 'Look at').replace(/^As (Q\d)\.$/, 'As for $1.'));
+
 // F9: the coach-only prompts the system raises, from what was submitted. `owner: true` marks the ones the owner
 // also sees on their own screen.
 function prompts(byRecord) {
@@ -286,7 +290,7 @@ export async function reviewView(ctx, owner, sub) {
       const refs = new Set(c.evidence);
       return {
         name: c.name, label: c.label, choices: c.choices.map(v => ({ value: v, label: outcomeLabel(c, v) })), criterion: c.criterion,
-        hint: c.app_hint, note: c.note || null, answer: cr?.checks[c.name] ?? null, evidence: c.evidence.map(evidence),
+        hint: coachHint(c.app_hint), note: c.note || null, answer: cr?.checks[c.name] ?? null, evidence: c.evidence.map(evidence),
         flags: flagsOpen.filter(f => refs.has(`${f.recordId}.${f.field}`)), // F5: hints, never a verdict
         prompts: raised.filter(p => p.fields.some(x => refs.has(`${p.recordId}.${x}`))), // F9
       };

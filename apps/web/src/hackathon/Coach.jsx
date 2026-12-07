@@ -106,7 +106,7 @@ function Review({ d, reload }) {
               <div key={c.name} className="field" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                 <p className="f" id={'ck-' + c.name}>{c.label}</p>
                 <p className="small">{c.criterion}</p>
-                {c.hint && <p className="help">Hint: {c.hint}</p>}
+                {c.hint && <p className="help">{c.hint}</p>}
                 {c.evidence.some(e => e.selfCheck) && <p className="help">A self-check answer carries no penalty. The notes decide.</p>}
                 <Flags list={[...c.flags, ...c.prompts]} />
                 {decided ? <p><Pill>{c.choices.find(x => x.value === cr.checks[c.name])?.label}</Pill></p>

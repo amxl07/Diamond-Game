@@ -481,12 +481,19 @@ export async function view(ctx, rec, def) {
 // The record's definition as the screens need it to build the form (generated from the config, never hand-written).
 const DEF_KEYS = ['name', 'label', 'kind', 'choices', 'required', 'required_when', 'rule_text', 'table', 'system', 'private', 'min', 'max',
   'not_proven', 'scan_for_flags', 'skip_verdict', 'flags'];
+// The spec's notes sometimes name fields as the app stores them ("when consent_status = Agreed"); a person reads them
+// by their labels ("when “Consent” is Agreed"). Used for the help under a field and for the coach's hints.
+const FIELD_LABELS = Object.fromEntries(Object.values(RECORDS).flatMap(r => r.fields.map(f => [f.name, f.label])));
+export const readable = t => t && t
+  .replace(/\b[a-z]+(?:_[a-z0-9]+)+\b/g, n => (FIELD_LABELS[n] ? `“${FIELD_LABELS[n]}”` : n.replace(/_/g, ' ')))
+  .replace(/ = /g, ' is ').replace(/\bDefault ([^.]+)\./, 'Until you choose, it is $1.');
+
 export const publicDef = def => ({
   record: def.record, title: def.title, mission: def.mission, cardinality: def.cardinality, note: def.note || null, specId: def.worksheets[0] || null,
   instance: def.instance && { kind: def.instance.kind, count: def.instance.count }, versioned: def.versioned,
   // Every field carries its label: the client's, or for the fields the app works out (APP_DERIVED, GAP) the label in
   // config/copy.js (HK-35).
-  fields: def.fields.filter(f => !f.hidden).map(f => Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null).map(k => [k, f[k]]))),
+  fields: def.fields.filter(f => !f.hidden).map(f => Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null).map(k => [k, k === 'rule_text' ? readable(f[k]) : f[k]]))),
   tables: Object.values(def.tables).map(t => ({ name: t.name, label: t.label, itemLabel: t.itemLabel, min: t.min, max: t.max, code: t.code?.field || null })),
   links: Object.fromEntries(Object.entries(def.links).map(([k, x]) => [k, x.derived ? 'derived' : x.newGroup ? 'newGroup' : x.group ? 'group' : x.version ? 'version' : x.record ? 'record' : 'row'])),
 });

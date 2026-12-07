@@ -291,6 +291,18 @@ On `main`, from the approved draft in `spec/hackathon/drafts/M5/` (no client Mis
 - **Defaults added:** HK-50 to HK-53. HK-47's example moves on: Mission 4's confirmation now emails "Mission 5 is open".
 - Tests: `mission5.test.js` (21, by rule ID, with a whole M4-H to M5-I journey through the one door). Diamond's 30 and the Hackathon's 316 pass on both stores. Rule matrix: 56 blocking rules, all with a test. The walk: 394 page visits at 390 and 1280 px with no errors, and 26 flow steps, including Mission 5 from mid-test to Confirmed in the browser.
 
+### Dashboard review fixes (6 and 7 December 2026)
+
+From a review of both programmes' screens, code and flows.
+
+- **Saves one at a time.** Two saves of one record at the same moment (two quick ticks, two tabs) made two copies of a new record, or lost a field: a write reads the record, changes it and writes it back. Now each backend runs one call at a time in-process (dev server, demo, tests), and on Postgres a transaction lock holds an owner's writes (`own()`, Hackathon) or a person's calls (Diamond's one door) one after another: `store.lock(key)`, `pg_advisory_xact_lock`. The record screen sends its saves in order too.
+- **Read-only where nothing can be written.** `getRecord` returns `readOnly`, the owner's reason a save would be refused (Locked, under review, not marked for the resubmission); the record shows it read-only with that reason. A Locked mission's cards have no links; under review they read "View".
+- **Confirm before what can't be undone:** Erase now, Erase cohort, the coach's Confirm and Ask for a resubmission, and changing an owner's coach (`Confirm` in `components/ui.jsx`).
+- **Sign-in.** "Keep me signed in on this device": a 30-day token in localStorage, otherwise 12 hours in the tab. A sign-in that ends shows the sign-in page on the same address; signing out forgets unsaved Hackathon drafts. Tokens are still not stored, so a password change does not end other sessions (`sessions.js`).
+- **Words.** A missing field reads as a task ("tick “I have recorded their consent”"). The spec's field names in help text and the coach's hints read as their labels, and the hints say where to look ("Look at…") rather than what the app should show. Internal errors no longer reach the screen.
+- **Smaller.** Diamond's weekly forms close only after a save goes through; busy states on withdraw, split, restore, record a change and invites; the admin overview opens with six counts; one primary button in Diamond's Up next; the queue reads "22 (target 3)". CSS: every note box had about 38 px of empty space (the icon spans 20 grid rows with a row gap), and on a short phone page the top bar stretched to fill the screen.
+- **Not done:** Diamond's own "email me a sign-in link" needs a sender: Diamond has no mailer, and the Hackathon's emails say "Be The Rod Hackathon" and link to `/hackathon`.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).

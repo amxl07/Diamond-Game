@@ -121,7 +121,9 @@ const decide = async (page, submissionId, { fix, feedback } = {}) => {
     await saved(page, 'saveCoachRecord', () => group.getByLabel(name === 'ck-' + fix ? 'Needs fixing' : 'Pass', { exact: true }).check());
   }
   if (feedback) await page.getByLabel('Your feedback to the owner').fill(feedback);
-  await page.getByRole('button', { name: feedback ? 'Ask for a resubmission' : /^Confirm Mission/ }).click();
+  const name = feedback ? 'Ask for a resubmission' : /^Confirm Mission/;
+  await page.getByRole('button', { name }).click();
+  await page.getByRole('dialog').getByRole('button', { name }).click(); // the decision asks first
   return toast(page, feedback ? /Asked for a resubmission/ : /^Confirmed Mission/);
 };
 

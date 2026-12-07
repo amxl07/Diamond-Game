@@ -115,7 +115,8 @@ test('K10 F5 F11 the review shows each check\'s criterion, evidence, hint and op
   assert.equal(view.coachRecord, null, 'no review started yet');
   const firesCheck = view.checks.find(c => c.name === 'fires_are_observations');
   assert.equal(firesCheck.criterion, 'No verdict words; each fire has a date, a seat and an event.');
-  assert.equal(firesCheck.hint, 'Show the verdict-word warning count per fire.');
+  assert.equal(firesCheck.hint, 'Look at the verdict-word warning count per fire.'); // the spec's app_hint, as the coach reads it
+  assert.ok(view.checks.every(c => !/_/.test(c.hint ?? '')), 'field names read as their labels');
   assert.deepEqual(firesCheck.choices, [{ value: 'pass', label: 'Pass' }, { value: 'fix', label: 'Needs fixing' }]);
   const happened = firesCheck.evidence.find(e => e.ref === 'M1-A.what_happened');
   assert.equal(happened.values.length, 5);

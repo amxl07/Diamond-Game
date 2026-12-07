@@ -44,6 +44,8 @@ export const WHEN = {
 export const whenOf = (def, f) => WHEN[`${def.record}.${f.table ? f.table + '.' : ''}${f.name}`] || WHEN[f.required_when];
 
 const label = f => f.label || f.name;
+// A missing field as a task in the owner's words: tick a box, choose from a list, or fill in the rest.
+const todo = f => (f.kind === 'checkbox' ? 'tick' : ['select', 'yes_no', 'multi_select', 'link', 'link_list'].includes(f.kind) ? 'choose' : 'fill in');
 const empty = (f, v) => (f.kind === 'checkbox' ? v !== true : !filled(v));
 const needs = (def, f, at) => !f.system && (f.required || (f.required_when ? whenOf(def, f)(at) : false));
 const hasData = (t, data) => t.columns.some(c => !c.system && filled(data[c.name]));
@@ -76,7 +78,7 @@ function onRows(rec, table, extra, specId) {
 export function recordGaps(def, rec) {
   const gaps = [], where = place(def, rec.instance);
   const gap = (message, extra = {}) => gaps.push({ rule: 'P14', recordId: def.record, instance: rec.instance, ...extra, message: `${where}: ${message}` });
-  for (const f of def.top) if (needs(def, f, { data: rec.data, rec }) && empty(f, rec.data[f.name])) gap(`${label(f)} is required.`, { field: f.name });
+  for (const f of def.top) if (needs(def, f, { data: rec.data, rec }) && empty(f, rec.data[f.name])) gap(`${todo(f)} “${label(f)}”.`, { field: f.name });
   for (const t of Object.values(def.tables)) {
     let complete = 0;
     for (const r of activeRows(rec, t.name).filter(r => hasData(t, r.data))) {
