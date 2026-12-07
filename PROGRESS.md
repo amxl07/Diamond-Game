@@ -302,6 +302,7 @@ From a review of both programmes' screens, code and flows.
 - **Words.** A missing field reads as a task ("tick “I have recorded their consent”"). The spec's field names in help text and the coach's hints read as their labels, and the hints say where to look ("Look at…") rather than what the app should show. Internal errors no longer reach the screen.
 - **Smaller.** Diamond's weekly forms close only after a save goes through; busy states on withdraw, split, restore, record a change and invites; the admin overview opens with six counts; one primary button in Diamond's Up next; the queue reads "22 (target 3)". CSS: every note box had about 38 px of empty space (the icon spans 20 grid rows with a row gap), and on a short phone page the top bar stretched to fill the screen.
 - **Not done:** Diamond's own "email me a sign-in link" needs a sender: Diamond has no mailer, and the Hackathon's emails say "Be The Rod Hackathon" and link to `/hackathon`.
+- **Next:** the elevation plan in `docs/elevation-plan.md` (four phases over about 16 weeks), with its sourced research in `docs/research/`.
 
 ### Open
 
