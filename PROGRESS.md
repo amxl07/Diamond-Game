@@ -304,6 +304,10 @@ From a review of both programmes' screens, code and flows.
 - **Not done:** Diamond's own "email me a sign-in link" needs a sender: Diamond has no mailer, and the Hackathon's emails say "Be The Rod Hackathon" and link to `/hackathon`.
 - **Next:** the elevation plan in `docs/elevation-plan.md` (four phases over about 16 weeks), with its sourced research in `docs/research/`.
 
+### Steady approved (7 December 2026)
+
+The client chose design direction A, **Steady**, from three mockups. The specification is `docs/design/STEADY.md`, the approved screens are in `docs/design/steady/`, and Hanken Grotesk is in `apps/web/src/assets/fonts`. It is built in three sessions, `prompts/design/01` to `03`.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
