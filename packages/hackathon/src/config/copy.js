@@ -63,7 +63,20 @@ export const PRIVACY_NOTICE = {
 // HK-5: the emails, word for word from the decision log (notify/outbox.js adds the sign-off and the footer). No owner
 // content beyond the mission's number and name; the coach's digest also names the owner. `reminder` marks the ones an
 // owner can turn off; the rest are service notices and always go.
-export const EMAIL_SIGNOFF = 'TFS Team'; // changed 8 December 2026 (DECISIONS.md change log)
+// HK-54: what a person was trying to do when the app stopped them, on the admin's Pilot page.
+export const FN_LABELS = {
+  submitMission: 'Submit a mission', resubmitMission: 'Resubmit a mission', saveRecord: 'Save a record', addRow: 'Add a row',
+  editRow: 'Change a row', withdrawRow: 'Withdraw a row', splitEntry: 'Split an entry', restoreEntry: 'Restore an entry',
+  confirmEntry: 'Confirm an entry', recordChange: 'Record a change', lockAnchor: 'Lock the Anchor', freezeWorkflow: 'Freeze the workflow',
+  makeCardOfficial: 'Make a card Official', requestStandby: 'Ask for a standby week', saveScorecard: 'Save a scorecard',
+  submitScorecard: 'Submit a scorecard', importDay1: 'Import a Day 1 file', saveDay1: 'Save Day 1 items', saveCheckin: 'Save a check-in',
+  requestErasure: 'Ask to erase my data', setReminders: 'Turn reminders on or off', saveCoachRecord: 'Save a coach record',
+  startReview: 'Start a review', scoreScorecard: 'Score a scorecard', directReissue: 'Direct a reissue', setPassword: 'Choose a password',
+  requestSignInLink: 'Email me a sign-in link', acknowledgePrivacy: 'Read the privacy notice', enrolOwner: 'Enrol an owner',
+  addCoach: 'Add a coach', createCohort: 'Create a cohort', grantExtraAttempt: 'Grant an extra attempt', scheduleErasure: 'Schedule an erasure',
+};
+
+export const EMAIL_SIGNOFF ='TFS Team'; // changed 8 December 2026 (DECISIONS.md change log)
 export const EMAIL_FOOTER = 'Questions? Reply to this email or write to {support}.';
 export const EMAIL_FOOTER_NO_SUPPORT = 'Questions? Reply to this email.';
 export const EMAIL_REMINDERS = 'You can turn reminders off in your account.';

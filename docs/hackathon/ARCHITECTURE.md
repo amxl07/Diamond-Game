@@ -33,6 +33,7 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/engine/access.js            who may read or write what (V1 to V13)
   src/engine/privacy.js           the notice, self-export, erasure and retention (HK-40 to HK-43)
   src/engine/pilot.js             the admin's pilot measures (counts only)
+  src/engine/refusals.js          where the app stopped someone, as content-free facts (HK-54)
   src/notify/                     the emails (HK-5): outbox.js (rows, sending, retries, the cap), notices.js (which
                                   notice when, the daily reminders and digests), resend.js and log.js (the mailers)
   src/functions/{owner,coach,admin,shared}.js   the functions the screens call
@@ -67,6 +68,7 @@ Hackathon tables (all prefixed `hk_`, all add-only: no delete anywhere):
 | hk_audit, hk_view_log | audit or view row (HK-36) | userId, role, action or what, detail, ownerId, at |
 | hk_privacy | notice acknowledgement (HK-40) | userId, version, at |
 | hk_erasure | erasure request (HK-42, HK-43) | ownerId, source, status, requestedAt, dueBy, eraseAt, erasedAt, counts |
+| hk_refusals | refused call, per person, kind and IST day (HK-54) | userId, role, ownerId, fn, code, rules, recordId, missionId, instance, stage, fields, gaps [{rule, recordId, instance, field}], key, day, count, at, lastAt |
 | hk_outbox | email (HK-5) | to, userId, ownerId, aboutOwners, kind, key, subject, body, status (queued, sent, failed, held), attempts, lastError, createdAt, sentAt, sentOn, providerId |
 
 Reuse Diamond's `users` and `credentials` tables (one account across programmes). Since Phase 6 the Hackathon's audit and view rows go to its own `hk_audit` and `hk_view_log` (HK-36).

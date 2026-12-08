@@ -353,6 +353,16 @@ On `https://tfs.dembok.com` and its database (HK-39). A test cohort finished Mis
   - The private-name flag (F8) matches each word of three letters or more in a staff name: the test names "Test Staff One" and "Test Staff Two" flagged "two days" in the fires and "Test" in the owner's note. As specified; a real staff name rarely collides like this.
 - **Not done:** "Erase now" by hand with the keyboard on the live site, from 10 December 14:25 IST (or the 01:30 job on 11 December runs it). The test coach's removal (see Found). Switching HK-39 back: a real owner (Bex Systems, cohort BNI SYNERGY) was enrolled on 8 December at 10:09 IST, during this session, and the pilot continued on production with the user's agreement, kept to the test cohort.
 
+### Where the app stops people (HK-54, 8 December 2026)
+
+Built before the first real test users enrol, on request: from now on, every time the app refuses what someone tried (code rule or input), it records where, so the pilot can see where people get stuck. The access refusals were already in `hk_audit`; these were not recorded anywhere.
+
+- `engine/refusals.js` and a new table `hk_refusals`, written by the one door after a refusal (`backend.js`), never masking it. Each row: the function, the code, the rule IDs the message starts with, the record, mission, instance and stage the call named (only ones the app knows), the record's own field and table labels found in the message, and for a refused submission its gaps (rule, record, field). Never the message: some repeat what was typed. The same refusal by the same person on the same IST day counts up (`count`), so repeated tries show.
+- Not the owner's data, like the audit log: left out of "Download my data" and of erasure (it holds none of their words), and it loses who after `retention.logDays` (`redactLogs`). The privacy notice's "a short record that something happened" covers it; no new notice version.
+- The admin's **Pilot** page gains "Where the app stopped people" (what they tried, the rule with the client's own text, tries, people, last) and "What was missing at submission" (record and field, from refused submissions). It follows the page's cohort filter.
+- Tests: `refusals.test.js` (5, HK-54): the submission refusal with its rules and gaps and the daily count; no words when a message repeats a typed sentinel; access refusals and successful calls record nothing; the export and the year's redaction; the Pilot page. The HK-42 erasure test now lets the logs grow by the admin's refused "Erase now" tries. Diamond's 30 and the Hackathon's 323 pass. Checked locally in Chrome at 1280 and 390 px.
+- New default: HK-54.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).

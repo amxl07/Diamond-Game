@@ -2,7 +2,38 @@
 // content and no private fields; owners appear by business, as on the admin's other pages (D5-4).
 import { istDate, addDays, diffDays, refuse } from '@diamond/core/lib/util.js';
 import { IN_SCOPE, RECORDS } from '../config/programme.js';
+import { RULES } from '../config/generated/rules.js';
+import { FN_LABELS } from '../config/copy.js';
 import * as M from './missions.js';
+
+const RULE_TEXT = new Map(RULES.map(r => [r.id, r.rule]));
+const fieldLabel = (recordId, name) => {
+  const def = RECORDS[recordId];
+  return def?.fields.find(f => f.name === name)?.label || def?.tables?.[name]?.label || name;
+};
+
+// HK-54: where the app stopped people, from hk_refusals. Grouped by what they tried, the rules and the record, with
+// the tries (each refusal, repeats included) and how many people; and, from refused submissions, what was missing.
+async function stopsOf(ctx, ids, cohortId) {
+  const rows = (await ctx.store.find('hk_refusals', {})).filter(r => !r.redactedAt && (cohortId ? ids.has(r.ownerId) : true));
+  const stops = new Map(), missing = new Map();
+  for (const r of rows) {
+    const k = [r.fn, r.rules.join(' '), r.recordId, r.missionId, r.stage, r.fields.join(' ')].join('|');
+    const s = stops.get(k) || stops.set(k, { fn: r.fn, what: FN_LABELS[r.fn] || r.fn, code: r.code, rules: r.rules.map(id => ({ id, text: RULE_TEXT.get(id) ?? null })),
+      recordId: r.recordId, title: r.recordId ? RECORDS[r.recordId]?.title ?? r.recordId : null, missionId: r.missionId, stage: r.stage,
+      fields: r.fields.map(f => fieldLabel(r.recordId, f)), tries: 0, users: new Set(), lastAt: r.lastAt }).get(k);
+    s.tries += r.count; s.users.add(r.userId ?? r.id); if (r.lastAt > s.lastAt) s.lastAt = r.lastAt;
+    // A gap counts once per refusal, even when several rows of one table were short.
+    for (const g of new Map(r.gaps.filter(g => g.recordId).map(g => [[g.recordId, g.field, g.rule].join('|'), g])).values()) {
+      const gk = [g.recordId, g.field, g.rule].join('|');
+      const m = missing.get(gk) || missing.set(gk, { recordId: g.recordId, title: RECORDS[g.recordId]?.title ?? g.recordId, field: g.field ? fieldLabel(g.recordId, g.field) : null,
+        rule: g.rule, tries: 0, users: new Set() }).get(gk);
+      m.tries += r.count; m.users.add(r.userId ?? r.id);
+    }
+  }
+  const out = list => [...list.values()].map(({ users, ...x }) => ({ ...x, people: users.size })).sort((a, b) => b.tries - a.tries || b.people - a.people);
+  return { stops: out(stops).slice(0, 40), missing: out(missing).slice(0, 40) };
+}
 
 const median = xs => {
   if (!xs.length) return null;
@@ -72,5 +103,6 @@ export async function measures(ctx, { cohortId } = {}) {
     movement, movementMedian: median(movement.map(m => m.change)),
     checkins: trend,
     emails: { since, sent: count('sent'), failed: count('failed'), held: count('held'), queued: count('queued') },
+    ...(await stopsOf(ctx, ids, cohortId)),
   };
 }

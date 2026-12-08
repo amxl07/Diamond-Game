@@ -89,7 +89,10 @@ test('HK-42 erasure redacts: a full Mission 1 to 4 journey leaves its structure 
   assert.ok(!text.includes(SENT), 'the sentinel is nowhere in the store');
   for (const word of ['Suresh Kumar', 'Lakshmi Packaging', 'Kochi', 'Owner A', 'u_a@example.com']) assert.ok(!JSON.stringify(after.hk_records).includes(word) && !JSON.stringify(after.hk_owners).includes(word) && !JSON.stringify(after.users).includes(word), word);
   // Every row is still there, with its structure.
-  for (const t of ALL) assert.equal(after[t].length - before[t].length, t === 'hk_audit' ? after[t].length - before[t].length : t === 'hk_outbox' ? 1 : 0, t + ': no row removed or added, but the warning email');
+  // The logs grow (the admin's refused "Erase now" tries are in hk_refusals, HK-54); nothing else but the warning email.
+  for (const t of ALL) assert.equal(after[t].length - before[t].length, ['hk_audit', 'hk_refusals'].includes(t) ? after[t].length - before[t].length : t === 'hk_outbox' ? 1 : 0, t + ': no row removed or added, but the warning email and the logs');
+  const had = new Set(before.hk_refusals.map(r => r.id));
+  assert.ok(after.hk_refusals.filter(r => !had.has(r.id)).every(r => r.fn === 'eraseNow' && r.role === 'admin'), 'only the admin\'s refused tries were logged in between');
   const m1 = after.hk_missions.find(m => m.ownerId === 'own_a' && m.missionId === 'M1');
   assert.deepEqual([m1.state, m1.submissionCount, m1.history, typeof m1.erasedAt], ['Confirmed', 2, [], 'string']);
   const rec = after.hk_records.find(r => r.ownerId === 'own_a' && r.recordId === 'M1-C');

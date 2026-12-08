@@ -32,7 +32,7 @@ export async function acknowledge(ctx) {
 /* ---------------- the owner's own export (HK-41) ---------------- */
 // Everything the owner wrote, private fields included (they are the owner's). Of the coach records, what the owner
 // sees anyway (D4-4); the coach's hints stay with the coach. Logs are not the owner's data.
-const NOT_BY_OWNER = ['hk_people', 'hk_cohorts', 'hk_owners', 'hk_audit', 'hk_view_log', 'hk_privacy'];
+const NOT_BY_OWNER = ['hk_people', 'hk_cohorts', 'hk_owners', 'hk_audit', 'hk_view_log', 'hk_privacy', 'hk_refusals'];
 export async function exportMine(ctx, owner) {
   if (!setting('privacy.ownerExport')) refuse('rule', 'HK-41 Downloading your data is switched off for this programme.');
   const out = { exportedAt: nowIso(ctx), owner, privacy: await ctx.store.find('hk_privacy', { userId: owner.userId }) };
@@ -173,15 +173,20 @@ export async function eraseCohort(ctx, { cohortId }) {
   return { cohortId, scheduled };
 }
 
-// Audit and view-log rows are kept retention.logDays, then lose who and the details (DPDP Rule 8(3)). This runs by
-// itself: it is the one redaction no person schedules.
+// Audit, view-log and refusal-log rows (HK-54) are kept retention.logDays, then lose who and the details (DPDP Rule
+// 8(3)). This runs by itself: it is the one redaction no person schedules.
+const REDACT = {
+  hk_audit: { userId: null, ownerId: null, toUserId: null, detail: null, counts: null },
+  hk_view_log: { userId: null, ownerId: null, ref: null },
+  hk_refusals: { userId: null, ownerId: null, key: null },
+};
 // ponytail: reads every log row each day; add an index on `at` (or a cursor) if the logs grow past a few thousand.
 export async function redactLogs(ctx) {
   const cutoff = new Date(ctx.now() - setting('retention.logDays') * 86400000).toISOString(), at = nowIso(ctx);
   let n = 0;
-  for (const t of ['hk_audit', 'hk_view_log']) for (const r of await ctx.store.find(t, {})) {
+  for (const t of Object.keys(REDACT)) for (const r of await ctx.store.find(t, {})) {
     if (r.redactedAt || r.at >= cutoff) continue;
-    await ctx.store.update(t, r.id, t === 'hk_audit' ? { userId: null, ownerId: null, toUserId: null, detail: null, counts: null, redactedAt: at } : { userId: null, ownerId: null, ref: null, redactedAt: at });
+    await ctx.store.update(t, r.id, { ...REDACT[t], redactedAt: at });
     n++;
   }
   return n;

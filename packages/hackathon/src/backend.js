@@ -5,7 +5,8 @@
 //   Check 3, assignment: each function reaches an owner's records only through access.reach() (V1, V8).
 //   Then the privacy notice: a Hackathon person reaches nothing else until they have acknowledged its current version
 //            (HK-40).
-// Refusals of checks 1 to 3 go to the Hackathon's own audit log, hk_audit (HK-36). There is no delete anywhere.
+// Refusals of checks 1 to 3 go to the Hackathon's own audit log, hk_audit (HK-36). Rule and input refusals, where the
+// app stopped someone, go to hk_refusals as content-free facts (HK-54, engine/refusals.js). There is no delete anywhere.
 import { Refusal, clone } from '@diamond/core/lib/util.js';
 import { setting } from './config/settings.js';
 import { register as owner } from './functions/owner.js';
@@ -14,6 +15,7 @@ import { register as shared } from './functions/shared.js';
 import { register as admin } from './functions/admin.js';
 import { log } from './notify/log.js';
 import { DEFAULT_CAP } from './notify/outbox.js';
+import { record as recordRefusal, RECORDED } from './engine/refusals.js';
 
 const AUDITED = ['auth', 'role', 'assign', 'nofn', 'rate'];
 
@@ -77,6 +79,9 @@ export function createHackathonBackend({ store, clock = () => Date.now(), allowD
           try {
             await store.insert('hk_audit', { userId: ctx.user?.id ?? null, role: ctx.role || 'public', action: 'Refused ' + name, detail: e.code + ': ' + e.message, at: new Date(clock()).toISOString() });
           } catch (_) { /* the audit must never mask the refusal */ }
+        }
+        if (RECORDED.includes(e.code)) {
+          try { await recordRefusal(ctx, name, e, args); } catch (_) { /* nor must the refusal log (HK-54) */ }
         }
         return { ok: false, code: e.code, error: e.message, details: e.details };
       }

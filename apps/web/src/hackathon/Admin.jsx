@@ -435,6 +435,29 @@ export function PilotPage() {
             </section>
           </div>
           <section className="box">
+            <h2>Where the app stopped people</h2>
+            <p className="small mute">Each time the app refused what someone tried, by rule and record. Tries count every attempt, repeats included. Nothing anyone wrote is kept.</p>
+            {p.stops.length ? (
+              <div className="scroll"><table className="stack-t">
+                <thead><tr><th>What they tried</th><th>Rule</th><th className="r">Tries</th><th className="r">People</th><th>Last</th></tr></thead>
+                <tbody>{p.stops.map((s, i) => (
+                  <tr key={i}>
+                    <td data-l="What they tried">{s.what}{s.missionId && !s.recordId ? `, Mission ${s.missionId.slice(1)}` : ''}{s.title ? <div className="tiny mute">{s.recordId} {s.title}{s.fields.length ? `: ${s.fields.join(', ')}` : ''}</div> : null}</td>
+                    <td data-l="Rule">{s.rules.length ? s.rules.map(r => <div key={r.id}><b>{r.id}</b>{r.text ? <span className="tiny mute"> {r.text}</span> : null}</div>) : <span className="mute">{s.code === 'input' ? 'An entry it could not take' : '–'}</span>}</td>
+                    <td data-l="Tries" className="r num">{s.tries}</td>
+                    <td data-l="People" className="r num">{s.people}</td>
+                    <td data-l="Last" className="nowrap">{fmtWhen(s.lastAt)}</td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            ) : <Empty>The app has not stopped anyone yet.</Empty>}
+          </section>
+          <section className="box">
+            <h2>What was missing at submission</h2>
+            <p className="small mute">From refused submissions: each record and field that was not complete yet.</p>
+            {p.missing.length ? <ul className="ruled tight">{p.missing.map((m, i) => <li key={i}><span className="grow">{m.recordId} {m.title}{m.field ? `: ${m.field}` : ''}<div className="tiny mute">{m.rule ? m.rule + ', ' : ''}{plural(m.people, 'person', 'people')}</div></span><span className="num">{m.tries}</span></li>)}</ul> : <Empty>No submission has been refused yet.</Empty>}
+          </section>
+          <section className="box">
             <h2>Owner-only fires and overrides, from the weekly check-ins</h2>
             {p.checkins.length ? (
               <div className="scroll"><table className="stack-t">
