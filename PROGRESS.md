@@ -363,6 +363,10 @@ Built before the first real test users enrol, on request: from now on, every tim
 - Tests: `refusals.test.js` (5, HK-54): the submission refusal with its rules and gaps and the daily count; no words when a message repeats a typed sentinel; access refusals and successful calls record nothing; the export and the year's redaction; the Pilot page. The HK-42 erasure test now lets the logs grow by the admin's refused "Erase now" tries. Diamond's 30 and the Hackathon's 323 pass. Checked locally in Chrome at 1280 and 390 px.
 - New default: HK-54.
 
+### Production database reset (8 December 2026)
+
+On request, before the first real test users enrol: every row of `diamond.rows` was deleted except the two admins, Amal Manoj and Manoj Thomas (their `users` and `credentials` rows, their Hackathon admin rows in `hk_people` and their `hk_privacy` acknowledgements): 1,621 rows deleted, 8 kept, by one SQL statement. No backup was taken, by choice. Gone: every other account (Diamond's sample people, the coaches, the Part D test coach and owner, and the owner enrolled earlier that day), every Diamond and Hackathon cohort, all records, emails, refusal and audit logs. The evidence bucket was already empty. This is outside the app's "nothing is deleted" rule, a one-off reset of test data. Part D's pending erasure (10 December) and the test coach's removal no longer apply.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -370,7 +374,7 @@ Built before the first real test users enrol, on request: from now on, every tim
 - **Checkpoint 3's P6 evidence rule** (links to M9-C to M9-H) waits for Mission 9.
 - **`npm run test:pg` is slow** and memory-hungry (every test file runs its own in-process Postgres). On this machine, run it in chunks with `--test-concurrency=2`.
 - **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
-- **"Erase now" on the live site** with the keyboard, from 10 December 14:25 IST, for the test owner (Phase 6b, Part D). Then HK-39 goes back to branches and previews: real owners are enrolled.
+- **HK-39 goes back to branches and previews**: real test users enrol from 8 December. Set up a Preview environment with its own Supabase project before the next change.
 - **A way to remove a coach** (Part D found none), so test coaches leave every list.
 - **Three small screen fixes from Part D:** the "Erase now" text right-aligned at 320 px (shared CSS, so Diamond's dialogs too), focus after "Schedule the erasure", and the cancel form naming the owner.
 - **Hackathon rows written to Diamond's `audit` before Phase 6** (the daily job's rows, if `main` ran it in production) stay there: nothing is deleted. Diamond's admin can tell them by `programme: "hackathon"`.
@@ -381,4 +385,4 @@ Built before the first real test users enrol, on request: from now on, every tim
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5 is built from the approved draft.** When the client's own Mission 5 file arrives, list every difference first (M5-Q1).
 - **The Diamond line in Mission 5** waits for the client's wording (M5-Q12).
-- Next: finish Part D's erasure on 10 December; then Phase 7 for Missions 6 to 9 when the client's files arrive.
+- Next: the pilot insights (the journey page and screen-level signals) if wanted; then Phase 7 for Missions 6 to 9 when the client's files arrive.
