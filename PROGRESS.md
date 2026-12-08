@@ -313,6 +313,46 @@ The client chose design direction A, **Steady**, from three mockups. The specifi
 - **Steady 3, everyone else (7 December 2026).** Every role's home now has one next-step panel and cards below it, from data each screen already loaded (no new function or stored field). **Diamond coach:** a greeting; the panel names the review at the front of the queue ("Ravi Varma’s Decision cards, waiting 58 days", rounds 1 and 2 first) with "Review it" (or "Continue the review") and the member file, else a gate that is READY ("Decide the gate"), else "Nothing is waiting for your review" with the members list. Alerts are rows like the member's Up next, with written-out dates ("overdue since 7 September": `sayDates` in `lib/format.js`, on the server's own sentences). The queue, gates and spot-checks are cards; spot-checks say "Confirm" (outlined) and "Concern" (quiet), and sit last so a phone reaches the stat pair (reviews waiting, this week's load, over capacity in red) and where the members are first. The panel uses the member's name, as every coach screen does: the queue does not carry the business. **Hackathon coach:** the panel names the oldest submission ("Mission 2 from Menon Steel Traders", "Waiting 17 working days (target 3)") with a red "2 past the target" when any are, "Review it" and the owner file; the queue table follows with outlined buttons. The review has "Go to the checks" at the top on a phone (it moves focus there too), and the checks card counts "3 of 10 answered". **Admins:** Diamond's panel holds a Falsified finding to decide, then unmatched CA statements, then overdue ones, else "Nothing is waiting"; its counts are the Hackathon's row of figure cards. The Hackathon's holds open erasure requests (with the first due date), then owners stuck after a resubmission, then failed emails. **Cluster partner:** the panel holds the run or loop review that has waited longest ("Confirm Arjun Pillai’s fix run", "Open and confirm"); interviews they joined stay read-only in the list, as before. **The pass over every other screen** (the walk's routes, both programmes): green and coral action buttons are indigo (witness, confirm a mission, issue a certificate); "Add …" on step screens and "End the chain" are outlined, so each screen has one main button; bars that count (where the members are, deviations, failed checks) are neutral ink, not coral; two leftover `Public Sans` spans and an 8 px radius are gone; card titles (`.item .title`) are in Hanken Grotesk; empty states say what will appear there; a member's item form, an owner's record and an owner's scorecard say how far they are ("4 of 7 answered", "2 of 6 scored"); codes are out of owner headings (the record's code under its title, "P2" before a pillar, worksheet numbers, the coach record code on the feedback card); an error toast stays until it is closed or the person changes page. The coach's owner file shows the same Rod the owner sees (the old one in `parts.jsx` and its CSS are gone). Fixes found on the way: the points board's "you" row was laid out as the sidebar's account footer (both used `.me`); a list that is its own card had no side padding; the coach's bars collapsed because `.meter.count` caught the tab badge's `.count`. Both walks passed with flows, light and dark, and the home screenshots are retaken. The new homes checked by hand at 1280 and 390 px in both themes, and at 640 px (a 1280 px window at 200%) and 320 px.
 - **Left from Steady:** the Diamond coach's panel can name the business only if `coachHome` returns it (a function change, not made here). The sign-in and set-password pages are as session 1 left them: Hanken headings, the indigo button and the focus ring, with the navy panel unchanged.
 
+### Phase 6b, Part D: the pilot on the live site (8 December 2026)
+
+On `https://tfs.dembok.com` and its database (HK-39). A test cohort finished Mission 1, Resend accepted every email (the invites and the coach's digest were seen in the inbox, not spam), and self-export and the erasure request worked. The erasure itself runs on 10 December (the 48-hour notice).
+
+- **Production settings.** `/api/health` answers `{"ok":true}`. `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` and `APP_URL` are set for Production. The sender was first set to an unverified domain (`tsf.dembok.com`, a typo for `tfs`): Resend refused every email with "403: The tsf.dembok.com domain is not verified" until it was corrected and redeployed. The one email that failed meanwhile was sent again from the Emails page. `tfs.dembok.com` and `mail.dembok.com` both have Resend's DKIM and SPF records. The support address `manoj@dembok.com` shows in the emails' footer and the privacy notice.
+- **The first Hackathon admin.** `npm run setup -- amalmanoj.official@gmail.com "Amal Manoj" --hackathon` against production (`APP_URL=https://tfs.dembok.com`): the account kept its Diamond admin role; the link opened `/hackathon`, a password was chosen and the notice read. Manoj Thomas was already a Hackathon admin from earlier testing.
+- **The test cohort** "Test cohort, pilot 8 Dec" (the earlier "Test Cohort" with owner Benz belongs to another test). Test coach `dembok01+coach@gmail.com`: `dembok01@gmail.com` is already the Diamond coach "Vijay", and enrolling it would have reused that account and its password (HK-29). Test owner `sleeck58@gmail.com`, "Test business (illustrative)".
+- **The flow, in order:**
+  - The invites to the coach and the owner arrived; each link opened `/hackathon` and set a password.
+  - The owner signed out and signed in again from `/hackathon` with email and password, then acknowledged the notice by keyboard (Tab to "I've read this", Enter); so did the coach.
+  - In the browser: the Engagement Boundary (each field "Saved" on Tab) and Scan Plan slot 1. Through the API from the owner's own signed-in tab: the register of 8, five fires, slots 2 and 3, three scans with entries. "Submit Mission 1" in the browser; the records turned read-only (L15).
+  - The daily job, run from Vercel's Run button on `hk-daily-job`: its audit row reads "1 coach digests", and nothing else was due (no other owner had a submission, a reminder or an alert that day).
+  - The coach marked the five M1-F checks Pass ("Confirm" stays disabled until all five are answered, K1) and confirmed by keyboard. Mission 2 opened (P3) and its email arrived.
+  - "Download my data": `my-hackathon-data-2026-12-08.json`, 48 KB, private fields included (HK-41), with the two emails sent to the owner.
+  - To reach the extra-attempt dialog: Mission 2 through the API, submitted; the coach asked for a resubmission twice (the second dialog says it is the final one, R4); the owner showed under "Owners to talk to"; the admin granted the extra attempt by keyboard (D4-2).
+  - "Ask to erase my data" (the owner's dialog, by keyboard), then "Email me a sign-in link" from `/hackathon` (answered the same as for anyone, and the link arrived). The admin scheduled the erasure: it erases on **10 December at 14:25 IST**, and the warning email went.
+- **Every email, each Sent with a Resend id:**
+
+  | IST | To | Subject |
+  | --- | --- | --- |
+  | 10:16 | coach, owner | Your place in the Be The Rod Hackathon |
+  | 10:35 | admin | Your sign-in link (failed on the unverified sender, then sent again) |
+  | 13:56 | coach | Today in the Hackathon: 1 to review ("New submissions: Test owner, Mission 1") |
+  | 14:04 | owner | Mission 2 is open |
+  | 14:12, 14:14 | owner | Your coach has reviewed Mission 2 |
+  | 14:16 | owner, coach | Mission 2: one more attempt (the new window closes on 15 December 2026) |
+  | 14:24 | owner | Your sign-in link |
+  | 14:25 | owner | Your Hackathon data will be erased on 10 December 2026 |
+
+  No email holds anything the owner or the coach wrote; the coach's feedback text is in none of them. From 10:41, when commit `4174af4` went live, they sign off "TFS Team" (changed on request).
+- **Keyboard, on the live site.** The privacy notice; the coach's Confirm and Ask for a resubmission dialogs; the extra-attempt dialog (focus opens in Reason, Tab goes round Reason, Grant and Close, an empty reason is refused and keeps focus, Escape closes and returns focus to the button); the owner's erase dialog; the Erasure page with its Schedule and Cancel (its form opens with focus in the reason; Escape left the erasure scheduled). Every dialog is a labelled modal with a visible focus ring.
+- **320 px and 200% zoom**, on the same build locally (the Chrome window could not be resized, and "Erase now" and the extra-attempt dialog are not reachable on the live site today): the Erasure page, the "Erase now" confirmation, the extra-attempt dialog and the owner's erase dialog at 320 px and at 640 px with 2x pixels (1280 px at 200%). Nothing is wider than the screen, each dialog becomes a full-width sheet, Tab stays inside, no console errors.
+- **Found:**
+  - At 320 px the "Erase now" confirmation's heading and text are right-aligned: the dialog is drawn inside the table cell, which the narrow layout right-aligns. One line fixes it (`text-align: start` on `.dialog > div`), but the dialog is shared with Diamond, so it waits for a yes.
+  - After "Schedule the erasure" the button is gone and keyboard focus falls to the top of the page.
+  - The "Cancel the erasure" form does not say whose erasure it cancels, while two may be listed.
+  - Nothing in the app erases or removes a coach: HK-42 covers owners, so "Test coach" stays in the coach lists after the test owner is erased.
+  - The private-name flag (F8) matches each word of three letters or more in a staff name: the test names "Test Staff One" and "Test Staff Two" flagged "two days" in the fires and "Test" in the owner's note. As specified; a real staff name rarely collides like this.
+- **Not done:** "Erase now" by hand with the keyboard on the live site, from 10 December 14:25 IST (or the 01:30 job on 11 December runs it). The test coach's removal (see Found). Switching HK-39 back: a real owner (Bex Systems, cohort BNI SYNERGY) was enrolled on 8 December at 10:09 IST, during this session, and the pilot continued on production with the user's agreement, kept to the test cohort.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -320,7 +360,9 @@ The client chose design direction A, **Steady**, from three mockups. The specifi
 - **Checkpoint 3's P6 evidence rule** (links to M9-C to M9-H) waits for Mission 9.
 - **`npm run test:pg` is slow** and memory-hungry (every test file runs its own in-process Postgres). On this machine, run it in chunks with `--test-concurrency=2`.
 - **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
-- **The 320 px and 200% zoom check** of the new screens, and a keyboard pass of the erase confirmation, the extra-attempt dialog and the Erasure page (D5-6), on the preview.
+- **"Erase now" on the live site** with the keyboard, from 10 December 14:25 IST, for the test owner (Phase 6b, Part D). Then HK-39 goes back to branches and previews: real owners are enrolled.
+- **A way to remove a coach** (Part D found none), so test coaches leave every list.
+- **Three small screen fixes from Part D:** the "Erase now" text right-aligned at 320 px (shared CSS, so Diamond's dialogs too), focus after "Schedule the erasure", and the cancel form naming the owner.
 - **Hackathon rows written to Diamond's `audit` before Phase 6** (the daily job's rows, if `main` ran it in production) stay there: nothing is deleted. Diamond's admin can tell them by `programme: "hackathon"`.
 - **An erased owner's email can stay in Diamond's sign-in throttle** if they ever typed a wrong password: that row's id is `login:<email>`, and an id cannot change.
 - **K5's `resubmission_count`** is 0 to 1 in the client's coach record spec; after an extra attempt (D4-2) the third coach record says 2. Ask the client to allow 2.
@@ -329,4 +371,4 @@ The client chose design direction A, **Steady**, from three mockups. The specifi
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5 is built from the approved draft.** When the client's own Mission 5 file arrives, list every difference first (M5-Q1).
 - **The Diamond line in Mission 5** waits for the client's wording (M5-Q12).
-- Next: Phase 6b Part D on the live site; then Phase 7 for Missions 6 to 9 when the client's files arrive.
+- Next: finish Part D's erasure on 10 December; then Phase 7 for Missions 6 to 9 when the client's files arrive.

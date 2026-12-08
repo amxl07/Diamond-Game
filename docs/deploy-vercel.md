@@ -85,17 +85,21 @@ The Hackathon emails its people: invites, sign-in links, feedback ready, the nex
 
 Without a verified domain, leave `HK_MAIL_FROM` out: Resend's test sender then delivers only to the address of your Resend account, and other emails show as Failed with Resend's reason.
 
+Check the sender's domain letter by letter after every change to `HK_MAIL_FROM`: a domain Resend has not verified fails every email ("Resend 403: The … domain is not verified"), and a changed variable needs a redeploy. Then send one email (step 4, or "Email me a sign-in link" on `/hackathon` for yourself) and look at its row on the **Emails** page. A failed one can be sent again from there once the variable is fixed.
+
 - **The daily job** (01:30 IST) sends the reminders and the coaches' digests, and tries failed emails again (3 attempts in all). The admin can **Send again** a failed email at any time.
 - **The cap.** Past `HK_MAIL_DAILY_CAP` emails in a day, the rest wait as Waiting for the next day's job. When a day passes 80% of the cap, the Emails page says so: upgrade to Resend Pro, or switch the provider (another adapter beside `notify/resend.js`, chosen by `notify.provider`).
 - **Content.** Emails name only the mission (and, in a coach's digest, the owner). No owner text is ever in an email.
 
 ### Running the daily job by hand
 
-Schedules run only on production, at 01:30 IST. To run the Hackathon's job now (to test the digest and reminders):
+Schedules run only on production, at 01:30 IST. To run the Hackathon's job now (to test the digest and reminders), open the Vercel project's **Settings**, **Cron Jobs** (or **Schedules**) and click **Run** on `hk-daily-job` (`/api/hk/jobs/daily`), not `daily-job`, which is Diamond's. Or, with the secret at hand:
 
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" https://<your-site>/api/hk/jobs/daily
 ```
+
+A secret saved as a Sensitive variable in Vercel cannot be read back, by anyone: keep `CRON_SECRET` somewhere safe when you make it, or use the Run button.
 
 ### Previews
 
