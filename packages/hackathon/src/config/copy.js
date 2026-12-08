@@ -63,7 +63,7 @@ export const PRIVACY_NOTICE = {
 // HK-5: the emails, word for word from the decision log (notify/outbox.js adds the sign-off and the footer). No owner
 // content beyond the mission's number and name; the coach's digest also names the owner. `reminder` marks the ones an
 // owner can turn off; the rest are service notices and always go.
-export const EMAIL_SIGNOFF = 'The Be The Rod team';
+export const EMAIL_SIGNOFF = 'TFS Team'; // changed 8 December 2026 (DECISIONS.md change log)
 export const EMAIL_FOOTER = 'Questions? Reply to this email or write to {support}.';
 export const EMAIL_FOOTER_NO_SUPPORT = 'Questions? Reply to this email.';
 export const EMAIL_REMINDERS = 'You can turn reminders off in your account.';

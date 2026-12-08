@@ -123,7 +123,7 @@ Use this text as written. `{support}` is the `HK_SUPPORT_EMAIL` value.
 
 ## Email notices (HK-5)
 
-Plain text. Sign off "The Be The Rod team". Footer: "Questions? Reply to this email or write to {support}." Reminders also carry: "You can turn reminders off in your account."
+Plain text. Sign off "TFS Team" (until 8 December 2026: "The Be The Rod team"). Footer: "Questions? Reply to this email or write to {support}." Reminders also carry: "You can turn reminders off in your account."
 
 | Notice | To | When | Subject | Body |
 | --- | --- | --- | --- | --- |

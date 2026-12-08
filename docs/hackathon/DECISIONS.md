@@ -134,3 +134,4 @@ Points the draft left open, proposed while building Mission 5 (Phase 7, `08a`):
 | 2026-12-06 | HK-39 changed: straight to `main` and the live database while there are no real users. HK-45 to HK-48 decided as proposed. |
 | 2026-12-06 | Phase 6a: HK-49 added as a default. |
 | 2026-12-07 | Phase 7, Mission 5: D5-1's standby week now covers Mission 5 (`standby.missions` gains M5, S10, S11). HK-47's example moves to Mission 5 (Mission 4's confirmation now opens Mission 5 in the app). HK-50 to HK-53 added as defaults. |
+| 2026-12-08 | HK-5: the emails sign off "TFS Team" instead of "The Be The Rod team" (`EMAIL_SIGNOFF` in `config/copy.js`). |

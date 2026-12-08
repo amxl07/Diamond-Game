@@ -26,7 +26,7 @@ test('HK-5 the invite goes at enrolment to the owner and the coach, and again fr
   assert.equal(enrolled.invite, 'sent');
   assert.deepEqual(box.sent.map(m => [m.to, m.subject, m.replyTo]), [['chitra@example.com', 'Your place in the Be The Rod Hackathon', 'help@example.com'], ['c@example.com', 'Your place in the Be The Rod Hackathon', 'help@example.com']]);
   const mail = box.sent[1].text;
-  assert.match(mail, /^You have been enrolled in the Be The Rod Hackathon\. Set your password with this link\. It works once, for 7 days: https:\/\/hk\.example\/hackathon#\/set-password\/[\w-]+\. After that, sign in at https:\/\/hk\.example\/hackathon\.\n\nThe Be The Rod team\n\nQuestions\? Reply to this email or write to help@example\.com\.$/);
+  assert.match(mail, /^You have been enrolled in the Be The Rod Hackathon\. Set your password with this link\. It works once, for 7 days: https:\/\/hk\.example\/hackathon#\/set-password\/[\w-]+\. After that, sign in at https:\/\/hk\.example\/hackathon\.\n\nTFS Team\n\nQuestions\? Reply to this email or write to help@example\.com\.$/);
   const token = mail.match(/set-password\/([\w-]+)/)[1];
   // What is kept: the row, sent, without the token (it is in the person's inbox only).
   const [row] = await outbox(w, { userId: enrolled.userId });
@@ -44,7 +44,7 @@ test('HK-5 D5-5 "Email me a sign-in link" emails a Hackathon person a 1-hour lin
   const box = mailbox(), w = await world({ fresh: true, mailer: box.mailer, appUrl: APP });
   ok(await w.B.call('requestSignInLink', null, { email: 'u_b@example.com' }));
   assert.deepEqual(box.sent.map(m => m.to), ['u_b@example.com']);
-  assert.match(box.sent[0].text, /^Choose a new password with this link\. It works once, for 1 hour: https:\/\/hk\.example\/hackathon#\/set-password\/[\w-]+\. If you did not ask for it, ignore this email\.\n\nThe Be The Rod team\n\nQuestions\? Reply to this email\.$/);
+  assert.match(box.sent[0].text, /^Choose a new password with this link\. It works once, for 1 hour: https:\/\/hk\.example\/hackathon#\/set-password\/[\w-]+\. If you did not ask for it, ignore this email\.\n\nTFS Team\n\nQuestions\? Reply to this email\.$/);
   assert.equal(box.sent[0].subject, 'Your sign-in link');
 });
 
@@ -74,7 +74,7 @@ test('HK-5 R2 D4-2 the daily job reminds the owner 2 days before the resubmissio
   assert.deepEqual([out.resubmissionReminders, out.digests], [1, 1]);
   const [reminder] = await outbox(w, { kind: 'resubmissionDue' });
   assert.deepEqual([reminder.to, reminder.subject, reminder.key], ['u_a@example.com', 'Mission 1: 2 days left to resubmit', 'resubmissionDue:' + (await w.store.one('hk_missions', { ownerId: 'own_a', missionId: 'M1' })).id + ':2026-12-11']);
-  assert.equal(reminder.body, 'Your window to resubmit Mission 1 closes on 11 December 2026. Fix what your coach marked, then resubmit: https://hk.example/hackathon#/hk/mission/M1\n\nThe Be The Rod team\n\nQuestions? Reply to this email.\nYou can turn reminders off in your account.');
+  assert.equal(reminder.body, 'Your window to resubmit Mission 1 closes on 11 December 2026. Fix what your coach marked, then resubmit: https://hk.example/hackathon#/hk/mission/M1\n\nTFS Team\n\nQuestions? Reply to this email.\nYou can turn reminders off in your account.');
   const [digest] = await outbox(w, { kind: 'digest' });
   assert.deepEqual([digest.to, digest.subject, digest.aboutOwners], ['u_asha@example.com', 'Today in the Hackathon: 1 to review', ['own_a']]);
   assert.match(digest.body, /^Resubmissions due in 2 days:\nOwner A, Mission 1\n\nYour queue: https:\/\/hk\.example\/hackathon#\/hk\n/);
