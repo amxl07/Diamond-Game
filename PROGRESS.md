@@ -315,7 +315,7 @@ The client chose design direction A, **Steady**, from three mockups. The specifi
 
 ### Phase 6b, Part D: the pilot on the live site (8 December 2026)
 
-On `https://tfs.dembok.com` and its database (HK-39). A test cohort finished Mission 1, Resend accepted every email (the invites and the coach's digest were seen in the inbox, not spam), and self-export and the erasure request worked. The erasure itself runs on 10 December (the 48-hour notice).
+On `https://tfs.dembok.com` and its database (HK-39). A test cohort finished Mission 1, every email arrived in the inbox, none in spam, and self-export and the erasure request worked. The erasure itself runs on 10 December (the 48-hour notice).
 
 - **Production settings.** `/api/health` answers `{"ok":true}`. `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` and `APP_URL` are set for Production. The sender was first set to an unverified domain (`tsf.dembok.com`, a typo for `tfs`): Resend refused every email with "403: The tsf.dembok.com domain is not verified" until it was corrected and redeployed. The one email that failed meanwhile was sent again from the Emails page. `tfs.dembok.com` and `mail.dembok.com` both have Resend's DKIM and SPF records. The support address `manoj@dembok.com` shows in the emails' footer and the privacy notice.
 - **The first Hackathon admin.** `npm run setup -- amalmanoj.official@gmail.com "Amal Manoj" --hackathon` against production (`APP_URL=https://tfs.dembok.com`): the account kept its Diamond admin role; the link opened `/hackathon`, a password was chosen and the notice read. Manoj Thomas was already a Hackathon admin from earlier testing.
@@ -329,7 +329,7 @@ On `https://tfs.dembok.com` and its database (HK-39). A test cohort finished Mis
   - "Download my data": `my-hackathon-data-2026-12-08.json`, 48 KB, private fields included (HK-41), with the two emails sent to the owner.
   - To reach the extra-attempt dialog: Mission 2 through the API, submitted; the coach asked for a resubmission twice (the second dialog says it is the final one, R4); the owner showed under "Owners to talk to"; the admin granted the extra attempt by keyboard (D4-2).
   - "Ask to erase my data" (the owner's dialog, by keyboard), then "Email me a sign-in link" from `/hackathon` (answered the same as for anyone, and the link arrived). The admin scheduled the erasure: it erases on **10 December at 14:25 IST**, and the warning email went.
-- **Every email, each Sent with a Resend id:**
+- **Every email, each Sent with a Resend id and seen in the inbox:**
 
   | IST | To | Subject |
   | --- | --- | --- |
