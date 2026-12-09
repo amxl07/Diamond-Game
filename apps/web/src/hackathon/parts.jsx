@@ -41,6 +41,13 @@ export function Gaps({ gaps, ownerId, limit }) {
   );
 }
 
+// A gap read on its own record: "Person Register: Register: 8 complete needed, 7 so far." reads "Register: 8 complete
+// needed, 7 so far." (place is the record's title, with its scan, slot or order). Gaps about the mission stay whole.
+export function gapText(g, place) {
+  const t = place && g.message.startsWith(place + ': ') ? g.message.slice(place.length + 2) : g.message;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 // The Hackathon's three months, each with its three missions (the Rod, in Owner.jsx).
 export const GROUPS = [['Month 1: seeing what is real', ['M1', 'M2', 'M3']], ['Month 2: building what holds', ['M4', 'M5', 'M6']], ['Month 3: knowing, keeping and growing', ['M7', 'M8', 'M9']]];
 export const monthOf = missionId => (GROUPS.find(([, ids]) => ids.includes(missionId)) || [])[0] || null;

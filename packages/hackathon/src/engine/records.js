@@ -24,6 +24,7 @@ import * as V from './versions.js';
 import * as M from './missions.js';
 import * as D from './derived.js';
 import { items as day1Items, latestDay1 } from './day1.js';
+import { missionGaps } from './complete.js';
 import { addDays } from '@diamond/core/lib/util.js';
 
 const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it is split or its words restored
@@ -468,6 +469,16 @@ async function withCardStatus(ctx, rec, def) {
   const at = { handoverCode: card?.code ?? null, pinned: !!rec.pinnedBy, decided };
   return { ...rec, rows: { ...rec.rows, seat_cards: rec.rows.seat_cards.map(r => ({ ...r, data: { ...r.data, card_status: D.cardStatus(r, at) } })) } };
 }
+// What is left on this record before its mission can be submitted (P14): for the owner, the same items the home
+// counts (missionGaps), for this record and this instance, while the mission is open or needs resubmission.
+async function leftOn(ctx, rec, def) {
+  if (!rec.ownerId) return [];
+  const owner = await ctx.store.get('hk_owners', rec.ownerId), m = await M.missionRow(ctx, owner, def.mission);
+  if (!['Open', 'Needs resubmission'].includes(m.state) || m.final) return [];
+  return (await missionGaps(ctx, owner, def.mission, { standbyUsed: !!m.standbyUsedAt }))
+    .filter(g => g.recordId === def.record && (g.instance == null || g.instance === (rec.instance ?? null)));
+}
+
 export async function view(ctx, rec, def) {
   rec = await withCardStatus(ctx, rec, def);
   const keep = seesPrivate(ctx);
@@ -475,7 +486,7 @@ export async function view(ctx, rec, def) {
     ...r, data: strip(def, r.data, keep), history: r.history.map(h => ({ ...h, data: strip(def, h.data, keep) })) }))]));
   const { rowSeq, ...rest } = rec;
   return { ...rest, title: def.title, data: strip(def, rec.data, keep), rows, linked: await resolve(ctx, def, rec, keep),
-    ...(ctx.role === 'owner' ? { options: await linkOptions(ctx, rec, def) } : {}) };
+    ...(ctx.role === 'owner' ? { options: await linkOptions(ctx, rec, def), left: await leftOn(ctx, rec, def) } : {}) };
 }
 
 // The record's definition as the screens need it to build the form (generated from the config, never hand-written).

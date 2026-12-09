@@ -109,3 +109,21 @@ test('V11 the dev account list shows the Hackathon people only when dev sign-in 
   assert.ok(list.filter(x => x.hkRole === 'owner').every(x => x.label.endsWith('(illustrative)')));
   void register;
 });
+
+test('P14 an owner\'s record lists what is left on it, the same items the home counts, and each save updates the list', async () => {
+  const w = await world({ fresh: true }), a = w.as('a');
+  const person = (n, extra = {}) => ({ function: 'Dispatch ' + n, step_in_chain: 'Delivery', what_they_touch: 'Order book', ...extra });
+  const seven = ok(await a('saveRecord', { recordId: 'M1-C', values: { register: Array.from({ length: 7 }, (_, i) => person(i, i < 2 ? { almost_forgotten: 'Yes' } : {})) } }));
+  const home = ok(await a('home')).current.missing.filter(g => g.recordId === 'M1-C');
+  assert.deepEqual(seven.left.map(g => g.message), home.map(g => g.message), 'the record and the home agree');
+  assert.deepEqual(seven.left.map(g => g.message), ['Person Register: Register: 8 complete needed, 7 so far.', 'Person Register: Tick “the function I almost forgot” for one person at most.']);
+  const eight = ok(await a('addRow', { recordId: 'M1-C', table: 'register', values: person(7) })).record;
+  assert.deepEqual(eight.left.map(g => g.message), ['Person Register: Tick “the function I almost forgot” for one person at most.']);
+  const done = ok(await a('editRow', { recordId: 'M1-C', table: 'register', rowId: eight.rows.register[1].rowId, values: { almost_forgotten: null } })).record; // un-ticked: its only choice is Yes
+  assert.deepEqual(done.left, []);
+  assert.deepEqual(ok(await a('getRecord', { recordId: 'M1-E', instance: 2 })).left.map(g => g.message), ['Scan Plan (slot 2): not started.'], 'an instance has its own');
+  assert.ok(!('left' in ok(await w.as('asha')('getRecord', { ownerId: 'own_a', recordId: 'M1-C' }))), 'the owner\'s list only');
+  const w2 = await world({ fresh: true });
+  await through(w2, 'M1');
+  assert.deepEqual(ok(await w2.as('a')('getRecord', { recordId: 'M1-C' })).left, [], 'nothing is listed once the mission is confirmed');
+});

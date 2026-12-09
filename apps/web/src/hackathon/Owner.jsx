@@ -8,7 +8,7 @@ import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui
 import { icons } from '../components/icons.jsx';
 import { NextStep, Rod, RodDots, DoNow } from '../components/steady.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
-import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf } from './parts.jsx';
+import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf, gapText } from './parts.jsx';
 
 /* ---------------- home (Steady: docs/design/STEADY.md, the Hackathon owner home) ---------------- */
 export function OwnerHome() {
@@ -83,7 +83,7 @@ function ToDo({ missionId, gaps }) {
           const r = g.recordId && recs.find(x => x.recordId === g.recordId);
           const started = r && r.saved.some(s => (s.instance ?? null) === (g.instance ?? null));
           const title = r ? r.title + (g.instance && r.instance ? ` (${r.instance.kind} ${g.instance})` : '') : g.message;
-          const sub = r ? (started ? plural(list.length, 'thing') + ' to do' : 'Not started') : null;
+          const sub = r ? (!started ? 'Not started' : list.length === 1 ? gapText(list[0], title) : plural(list.length, 'thing') + ' to do') : null;
           const inner = <><span className="ms-st" aria-hidden="true" /><span><b>{title}</b>{sub && <small>{sub}</small>}</span>{g.recordId && icons.next}</>;
           return <li key={key}>{g.recordId ? <a className="ms-row" href={recordHref(g.recordId, g.instance)}>{inner}</a> : <span className="ms-row">{inner}</span>}</li>;
         })}

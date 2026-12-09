@@ -11,7 +11,8 @@ import { hkCall, ApiError } from '../lib/api.js';
 import { useHk, useToast } from '../lib/hooks.js';
 import { fmtWhen, fmtDate } from '../lib/format.js';
 import { Head, Load, Dialog, Pill, Field, useBusy } from '../components/ui.jsx';
-import { Flags, hkHref } from './parts.jsx';
+import { icons } from '../components/icons.jsx';
+import { Flags, hkHref, gapText } from './parts.jsx';
 
 export function RecordPage({ recordId, instance, ownerId, viewer }) {
   const q = useHk('getRecord', { recordId, instance, ownerId });
@@ -60,6 +61,12 @@ function Input({ f, id, value, set, commit, options, disabled, a11y = {} }) {
     <div className="choices" role="group" aria-labelledby={id + '-l'} {...a11y}>
       {choices.map(([c, l]) => <label key={c}><input type="checkbox" disabled={disabled} checked={value.includes(c)} onChange={e => { const next = e.target.checked ? [...value, c] : value.filter(x => x !== c); set(next); commit(next); }} />{l}</label>)}
     </div>
+  );
+  // A yes/no whose only answer is Yes ("The function I almost forgot") is a box to tick and untick: a lone radio
+  // button could never be cleared again.
+  if (f.kind === 'yes_no' && !options && choices.length === 1) return (
+    <label className="check"><input id={id} {...a11y} type="checkbox" disabled={disabled} checked={value === choices[0][0]}
+      onChange={e => { const x = e.target.checked ? choices[0][0] : ''; set(x); commit(x); }} /><span>{choices[0][1]}</span></label>
   );
   if ((f.kind === 'select' || f.kind === 'yes_no') && !options && choices.length <= 4 && choices.every(([, l]) => l.length < 48)) return (
     <div className="choices" role="radiogroup" aria-labelledby={id + '-l'} {...a11y}>
@@ -171,6 +178,7 @@ function Editor({ first, viewer, ownerId }) {
       {mine && first.readOnly && !rec.lock && <p className="note"><span>{ruleIds(first.readOnly).text}</span></p>}
       {rec.reissue && !rec.lock && <p className="note bad"><span>Your coach directed a reissue: {rec.reissue.reason}</span></p>}
       {rec.attempts?.length > 0 && <p className="note"><span>{rec.attempts.length === 1 ? 'One person' : rec.attempts.length + ' people'} declined for this slot. {COPY.declined}</span></p>}
+      {mine && write && rec.left?.length > 0 && <LeftToDo left={rec.left} place={def.title + (rec.instance && def.instance ? ` (${def.instance.kind} ${rec.instance})` : '')} />}
       <div className="split">
         <div className="stack">
           {top.length > 0 && (
@@ -202,6 +210,17 @@ function Editor({ first, viewer, ownerId }) {
         </Dialog>
       )}
     </>
+  );
+}
+
+// P14: what is left on this record before the mission can be submitted, the same items the home counts. The server
+// works it out again after every save, so the list shrinks as the owner writes.
+function LeftToDo({ left, place }) {
+  return (
+    <section className="box" aria-labelledby="ltd-h" style={{ marginBottom: 16 }}>
+      <h2 id="ltd-h">Left to do on this record</h2>
+      <ul className="checks" aria-live="polite">{left.map((g, i) => <li key={i} className="no"><span className="n">{icons.circle}</span><span>{gapText(g, place)}</span></li>)}</ul>
+    </section>
   );
 }
 
