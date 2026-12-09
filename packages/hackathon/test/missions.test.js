@@ -211,13 +211,12 @@ test('P8 X1 a Mission 3 submission needs the Anchor locked, and not the coach\'s
   ok(await a('submitMission', { missionId: 'M3' }));
 });
 
-test('P14 Mission 3 needs the flow, the orders traced, five events, the pairs, the Bottleneck Note and the Checkpoint 1 scorecard', async () => {
+test('P14 HK-55 Mission 3 needs the flow, the orders traced, five events, the pairs and the Bottleneck Note; not a scorecard from the owner', async () => {
   const w = await world({ fresh: true }), a = w.as('a');
   await through(w, 'M2');
-  await doM3(w, a, { orders: [1], note: bottleneckNote({ status: 'Named' }), card: false });
+  await doM3(w, a, { orders: [1], note: bottleneckNote({ status: 'Named' }) });
   const r = refused(await a('submitMission', { missionId: 'M3' }), 'rule');
   assert.deepEqual(r.details.gaps.map(g => g.message).sort(), [
-    'Checkpoint 1 scorecard: submit it before you submit Mission 3.',
     'Order traces: three orders, or fewer with a note to your coach saying why. You have 1.']);
   // A Named bottleneck needs two incidents; "Not yet clustered" is honest and passes.
   ok(await a('withdrawRow', { recordId: 'M3-E', table: 'pairs', rowId: 'r1', reason: 'Not the same weakness after all' }));

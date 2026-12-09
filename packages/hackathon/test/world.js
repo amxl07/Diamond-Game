@@ -7,6 +7,7 @@
 import { MemoryStore, TABLES } from '@diamond/core';
 import { HK_TABLES } from '../src/index.js';
 import { createHackathonBackend } from '../src/backend.js';
+import { SETTINGS } from '../src/config/settings.js';
 
 const ALL = [...TABLES, ...HK_TABLES];
 const makeStore = process.env.DIAMOND_TEST_STORE
@@ -51,6 +52,14 @@ export async function world({ fresh = false, ...opts } = {}) {
 
 // An empty store of the same kind, for the demo cohort and the enrolment scenario.
 export const emptyStore = () => makeStore({}, ALL);
+
+// fn with a setting changed, put back after: a switched-off feature (the weekly check-in, HK-1) keeps its tests.
+export const withSetting = (key, value, fn) => async (...args) => {
+  const before = SETTINGS[key].value;
+  SETTINGS[key].value = value;
+  try { return await fn(...args); } finally { SETTINGS[key].value = before; }
+};
+export const checkinsOn = fn => withSetting('checkin.enabled', true, fn);
 
 export const ok = r => { if (!r.ok) throw new Error(r.code + ': ' + r.error); return r.data; };
 export const refused = (r, code, re) => {

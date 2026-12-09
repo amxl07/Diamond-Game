@@ -145,8 +145,6 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
     const b = await D.bottleneck(ctx, owner.id);
     if (b.status === 'Named' && filled(b.groupId) && !b.minimumMet)
       gap('P14', 'M3-F', 'Bottleneck Note: a bottleneck needs at least two incidents. Choose “Not yet clustered”, or trace another order.');
-    const card = await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: 'checkpoint_1' });
-    if (!['Submitted', 'Agreed'].includes(card?.status)) gap('P14', 'M3-G', 'Checkpoint 1 scorecard: submit it before you submit Mission 3.');
   }
 
   if (missionId === 'M4') {

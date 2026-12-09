@@ -1,10 +1,10 @@
 // The pilot's measures for the admin (Phase 6b): counts, dates and states, no owner content (D5-4).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, ok, refused } from './world.js';
+import { world, ok, refused, checkinsOn } from './world.js';
 import { doM1, doM2, doM3, review, DECLARE } from './journey.js';
 
-test('D5-4 the admin\'s pilot measures: missions confirmed, review days, resubmission rates per check, standby and extra attempts, flags, score movement, check-ins and emails', async () => {
+test('D5-4 the admin\'s pilot measures: missions confirmed, review days, resubmission rates per check, standby and extra attempts, flags, check-ins and emails', checkinsOn(async () => {
   const w = await world({ fresh: true }), a = w.as('a'), admin = w.as('admin');
   await doM1(a);
   ok(await a('submitMission', { missionId: 'M1' }));
@@ -31,8 +31,7 @@ test('D5-4 the admin\'s pilot measures: missions confirmed, review days, resubmi
   assert.deepEqual(m1.checks.find(c => c.name === 'rules_kept'), { name: 'rules_kept', label: m1.checks.find(c => c.name === 'rules_kept').label, fix: 0, flag: 1, rate: 50 });
   assert.deepEqual([p.standby, p.extraAttempts], [{ used: 1, byMission: [{ missionId: 'M4', count: 1 }] }, { granted: 0, byMission: [] }]);
   assert.ok(p.flags.length && p.flags.every(f => f.submitted >= 1 && f.perRecord === Math.round((10 * f.flags) / f.submitted) / 10));
-  assert.deepEqual(p.movement, [{ ownerId: 'own_a', business: 'Lakshmi Packaging (illustrative)', baseline: 4, checkpoint1: 6, agreed: true, change: 2 }]);
-  assert.equal(p.movementMedian, 2);
+  assert.ok(!('movement' in p), 'no baseline, so no movement from it (HK-55)');
   assert.deepEqual(p.checkins, [
     { weekStart: '2026-11-30', checkins: 2, fires: 8, overrides: 4, firesEach: 4, overridesEach: 2 },
     { weekStart: '2026-12-07', checkins: 1, fires: 1, overrides: 0, firesEach: 1, overridesEach: 0 }]);
@@ -40,4 +39,4 @@ test('D5-4 the admin\'s pilot measures: missions confirmed, review days, resubmi
   assert.ok(p.emails.held >= 4, 'no key in the tests: every email is held');
   const text = JSON.stringify(p);
   for (const word of ['Suresh Kumar', 'Urgent orders', 'Scan 2 asks', 'plant was shut']) assert.ok(!text.includes(word), word);
-});
+}));

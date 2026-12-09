@@ -44,14 +44,15 @@ export async function save(ctx, owner, a) {
 }
 
 // The weeks that have ended since the owner enrolled, which have a check-in, and the alert (two missed in a row).
+// While the check-in is switched off no week is missed and nothing alerts; check-ins saved earlier are still listed.
 export async function status(ctx, owner) {
-  const start = await startOf(ctx, owner), today = istDate(ctx.now());
+  const start = await startOf(ctx, owner), today = istDate(ctx.now()), enabled = setting('checkin.enabled');
   const done = new Map((await ctx.store.find('hk_checkins', { ownerId: owner.id })).map(c => [c.weekStart, c]));
   const weeks = [];
-  for (let w = weekOf(start, owner.enrolledAt > start ? owner.enrolledAt : start); addDays(w, 6) < today; w = addDays(w, 7)) weeks.push({ weekStart: w, done: done.has(w) });
+  if (enabled) for (let w = weekOf(start, owner.enrolledAt > start ? owner.enrolledAt : start); addDays(w, 6) < today; w = addDays(w, 7)) weeks.push({ weekStart: w, done: done.has(w) });
   const lastTwo = weeks.slice(-2);
   return {
-    start, currentWeek: weekOf(start, today), weeks, checkins: [...done.values()],
+    enabled, start, currentWeek: weekOf(start, today), weeks, checkins: [...done.values()],
     missed: weeks.filter(w => !w.done).map(w => w.weekStart), alert: lastTwo.length === 2 && lastTwo.every(w => !w.done),
   };
 }

@@ -12,6 +12,7 @@ import { istDate, isDate, addDays, diffDays } from '@diamond/core/lib/util.js';
 import { HK_TABLES } from '../index.js';
 import { createHackathonBackend } from '../backend.js';
 import { COACH_RECORDS } from '../config/generated/coach-records.js';
+import { setting } from '../config/settings.js';
 
 const T = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 export const ok = r => { if (!r.ok) throw new Error(r.code + ': ' + r.error); return r.data; };
@@ -109,21 +110,14 @@ export const event = (i, extra = {}) => ({ stage: 'Delivery', event_date: `2026-
 export const bottleneckNote = (extra = {}) => ({ status: 'Named', bottleneck_sentence: 'Urgent orders wait for the owner to set a dispatch date', group_id: 'G1',
   everything_waiting_on: 'The dispatch date', connects_to_anchor: 'Yes', anchor_issue_ref: 'SI1', forced_pattern_check: true, ...extra });
 
-// The scorecard: a baseline (Day 1) and Checkpoint 1, both submitted. P1 to P6 in order.
-export const BASELINE = [1, 1, 1, 1, 0, 0], CHECKPOINT_1 = [2, 2, 1, 1, 0, 0];
-export const scoreRows = (scores, extra = {}) => scores.map((s, i) => ({ parameter: 'P' + (i + 1), self_score: s, ...extra }));
-export async function baseline(a, scores = BASELINE) {
-  if (ok(await a('getScorecard', { stage: 'baseline' })).status !== 'Draft') return;
-  ok(await a('saveScorecard', { stage: 'baseline', rows: scoreRows(scores) }));
-  ok(await a('submitScorecard', { stage: 'baseline' }));
+// The scorecard (HK-55): the coach scores the six parameters, P1 to P6 in order.
+export const CHECKPOINT_1 = [2, 2, 1, 1, 0, 0];
+export const scoreRows = (scores, extra = {}) => scores.map((s, i) => ({ parameter: 'P' + (i + 1), agreed_score: s, ...extra }));
+export async function checkpoint1(c, ownerId, scores = CHECKPOINT_1) {
+  if (ok(await c('getScorecard', { ownerId, stage: 'checkpoint_1' })).status === 'Agreed') return;
+  ok(await c('scoreScorecard', { ownerId, stage: 'checkpoint_1', rows: scoreRows(scores) }));
 }
-export async function checkpoint1(a, scores = CHECKPOINT_1) {
-  await baseline(a);
-  ok(await a('saveScorecard', { stage: 'checkpoint_1', owner_only_fires_this_week: 3, owner_overrides_this_week: 2,
-    rows: scoreRows(scores, { next_improvement: 'Log every rescue on the day it happens' }) }));
-  ok(await a('submitScorecard', { stage: 'checkpoint_1' }));
-}
-export async function doM3(a, { orders = [1, 2, 3], note = bottleneckNote(), card = true } = {}) {
+export async function doM3(a, { orders = [1, 2, 3], note = bottleneckNote() } = {}) {
   ok(await a('saveRecord', { recordId: 'M3-A', values: { flow_name: 'Urgent orders', starts_at: 'Enquiry', ends_at: 'Delivery',
     why_anchor_points_here: 'Urgent orders are where the missing dispatch rule shows up', decision_that_returns: 'Who sets the dispatch date',
     gap_type: 'Missing boundary', flow_chosen_by_urgency: 'No, my Anchor points here' } }));
@@ -137,7 +131,6 @@ export async function doM3(a, { orders = [1, 2, 3], note = bottleneckNote(), car
   ok(await a('saveRecord', { recordId: 'M3-E', values: { pairs: [{ event_id_a: 'O1-E1', event_id_b: `O${orders[1] ?? 1}-E${orders[1] ? 1 : 3}`, same_weakness: 'Yes',
     reason: 'Both waited for the owner to set the date', group_id: 'G1' }] } }));
   ok(await a('saveRecord', { recordId: 'M3-F', values: note }));
-  if (card) await checkpoint1(a);
 }
 // A Named bottleneck with two incidents, for work on Mission 4 records alone (P10).
 export async function named(a) {
@@ -238,15 +231,12 @@ export async function doM5(a, { start = '2026-12-15', seen = [16, 17, 18], overr
 /* ---------------- the coach ---------------- */
 export const passAll = missionId => Object.fromEntries(COACH_RECORDS.find(r => r.mission === missionId).checks.map(c => [c.name, 'pass']));
 // The coach's record for an owner's waiting submission. Passing "scorecard confirmed" on Mission 3 needs the
-// Checkpoint 1 scorecard agreed first (SC-S10): here the coach agrees the owner's own scores.
+// Checkpoint 1 scorecard agreed first (SC-S10): here the coach scores it.
 export async function review(c, ownerId, missionId, { status = 'Confirmed', checks = {}, coachFeedback } = {}) {
   const item = ok(await c('queue')).find(i => i.missionId === missionId && i.ownerId === ownerId);
   if (!item) throw new Error(`No ${missionId} submission from ${ownerId} in the queue`);
   const all = { ...passAll(missionId), ...checks };
-  if (all.scorecard_confirmed === 'pass') {
-    const card = ok(await c('getScorecard', { ownerId, stage: 'checkpoint_1' }));
-    if (card.status === 'Submitted') ok(await c('scoreScorecard', { ownerId, stage: 'checkpoint_1', rows: card.rows.map(r => ({ parameter: r.code, coach_score: r.self_score, agreed_score: r.self_score })) }));
-  }
+  if (all.scorecard_confirmed === 'pass') await checkpoint1(c, ownerId);
   return ok(await c('saveCoachRecord', { submissionId: item.submissionId, checks: all, status, coachFeedback }));
 }
 
@@ -359,7 +349,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   at('2026-11-20');
   for (const o of owners.slice(4, 6)) { await review(c(o), o.ownerId, 'M2'); ok(await as(o.userId)('lockAnchor', { declaration: DECLARE })); }
 
-  // 5 and 6: Mission 3 with the Checkpoint 1 scorecard, submitted. The coach confirms owner 6.
+  // 5 and 6: Mission 3, submitted. The coach scores owner 6's Checkpoint 1 and confirms the mission.
   at('2026-11-27');
   for (const o of [o5, o6]) { await doM3(o); ok(await o('submitMission', { missionId: 'M3' })); }
   at('2026-11-28'); await review(c(owners[5]), owners[5].ownerId, 'M3');
@@ -369,12 +359,12 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   at('2026-12-09', 9); ok(await o6('addRow', { recordId: 'M4-E', table: 'test_log', values: run('2026-12-08', { order_ref: 'Order 4502' }) }));
   at('2026-12-10'); ok(await o6('requestStandby', { missionId: 'M4', note: 'Only two urgent orders came in: the plant was shut for two days.' }));
 
-  // 1. Enrolled today: Mission 1 just opened, with the Day 1 Baseline Profile imported (P2: the six scores are missing).
+  // 1. Enrolled today: Mission 1 just opened, with the Day 1 Baseline Profile imported (P2).
   owners[0] = await enrol(people[0]);
   ok(await as(owners[0].userId)('importDay1', { file: baselineProfileFile() }));
 
-  // Weekly check-ins (HK-1). Owner 2 has missed the last two weeks, so their coach sees an alert.
-  for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
+  // Weekly check-ins (HK-1), while they are switched on. Owner 2 has missed the last two weeks, so their coach sees an alert.
+  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
     if (!(i === 0 && weekStart >= '2026-11-23')) ok(await o('saveCheckin', { weekStart, firesThisWeek: 3, overridesThisWeek: 2, slotDaysKept: 5, needFromCoach: '' }));
 
   // HK-44: move the story to today, in whole weeks, and copy it into the target store.

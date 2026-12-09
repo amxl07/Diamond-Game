@@ -12,6 +12,7 @@ import { ownerView } from '../engine/coach.js';
 import { own, ownerFor, seesPrivate } from '../engine/access.js';
 import * as D from '../engine/derived.js';
 import { refuse, istDate } from '@diamond/core/lib/util.js';
+import { setting } from '../config/settings.js';
 
 const READERS = ['owner', 'coach', 'admin'];
 
@@ -49,13 +50,15 @@ export function register(def) {
   // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A11, L19).
   def('handoverView', READERS, async (ctx, a) => D.handoverView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the handover test' })).id, istDate(ctx.now())));
 
-  // The scorecard (Deliverable 3): baseline and Checkpoints 1 to 3. The coach's side is scoreScorecard (coach.js).
-  def('getScorecard', READERS, async (ctx, a) => SC.view(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the ' + a.stage + ' scorecard' }), a.stage));
-  def('saveScorecard', ['owner'], async (ctx, a) => SC.save(ctx, await own(ctx, a), a));     // SC-S1 to SC-S5, L14
-  def('submitScorecard', ['owner'], async (ctx, a) => SC.submit(ctx, await own(ctx, a), a)); // SC-S1, L14, SC-S8
+  // The scorecard (Deliverable 3): Checkpoints 1 to 3, entered by the coach alone (scoreScorecard, coach.js). Owners
+  // do not see it while scorecard.ownerSees is off (HK-55).
+  def('getScorecard', READERS, async (ctx, a) => {
+    if (ctx.role === 'owner' && !setting('scorecard.ownerSees')) refuse('rule', 'HK-55 Your coach keeps the scorecard. It is not shown to owners for now.');
+    return SC.view(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the ' + a.stage + ' scorecard' }), a.stage);
+  });
 
-  // Day 1 carry-in (HK-4, P2) and the weekly check-in (HK-1).
-  def('getDay1', READERS, async (ctx, a) => D1.read(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the Day 1 inputs' })));
+  // Day 1 carry-in, called Foundation on the screens (HK-4, P2), and the weekly check-in (HK-1, switched off).
+  def('getDay1', READERS, async (ctx, a) => D1.read(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the Foundation inputs' })));
   def('importDay1', ['owner'], async (ctx, a) => D1.importFile(ctx, await own(ctx, a), a));
   def('saveDay1', ['owner'], async (ctx, a) => D1.type(ctx, await own(ctx, a), a));
   def('getCheckins', READERS, async (ctx, a) => CI.status(ctx, await ownerFor(ctx, a, { content: true, what: 'Opened the weekly check-ins' })));

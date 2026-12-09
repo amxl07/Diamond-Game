@@ -55,7 +55,7 @@ function Headline({ owners, cases, mail, erase }) {
   const figs = [
     ['owners', n(owners, o => ['Submitted', 'Resubmitted'].includes(o.current?.state)), 'Reviews waiting'],
     ['owners', n(owners, o => o.current?.calendar?.behind), 'Owners past their calendar window'],
-    ['owners', n(owners, o => o.checkinAlert), 'Owners who missed two check-ins'],
+    ...(SETTINGS['checkin.enabled'].value ? [['owners', n(owners, o => o.checkinAlert), 'Owners who missed two check-ins']] : []),
     [null, cases ? cases.length : '–', 'Owners stuck after a resubmission'], // listed just below
     ['emails', mail ? mail.counts.failed : '–', 'Emails that failed'],
     ['erasure', n(erase?.requests, r => ['Requested', 'Scheduled'].includes(r.status)), 'Erasure requests open'],
@@ -418,22 +418,11 @@ export function PilotPage() {
               </details>
             ))}
           </section>
-          <div className="g2">
-            <section className="box">
-              <h2>Flags per record</h2>
-              <p className="small mute">Open flags on each record when it was submitted, on average.</p>
-              {p.flags.length ? <ul className="ruled tight">{p.flags.map(f => <li key={f.recordId}><span className="grow">{f.recordId} {f.title}<div className="tiny mute">{plural(f.submitted, 'submission')}</div></span><span className="num">{f.perRecord}</span></li>)}</ul> : <Empty>Nothing submitted yet.</Empty>}
-            </section>
-            <section className="box">
-              <h2>Score movement, baseline to Checkpoint 1</h2>
-              {p.movement.length ? (
-                <>
-                  <p>Median change: <b>{p.movementMedian > 0 ? '+' : ''}{p.movementMedian}</b> out of 30.</p>
-                  <ul className="ruled tight">{p.movement.map(m => <li key={m.ownerId}><span className="grow">{m.business}<div className="tiny mute">{m.baseline} to {m.checkpoint1}{m.agreed ? ', agreed' : ', the owner\'s own until the coach agrees'}</div></span><span className="num">{m.change > 0 ? '+' : ''}{m.change}</span></li>)}</ul>
-                </>
-              ) : <Empty>No owner has a baseline and a Checkpoint 1 yet.</Empty>}
-            </section>
-          </div>
+          <section className="box">
+            <h2>Flags per record</h2>
+            <p className="small mute">Open flags on each record when it was submitted, on average.</p>
+            {p.flags.length ? <ul className="ruled tight">{p.flags.map(f => <li key={f.recordId}><span className="grow">{f.recordId} {f.title}<div className="tiny mute">{plural(f.submitted, 'submission')}</div></span><span className="num">{f.perRecord}</span></li>)}</ul> : <Empty>Nothing submitted yet.</Empty>}
+          </section>
           <section className="box">
             <h2>Where the app stopped people</h2>
             <p className="small mute">Each time the app refused what someone tried, by rule and record. Tries count every attempt, repeats included. Nothing anyone wrote is kept.</p>
@@ -457,7 +446,7 @@ export function PilotPage() {
             <p className="small mute">From refused submissions: each record and field that was not complete yet.</p>
             {p.missing.length ? <ul className="ruled tight">{p.missing.map((m, i) => <li key={i}><span className="grow">{m.recordId} {m.title}{m.field ? `: ${m.field}` : ''}<div className="tiny mute">{m.rule ? m.rule + ', ' : ''}{plural(m.people, 'person', 'people')}</div></span><span className="num">{m.tries}</span></li>)}</ul> : <Empty>No submission has been refused yet.</Empty>}
           </section>
-          <section className="box">
+          {SETTINGS['checkin.enabled'].value && <section className="box">
             <h2>Owner-only fires and overrides, from the weekly check-ins</h2>
             {p.checkins.length ? (
               <div className="scroll"><table className="stack-t">
@@ -465,7 +454,7 @@ export function PilotPage() {
                 <tbody>{p.checkins.map(w => <tr key={w.weekStart}><td data-l="Week from"><On d={w.weekStart} /></td><td data-l="Check-ins" className="r num">{w.checkins}</td><td data-l="Fires each" className="r num">{w.firesEach}</td><td data-l="Overrides each" className="r num">{w.overridesEach}</td></tr>)}</tbody>
               </table></div>
             ) : <Empty>No check-ins yet.</Empty>}
-          </section>
+          </section>}
         </div>
       )}</Load>
     </>

@@ -28,7 +28,7 @@ const CALC = {
 const shared = def => ({ ...def, fields: def.fields.map(f => ({ ...f, flags: (f.flags || []).filter(k => !k.startsWith('custom:')) })) });
 
 function worksheet(id) {
-  if (!DAY1.includes(id)) refuse('input', `HK-4 Day 1 takes the ${DAY1.join(', ')} worksheets. This is ${id || 'not one of them'}.`);
+  if (!DAY1.includes(id)) refuse('input', `HK-4 Foundation takes the ${DAY1.join(', ')} worksheets. This is ${id || 'not one of them'}.`);
   return WORKSHEETS[id];
 }
 
@@ -88,13 +88,12 @@ function present(ctx, row) {
   return { ...row, data: Object.fromEntries(Object.entries(row.data).filter(([k]) => !priv.has(k))) };
 }
 
-// P2 (Mission 1 Block 1: "If something is missing, add it now."): the four Day 1 items, and which are missing.
+// P2 (Mission 1 Block 1: "If something is missing, add it now."): the Day 1 items, and which are missing. The six
+// baseline scores left with the baseline scorecard (HK-55), so three remain, all from the Baseline Profile.
 const D1V3 = n => WORKSHEETS.D1V3.fields.find(f => f.name === n).label;
 export async function items(ctx, owner) {
-  const base = await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: 'baseline' });
   const d = (await latestDay1(ctx, owner.id, 'D1V3'))?.data || {};
   const list = [
-    { key: 'scores', label: 'Six parameter scores (baseline scorecard)', present: !!base && base.rows.every(r => r.self_score != null) },
     { key: 'npr', label: D1V3('npr_percent'), present: filled(d.npr_percent) },
     { key: 'fires', label: D1V3('owner_only_fires'), present: filled(d.owner_only_fires) },
     { key: 'overrides', label: D1V3('owner_overrides_total'), present: filled(d.owner_overrides_total) },

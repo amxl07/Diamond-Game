@@ -159,10 +159,10 @@ export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P12', M6: 'P15' }; // 
 export const SELF_CHECKS = ['M1-D1.why_question_used', 'M1-D1.solution_offered', 'M1-D1.written_up_within_hour', 'M1-D1.silence_used',
   'M1-D1.hardest_rule', 'M3-A.flow_chosen_by_urgency', 'M3-D.defensiveness_test'];
 
-// The flagship worksheets whose answers come into the app as Day 1 inputs (HK-4), and the scorecard's stages with
-// the mission each belongs to (Deliverable 3: baseline is Day 1, before any mission).
+// The flagship worksheets whose answers come into the app as Day 1 inputs (HK-4; the screens call them Foundation),
+// and the scorecard's stages with the mission each belongs to (Deliverable 3; no baseline since HK-55).
 export const DAY1 = ['D1V1', 'D1V3', 'D1V4', 'D1V5', 'D2V1'];
-export const SCORECARD_STAGES = { baseline: null, checkpoint_1: 'M3', checkpoint_2: 'M6', checkpoint_3: 'M9' };
+export const SCORECARD_STAGES = { checkpoint_1: 'M3', checkpoint_2: 'M6', checkpoint_3: 'M9' };
 
 export const RECORDS = Object.fromEntries(GENERATED.map(r => [r.record, build(r)]));
 export const recordDef = id => RECORDS[id] || null;

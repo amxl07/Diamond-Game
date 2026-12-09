@@ -7,6 +7,7 @@ import { fmtWhen } from '../lib/format.js';
 import { Head, Load, Field, Dialog, Pill, useBusy } from '../components/ui.jsx';
 import { icons } from '../components/icons.jsx';
 import { hkHref, saveJson, On } from './parts.jsx';
+import { setting } from '@diamond/hackathon/config/settings.js';
 
 function Notice({ n }) {
   return (
@@ -77,7 +78,7 @@ function Reminders({ on: initial }) {
     <section className="box sect">
       <h2>Emails</h2>
       <label className="check"><input type="checkbox" checked={on} disabled={busy} onChange={flip} aria-describedby="rm-h" /><span>Email me reminders</span></label>
-      <p className="small mute" id="rm-h">Two days before a resubmission window closes, and on the last day of a week with no check-in. Invites, your coach's feedback, a new mission and anything about your data always come.</p>
+      <p className="small mute" id="rm-h">Two days before a resubmission window closes{setting('checkin.enabled') ? ', and on the last day of a week with no check-in' : ''}. Invites, your coach's feedback, a new mission and anything about your data always come.</p>
     </section>
   );
 }

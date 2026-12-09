@@ -4,11 +4,11 @@
 // owner A to a given mission, confirmed.
 import { COACH_RECORDS } from '../src/config/generated/coach-records.js';
 import * as S from '../src/seed/demo-cohort.js';
-import { ok } from './world.js';
+import { ok, checkinsOn } from './world.js';
 import { RECORDS } from '../src/config/programme.js';
 
 export { fires, boundary, slot, scanRecord, doM1, confirmEntries, contradiction, PAIRS, doM2, order, map, event, bottleneckNote,
-  fiveQuestions, handover, fourQuestions, doM4, named, testReady, baseline, checkpoint1, scoreRows, BASELINE, CHECKPOINT_1, passAll, FREEZE, DECLARE,
+  fiveQuestions, handover, fourQuestions, doM4, named, testReady, checkpoint1, scoreRows, CHECKPOINT_1, passAll, FREEZE, DECLARE,
   decisions, stepOwners, seatCard, seatCards, holder, handoverRules, override, observed, result5, CARD_STATUS, setupM5, doM5, OFFICIAL, SEATS } from '../src/seed/demo-cohort.js';
 
 export const doM3 = (w, a, opts) => S.doM3(a, opts);
@@ -70,7 +70,7 @@ export async function sentinelJourney(w) {
   await S.doM3(a); ok(await a('submitMission', { missionId: 'M3' })); await review(sw, 'M3');
   ok(await a('requestStandby', { missionId: 'M4', note: 'The plant was shut ' + SENT }));
   await S.doM4(a); ok(await a('freezeWorkflow', { declaration: S.FREEZE })); ok(await a('submitMission', { missionId: 'M4' })); await review(sw, 'M4');
-  ok(await a('saveCheckin', { weekStart: '2026-11-30', firesThisWeek: 2, overridesThisWeek: 1, slotDaysKept: 5, needFromCoach: 'Time on Friday ' + SENT }));
+  await checkinsOn(async () => ok(await a('saveCheckin', { weekStart: '2026-11-30', firesThisWeek: 2, overridesThisWeek: 1, slotDaysKept: 5, needFromCoach: 'Time on Friday ' + SENT })))(); // saved before HK-1 was switched off
   ok(await a('saveDay1', { worksheetId: 'D1V3', values: { strengths: 'Customers come back ' + SENT } }));
   return a;
 }

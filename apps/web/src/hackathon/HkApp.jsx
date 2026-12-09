@@ -10,21 +10,23 @@ import { useRoute } from '../lib/hooks.js';
 import { setHkViewer } from '../lib/api.js';
 import { hkHref, diamondHref } from './parts.jsx';
 import { PrivacyGate, AccountPage, AccountLinks } from './Privacy.jsx';
-import { OwnerHome, MissionPage, Day1Page, CheckinPage } from './Owner.jsx';
+import { OwnerHome, MissionPage, FoundationPage, CheckinPage } from './Owner.jsx';
+import { setting } from '@diamond/hackathon/config/settings.js';
 import { RecordPage } from './Record.jsx';
 import { Scorecards, ScorecardPage } from './Scorecard.jsx';
 import { Queue, ReviewPage, OwnersPage, OwnerFilePage, PatternsPage } from './Coach.jsx';
 import { AdminHome, PeoplePage, SettingsPage, AuditPage, ErasurePage, EmailsPage, PilotPage } from './Admin.jsx';
 
+// The owner's Scorecards tab shows only while owners see the scorecard (HK-55).
 const NAV = {
-  owner: [['', 'Home', 'home'], ['mission', 'Mission', 'steps'], ['scorecards', 'Scorecards', 'target'], ['day1', 'Day 1', 'calendar']],
+  owner: [['', 'Home', 'home'], ['mission', 'Mission', 'steps'], ...(setting('scorecard.ownerSees') ? [['scorecards', 'Scorecards', 'target']] : []), ['foundation', 'Foundation', 'calendar']],
   coach: [['', 'Queue', 'queue'], ['owners', 'Owners', 'members'], ['patterns', 'Patterns', 'reports']],
   admin: [['', 'Overview', 'home'], ['people', 'People', 'people'], ['owners', 'Owners', 'members'], ['pilot', 'Pilot', 'board'], ['patterns', 'Patterns', 'reports'], ['emails', 'Emails', 'bell'], ['erasure', 'Erasure', 'shield'], ['settings', 'Settings', 'settings'], ['audit', 'Audit', 'audit']],
 };
 const ROLE_NAME = { owner: 'Owner', coach: 'Coach', admin: 'Administrator' };
 // Pages under another page in the navigation: a review is part of the queue, an owner's file of Owners, the check-in
 // of the home.
-const PARENT = { review: '', record: 'mission', scorecard: 'scorecards', owner: 'owners', checkin: '' };
+const PARENT = { review: '', record: 'mission', scorecard: 'scorecards', owner: 'owners', checkin: '', day1: 'foundation' };
 
 function page(me, p) {
   const [a, b, c, d] = p;
@@ -33,10 +35,10 @@ function page(me, p) {
     if (!a) return <OwnerHome />;
     if (a === 'mission') return <MissionPage key={b || 'current'} missionId={b} />;
     if (a === 'record' && b) return <RecordPage key={b + c} recordId={b} instance={c ? Number(c) : undefined} viewer="owner" />;
-    if (a === 'day1') return <Day1Page />;
-    if (a === 'checkin') return <CheckinPage />;
-    if (a === 'scorecards') return <Scorecards />;
-    if (a === 'scorecard' && b) return <ScorecardPage key={b} stage={b} viewer="owner" />;
+    if (a === 'foundation' || a === 'day1') return <FoundationPage />; // day1: links from before the rename
+    if (a === 'checkin' && setting('checkin.enabled')) return <CheckinPage />;
+    if (a === 'scorecards' && setting('scorecard.ownerSees')) return <Scorecards />;
+    if (a === 'scorecard' && b && setting('scorecard.ownerSees')) return <ScorecardPage key={b} stage={b} viewer="owner" />;
   }
   if (me.role === 'coach' || me.role === 'admin') {
     if (a === 'owners') return <OwnersPage viewer={me.role} />;

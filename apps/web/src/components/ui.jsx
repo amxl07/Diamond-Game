@@ -136,9 +136,9 @@ export function useBusy() {
   return [busy, run];
 }
 
-export function Choices({ name, value, options, onChange, labels }) {
+export function Choices({ name, value, options, onChange, labels, labelledBy }) {
   return (
-    <div className="choices" role="radiogroup">
+    <div className="choices" role="radiogroup" aria-labelledby={labelledBy}>
       {options.map((o, i) => (
         <label key={o}><input type="radio" name={name} checked={value === o} onChange={() => onChange(o)} />{labels ? labels[i] : o}</label>
       ))}

@@ -13,21 +13,39 @@ const PanelBrand = () => <a className="brand" href="#/"><Logo onNavy /></a>;
 
 // The sign-in frame: a navy side with the Freedom Sequence logo that says what this is, and the form beside it (stacked on a phone). On /hackathon
 // it carries the Hackathon's name (D5-5); Diamond's own page does not change.
-function AuthFrame({ title, children, hk }) {
+// The client's three-stage journey (9 December 2026), on the Hackathon's sign-in. The Hackathon is the stage the
+// person is in, so it is "now" (coral). On a phone the form comes first and the journey follows it.
+const JOURNEY = [
+  ['01', 'Foundation Course', 'Understand the System', 'Learn six core concepts to identify what holds your business back from profitability and growth.'],
+  ['02', 'Hackathon', 'Implement the System', 'Complete nine practical missions to reduce operational inefficiencies and strengthen your business.', true],
+  ['03', 'Diamond Certification', 'Transform Business Performance', 'Build disciplined systems, improve profit visibility, reduce owner dependency and achieve measurable improvement in your Net Profit Ratio.'],
+];
+const Journey = ({ phone }) => (
+  <section className={'journey' + (phone ? ' on-phone' : '')} aria-label={phone ? 'Your 3-Stage Business Growth Journey' : undefined}>
+    {phone && <h2>Your 3-Stage Business Growth Journey</h2>}
+    <ol>
+      {JOURNEY.map(([n, stage, title, text, now]) => (
+        <li key={n} className={now ? 'now' : undefined} aria-current={now ? 'step' : undefined}>
+          <span className="jn" aria-hidden="true">{n}</span>
+          <div><p className="je">{stage}</p><p className="jt">{title}</p><p className="jd">{text}</p></div>
+        </li>
+      ))}
+    </ol>
+    <p className="jtag">More profit. Less dependence. Greater freedom.</p>
+  </section>
+);
+
+function AuthFrame({ children, hk, title }) {
   useEffect(() => { if (hk) document.title = 'Be The Rod Hackathon'; }, [hk]);
   if (hk) return (
     <div className="auth hk">
       <aside className="auth-side">
         <PanelBrand />
-        <h1>{title}</h1>
-        <p>A 90-day programme of nine missions. Your coach confirms each mission before the next one opens.</p>
-        <ul className="facts">
-          <li><span>{icons.steps}</span>One mission at a time, from Mirror to Climb</li>
-          <li><span>{icons.target}</span>A scorecard at the start and at three checkpoints</li>
-          <li><span>{icons.shield}</span>Your work stays between you and your coach</li>
-        </ul>
+        <h1>Your 3-Stage Business Growth Journey</h1>
+        <p>Build a business that runs without depending on you every day.</p>
+        <Journey />
       </aside>
-      <div className="auth-main">{children}</div>
+      <div className="auth-main">{children}<Journey phone /></div>
     </div>
   );
   return (

@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBackend } from '@diamond/core';
-import { world, ok, refused, register, emptyStore } from './world.js';
-import { through, doM1, doM2, confirmEntries, contradiction, baseline } from './journey.js';
+import { world, ok, refused, register, emptyStore, checkinsOn } from './world.js';
+import { through, doM1, doM2, confirmEntries, contradiction } from './journey.js';
 import { createHackathonBackend } from '../src/backend.js';
 import { buildDemoCohort } from '../src/seed/demo-cohort.js';
 
@@ -27,16 +27,7 @@ test('A4 P5 L4 the record editor gets its definition from the config and the cho
   assert.equal(ok(await w.as('asha')('getRecord', { recordId: 'M2-A', ownerId: 'own_a' })).options, undefined, 'choices are for the owner');
 });
 
-test('L14 the scorecard lists the owner\'s own records each parameter may link to', async () => {
-  const w = await world({ fresh: true }), a = w.as('a');
-  await through(w, 'M2');
-  await baseline(a);
-  const card = ok(await a('getScorecard', { stage: 'checkpoint_1' }));
-  assert.deepEqual(card.evidenceOptions.P1.map(o => o.title), ['Pain Scan Entries 1', 'Pain Scan Entries 2', 'Pain Scan Entries 3', 'Contradiction Log', 'Evidence Chain', 'Anchor Draft and Lock']);
-  assert.deepEqual(card.evidenceOptions.P3, [], 'Mission 5 is not in the app yet');
-});
-
-test('K10 the coach\'s owner file shows the missions, what is missing, scorecards, check-ins and reviews; the admin\'s view is logged', async () => {
+test('K10 the coach\'s owner file shows the missions, what is missing, scorecards, check-ins and reviews; the admin\'s view is logged', checkinsOn(async () => {
   const w = await world({ fresh: true }), a = w.as('a');
   await through(w, 'M1');
   ok(await a('saveCheckin', { weekStart: '2026-11-30', firesThisWeek: 2, overridesThisWeek: 1, slotDaysKept: 5 }));
@@ -53,7 +44,7 @@ test('K10 the coach\'s owner file shows the missions, what is missing, scorecard
   assert.ok((await w.store.find('hk_view_log', { userId: 'u_admin', ownerId: 'own_a' })).some(v => v.what === 'Opened the owner file'));
   const list = ok(await w.as('asha')('owners'));
   assert.deepEqual(list.map(o => [o.ownerId, o.current.missionId, o.current.calendar]), [['own_a', 'M2', null]], 'cohort 1 has no calendar in the test world');
-});
+}));
 
 test('HK-29 HK-7 the admin lists cohorts and people, assigns a coach, and makes a sign-in link that signs the person in', async () => {
   const w = await world({ fresh: true }), admin = w.as('admin');
@@ -97,7 +88,7 @@ test('D5-4 HK-12 the admin exports one owner\'s data as JSON, without staff name
   assert.ok(log.views.some(x => x.what === "Exported the owner's data"));
 });
 
-test('HK-1 the daily job counts what needs someone today and keeps the count in the audit log; only the job runs it', async () => {
+test('HK-1 the daily job counts what needs someone today and keeps the count in the audit log; only the job runs it', checkinsOn(async () => {
   const w = await world({ fresh: true });
   refused(await w.as('admin')('dailyJob'), 'role');
   w.tick(14); // two programme weeks ended with no check-in
@@ -106,7 +97,7 @@ test('HK-1 the daily job counts what needs someone today and keeps the count in 
     retried: 0, resent: 0, resubmissionReminders: 0, checkinReminders: 0, digests: 0 });
   const row = (await w.store.find('hk_audit', { action: 'Daily job' }))[0];
   assert.equal(row.userId, 'job');
-});
+}));
 
 test('V11 the dev account list shows the Hackathon people only when dev sign-in is on', async () => {
   const d = await buildDemoCohort({ store: await emptyStore() });

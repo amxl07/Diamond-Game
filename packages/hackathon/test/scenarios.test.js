@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { world, ok, refused, emptyStore, register, entries, run, testRules, versionB, FEEL } from './world.js';
 import { through, doM1, doM2, doM3, doM4, review, pending, state, slot, scanRecord, contradiction, confirmEntries, bottleneckNote,
-  fires, baseline, scoreRows, fiveQuestions, handover, fourQuestions, passAll, FREEZE, DECLARE } from './journey.js';
+  fires, scoreRows, fiveQuestions, handover, fourQuestions, passAll, FREEZE, DECLARE } from './journey.js';
 import { buildDemoCohort, baselineProfileFile, review as coachReview } from '../src/seed/demo-cohort.js';
 
 const states = async call => Object.fromEntries(ok(await call('home')).missions.map(m => [m.missionId, m.state]));
 const rows = (r, t) => r.rows[t].filter(x => !x.withdrawn);
 
-test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29 SC-S8)', async () => {
+test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29)', async () => {
   const w = await world({ fresh: true }), admin = w.as('admin');
   const cohort = ok(await admin('createCohort', { name: 'Cohort 2 (illustrative)', startDate: '2026-12-07' }));
   assert.deepEqual(cohort.calendar.slice(0, 3).map(c => [c.mission, c.from, c.to]), [['M1', '2026-12-07', '2026-12-20'], ['M2', '2026-12-21', '2026-12-27'], ['M3', '2026-12-28', '2027-01-03']]);
@@ -28,11 +28,10 @@ test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29 SC-S8)', async () =
   ok(await c('acknowledgePrivacy'));
   assert.deepEqual(await states(c), { M1: 'Open', M2: 'Locked', M3: 'Locked', M4: 'Locked', M5: 'Locked', M6: 'Locked', M7: 'Locked', M8: 'Locked', M9: 'Locked' });
   assert.equal((await w.store.one('hk_missions', { ownerId: enrolled.ownerId, missionId: 'M1' })).state, 'Open', 'enrolment writes Mission 1\'s row');
-  assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, ['scores', 'npr', 'fires', 'overrides'], 'P2 shows them');
+  assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, ['npr', 'fires', 'overrides'], 'P2 shows them');
   ok(await c('saveRecord', { recordId: 'M1-B', values: { business_in_scope: 'The print shop in Kannur' } }), 'and blocks nothing');
   ok(await c('importDay1', { file: JSON.stringify(baselineProfileFile()) })); // D1V3_baseline-profile.json
-  const base = ok(await c('getScorecard', { stage: 'baseline' }));
-  assert.deepEqual([base.owner_only_fires_this_week, base.owner_overrides_this_week, base.day1_fires, base.day1_overrides], [9, 6, 9, 6]);
+  assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, [], 'the Baseline Profile brings all three');
   ok(await w.B.call('acknowledgePrivacy', coach.userId));
   assert.ok(ok(await w.B.call('owners', coach.userId)).some(o => o.ownerId === enrolled.ownerId), 'the coach sees the new owner');
 });
@@ -124,26 +123,22 @@ test('Scenario D: Mission 2 and the Anchor (P5 HK-9 L4 L5 L6 L7 F10)', async () 
   assert.deepEqual([decided.lock.kind, decided.changeLog.at(-1).reason], ['lock', 'The truth check showed the time matters too']);
 });
 
-test('Scenario E: Mission 3 and Checkpoint 1 (P8 X1 L3 P10 L14 SC-S3)', async () => {
+test('Scenario E: Mission 3 and Checkpoint 1 (P8 X1 L3 P10 L14 SC-S3 HK-55)', async () => {
   const w = await world({ fresh: true }), a = w.as('a');
   await through(w, 'M1');
   await doM2(a);
   ok(await a('submitMission', { missionId: 'M2' }));
   await review(w, 'M2');
-  await doM3(w, a, { card: false });
+  await doM3(w, a);
   for (const [n, codes] of [[1, ['O1-E1', 'O1-E2']], [2, ['O2-E1', 'O2-E2']], [3, ['O3-E1']]])
     assert.deepEqual(rows(ok(await a('getRecord', { recordId: 'M3-D', instance: n })), 'events').map(r => r.code), codes);
   refused(await a('addRow', { recordId: 'M3-E', table: 'pairs', values: { event_id_a: 'O1-E2', event_id_b: 'O2-E2', same_weakness: 'Yes', reason: 'Both waited for a signature', group_id: 'G3' } }), 'input', /^L3 Failure groups are numbered in order: the next new group is G2/);
   ok(await a('addRow', { recordId: 'M3-E', table: 'pairs', values: { event_id_a: 'O1-E2', event_id_b: 'O2-E2', same_weakness: 'Yes', reason: 'Both waited for a signature', group_id: 'G2' } }));
   const note = ok(await a('getRecord', { recordId: 'M3-F' })).data;
   assert.deepEqual([note.group_id, note.incident_count, note.minimum_met], ['G1', 2, true]);
-  await baseline(a);
-  refused(await a('saveScorecard', { stage: 'checkpoint_1', rows: [{ parameter: 'P2', self_score: 3 }] }), 'rule', /^L14 Checkpoint 1: P2 MVW quality and test/);
-  ok(await a('saveScorecard', { stage: 'checkpoint_1', owner_only_fires_this_week: 4, owner_overrides_this_week: 2, rows: scoreRows([3, 2, 1, 1, 0, 0], { next_improvement: 'Trace one more order live' }) }));
-  refused(await a('submitScorecard', { stage: 'checkpoint_1' }), 'rule', /^L14 .*needs at least one evidence link/);
-  const anchorId = ok(await a('getRecord', { recordId: 'M2-F' })).id;
-  ok(await a('saveScorecard', { stage: 'checkpoint_1', rows: [{ parameter: 'P1', evidence_links: [anchorId] }] }));
-  ok(await a('submitScorecard', { stage: 'checkpoint_1' }));
+  const asha = w.as('asha'); // the coach scores Checkpoint 1 (HK-55)
+  refused(await asha('scoreScorecard', { ownerId: 'own_a', stage: 'checkpoint_1', rows: [{ parameter: 'P2', agreed_score: 3 }] }), 'rule', /^L14 Checkpoint 1: P2 MVW quality and test/);
+  ok(await asha('scoreScorecard', { ownerId: 'own_a', stage: 'checkpoint_1', rows: scoreRows([3, 2, 1, 1, 0, 0], { coach_reason: 'The Anchor is locked and evidenced' }) }));
   refused(await a('submitMission', { missionId: 'M3' }), 'rule', /^P8 /);
   ok(await a('lockAnchor', { declaration: DECLARE }));
   ok(await a('submitMission', { missionId: 'M3' }));
@@ -242,12 +237,13 @@ test('The demo cohort builds through the one door in under 5 seconds: eight owne
   const home = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async i => ok(await as(i)('home'))));
   assert.ok(home.every(h => h.business.endsWith('(illustrative)')));
   assert.deepEqual(home.map(h => [h.current.missionId, h.current.state]), [['M1', 'Open'], ['M1', 'Open'], ['M1', 'Submitted'], ['M2', 'Submitted'], ['M3', 'Submitted'], ['M4', 'Open'], ['M5', 'Open'], ['M6', 'Open']]);
-  assert.deepEqual(home[0].day1.missing, ['scores'], '1: Day 1 imported');
+  assert.deepEqual(home[0].day1.missing, [], '1: Day 1 imported');
   const slot2 = ok(await as(1)('getRecord', { recordId: 'M1-E', instance: 2 }));
   assert.deepEqual([slot2.data.attempt_no, slot2.attempts.length], [2, 1], '2: a decline');
-  assert.equal(ok(await d.B.call('owners', d.ids.coaches[0])).find(o => o.ownerId === d.ids.owners[1].ownerId).checkinAlert, true);
+  assert.equal(ok(await d.B.call('owners', d.ids.coaches[0])).find(o => o.ownerId === d.ids.owners[1].ownerId).checkinAlert, false, 'the check-in is switched off (HK-1)');
   assert.equal(ok(await as(3)('getRecord', { recordId: 'M2-F' })).lock, null, '4: the Anchor waits for the coach');
-  assert.equal(ok(await as(4)('getScorecard', { stage: 'checkpoint_1' })).status, 'Submitted', '5: at Checkpoint 1');
+  const six = await d.store.get('hk_owners', d.ids.owners[5].ownerId);
+  assert.equal(ok(await d.B.call('getScorecard', six.coachId, { ownerId: six.id, stage: 'checkpoint_1' })).status, 'Agreed', '6: the coach scored Checkpoint 1');
   const log = ok(await as(5)('getRecord', { recordId: 'M4-E' })).rows.test_log;
   assert.deepEqual(log.map(r => r.backDated), [false, true], '6: a back-dated entry');
   assert.ok(home[5].current.standbyUntil, '6: a standby week');

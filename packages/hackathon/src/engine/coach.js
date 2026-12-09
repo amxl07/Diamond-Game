@@ -21,6 +21,10 @@ import * as M from './missions.js';
 import * as D from './derived.js';
 import * as V from './versions.js';
 import * as CI from './checkin.js';
+import { STAGES as SC_STAGES } from './scorecard.js';
+
+// The owner's side of the scorecard, which the coach alone fills since HK-55: never evidence for a check.
+const OWNER_SCORECARD = ['SCORECARD.self_score', 'SCORECARD.evidence_links', 'SCORECARD.coach_score'];
 
 const DENY = 'Not found, or this owner is not assigned to you.';
 const UNDER_REVIEW = ['Submitted', 'Resubmitted'];
@@ -69,7 +73,7 @@ export async function saveCoachRecord(ctx, owner, sub, a) {
   }
   if (next.checks.scorecard_confirmed === 'pass' && a.checks?.scorecard_confirmed) { // SC-S10, the M3-H hint: Pass needs the card Agreed
     const card = await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: 'checkpoint_1' });
-    if (card?.status !== 'Agreed') refuse('rule', 'SC-S10 Set all six agreed scores on the Checkpoint 1 scorecard before you mark it confirmed.');
+    if (card?.status !== 'Agreed') refuse('rule', 'SC-S10 Score all six parameters on the Checkpoint 1 scorecard before you mark it confirmed.');
   }
   if (given('coachFeedback')) { // K8: plain facts; staff names and money are flagged, never blocked (F1)
     if (typeof a.coachFeedback !== 'string') refuse('input', 'Your feedback is text.');
@@ -176,7 +180,8 @@ export async function ownerFile(ctx, owner) {
     owner: { id: owner.id, business: owner.business, city: owner.city, enrolledAt: owner.enrolledAt, status: owner.status },
     cohort: cohort && { id: cohort.id, name: cohort.name, startDate: cohort.startDate, calendar: cohort.calendar || [] },
     missions, current: await M.home(ctx, owner), checkins: await CI.status(ctx, owner),
-    scorecards: (await ctx.store.find('hk_scorecards', { ownerId: owner.id })).map(c => ({ stage: c.stage, status: c.status, submittedAt: c.submittedAt })),
+    scorecards: (await ctx.store.find('hk_scorecards', { ownerId: owner.id })).filter(c => SC_STAGES.includes(c.stage)) // HK-55: no baseline
+      .map(c => ({ stage: c.stage, status: c.status === 'Agreed' ? 'Agreed' : 'Draft', agreedAt: c.agreedAt ?? null })),
     reviews: reviews.sort((a, b) => (a.submittedAt < b.submittedAt ? 1 : -1)),
   };
 }
@@ -290,7 +295,7 @@ export async function reviewView(ctx, owner, sub) {
       const refs = new Set(c.evidence);
       return {
         name: c.name, label: c.label, choices: c.choices.map(v => ({ value: v, label: outcomeLabel(c, v) })), criterion: c.criterion,
-        hint: coachHint(c.app_hint), note: c.note || null, answer: cr?.checks[c.name] ?? null, evidence: c.evidence.map(evidence),
+        hint: coachHint(c.app_hint), note: c.note || null, answer: cr?.checks[c.name] ?? null, evidence: c.evidence.filter(r => !OWNER_SCORECARD.includes(r)).map(evidence),
         flags: flagsOpen.filter(f => refs.has(`${f.recordId}.${f.field}`)), // F5: hints, never a verdict
         prompts: raised.filter(p => p.fields.some(x => refs.has(`${p.recordId}.${x}`))), // F9
       };

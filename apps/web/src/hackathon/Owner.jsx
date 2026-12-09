@@ -1,5 +1,5 @@
-// The owner's screens: home (the mission card, this week's check-in, the Rod), the check-in, a mission's records and
-// its submission, and the Day 1 inputs.
+// The owner's screens: home (the mission card, this week's check-in while it is on, the Rod), the check-in, a mission's
+// records and its submission, and the Foundation inputs (the Day 1 worksheets, from the Foundation Course).
 import { useState } from 'react';
 import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall, ApiError } from '../lib/api.js';
@@ -8,7 +8,7 @@ import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui
 import { icons } from '../components/icons.jsx';
 import { NextStep, Rod, RodDots, DoNow } from '../components/steady.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
-import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf, plainCode } from './parts.jsx';
+import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf } from './parts.jsx';
 
 /* ---------------- home (Steady: docs/design/STEADY.md, the Hackathon owner home) ---------------- */
 export function OwnerHome() {
@@ -20,14 +20,15 @@ function HomeBody({ d }) {
   const c = d.current, month = monthOf(c.missionId);
   // The coach's decision sits in the mission card while the mission needs resubmission; on its own card otherwise.
   const feedback = d.feedback && c.state !== 'Needs resubmission' ? d.feedback : null;
+  const checkin = setting('checkin.enabled'); // HK-1, switched off since 9 December 2026
+  // The check-in and the coach's decision beside the Rod; with neither, the Rod takes the main column ("one").
   return (
     <div className="home">
       <header className="home-head"><h1>{d.business}</h1>{month && <p className="sub">{month}</p>}</header>
       <MissionCard d={d} />
-      <div className="home-cols">
-        {setting('checkin.enabled') && <div className="hc-main stack"><CheckinNow status={d.checkins} /></div>}
+      <div className={'home-cols' + (checkin || feedback ? '' : ' one')}>
+        {(checkin || feedback) && <div className="hc-main stack">{checkin && <CheckinNow status={d.checkins} />}{feedback && <Feedback f={feedback} />}</div>}
         <div className="hc-side"><RodCard missions={d.missions} /></div>
-        {(feedback || d.day1) && <div className="hc-more stack">{feedback && <Feedback f={feedback} />}{d.day1 && <Day1Items p={d.day1} />}</div>}
       </div>
     </div>
   );
@@ -101,17 +102,21 @@ function CheckinNow({ status }) {
 }
 
 // The Rod: nine numbered dots on a phone, with what comes next; from 960 px the vertical rod with the three months and
-// the checkpoints between the missions. Confirmed is coral, the current mission ringed, the rest later.
+// the checkpoints between the missions. Confirmed is coral, the current mission ringed, the rest later. The coach's
+// copy (codes) names each mission's step and the scorecard checkpoints; the owner's shows the missions alone while
+// the scorecard is the coach's (HK-55).
 const CP = { 1: 'your first scorecard', 2: 'your second scorecard', 3: 'the final scorecard' };
 export function RodCard({ missions, codes }) {
   const byId = Object.fromEntries(missions.map(m => [m.missionId, m]));
   const current = missions.find(m => m.state !== 'Confirmed' && m.state !== 'Locked') || null;
   const kind = m => (m.state === 'Confirmed' ? 'done' : m === current ? 'now' : 'later');
-  const after = current && (current.checkpoint ? `Checkpoint ${current.checkpoint}, ${CP[current.checkpoint]}` : (m => m && `Mission ${m.no}. ${m.name}`)(missions[missions.indexOf(current) + 1]));
+  const checkpoints = codes || setting('scorecard.ownerSees');
+  const after = current && (current.checkpoint && checkpoints ? `Checkpoint ${current.checkpoint}, ${CP[current.checkpoint]}` : (m => m && `Mission ${m.no}. ${m.name}`)(missions[missions.indexOf(current) + 1]));
   const stops = GROUPS.flatMap(([heading, ids]) => [{ heading }, ...ids.filter(id => byId[id]).flatMap(id => {
-    const m = byId[id];
-    const st = { title: `Mission ${m.no}. ${m.name}`, sub: (codes ? m.step : plainCode(m.step)) + (!m.inApp && m.state !== 'Locked' ? ', not in the app yet' : ''), when: m.state + (m.final ? ' (final)' : ''), state: kind(m) };
-    return m.checkpoint ? [st, { title: `Checkpoint ${m.checkpoint}`, sub: m.checkpoint === 3 ? 'The final scorecard' : 'Scorecard', state: m.state === 'Confirmed' ? 'done' : 'later', cp: true }] : [st];
+    const m = byId[id], later = !m.inApp && m.state !== 'Locked';
+    const sub = codes ? m.step + (later ? ', not in the app yet' : '') : later ? 'Not in the app yet' : undefined;
+    const st = { title: `Mission ${m.no}. ${m.name}`, sub, when: m.state + (m.final ? ' (final)' : ''), state: kind(m) };
+    return m.checkpoint && checkpoints ? [st, { title: `Checkpoint ${m.checkpoint}`, sub: m.checkpoint === 3 ? 'The final scorecard' : 'Scorecard', state: m.state === 'Confirmed' ? 'done' : 'later', cp: true }] : [st];
   })]);
   return (
     <section className="box rodcard" aria-labelledby="rod-h">
@@ -120,7 +125,7 @@ export function RodCard({ missions, codes }) {
         <RodDots label="The Rod, nine missions" stops={missions.map(m => ({ n: m.no, title: `Mission ${m.no}. ${m.name}`, state: kind(m) }))} />
         {after && <p className="rod-next">Next: {after}.</p>}
       </div>
-      <div className="rod-laptop"><Rod label="The Rod, nine missions and three checkpoints" stops={stops} /></div>
+      <div className="rod-laptop"><Rod label={checkpoints ? 'The Rod, nine missions and three checkpoints' : 'The Rod, nine missions'} stops={stops} /></div>
     </section>
   );
 }
@@ -137,13 +142,12 @@ function Feedback({ f }) {
   );
 }
 
-// P2: which Day 1 items exist. Shown, never a block.
-function Day1Items({ p }) {
+// P2: which Foundation items exist, from the Baseline Profile. Shown, never a block.
+function FoundationItems({ p }) {
   return (
     <section className="box">
-      <div className="card-head"><h2>Your Day 1 items</h2><span>{p.missing.length ? p.note : 'All four are here'}</span></div>
+      <div className="card-head"><h2>Your Foundation items</h2><span>{p.missing.length ? p.note : 'All of them are here'}</span></div>
       <Checks list={p.items.map(i => ({ ok: i.present, text: i.label }))} />
-      {p.missing.length > 0 && <p style={{ marginTop: 10 }}><a className="btn sm alt" href={hkHref(p.missing.includes('scores') && p.missing.length === 1 ? 'scorecard/baseline' : 'day1')}>Add them now</a></p>}
     </section>
   );
 }
@@ -198,17 +202,18 @@ function Mission({ h, missionId, reloadHome }) {
   );
 }
 
+// The mission's records as cards. The coach's own records stay with the coach, and so does the scorecard while
+// owners do not see it (HK-55).
 function MissionBody({ m, current, reload }) {
   const gaps = current?.missing || [];
-  const records = m.records.filter(r => r.store !== 'coach');
+  const records = m.records.filter(r => r.store !== 'coach' && (r.store !== 'scorecard' || setting('scorecard.ownerSees')));
   const locked = m.state === 'Locked', review = ['Submitted', 'Resubmitted'].includes(m.state);
   return (
     <>
-      <Head title={`Mission ${m.missionId.slice(1)}. ${m.name}`} sub={plainCode(m.step)}><StatePill state={m.state} final={m.final} /></Head>
+      <Head title={`Mission ${m.missionId.slice(1)}. ${m.name}`}><StatePill state={m.state} final={m.final} /></Head>
       {locked && <p className="note"><span>This mission opens when your coach confirms the one before it. Here is what it will ask for.</span></p>}
       {review && <p className="note"><span>Your coach is reviewing this mission. You can read your records; they stay as you sent them until the review is done.</span></p>}
-      {m.day1 && <Day1Items p={m.day1} />}
-      <div className="g2 sect" style={{ marginTop: m.day1 || locked || review ? 20 : 0 }}>
+      <div className="g2 sect" style={{ marginTop: locked || review ? 20 : 0 }}>
         {records.map(r => <RecordCard key={r.recordId} r={r} gaps={gaps.filter(g => g.recordId === r.recordId)} locked={locked} view={review} />)}
       </div>
       {m.missionId === 'M5' && m.state !== 'Locked' && <HandoverTest />}
@@ -219,9 +224,10 @@ function MissionBody({ m, current, reload }) {
 }
 
 // A record as a card: complete, how much is missing, how many flags; a link to each scan, order or slot. A Locked
-// mission's cards have no links (nothing can be written yet); under review they read "View".
+// mission's cards have no links (nothing can be written yet); under review they read "View". No record codes.
 function RecordCard({ r, gaps, locked, view }) {
   const flags = r.saved.reduce((n, s) => n + s.flags, 0);
+  const notes = [flags && plural(flags, 'flag'), r.saved.some(s => s.locked) && 'Locked', r.saved.some(s => s.pinned) && 'In a test'].filter(Boolean);
   const status = gaps.length ? <Pill t="wait">{plural(gaps.length, 'thing')} to do</Pill> : r.saved.length ? <Pill t="good">Complete</Pill> : null;
   const links = locked ? []
     : r.store === 'scorecard' ? [[recordHref('M3-G'), 'Open the scorecard']]
@@ -230,8 +236,8 @@ function RecordCard({ r, gaps, locked, view }) {
   return (
     <section className="item">
       <div className="top-line"><span className="title">{r.title}</span>{status}</div>
-      <p className="small mute" style={{ margin: '4px 0 10px' }}>{r.recordId}{flags ? `. ${plural(flags, 'flag')}` : ''}{r.saved.some(s => s.locked) ? '. Locked' : ''}{r.saved.some(s => s.pinned) ? '. In a test' : ''}</p>
-      {links.length > 0 && <div className="row">{links.map(([href, l]) => <a key={href} className="btn sm alt" href={href}>{l}</a>)}</div>}
+      {notes.length > 0 && <p className="small mute" style={{ margin: '4px 0 0' }}>{notes.join('. ')}</p>}
+      {links.length > 0 && <div className="row" style={{ marginTop: 10 }}>{links.map(([href, l]) => <a key={href} className="btn sm alt" href={href}>{l}</a>)}</div>}
     </section>
   );
 }
@@ -278,17 +284,17 @@ function StandbyBox({ m, reload }) {
   );
 }
 
-/* ---------------- Day 1 ---------------- */
-export function Day1Page() {
+/* ---------------- Foundation (the Day 1 worksheets, HK-4) ---------------- */
+export function FoundationPage() {
   const q = useHk('getDay1', {});
-  return <Load q={q} what="your Day 1 inputs">{d => <Day1Body d={d} reload={q.reload} />}</Load>;
+  return <Load q={q} what="your Foundation inputs">{d => <FoundationBody d={d} reload={q.reload} />}</Load>;
 }
 
-function Day1Body({ d, reload }) {
+function FoundationBody({ d, reload }) {
   return (
     <>
-      <Head title="Day 1" sub="Bring in the worksheets you filled on Day 1: upload the JSON file each one downloads, or type the items." />
-      <Day1Items p={d} />
+      <Head title="Foundation" sub="Bring in the worksheets you filled in the Foundation Course: upload the JSON file each one downloads, or type the items." />
+      <FoundationItems p={d} />
       <div className="stack sect">{d.worksheets.map(w => <Worksheet key={w.worksheetId} w={w} reload={reload} />)}</div>
     </>
   );

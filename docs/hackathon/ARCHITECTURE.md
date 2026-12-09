@@ -27,9 +27,9 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/engine/derived.js           values worked out from the records: confirmed scans, the bottleneck's incidents, the test result
   src/engine/standby.js           standby weeks and Mission 4's practice window (S1 to S9)
   src/engine/coach.js             coach confirmation records (K1 to K11), the queue, the review data (K10, F9, F11), patterns (K9)
-  src/engine/scorecard.js         the reusable scorecard (S1 to S10, stage limits)
+  src/engine/scorecard.js         the scorecard: Checkpoints 1 to 3, scored by the coach alone (S1 to S10, stage limits, HK-55)
   src/engine/day1.js              Day 1 carry-in from the flagship worksheets' JSON files, and P2's four items
-  src/engine/checkin.js           the weekly check-in and its coach alert (HK-1)
+  src/engine/checkin.js           the weekly check-in and its coach alert (HK-1; switched off since 9 December 2026)
   src/engine/access.js            who may read or write what (V1 to V13)
   src/engine/privacy.js           the notice, self-export, erasure and retention (HK-40 to HK-43)
   src/engine/pilot.js             the admin's pilot measures (counts only)
@@ -60,7 +60,7 @@ Hackathon tables (all prefixed `hk_`, all add-only: no delete anywhere):
 | hk_versions | saved version of a versioned record | recordId, ownerId, versionNo, data, reason, createdAt, pinnedBy (testId) |
 | hk_submissions | submission | ownerId, missionId, submissionNo (1 or 2), ownerNoteToCoach, submittedAt, recordRefs [{recordId, version}] |
 | hk_coach_records | coach confirmation | submissionId, missionId, recordCode ("M1-F"), checks {name: pass, fix or flag}, status, coachFeedback, resubmissionCount, lockVerified, confirmedAt, minutes |
-| hk_scorecards | owner × stage | ownerId, stage, status (Draft, Submitted, Agreed), rows [6], totals, outcome counts, coachReason |
+| hk_scorecards | owner × checkpoint | ownerId, stage (checkpoint_1 to 3), status (Draft, Agreed), rows [6] {code, parameter, agreed_score, coach_reason}, coachId, history. Cards from before HK-55 keep the owner's fields and the baseline stage, unread |
 | hk_checkins | owner × week | ownerId, weekStart, firesThisWeek, overridesThisWeek, slotDaysKept, needFromCoach |
 | hk_standby | standby request | ownerId, missionId, note, requestedAt, until |
 | hk_awards | award decision | ownerId, award, eligibleAt, issuedAt, issuedBy |

@@ -88,7 +88,7 @@ function HandoverBody({ h, ownerId }) {
       </div>
       <p className="f" style={{ marginTop: 12 }}>Result</p>
       <KV rows={[['Seat result', r.seat_result ?? 'Worked out once both logs and the answer to stepping in are complete'], ['Decisions observed', r.decisions_observed ?? '–'],
-        ['Decisions the seat made without the owner', r.decided_without_owner ?? '–'], ['Overrides logged', r.overrides_logged ?? '–'], ['Day 1 overrides', h.day1Overrides ?? '–'],
+        ['Decisions the seat made without the owner', r.decided_without_owner ?? '–'], ['Overrides logged', r.overrides_logged ?? '–'], ['Foundation overrides', h.day1Overrides ?? '–'],
         ['The reason that came up most', r.most_common_reason ?? '–']]} />
     </section>
   );

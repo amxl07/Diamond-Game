@@ -2,7 +2,7 @@
 // trigger, reminders off, the daily cap, retries, held without a key, and no owner content in any email.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, ok, refused } from './world.js';
+import { world, ok, refused, checkinsOn } from './world.js';
 import { doM1, review, through, SENT, sentinelJourney } from './journey.js';
 import { mailFromEnv } from '../src/notify/outbox.js';
 import { resend } from '../src/notify/resend.js';
@@ -90,7 +90,7 @@ test('HK-5 R2 D4-2 the daily job reminds the owner 2 days before the resubmissio
   assert.ok(extra.every(r => !r.body.includes('Reason') && !r.body.includes('wedding')), 'the reason stays in the app');
 });
 
-test('HK-5 HK-1 the weekly check-in reminder goes on the last day of a week with no check-in; the coach\'s digest names two missed check-ins and new submissions; reminders can be turned off', async () => {
+test('HK-5 HK-1 the weekly check-in reminder goes on the last day of a week with no check-in; the coach\'s digest names two missed check-ins and new submissions; reminders can be turned off', checkinsOn(async () => {
   const box = mailbox(), w = await world({ fresh: true, mailer: box.mailer, appUrl: APP }), a = w.as('a'), b = w.as('b');
   ok(await a('saveCheckin', { weekStart: '2026-11-30', firesThisWeek: 3, overridesThisWeek: 1, slotDaysKept: 4 }));
   w.tick(1);
@@ -125,7 +125,7 @@ test('HK-5 HK-1 the weekly check-in reminder goes on the last day of a week with
   assert.equal((await digest('u_asha')).subject, 'Today in the Hackathon: 1 to review');
   w.tick(1);
   assert.equal((await job(w)).digests, 0, 'nothing new the next day: no digest');
-});
+}));
 
 test('HK-5 the daily cap: past it, emails wait as queued for tomorrow; the admin is warned when a day passes 80% of the cap', async () => {
   const box = mailbox(), w = await world({ fresh: true, mailer: box.mailer, appUrl: APP, mailCap: 5 }), admin = w.as('admin');
@@ -195,7 +195,7 @@ test('HK-5 the Resend adapter posts to Resend\'s API with the key and throws the
   } finally { globalThis.fetch = real; }
 });
 
-test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel in every text sends only mission numbers and names; erasure clears the owner from the outbox', async () => {
+test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel in every text sends only mission numbers and names; erasure clears the owner from the outbox', checkinsOn(async () => {
   const box = mailbox(), w = await world({ fresh: true, mailer: box.mailer, appUrl: APP });
   const a = await sentinelJourney(w);
   // The coach's decisions: feedback on the resubmission ask, then each next mission (Mission 5 is in the app, HK-47).
@@ -217,4 +217,4 @@ test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel i
   const after = JSON.stringify(await outbox(w));
   for (const word of ['Owner A', 'u_a@example.com']) assert.ok(!after.includes(word), word + ' is gone from the outbox, the coach\'s digests included');
   assert.ok((await outbox(w, { userId: 'u_asha' })).some(r => r.kind === 'digest' && r.erasedAt && r.body === null));
-});
+}));

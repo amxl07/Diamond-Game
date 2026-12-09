@@ -41,7 +41,6 @@ const median = xs => {
   return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
 };
 const pct = (n, of) => (of ? Math.round((100 * n) / of) : null);
-const total = (card, k) => (card?.rows?.length && card.rows.every(r => r[k] != null) ? card.rows.reduce((n, r) => n + r[k], 0) : null);
 
 // ponytail: reads whole tables and filters in memory; fine for a pilot cohort, aggregate in SQL past a few cohorts.
 export async function measures(ctx, { cohortId } = {}) {
@@ -49,7 +48,7 @@ export async function measures(ctx, { cohortId } = {}) {
   const owners = (await ctx.store.find('hk_owners', cohortId ? { cohortId } : {})).filter(o => !o.erasedAt);
   const ids = new Set(owners.map(o => o.id));
   const rows = async t => (await ctx.store.find(t, {})).filter(r => ids.has(r.ownerId));
-  const [missions, subs, crs, standby, cards, checkins] = await Promise.all(['hk_missions', 'hk_submissions', 'hk_coach_records', 'hk_standby', 'hk_scorecards', 'hk_checkins'].map(rows));
+  const [missions, subs, crs, standby, checkins] = await Promise.all(['hk_missions', 'hk_submissions', 'hk_coach_records', 'hk_standby', 'hk_checkins'].map(rows));
 
   // Missions confirmed per owner, and the median days from a submission to its coach record.
   const confirmed = owners.map(o => ({ ownerId: o.id, business: o.business, confirmed: missions.filter(m => m.ownerId === o.id && m.state === 'Confirmed').length }))
@@ -74,15 +73,6 @@ export async function measures(ctx, { cohortId } = {}) {
     f.submitted++; f.flags += v?.flagsOpen?.length || 0;
   }
 
-  // Score movement from the baseline to Checkpoint 1: the owner's baseline against the agreed Checkpoint 1 (or the
-  // owner's own while the coach has not agreed it).
-  const card = (o, stage) => cards.find(c => c.ownerId === o.id && c.stage === stage && c.status !== 'Draft');
-  const movement = owners.map(o => {
-    const base = total(card(o, 'baseline'), 'self_score'), cp1 = card(o, 'checkpoint_1');
-    const now = total(cp1, 'agreed_score') ?? total(cp1, 'self_score');
-    return base == null || now == null ? null : { ownerId: o.id, business: o.business, baseline: base, checkpoint1: now, agreed: cp1.status === 'Agreed', change: now - base };
-  }).filter(Boolean);
-
   // The weekly check-ins (HK-1), week by week: owner-only fires and overrides, in total and per check-in.
   const weeks = {};
   for (const c of checkins) { const w = (weeks[c.weekStart] ||= { weekStart: c.weekStart, checkins: 0, fires: 0, overrides: 0 }); w.checkins++; w.fires += c.firesThisWeek; w.overrides += c.overridesThisWeek; }
@@ -100,7 +90,6 @@ export async function measures(ctx, { cohortId } = {}) {
     standby: { used: standby.length, byMission: IN_SCOPE.map(id => ({ missionId: id, count: standby.filter(s => s.missionId === id).length })).filter(x => x.count) },
     extraAttempts: { granted: missions.filter(m => m.extraAttempt).length, byMission: IN_SCOPE.map(id => ({ missionId: id, count: missions.filter(m => m.missionId === id && m.extraAttempt).length })).filter(x => x.count) },
     flags: Object.values(flags).map(f => ({ ...f, perRecord: Math.round((10 * f.flags) / f.submitted) / 10 })).sort((a, b) => b.perRecord - a.perRecord || a.recordId.localeCompare(b.recordId)),
-    movement, movementMedian: median(movement.map(m => m.change)),
     checkins: trend,
     emails: { since, sent: count('sent'), failed: count('failed'), held: count('held'), queued: count('queued') },
     ...(await stopsOf(ctx, ids, cohortId)),

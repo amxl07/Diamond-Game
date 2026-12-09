@@ -135,7 +135,7 @@ export async function markedRecords(ctx, m) {
   const cr = await coachRecordOf(ctx, m.lastSubmissionId), def = coachDef(m.missionId), out = new Set();
   if (!cr || !def) return out;
   for (const c of def.checks) if (['fix', 'flag'].includes(cr.checks[c.name]))
-    for (const ref of c.evidence) out.add(ref.startsWith('SCORECARD.') ? 'M3-G' : ref.split('.')[0]);
+    for (const ref of c.evidence) if (!ref.startsWith('SCORECARD.')) out.add(ref.split('.')[0]); // the coach keeps the scorecard (HK-55)
   return out;
 }
 

@@ -69,7 +69,7 @@ export const FN_LABELS = {
   editRow: 'Change a row', withdrawRow: 'Withdraw a row', splitEntry: 'Split an entry', restoreEntry: 'Restore an entry',
   confirmEntry: 'Confirm an entry', recordChange: 'Record a change', lockAnchor: 'Lock the Anchor', freezeWorkflow: 'Freeze the workflow',
   makeCardOfficial: 'Make a card Official', requestStandby: 'Ask for a standby week', saveScorecard: 'Save a scorecard',
-  submitScorecard: 'Submit a scorecard', importDay1: 'Import a Day 1 file', saveDay1: 'Save Day 1 items', saveCheckin: 'Save a check-in',
+  submitScorecard: 'Submit a scorecard', importDay1: 'Import a Foundation file', saveDay1: 'Save Foundation items', saveCheckin: 'Save a check-in',
   requestErasure: 'Ask to erase my data', setReminders: 'Turn reminders on or off', saveCoachRecord: 'Save a coach record',
   startReview: 'Start a review', scoreScorecard: 'Score a scorecard', directReissue: 'Direct a reissue', setPassword: 'Choose a password',
   requestSignInLink: 'Email me a sign-in link', acknowledgePrivacy: 'Read the privacy notice', enrolOwner: 'Enrol an owner',

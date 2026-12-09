@@ -4,9 +4,6 @@
 // the code: read it with setting(key).
 export const SETTINGS = {
   'scanPlan.keepDeclinedAttempts': { value: true, decision: 'D3-1', status: 'Decided' },
-  'scorecard.cp3FourNeedsReasonOn': { value: 'agreed', decision: 'D3-2', status: 'Decided' },
-  'scorecard.baselineOwnerOnly': { value: true, decision: 'D3-3', status: 'Decided' },
-  'scorecard.cp1AboveBaseline': { value: 'warn', decision: 'D3-4', status: 'Decided' },
   'resubmission.windowDays': { value: 7, decision: 'D4-1', status: 'Decided' },
   'resubmission.adminMayGrantExtra': { value: true, decision: 'D4-2', status: 'Decided' },
   'submission.ownerNote': { value: true, decision: 'D4-3', status: 'Decided' },
@@ -18,7 +15,7 @@ export const SETTINGS = {
   'reissue.enabled': { value: true, decision: 'D5-2', status: 'Decided' },
   'admin.contentAccess': { value: 'logged-view', decision: 'D5-4', status: 'Decided' },
   'auth.communityLink': { value: 'plain', decision: 'D5-5', status: 'Decided' },
-  'checkin.enabled': { value: true, decision: 'HK-1', status: 'Decided' },
+  'checkin.enabled': { value: false, decision: 'HK-1', status: 'Decided' },
   'coach.reviewTargetWorkingDays': { value: 3, decision: 'HK-2', status: 'Decided' },
   'award.enabled': { value: false, decision: 'HK-3', status: 'Decided' },
   'day1.importJson': { value: true, decision: 'HK-4', status: 'Decided' },
@@ -27,6 +24,7 @@ export const SETTINGS = {
   'notify.coachDigest': { value: 'daily', decision: 'HK-5', status: 'Decided' },
   'notify.resubmissionReminderDays': { value: 2, decision: 'HK-5', status: 'Decided' },
   'notify.checkinReminder': { value: true, decision: 'HK-5', status: 'Decided' },
+  'scorecard.ownerSees': { value: false, decision: 'HK-55', status: 'Decided' },
   // Privacy (D5-4, HK-40 to HK-43). Erasure redacts content and never deletes a row.
   'privacy.noticeVersion': { value: 1, decision: 'HK-40', status: 'Decided' },
   'privacy.ownerExport': { value: true, decision: 'HK-41', status: 'Decided' },

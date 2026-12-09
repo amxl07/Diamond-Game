@@ -1,6 +1,6 @@
 // The browser walk (Phase 5): every Hackathon route for owner, coach and admin, and Diamond's routes for every role,
 // at 390 px and 1280 px, with no console errors and no "could not be opened". Then, with --flows, the scripted flows:
-// a full Mission 1 from enrolment to Confirmed with a weekly check-in, a resubmission, a refused Anchor lock that
+// a full Mission 1 from enrolment to Confirmed (no weekly check-in: switched off, HK-1), a resubmission, a refused Anchor lock that
 // succeeds after the coach's checks, a Mission 4 test restart after a Version B edit, a standby week, and Mission 5 from
 // mid-test to Confirmed. Screenshots of the sign-in page, every role's home, the coach review and an owner's form at
 // both widths go to docs/hackathon/screens/ (SCHEME=dark for dark mode).
@@ -75,7 +75,7 @@ const m5Review = rahulFile.reviews.find(r => r.missionId === 'M5').submissionId;
 const hkRoutes = {
   owner: ['hk', 'hk/mission', 'hk/mission/M1', 'hk/mission/M2', 'hk/mission/M3', 'hk/mission/M4', 'hk/record/M1-A', 'hk/record/M1-C', 'hk/record/M1-E/2', 'hk/record/M1-D2/1',
     'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G',
-    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id), 'hk/day1', 'hk/checkin', 'hk/scorecards', 'hk/scorecard/baseline', 'hk/scorecard/checkpoint_1'],
+    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
   coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
@@ -100,11 +100,12 @@ for (const size of walk ? WIDTHS : []) {
 
 // Screenshots at both widths: the sign-in page, every role's home in both programmes, the coach review and one of an
 // owner's forms.
-const shots = [['sign-in', null, ''], ['owner-home', george.id, 'hk'], ['owner-form', george.id, 'hk/record/M4-E'], ['coach-review', benny.id, 'hk/review/' + queue[0].submissionId],
+const shots = [['sign-in', null, ''], ['hk-sign-in', null, '/hackathon'], ['owner-home', george.id, 'hk'], ['owner-form', george.id, 'hk/record/M4-E'], ['coach-review', benny.id, 'hk/review/' + queue[0].submissionId],
   ['hk-coach-home', benny.id, 'hk'], ['hk-admin-home', hkAdmin.id, 'hk'], ...['member', 'coach', 'partner', 'admin'].map(r => ['diamond-' + r + '-home', person(a => a.role === r, r).id, ''])];
 mkdirSync(SHOTS, { recursive: true });
 for (const size of WIDTHS) for (const [name, id, route] of shots) {
-  const x = await session(id, size); await open(x.page, route);
+  const x = await session(id, size);
+  if (route.startsWith('/')) { await x.page.goto(BASE + route); await settle(x.page); } else await open(x.page, route); // /hackathon: its own page
   await x.page.screenshot({ path: `${SHOTS}${name}-${size[0]}.png`, fullPage: true }); await x.context.close();
 }
 console.log(`Walk: ${visited} page visits at ${WIDTHS.map(w => w[0]).join(' and ')} px.`);
@@ -158,15 +159,8 @@ if (flows) {
   await w.page.getByRole('button', { name: "I've read this" }).click(); // HK-40: the notice comes first
   await w.page.locator('main').getByText(/Mission 1\. Mirror/).first().waitFor({ timeout: 10000 }).catch(() => {}); await settle(w.page);
   step('The new owner signs in from the picker and lands on the Hackathon home', /Mission 1\. Mirror/.test(await w.page.locator('main').innerText()));
-  // HK-1: the home asks for this week's check-in; its form is a screen of its own, and the home then says it is done.
-  await w.page.getByRole('link', { name: 'Check in', exact: true }).click(); await settle(w.page);
-  await w.page.getByLabel('Owner-only fires this week').fill('2');
-  await w.page.getByLabel('Owner overrides this week').fill('1');
-  await w.page.getByLabel(/^Days I kept my 20-minute slot/).fill('5');
-  await w.page.getByRole('button', { name: 'Save my check-in' }).click();
-  step('The owner checks in from the home on the check-in screen (HK-1)', /Saved your check-in/.test(await toast(w.page, /Saved your check-in/)));
-  await open(w.page, 'hk');
-  step('The home then says the check-in is done', /Checked in this week/.test(await w.page.locator('main').innerText()));
+  // HK-1 is switched off, and the Foundation items stay on their own page: the home asks for neither.
+  step('The home asks for no weekly check-in and shows no Foundation items (HK-1)', !/check-in|check in|Foundation items|Day 1/i.test(await w.page.locator('main').innerText()));
   // In the browser: the boundary (fields save on blur), the first fire (a new row) and Scan Plan slot 1.
   await open(w.page, 'hk/record/M1-B');
   const b = S.boundary();
@@ -242,14 +236,13 @@ if (flows) {
   step('A Version B edit asks to confirm, then saves a new version and restarts the test (L9)', /The test restarts/.test(await toast(g.page, /The test restarts/)));
   step('Version B is no longer in the test', (await (await call(await tokenFor(george.id))('getRecord', { recordId: 'M4-A' })).data.pinnedBy) === null);
 
-  // 5. A standby week: the coach agrees the Checkpoint 1 scores and confirms Mission 3; the owner asks for a standby week in Mission 4.
+  // 5. A standby week: the coach scores Checkpoint 1 (HK-55) and confirms Mission 3; the owner asks for a standby week in Mission 4.
   const fathima = person(a => /Rasheed Bakes/.test(a.hkLabel || ''), 'owner at Checkpoint 1');
   const fOwner = ownersOfBenny.find(o => o.business.startsWith('Rasheed Bakes'));
   await open(bennyPage.page, `hk/scorecard/${fOwner.ownerId}/checkpoint_1`);
-  const card = await hk(bennyToken, 'getScorecard', { ownerId: fOwner.ownerId, stage: 'checkpoint_1' });
-  for (const r of card.rows) for (const who of ['cs-', 'as-']) await bennyPage.page.locator(`input[name="${who}${r.code}"]`).nth(r.self_score).check(); // scores 0 to 5, in order
+  for (const [i, code] of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'].entries()) await bennyPage.page.locator(`input[name="sc-${code}"]`).nth([2, 2, 1, 1, 0, 0][i]).check(); // scores 0 to 5, in order
   await bennyPage.page.getByRole('button', { name: 'Save the scores' }).click();
-  step('The coach agrees the six Checkpoint 1 scores in the browser (SC-S7)', /Saved the scores/.test(await toast(bennyPage.page, /Saved the scores/)) && (await hk(bennyToken, 'getScorecard', { ownerId: fOwner.ownerId, stage: 'checkpoint_1' })).status === 'Agreed');
+  step('The coach scores the six Checkpoint 1 parameters in the browser (SC-S7, HK-55)', /Saved the scores/.test(await toast(bennyPage.page, /Saved the scores/)) && (await hk(bennyToken, 'getScorecard', { ownerId: fOwner.ownerId, stage: 'checkpoint_1' })).status === 'Agreed');
   const sub5 = (await hk(bennyToken, 'queue')).find(q => q.business.startsWith('Rasheed Bakes'));
   step('The coach confirms Mission 3', /Confirmed Mission 3/.test(await decide(bennyPage.page, sub5.submissionId)));
   const f = await session(fathima.id, WIDTHS[0]);

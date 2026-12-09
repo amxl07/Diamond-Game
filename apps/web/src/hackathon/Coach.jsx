@@ -10,6 +10,9 @@ import { NextStep } from '../components/steady.jsx';
 import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest } from './parts.jsx';
 import { shown } from './Record.jsx';
 import { RodCard } from './Owner.jsx';
+import { setting } from '@diamond/hackathon/config/settings.js';
+
+const CHECKINS = setting('checkin.enabled'); // HK-1: switched off since 9 December 2026
 
 /* ---------------- queue (Steady: one next step, the oldest submission; the queue under it) ---------------- */
 export function Queue() {
@@ -124,7 +127,7 @@ function Review({ d, reload }) {
         <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} linked={d.linked} />)}</div>
         <aside className="stack" id="checks" tabIndex={-1} aria-label="The checks">
           <section className="box">
-            <div className="card-head"><h2>{d.record.code}: {d.record.title}</h2>{!decided && <span className="num" aria-live="polite">{d.checks.filter(c => answers[c.name]).length} of {d.checks.length} answered</span>}</div>
+            <div className="card-head"><h2>{d.record.title}</h2>{!decided && <span className="num" aria-live="polite">{d.checks.filter(c => answers[c.name]).length} of {d.checks.length} answered</span>}</div>
             {d.checks.map(c => (
               <div key={c.name} className="field" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                 <p className="f" id={'ck-' + c.name}>{c.label}</p>
@@ -197,7 +200,7 @@ export function OwnersPage({ viewer }) {
       <Head title="Owners" sub="Each owner against the cohort calendar. The calendar is a pace guide: dates never open or close a mission." />
       <Load q={q} what="the owners">{list => list.length ? (
         <div className="scroll"><table className="stack-t">
-          <thead><tr><th>Owner</th><th>Now</th><th>Calendar</th><th>Standby</th><th>Resubmit by</th><th>Check-ins</th></tr></thead>
+          <thead><tr><th>Owner</th><th>Now</th><th>Calendar</th><th>Standby</th><th>Resubmit by</th>{CHECKINS && <th>Check-ins</th>}</tr></thead>
           <tbody>{list.map(o => (
             <tr key={o.ownerId}>
               <td data-l="Owner"><a href={hkHref('owner/' + o.ownerId)}>{o.business}</a>{viewer === 'admin' && o.cohort ? <div className="tiny mute">{o.cohort}</div> : null}</td>
@@ -205,7 +208,7 @@ export function OwnersPage({ viewer }) {
               <td data-l="Calendar">{o.current?.calendar ? <><On d={o.current.calendar.from} /> to <On d={o.current.calendar.to} />{o.current.calendar.behind ? <> <Pill t="wait">Past the window</Pill></> : null}</> : '–'}</td>
               <td data-l="Standby">{o.current?.standbyUsed ? <>Used, until <On d={o.current.standbyUntil} /></> : '–'}</td>
               <td data-l="Resubmit by">{o.current?.resubmissionDueOn ? <On d={o.current.resubmissionDueOn} /> : '–'}{o.current?.extraAttempt && <div className="tiny mute">Extra attempt granted</div>}</td>
-              <td data-l="Check-ins">{o.checkinAlert ? <Pill t="bad">Two missed in a row</Pill> : 'On track'}</td>
+              {CHECKINS && <td data-l="Check-ins">{o.checkinAlert ? <Pill t="bad">Two missed in a row</Pill> : 'On track'}</td>}
             </tr>
           ))}</tbody>
         </table></div>
@@ -242,10 +245,10 @@ function OwnerFile({ f, viewer }) {
             {f.reviews.length ? <ul className="ruled tight">{f.reviews.map(r => <li key={r.submissionId}><span className="grow">Mission {r.missionId.slice(1)}, submission {r.submissionNo}</span>{r.status ? <Pill>{r.status}</Pill> : <Pill t="wait">Waiting</Pill>}{viewer === 'coach' && <a className="btn sm alt" href={hkHref('review/' + r.submissionId)}>Open</a>}</li>)}</ul> : <p className="mute">Nothing submitted yet.</p>}
           </section>
           <section className="box">
-            <h2>Scorecards and check-ins</h2>
+            <h2>{CHECKINS ? 'Scorecard and check-ins' : 'Scorecard'}</h2>
             <ul className="ruled tight">
-              {['baseline', 'checkpoint_1'].map(s => { const card = f.scorecards.find(x => x.stage === s); return <li key={s}><span className="grow">{s === 'baseline' ? 'Baseline' : 'Checkpoint 1'}</span><Pill>{card?.status || 'Not started'}</Pill>{card && <a className="btn sm alt" href={hkHref(`scorecard/${f.owner.id}/${s}`)}>Open</a>}</li>; })}
-              <li><span className="grow">Weekly check-ins: {plural(f.checkins.checkins.length, 'week')} in</span>{f.checkins.alert ? <Pill t="bad">Two missed in a row</Pill> : <Pill t="good">On track</Pill>}</li>
+              <ScorecardRow f={f} viewer={viewer} />
+              {CHECKINS && <li><span className="grow">Weekly check-ins: {plural(f.checkins.checkins.length, 'week')} in</span>{f.checkins.alert ? <Pill t="bad">Two missed in a row</Pill> : <Pill t="good">On track</Pill>}</li>}
             </ul>
           </section>
           {f.missions.some(m => m.missionId === 'M5' && m.state !== 'Locked') && <HandoverTest ownerId={f.owner.id} />}
@@ -256,6 +259,16 @@ function OwnerFile({ f, viewer }) {
     </>
   );
 }
+// Checkpoint 1, which the coach scores once the owner reaches Mission 3 (HK-55). Checkpoints 2 and 3 come with
+// Missions 6 and 9.
+function ScorecardRow({ f, viewer }) {
+  const card = f.scorecards.find(x => x.stage === 'checkpoint_1');
+  const reached = f.missions.some(m => m.missionId === 'M3' && m.state !== 'Locked');
+  const status = card?.status === 'Agreed' ? <Pill t="good">Agreed</Pill> : card ? <Pill t="wait">Not finished</Pill> : <Pill>{reached ? 'Not scored yet' : 'Opens with Mission 3'}</Pill>;
+  const open = (card || (reached && viewer === 'coach')) && <a className="btn sm alt" href={hkHref(`scorecard/${f.owner.id}/checkpoint_1`)}>{viewer === 'coach' && card?.status !== 'Agreed' ? (card ? 'Continue scoring' : 'Score it') : 'Open'}</a>;
+  return <li><span className="grow">Checkpoint 1 (Mission 3)</span>{status}{open}</li>;
+}
+
 // The owner's records, mission by mission, as they wrote them (read-only).
 function OwnerRecords({ ownerId, missions }) {
   const [missionId, setMission] = useState(missions.at(-1)?.missionId || 'M1');
