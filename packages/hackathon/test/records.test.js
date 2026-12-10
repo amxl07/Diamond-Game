@@ -1,7 +1,8 @@
 // Records through the one door: save, rows and their history, codes, links and timestamps.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, ok, refused, register, entries, run, SAY, DO, NOW } from './world.js';
+import { world, ok, refused, register, entries, run, Q1, Q3, NOW } from './world.js';
+import { coachDef } from '../src/engine/missions.js';
 import { testReady } from './journey.js';
 
 const rowsOf = (rec, table) => rec.rows[table];
@@ -138,36 +139,36 @@ test('L3 entry codes follow S{scan}-{nn}, and a code is never reused', async () 
   assert.deepEqual(codes(rec, 'entries'), ['S1-01', 'S1-02', 'S1-03']);
   assert.equal(rec.rows.entries[0].data.entry_code, 'S1-01');
   ok(await as('a')('withdrawRow', { recordId: 'M1-D2', instance: 1, table: 'entries', rowId: rec.rows.entries[2].rowId, reason: 'Said by a customer, not staff' }));
-  const added = ok(await as('a')('addRow', { recordId: 'M1-D2', instance: 1, table: 'entries', values: { layer: DO, verbatim_text: 'I call the owner directly' } }));
+  const added = ok(await as('a')('addRow', { recordId: 'M1-D2', instance: 1, table: 'entries', values: { layer: Q3, verbatim_text: 'I call the owner directly' } }));
   assert.equal(added.row.code, 'S1-04');
   const other = ok(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 3, values: { entries: entries().slice(0, 1) } }));
   assert.deepEqual(codes(other, 'entries'), ['S3-01']);
   // A typed code is ignored: the app assigns it.
-  const typed = ok(await as('a')('addRow', { recordId: 'M1-D2', instance: 1, table: 'entries', values: { entry_code: 'S1-01', layer: SAY, verbatim_text: 'Nobody tells me' } }));
+  const typed = ok(await as('a')('addRow', { recordId: 'M1-D2', instance: 1, table: 'entries', values: { entry_code: 'S1-01', layer: Q1, verbatim_text: 'Nobody tells me' } }));
   assert.equal(typed.row.code, 'S1-05');
 });
 
 test('L3 splitting an entry keeps the original and gives each part the next code', async () => {
   const { as } = await world();
   const rec = ok(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [
-    { layer: SAY, verbatim_text: 'I called the office twice. Nobody could tell me' }, ...entries().slice(1)] } }));
+    { layer: Q1, verbatim_text: 'I called the office twice. Nobody could tell me' }, ...entries().slice(1)] } }));
   const first = rec.rows.entries[0];
   const out = ok(await as('a')('splitEntry', { instance: 1, rowId: first.rowId, parts: [
-    { verbatim_text: 'I called the office twice' }, { layer: SAY, verbatim_text: 'Nobody could tell me' }] }));
+    { verbatim_text: 'I called the office twice' }, { layer: Q1, verbatim_text: 'Nobody could tell me' }] }));
   assert.deepEqual(out.codes, ['S1-04', 'S1-05']);
   const entriesNow = out.record.rows.entries;
   const original = entriesNow.find(r => r.code === 'S1-01');
   assert.equal(original.data.verbatim_text, 'I called the office twice. Nobody could tell me', 'the original words are kept');
   assert.match(original.withdrawn.reason, /Split into S1-04, S1-05/);
   const parts = entriesNow.filter(r => ['S1-04', 'S1-05'].includes(r.code));
-  assert.ok(parts.every(r => r.from === 'S1-01' && r.data.layer === SAY && !r.data.owner_confirmed));
+  assert.ok(parts.every(r => r.from === 'S1-01' && r.data.layer === Q1 && !r.data.owner_confirmed));
   refused(await as('a')('splitEntry', { instance: 1, rowId: first.rowId, parts: [{ verbatim_text: 'a' }, { verbatim_text: 'b' }] }), 'rule', /withdrawn/);
   refused(await as('a')('splitEntry', { instance: 1, rowId: entriesNow[1].rowId, parts: [{ verbatim_text: 'Only one part' }] }), 'input', /two/);
 });
 
 test('L3 an entry is never overwritten: restoring its words keeps the original and assigns the next code', async () => {
   const { as } = await world();
-  const rec = ok(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [{ layer: SAY, verbatim_text: 'Approval status unclear' }, ...entries().slice(1)] } }));
+  const rec = ok(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [{ layer: Q1, verbatim_text: 'Approval status unclear' }, ...entries().slice(1)] } }));
   const polished = rec.rows.entries[0];
   refused(await as('a')('editRow', { recordId: 'M1-D2', instance: 1, table: 'entries', rowId: polished.rowId, values: { verbatim_text: 'Nobody could tell me' } }), 'rule', /L3/);
   refused(await as('a')('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [{ rowId: polished.rowId, verbatim_text: 'Nobody could tell me' }] } }), 'rule', /L3/);
@@ -304,4 +305,15 @@ test('A3 a run saved on a later day than its log date is marked back-dated, with
   assert.equal(added.row.backDated, true, 'saved on 6 December for a run on 5 December');
   const coach = ok(await as('asha')('getRecord', { recordId: 'M4-E', ownerId: 'own_a' }));
   assert.deepEqual(coach.rows.test_log.map(r => r.backDated), [true, true, true]);
+});
+
+test('HK-56 a Pain Scan entry answers one of the eight questions; the Say, Feel and Do layers and their check are gone', async () => {
+  const w = await world({ fresh: true }), a = w.as('a');
+  const def = ok(await a('getRecord', { recordId: 'M1-D2', instance: 1 })).def.fields.find(f => f.name === 'layer');
+  assert.deepEqual([def.label, def.choices.length, def.choices[0], def.choices[7]], ['Question', 8, 'What do you actually do in a typical week?', 'Where is disproportionate effort going?']);
+  refused(await a('addRow', { recordId: 'M1-D2', instance: 1, table: 'entries', values: { layer: 'Say (what they say the problem is)', verbatim_text: 'Nobody tells me' } }), 'input');
+  const one = (q, t) => ({ layer: q, verbatim_text: t });
+  const rec = ok(await a('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [one(Q1, 'I chase approvals'), one(Q1, 'I phone the store'), one(Q1, 'I wait for the owner')] } }));
+  assert.deepEqual(rec.left, [], 'three entries on one question are enough: no layer to cover');
+  assert.deepEqual(coachDef('M1').checks.map(c => c.name), ['notes_verbatim', 'fires_are_observations', 'rules_kept', 'consent_complete']);
 });

@@ -117,6 +117,15 @@ export const GROWS = { 'M1-C.register': 'M1' };
 const MINIMUMS = { 'M2-A.contradictions': 1, 'M3-D.events': 0, 'M5-F.override_log': 0 };
 // F13 (M5-Q4): a limit needs its amount, so limit fields skip the money flag. The amount stays private (V4).
 const NO_MONEY_FLAG = ['M5-C.limit_text'];
+// HK-56 (client, 11 December 2026): each Pain Scan entry answers one of eight questions, in place of the Say, Feel and
+// Do layers. The column keeps its stored name, layer; entries saved with a layer keep it.
+export const QUESTIONS = [
+  'What do you actually do in a typical week?', 'Walk me through the last time you did this.',
+  'What triggers your work, and what marks it as done?', 'Where do you usually get stuck?', 'When blocked, what do you actually do?',
+  'Does this move only after the Owner intervenes?', 'What do you think leadership believes that doesn’t match reality?',
+  'Where is disproportionate effort going?',
+];
+const FIELD_OVERRIDES = { 'M1-D2.layer': { label: 'Question', choices: QUESTIONS } };
 
 function build(r) {
   const moved = ROW_FIELDS[r.record] || {};
@@ -125,7 +134,7 @@ function build(r) {
   const inst = INSTANCE[r.record] || null;
   const fields = r.fields.map(f => ({ ...f, label: f.label || LABELS[`${r.record}.${f.name}`] || null, kind: KINDS[`${r.record}.${f.name}`] || f.kind, table: tableOf(f),
     flags: NO_MONEY_FLAG.includes(`${r.record}.${f.name}`) ? f.flags.filter(k => k !== 'money_figure') : f.flags,
-    system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]) })); // HK-35: no field without a label
+    system: !!(f.read_only || f.hidden || system.has(f.name) || inst?.fields[f.name]), ...FIELD_OVERRIDES[`${r.record}.${f.name}`] })); // HK-35: no field without a label
   const tables = {};
   for (const f of fields) if (f.table) (tables[f.table] ||= { name: f.table, columns: [] }).columns.push(f);
   for (const t of Object.values(tables)) {

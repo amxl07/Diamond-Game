@@ -70,4 +70,4 @@ export const refused = (r, code, re) => {
 };
 
 /* ---------- illustrative values for the records the tests use (shared with the demo cohort) ---------- */
-export { STAGES, SAY, FEEL, DO, register, entries, anchor, versionB, testRules, run } from '../src/seed/demo-cohort.js';
+export { STAGES, Q1, Q2, Q3, register, entries, anchor, versionB, testRules, run } from '../src/seed/demo-cohort.js';

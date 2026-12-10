@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { world, ok, refused, emptyStore, register, entries, run, testRules, versionB, FEEL } from './world.js';
+import { world, ok, refused, emptyStore, register, entries, run, testRules, versionB, Q2 } from './world.js';
 import { through, doM1, doM2, doM3, doM4, review, pending, state, slot, scanRecord, contradiction, confirmEntries, bottleneckNote,
   fires, scoreRows, fiveQuestions, handover, fourQuestions, passAll, FREEZE, DECLARE } from './journey.js';
 import { buildDemoCohort, baselineProfileFile, review as coachReview } from '../src/seed/demo-cohort.js';
@@ -69,12 +69,12 @@ test('Scenario C: a Mission 1 round trip (P14 L15 K1 K2 K3 R1 R2 R3 K5 R7 P3), a
   refused(await a('saveRecord', { recordId: 'M1-B', values: { exclusions: 'None' } }), 'rule', /^L15 /);
   const submissionId = await pending(w, 'M1');
   refused(await asha('saveCoachRecord', { submissionId, checks: {}, status: 'Confirmed' }), 'rule', /^K1 /);
-  const fix = { ...passAll('M1'), three_layers_present: 'fix' };
+  const fix = { ...passAll('M1'), notes_verbatim: 'fix' };
   refused(await asha('saveCoachRecord', { submissionId, checks: fix, status: 'Confirmed' }), 'rule', /^K2 /);
   refused(await asha('saveCoachRecord', { submissionId, checks: fix, status: 'Needs resubmission' }), 'rule', /^K3 R5 /);
   ok(await asha('saveCoachRecord', { submissionId, checks: fix, status: 'Needs resubmission', coachFeedback: 'Scan 2 has no feel entry in the person\'s own words.' }));
   refused(await a('saveRecord', { recordId: 'M1-B', values: { exclusions: 'None' } }), 'rule', /^R7 .*Engagement Boundary was not marked\. You can change: Pain Scan Entries\./);
-  ok(await a('addRow', { recordId: 'M1-D2', instance: 2, table: 'entries', values: { layer: FEEL, verbatim_text: 'I feel I am always chasing the truck' } }));
+  ok(await a('addRow', { recordId: 'M1-D2', instance: 2, table: 'entries', values: { layer: Q2, verbatim_text: 'I feel I am always chasing the truck' } }));
   const sub2 = ok(await a('resubmitMission', { missionId: 'M1' }));
   assert.equal(sub2.submission.submissionNo, 2);
   const second = await review(w, 'M1');
@@ -82,7 +82,7 @@ test('Scenario C: a Mission 1 round trip (P14 L15 K1 K2 K3 R1 R2 R3 K5 R7 P3), a
   assert.equal(await state(w, 'M2'), 'Open');
 
   // Owner B: a fix remains after the one resubmission.
-  const b = w.as('b'), fixB = { status: 'Needs resubmission', checks: { three_layers_present: 'fix' }, coachFeedback: 'Scan 3 has only a say entry.', coach: 'ben', ownerId: 'own_b' };
+  const b = w.as('b'), fixB = { status: 'Needs resubmission', checks: { notes_verbatim: 'fix' }, coachFeedback: 'Scan 3 has only a say entry.', coach: 'ben', ownerId: 'own_b' };
   await doM1(b);
   ok(await b('submitMission', { missionId: 'M1' }));
   await review(w, 'M1', fixB);
@@ -205,7 +205,7 @@ test('Scenario G: privacy (V1 V8 F8 F7 F3 V3 V6)', async () => {
   for (const key of ['private_name', 'money_figure', 'verdict_word']) assert.ok(fire.flagsOpen.some(f => f.key === key), key); // F8 F7
   ok(await a('saveRecord', { recordId: 'M1-E', instance: 1, values: slot(1) }));
   ok(await a('saveRecord', { recordId: 'M1-D1', instance: 1, values: scanRecord(1) }));
-  const said = ok(await a('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [{ layer: FEEL, verbatim_text: 'They say the floor is lazy about the dispatch list' }] } }));
+  const said = ok(await a('saveRecord', { recordId: 'M1-D2', instance: 1, values: { entries: [{ layer: Q2, verbatim_text: 'They say the floor is lazy about the dispatch list' }] } }));
   assert.ok(!said.flagsOpen.some(f => f.key === 'verdict_word'), 'F3: the person\'s own words are not checked for verdicts');
   // V3, V6: nothing in the Hackathon sends owner text out of the app. (exportOwner answers the admin inside the app,
   // logged; D5-4.) The one module that reaches the network is the mailer, notify/resend.js, and it sends only outbox
@@ -220,10 +220,10 @@ test('Scenario G: privacy (V1 V8 F8 F7 F3 V3 V6)', async () => {
 test('Scenario H: the coach patterns view counts fix and flag per check across the cohort, with no names (K9 V9)', async () => {
   const d = await buildDemoCohort({ store: await emptyStore() });
   const [coach1] = d.ids.coaches, owner3 = d.ids.owners[2];
-  await coachReview((fn, args) => d.B.call(fn, coach1, args), owner3.ownerId, 'M1', { status: 'Needs resubmission', checks: { three_layers_present: 'fix', rules_kept: 'flag' }, coachFeedback: 'Suresh is named in scan 2.' });
+  await coachReview((fn, args) => d.B.call(fn, coach1, args), owner3.ownerId, 'M1', { status: 'Needs resubmission', checks: { notes_verbatim: 'fix', rules_kept: 'flag' }, coachFeedback: 'Suresh is named in scan 2.' });
   const p = ok(await d.B.call('patterns', coach1, { cohortId: d.ids.cohortId, missionId: 'M1' }));
   assert.equal(p.reviews, 6);
-  assert.deepEqual(p.checks.filter(c => c.fix || c.flag).map(c => [c.name, c.fix, c.flag]), [['three_layers_present', 1, 0], ['rules_kept', 0, 1]]);
+  assert.deepEqual(p.checks.filter(c => c.fix || c.flag).map(c => [c.name, c.fix, c.flag]), [['notes_verbatim', 1, 0], ['rules_kept', 0, 1]]);
   const text = JSON.stringify(p);
   for (const secret of ['Suresh', 'illustrative', ...d.ids.owners.flatMap(o => [o.ownerId, o.userId])]) assert.ok(!text.includes(secret), secret);
 });

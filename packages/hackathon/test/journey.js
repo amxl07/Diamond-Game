@@ -2,7 +2,7 @@
 // (Lakshmi Packaging, invented) working through Missions 1 to 4. The steps live with the demo cohort
 // (src/seed/demo-cohort.js); here they take the test world: review() is the coach's side and through() takes
 // owner A to a given mission, confirmed.
-import { COACH_RECORDS } from '../src/config/generated/coach-records.js';
+import { coachDef } from '../src/engine/missions.js';
 import * as S from '../src/seed/demo-cohort.js';
 import { ok, checkinsOn } from './world.js';
 import { RECORDS } from '../src/config/programme.js';
@@ -14,7 +14,7 @@ export { fires, boundary, slot, scanRecord, doM1, confirmEntries, contradiction,
 export const doM3 = (w, a, opts) => S.doM3(a, opts);
 
 /* ---------------- the coach ---------------- */
-export const checksOf = missionId => COACH_RECORDS.find(r => r.mission === missionId).checks;
+export const checksOf = missionId => coachDef(missionId).checks;
 export async function pending(w, missionId, { coach = 'asha', ownerId = 'own_a' } = {}) {
   const item = ok(await w.as(coach)('queue')).find(i => i.missionId === missionId && i.ownerId === ownerId);
   if (!item) throw new Error(`No ${missionId} submission from ${ownerId} in ${coach}'s queue`);

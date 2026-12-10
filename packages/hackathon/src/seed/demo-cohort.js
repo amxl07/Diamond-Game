@@ -11,7 +11,8 @@ import { MemoryStore, TABLES } from '@diamond/core';
 import { istDate, isDate, addDays, diffDays } from '@diamond/core/lib/util.js';
 import { HK_TABLES } from '../index.js';
 import { createHackathonBackend } from '../backend.js';
-import { COACH_RECORDS } from '../config/generated/coach-records.js';
+import { QUESTIONS } from '../config/programme.js';
+import { coachDef } from '../engine/missions.js';
 import { setting } from '../config/settings.js';
 
 const T = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -19,16 +20,16 @@ export const ok = r => { if (!r.ok) throw new Error(r.code + ': ' + r.error); re
 
 /* ---------------- illustrative values: a packaging unit tracing late dispatches ---------------- */
 export const STAGES = ['Enquiry', 'Quotation', 'Approval', 'Delivery', 'Invoicing', 'Payment'];
-export const SAY = 'Say (what they say the problem is)', FEEL = 'Feel (what they feel about it)', DO = 'Do (what they do in response)';
+export const [Q1, Q2, Q3] = QUESTIONS; // the Pain Scan's questions (HK-56)
 
 export const register = () => STAGES.concat(['Delivery', 'Payment']).map((s, i) => ({
   function: 'Prepares the ' + s.toLowerCase() + ' paperwork', step_in_chain: s, what_they_touch: 'Order file',
   name_private: i === 0 ? 'Suresh Kumar' : i === 1 ? 'Anitha' : '',
 }));
 export const entries = () => [
-  { layer: SAY, verbatim_text: 'I only hear about rush orders when the truck is already waiting' },
-  { layer: FEEL, verbatim_text: 'I feel like the last person to know' },
-  { layer: DO, verbatim_text: 'I keep a second list in my own notebook' },
+  { layer: QUESTIONS[3], verbatim_text: 'I only hear about rush orders when the truck is already waiting' },
+  { layer: QUESTIONS[6], verbatim_text: 'I feel like the last person to know' },
+  { layer: QUESTIONS[4], verbatim_text: 'I keep a second list in my own notebook' },
 ];
 export const anchor = (text = 'Urgent orders have no written rule for who sets the dispatch date') => ({
   anchor_text: text, typed_by_owner: true, q1_every_issue_has_contradictions: 'Yes', q2_explains_most_recurring: 'Yes',
@@ -229,7 +230,7 @@ export async function doM5(a, { start = '2026-12-15', seen = [16, 17, 18], overr
 }
 
 /* ---------------- the coach ---------------- */
-export const passAll = missionId => Object.fromEntries(COACH_RECORDS.find(r => r.mission === missionId).checks.map(c => [c.name, 'pass']));
+export const passAll = missionId => Object.fromEntries(coachDef(missionId).checks.map(c => [c.name, 'pass']));
 // The coach's record for an owner's waiting submission. Passing "scorecard confirmed" on Mission 3 needs the
 // Checkpoint 1 scorecard agreed first (SC-S10): here the coach scores it.
 export async function review(c, ownerId, missionId, { status = 'Confirmed', checks = {}, coachFeedback } = {}) {

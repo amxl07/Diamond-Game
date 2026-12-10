@@ -22,7 +22,7 @@ test('K1 every check must be answered before the coach saves a status; a partial
   assert.deepEqual(draft.checks, { notes_verbatim: 'pass', consent_complete: 'pass' });
   assert.equal(await state(w, 'M1'), 'Submitted');
   refused(await asha('saveCoachRecord', { submissionId: sid, status: 'Confirmed' }), 'rule',
-    /^K1 Answer every check before you save a status\. Not answered: Say, feel and do are all present; Fires are observations; Pain Scan rules kept\./);
+    /^K1 Answer every check before you save a status\. Not answered: Fires are observations; Pain Scan rules kept\./);
   refused(await asha('saveCoachRecord', { submissionId: sid, checks: { notes_verbatim: 'flag' } }), 'input', /Notes are verbatim: choose Pass or Needs fixing/);
   refused(await asha('saveCoachRecord', { submissionId: sid, checks: { not_a_check: 'pass' } }), 'input', /no check/);
   refused(await asha('saveCoachRecord', { submissionId: sid, checks: passAll('M1'), status: 'Approved' }), 'input', /Confirmed or Needs resubmission/);
@@ -223,7 +223,7 @@ test('K9 V9 patterns count fix and flag per check across the cohort, with no own
     const p = ok(await w.as(who)('patterns', { cohortId: 'coh_1', missionId: 'M1' }));
     assert.equal(p.reviews, 2);
     assert.deepEqual(p.checks.map(c => [c.name, c.fix, c.flag]), [
-      ['notes_verbatim', 1, 0], ['three_layers_present', 0, 0], ['fires_are_observations', 0, 0], ['rules_kept', 0, 2], ['consent_complete', 0, 0]]);
+      ['notes_verbatim', 1, 0], ['fires_are_observations', 0, 0], ['rules_kept', 0, 2], ['consent_complete', 0, 0]]);
     assert.deepEqual(p.flags, [{ key: 'private_name', count: 1 }], 'F5: open flags counted by kind');
     const text = JSON.stringify(p);
     for (const secret of ['Owner A', 'Owner B', 'own_a', 'own_b', 'u_a', 'u_b', 'Lakshmi', 'Varma', 'Suresh', 'Anitha', 'S2-01'])

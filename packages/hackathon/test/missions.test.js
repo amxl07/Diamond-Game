@@ -69,7 +69,7 @@ test('P14 a Mission 1 submission is refused until five fires, the boundary, a re
   await doM1(a, { scans: [1, 2] });
   assert.deepEqual((await missing()).map(g => g.message).sort(), [
     'Pain Scan Entries (scan 3): not started.', 'Pain Scan Record (scan 3): not started.', 'Scan Plan (slot 3): not started.']);
-  // A fire with a gap; a scan with two layers of three. F1: the flags on the first fire never block.
+  // A fire with a gap; a scan with two entries of three. F1: the flags on the first fire never block.
   const fire = ok(await a('getRecord', { recordId: 'M1-A' })).rows.fires[0];
   ok(await a('editRow', { recordId: 'M1-A', table: 'fires', rowId: fire.rowId, values: { what_happened: 'The lazy dispatch clerk Suresh lost ₹ 2 lakh', seat_involved: '' } }));
   ok(await a('saveRecord', { recordId: 'M1-E', instance: 3, values: slot(3) }));
@@ -78,7 +78,7 @@ test('P14 a Mission 1 submission is refused until five fires, the boundary, a re
   gaps = await missing();
   assert.deepEqual(gaps.map(g => g.message.replace(/: complete .*/, ': complete …')).sort(), [
     'Fires as Facts: Fire 1: complete …', 'Fires as Facts: Fires: 5 complete needed, 4 so far.',
-    'Pain Scan Entries (scan 3): Add at least one entry for each layer. Missing: do.', 'Pain Scan Entries (scan 3): Entries: 3 complete needed, 2 so far.']);
+    'Pain Scan Entries (scan 3): Entries: 3 complete needed, 2 so far.']);
   assert.equal(gaps[0].recordId, 'M1-A');
   assert.equal(gaps[0].rowId, fire.rowId);
   ok(await a('addRow', { recordId: 'M1-D2', instance: 3, table: 'entries', values: entries()[2] }));
@@ -287,7 +287,7 @@ test('R1 R3 K5 one resubmission per mission: it is submission 2, with its own co
   refused(await a('resubmitMission', { missionId: 'M1' }), 'rule', /^R1 You can resubmit Mission 1 once, after your coach asks for changes/);
   ok(await a('submitMission', { missionId: 'M1' }));
   refused(await a('resubmitMission', { missionId: 'M1' }), 'rule', /^R1/);
-  const first = await review(w, 'M1', { status: 'Needs resubmission', checks: { three_layers_present: 'fix' }, coachFeedback: 'Scan 2 has no feel entry.' });
+  const first = await review(w, 'M1', { status: 'Needs resubmission', checks: { notes_verbatim: 'fix' }, coachFeedback: 'Scan 2 has no feel entry.' });
   assert.equal(first.resubmissionCount, 0);
   refused(await a('submitMission', { missionId: 'M1' }), 'rule', /^R1 Your coach asked for changes/);
   const sub2 = ok(await a('resubmitMission', { missionId: 'M1' }));

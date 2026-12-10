@@ -230,7 +230,6 @@ function Table({ t, def, rec, write, save, flagsFor, draftKey }) {
   const rows = rec.rows[t.name] || [];
   const entries = def.record === 'M1-D2' && t.name === 'entries';
   const [withdraw, setWithdraw] = useState(null);
-  const [split, setSplit] = useState(null);
   const live = rows.filter(r => !r.withdrawn).length;
   // F9, shown to the owner too: a run with both a rescue and an escalation asks which it was; a log with no breaks asks
   // whether every rescue was logged. In the worksheet's words.
@@ -261,16 +260,13 @@ function Table({ t, def, rec, write, save, flagsFor, draftKey }) {
           {write && !r.withdrawn && (
             <div className="row" style={{ marginTop: 8 }}>
               {entries && !r.data.owner_confirmed && <button className="btn sm" onClick={() => save('confirmEntry', { rowId: r.rowId })}>Confirm {r.code}</button>}
-              {entries && <button className="btn sm quiet" onClick={() => setSplit({ row: r, mode: 'split' })}>Split it</button>}
-              {entries && <button className="btn sm quiet" onClick={() => setSplit({ row: r, mode: 'restore' })}>Restore their words</button>}
-              {t.name !== TEST_LOG && !entries && <button className="btn sm quiet" onClick={() => setWithdraw(r)}>Withdraw</button>}
+              {t.name !== TEST_LOG && <button className="btn sm quiet" onClick={() => setWithdraw(r)}>Withdraw</button>}
             </div>
           )}
         </article>
       ))}
       {write && (t.max == null || live < t.max) && <NewRow t={t} cols={cols.filter(f => !f.system)} rec={rec} save={save} specId={def.specId} />}
       {withdraw && <Withdraw row={withdraw} t={t} save={save} close={() => setWithdraw(null)} />}
-      {split && <SplitEntry {...split} save={save} close={() => setSplit(null)} />}
     </section>
   );
 }
@@ -313,24 +309,6 @@ function Withdraw({ row, t, save, close }) {
       <p>The row stays, with your reason, for your coach. Nothing is deleted.</p>
       <Field label="Why are you withdrawing it?" id="wd-r"><textarea id="wd-r" value={reason} onChange={e => setReason(e.target.value)} /></Field>
       <button className="btn" disabled={busy} onClick={() => run(async () => { if (await save('withdrawRow', { table: t.name, rowId: row.rowId, reason })) close(); })}>{busy ? 'Withdrawing…' : 'Withdraw it'}</button>
-    </Dialog>
-  );
-}
-
-// L3: an entry is never overwritten. Split it into two, or restore the words someone actually said.
-function SplitEntry({ row, mode, save, close }) {
-  const [parts, setParts] = useState(mode === 'split' ? [row.data.verbatim_text, ''] : [row.data.verbatim_text]);
-  const [busy, run] = useBusy();
-  const go = () => run(async () => {
-    const ok = mode === 'split' ? await save('splitEntry', { rowId: row.rowId, parts: parts.map(p => ({ verbatim_text: p })) }) : await save('restoreEntry', { rowId: row.rowId, verbatim_text: parts[0] });
-    if (ok) close();
-  });
-  return (
-    <Dialog title={mode === 'split' ? `Split ${row.code}` : `Restore the words of ${row.code}`} onClose={close}>
-      <p>{row.code} stays as it was. The new words take the next code, and you confirm each one.</p>
-      {parts.map((p, i) => <Field key={i} label={mode === 'split' ? `Part ${i + 1}, their exact words` : 'Their exact words'} id={'sp' + i}><textarea id={'sp' + i} value={p} onChange={e => setParts(parts.map((x, k) => (k === i ? e.target.value : x)))} /></Field>)}
-      {mode === 'split' && <p><button className="btn sm quiet" onClick={() => setParts([...parts, ''])}>Add another part</button></p>}
-      <button className="btn" disabled={busy} onClick={go}>{busy ? 'Saving…' : mode === 'split' ? 'Split it' : 'Restore the words'}</button>
     </Dialog>
   );
 }

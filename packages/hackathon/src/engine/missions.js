@@ -38,7 +38,10 @@ export const missionOf = id => MISSIONS.find(m => m.id === id) || refuse('input'
 const name = id => `Mission ${missionOf(id).no}`;
 // A mission as the Rod shows it: its number, name and step, and the checkpoint that closes it, if any.
 export const stationOf = id => { const m = missionOf(id); return { missionId: m.id, no: m.no, name: m.name, step: m.step, checkpoint: m.checkpoint ?? null, inApp: IN_SCOPE.includes(m.id) }; };
-export const coachDef = missionId => COACH_RECORDS.find(r => r.mission === missionId) || null;
+// Checks the client retired: Mission 1's "Say, feel and do are all present" left with the layers (HK-56).
+const RETIRED_CHECKS = ['three_layers_present'];
+const COACH_DEFS = COACH_RECORDS.map(d => ({ ...d, checks: d.checks.filter(c => !RETIRED_CHECKS.includes(c.name)) }));
+export const coachDef = missionId => COACH_DEFS.find(r => r.mission === missionId) || null;
 
 /* ---------------- reading ---------------- */
 function starting(owner, missionId) { // P1

@@ -13,7 +13,6 @@ import { missionRecords, RECORDS } from '../config/programme.js';
 import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { filled, isYes, isNo } from './fields.js';
 import { contradictionResult, chainRowComplete } from './calcs.js';
-import { layerCoverage } from './flags-custom/B1L3.js';
 import * as B3L2 from './flags-custom/B3L2.js';
 import * as B3_D2V4 from './flags-custom/B3_D2V4.js';
 import * as D from './derived.js';
@@ -56,7 +55,6 @@ const place = (def, instance) => def.title + (instance ? ` (${def.instance.kind}
 const CONSISTENCY = {
   'M1-C': rec => activeRows(rec, 'register').filter(r => isYes(r.data.almost_forgotten)).length > 1
     ? [{ field: 'register', message: 'Tick “the function I almost forgot” for one person at most.' }] : [], // B1L2
-  'M1-D2': rec => layerCoverage({ entries: activeRows(rec, 'entries').map(r => r.data) }, WORKSHEETS.B1L3, 'verbatim_text'), // B1L3
   'M2-A': rec => activeRows(rec, 'contradictions').filter(r => filled(r.data.entry_code_a) && r.data.entry_code_a === r.data.entry_code_b)
     .map(r => ({ field: 'contradictions', rowId: r.rowId, message: `${r.code}: the two codes must be different entries.` })), // B1L4
   'M3-E': rec => activeRows(rec, 'pairs').filter(r => filled(r.data.event_id_a) && r.data.event_id_a === r.data.event_id_b)

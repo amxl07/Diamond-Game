@@ -195,14 +195,14 @@ if (flows) {
   // 2. A resubmission: the coach asks for one, the owner fixes what was marked and resubmits, the coach confirms.
   const sreeja = person(a => /Lakshmi Packaging/.test(a.hkLabel || ''), 'owner with Mission 1 waiting');
   const sub3 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Lakshmi Packaging'));
-  step('The coach asks for a resubmission in the browser (K3: a fix and feedback)', /Asked for a resubmission/.test(await decide(c.page, sub3.submissionId, { fix: 'three_layers_present', feedback: 'Scan 2 has no feel entry in the person\'s own words.' })));
+  step('The coach asks for a resubmission in the browser (K3: a fix and feedback)', /Asked for a resubmission/.test(await decide(c.page, sub3.submissionId, { fix: 'notes_verbatim', feedback: 'Scan 2 has nothing on where they get stuck, in their own words.' })));
   const s = await session(sreeja.id, WIDTHS[0]);
   await open(s.page, 'hk');
-  step('The owner sees the feedback and the marked check on the home (D4-4)', /Scan 2 has no feel entry/.test(await s.page.locator('main').innerText()));
+  step('The owner sees the feedback and the marked check on the home (D4-4)', /Scan 2 has nothing on where they get stuck/.test(await s.page.locator('main').innerText()));
   await open(s.page, 'hk/record/M1-D2/2');
   const form = s.page.locator('form.formcard');
   if (!(await form.count())) await s.page.getByRole('button', { name: /^Add entry/ }).click();
-  await s.page.locator('form.formcard').getByLabel('Feel (what they feel about it)').check();
+  await s.page.locator('form.formcard').getByLabel('Question').selectOption({ label: 'Where do you usually get stuck?' }); // HK-56
   await s.page.locator('form.formcard textarea').first().fill('I feel I am always chasing the truck');
   await saved(s.page, 'addRow', () => s.page.locator('form.formcard').getByRole('button', { name: /^Add/ }).click());
   await open(s.page, 'hk/mission/M1');
