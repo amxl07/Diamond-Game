@@ -196,14 +196,17 @@ def convert(path, engine, spec_id, source_file, mission_scope):
     meta, fields = o['META'], o['FIELDS']
     code = custom_code(o['script'], engine)
     XKEYS.clear(); XKEYS.update(f['key'] for f in custom_flags(code, fields))
-    entries, order, section = [], 0, None
+    entries, order, section, infos = [], 0, None, []
     for f in fields:
         if f.get('t') == 'sec':
             section = f['l']
             continue
+        if f.get('t') == 'info':  # guidance text, not an answer (new in the Bonus 4 to 6 engine)
+            infos.append({'section': section, 'label': f.get('l'), 'text': f.get('v')})
+            continue
         order += 1
         entries.append(field_entry(f, order, section))
-    return {
+    out = {
         'spec_id': spec_id,
         'export_worksheet_id': meta['id'],
         'title': meta['title'],
@@ -220,3 +223,5 @@ def convert(path, engine, spec_id, source_file, mission_scope):
         'blocking_rules': blocking(fields, code),
         'custom_logic_source': code,
     }
+    if infos: out['info_blocks'] = infos  # only the Bonus 4 to 6 engine has them
+    return out

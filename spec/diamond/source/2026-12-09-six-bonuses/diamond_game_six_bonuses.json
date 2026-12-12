@@ -1,0 +1,572 @@
+{
+ "version": "1.0",
+ "scope": "Diamond Game compiled into six Bonuses, built on the Hackathon records",
+ "frame": [
+  {
+   "item": "Goal Card",
+   "when": "Month 1, year 1 only (carried forward read-only)",
+   "seal": "Number Declared (with the next row)",
+   "hackathon": "Day 1 Goal Card (no Mission record)",
+   "note": "One freedom outcome in the member's words; quarterly checkpoints; coach confirms."
+  },
+  {
+   "item": "Business NPR Reading",
+   "when": "Month 1 baseline; each year-end reading",
+   "seal": "Number Declared (CA statement due by month 3)",
+   "hackathon": "None. The Hackathon NPR is flow-level (M6/M7). Keep the two names distinct.",
+   "note": "Whole business, financial year, after tax, owner pay at an agreed rate, one-offs excluded. Adjusted after-tax profit / revenue (ex GST) x 100, truncated toward zero to 2 decimals, whole paise. Improved +1.00 or more; Held 0.00 to under +1.00; Declined below 0.00."
+  },
+  {
+   "item": "Weekly rhythm",
+   "when": "Every week",
+   "seal": "None",
+   "hackathon": "None",
+   "note": "Monday: bandwidth check and one if-then plan. Tuesday to Thursday: one tiny action. Friday: upload the week's evidence and answer one retrieval question. Weekly Council session. Up to 3 pause weeks a year."
+  },
+  {
+   "item": "Evidence and review",
+   "when": "Throughout",
+   "seal": "All seals",
+   "hackathon": "Status ladder, locks, flags, privacy rules (app rules M1-M4, M5-M9)",
+   "note": "One Evidence Ledger per member per year, written by the Bonus units. Coach rates four checks (Traceable, Honest, Real, Plain) plus a Strong box."
+  }
+ ],
+ "bonuses": [
+  {
+   "no": 1,
+   "bonus": "Anchor Discovery Blueprint",
+   "pillar": "Find Your Anchor",
+   "seal": "Anchor Locked",
+   "earliest": "Month 2",
+   "codex_gate": "Seer",
+   "hackathon": [
+    "M1 Mirror",
+    "M2 Anchor"
+   ],
+   "screens": [
+    "Log interviews",
+    "Contradictions and issues",
+    "Lock the Anchor"
+   ],
+   "lessons": "L1 symptoms mislead; L2 Person Register and boundary; L3 Pain Scan; L4 verbatim logging, contradictions, Emotional Cost; L5 Anchor workshop, 5-Why Ladder",
+   "ready_when": "All logs locked; 6 to 10 interviews across 3+ functions; each issue has 3+ contradictions from 2+ people; word check passed"
+  },
+  {
+   "no": 2,
+   "bonus": "Minimum Workflow Formula",
+   "pillar": "Fix the Flow",
+   "seal": "Flow Frozen",
+   "earliest": "Month 4",
+   "codex_gate": "Seer",
+   "hackathon": [
+    "M3 Trace",
+    "M4 Prove"
+   ],
+   "screens": [
+    "Map the real flow",
+    "Design and run the fix",
+    "Freeze"
+   ],
+   "lessons": "L1 observe before you fix; L2 reality map, Execution Event; L3 real bottleneck (Failure Group); L4 five handover questions, Version B; L5 stable versus falsely stable, test and freeze",
+   "ready_when": "2 full cycles and 10 working days witnessed; events per transaction down; no unwitnessed founder rescue"
+  },
+  {
+   "no": 3,
+   "bonus": "Authority Seat Blueprint",
+   "pillar": "Seat the Authority",
+   "seal": "Seats Certified",
+   "earliest": "Month 6",
+   "codex_gate": "Seer",
+   "hackathon": [
+    "M5 Chair"
+   ],
+   "screens": [
+    "Decision cards",
+    "Override log and weekly check"
+   ],
+   "lessons": "L1 seats are permanent; L2 one step one owner, boundaries; L3 decision-maker owns the outcome; L4 escalation as a rule; L5 Founder Override log",
+   "ready_when": "Every step has a seat and a limit; clean 10-working-day window; 3+ observed decisions for each decision"
+  },
+  {
+   "no": 4,
+   "bonus": "Profit Truth Formula",
+   "pillar": "Know Your Number",
+   "seal": "Number Explained",
+   "earliest": "Month 7",
+   "codex_gate": "Knower",
+   "hackathon": [
+    "M6 Truth",
+    "M7 Freeze"
+   ],
+   "screens": [
+    "Pick one order",
+    "Costs, decisions, report gaps",
+    "Leaks and baseline"
+   ],
+   "lessons": "L1 one flow one truth; L2 genuine revenue moment; L3 hidden costs, Business Energy Audit; L4 reports versus reality (Visibility Distortion Record); L5 freeze the baseline",
+   "ready_when": "Order costed; exclusions evidenced; leaks graded; flow NPR calculated"
+  },
+  {
+   "no": 5,
+   "bonus": "Operating Rhythm Blueprint",
+   "pillar": "Keep the Rhythm",
+   "seal": "Rhythm Running",
+   "earliest": "Month 9",
+   "codex_gate": "Mover",
+   "hackathon": [
+    "M8 Cadence"
+   ],
+   "screens": [
+    "Set up to 3 loops",
+    "Log deviations"
+   ],
+   "lessons": "L1 discipline is a rhythm; L2 six parts of a Loop Control Record; L3 deviations as facts; L4 Rhythm Observation Cycle; L5 review overload, Founder Dependence Profile",
+   "ready_when": "Up to 3 loops, 2 cycles each, summaries reviewed"
+  },
+  {
+   "no": 6,
+   "bonus": "Governed Growth Launchpad",
+   "pillar": "Grow Without Breaking",
+   "seal": "Cycle Closed",
+   "earliest": "Month 12",
+   "codex_gate": "Mover",
+   "hackathon": [
+    "M9 Climb"
+   ],
+   "screens": [
+    "Readiness check",
+    "One initiative",
+    "Strain, containment, gate"
+   ],
+   "lessons": "L1 why growth breaks things; L2 the gate; L3 lock Performance, Health, Learning numbers; L4 Progress and Strain logs; L5 rollback logic",
+   "ready_when": "Readiness passed; hypothesis locked before launch; duration longer than the lag; no open containment"
+  }
+ ],
+ "artefacts": [
+  {
+   "artefact": "Goal Card",
+   "bonus": "Frame",
+   "hackathon_records": "Day 1 Goal Card",
+   "hackathon_checks_reused": "",
+   "meets_standard": "One outcome in the member's words, with quarterly checkpoints",
+   "strong_marker": "Each checkpoint can be evidenced from the platform",
+   "visibility": "Member, coach"
+  },
+  {
+   "artefact": "Business NPR Reading",
+   "bonus": "Frame",
+   "hackathon_records": "none",
+   "hackathon_checks_reused": "",
+   "meets_standard": "Method correct, one-offs evidenced, owner pay consistent",
+   "strong_marker": "Every exclusion explained so the CA needed no query",
+   "visibility": "Figures: member and coach only. Status words: cohort"
+  },
+  {
+   "artefact": "Interview logs",
+   "bonus": 1,
+   "hackathon_records": "M1-C, M1-E, M1-D1, M1-D2",
+   "hackathon_checks_reused": "M1-F: notes_verbatim; three_layers_present; consent_complete; rules_kept (flag)",
+   "meets_standard": "6 to 10 interviews, 3+ functions, verbatim, consent recorded",
+   "strong_marker": "At least one interview with a Cluster partner or coach present",
+   "visibility": "Raw logs: member, coach, co-interviewer"
+  },
+  {
+   "artefact": "Contradictions and issues",
+   "bonus": 1,
+   "hackathon_records": "M2-A, M2-B, M2-C",
+   "hackathon_checks_reused": "M2-G: contradictions_genuine; emotional_cost_scored; issues_recur; chain_complete",
+   "meets_standard": "3+ linked contradictions from 2+ people per issue; at most 6 issues",
+   "strong_marker": "Member overrode a system default with a reason that held up",
+   "visibility": "Member, coach, Cluster partner (summary)"
+  },
+  {
+   "artefact": "Anchor",
+   "bonus": 1,
+   "hackathon_records": "M2-D, M2-E, M2-F",
+   "hackathon_checks_reused": "M2-G: first_principle_and_5_why_done; four_question_test_q1 to q4; anchor_is_owners_words",
+   "meets_standard": "Structural noun phrase explaining 2+ issues; passes the word check",
+   "strong_marker": "Traces to a statement from each function without gaps",
+   "visibility": "Member, coach, Cluster partner (summary)"
+  },
+  {
+   "artefact": "Flow map",
+   "bonus": 2,
+   "hackathon_records": "M3-A, M3-B, M3-C, M3-D, M3-E, M3-F",
+   "hackathon_checks_reused": "M3-H: flow_matches_anchor; map_is_real; orders_traced; events_are_facts; bottleneck_backed; bottleneck_links_to_anchor; no_fixes_proposed",
+   "meets_standard": "3+ events per Failure Group over different days; a workflow cycle of 2 weeks or less",
+   "strong_marker": "The real flow differs from the documented one, and the member showed where",
+   "visibility": "Member, coach, Cluster partner (summary)"
+  },
+  {
+   "artefact": "Fix and run",
+   "bonus": 2,
+   "hackathon_records": "M4-A, M4-B, M4-C, M4-D, M4-E, M4-F, M4-G",
+   "hackathon_checks_reused": "M4-H: version_b_traceable; five_questions_complete; handovers_defined; seat_told_before_test; rescue_log_honest; runs_were_real; four_questions_answered; result_matches_log; freeze_or_failure_valid",
+   "meets_standard": "2 full cycles and 10 working days, witnessed",
+   "strong_marker": "A failed version 2 was logged honestly before it passed",
+   "visibility": "Member, coach, Cluster partner (witness)"
+  },
+  {
+   "artefact": "Decision cards",
+   "bonus": 3,
+   "hackathon_records": "M5-A, M5-B, M5-C, M5-D",
+   "hackathon_checks_reused": "M5-I: seats_are_roles; one_owner_per_step; limits_clear_and_measurable; escalation_is_a_condition; outcome_owner_on_each_card; handover_chosen_well; seat_told_out_loud",
+   "meets_standard": "One seat per step; number-plus-condition limits",
+   "strong_marker": "Limits tested against a real decision",
+   "visibility": "Member, coach, Cluster partner (summary)"
+  },
+  {
+   "artefact": "Override log and weekly check",
+   "bonus": 3,
+   "hackathon_records": "M5-E, M5-F, M5-G, M5-H",
+   "hackathon_checks_reused": "M5-I: seat_decided_without_owner; overrides_logged_as_facts; result_matches_log",
+   "meets_standard": "Same-day logs, clean 10-working-day window, 3+ observed decisions per decision",
+   "strong_marker": "Overrides logged that the coach found independently",
+   "visibility": "Member, coach"
+  },
+  {
+   "artefact": "One order and its costs",
+   "bonus": 4,
+   "hackathon_records": "M6-A to M6-H",
+   "hackathon_checks_reused": "M6-J: flow_passes_three_tests; timeline_matches_records; dates_honest; moment_chosen_with_reason; recorded_before_earned_documented; five_hidden_costs_dated; energy_audit_complete; commercial_decision_linked; nothing_calculated_or_fixed",
+   "meets_standard": "Revenue proved, hidden costs found, exclusions declared",
+   "strong_marker": "A report gap found and explained",
+   "visibility": "Financial: member and coach only"
+  },
+  {
+   "artefact": "Leaks and baseline",
+   "bonus": 4,
+   "hackathon_records": "M7-A to M7-H",
+   "hackathon_checks_reused": "M7-J: baseline_set_valid; proofs_match_records; exclusions_correct; costs_evidenced_not_guessed; distortions_complete; leak_counts_backed; impact_ranked_by_threat; calculation_correct; evidence_stack_complete; freeze_in_owners_words; nothing_fixed_changed_or_targeted",
+   "meets_standard": "Leaks grouped, sensitivity assigned by the table",
+   "strong_marker": "A leak was linked to a decision card",
+   "visibility": "Financial: member and coach only"
+  },
+  {
+   "artefact": "Loop setup",
+   "bonus": 5,
+   "hackathon_records": "M8-A, M8-B, M8-C, M8-D",
+   "hackathon_checks_reused": "M8-H: numbers_replace_vague_words; one_seat_per_loop; escalation_is_number_and_condition; evidence_is_observable; stranger_test_credible; presented_to_team",
+   "meets_standard": "Up to 3 loops, each tied to a locked leak and a seat; load cap respected",
+   "strong_marker": "Lag and correction window agreed with the loop owner",
+   "visibility": "Member, coach, Cluster partner (summary)"
+  },
+  {
+   "artefact": "Deviation log",
+   "bonus": 5,
+   "hackathon_records": "M8-E, M8-F, M8-G",
+   "hackathon_checks_reused": "M8-H: log_is_facts; corrections_closed_on_time_by_loop_owner; owner_involvement_honest; quiet_loops_checked; summary_has_counts; profile_evidence_backed",
+   "meets_standard": "2+ cycles per loop, summaries reviewed",
+   "strong_marker": "A recurring deviation resolved",
+   "visibility": "Member, coach, Cluster partner (summary)"
+  },
+  {
+   "artefact": "Initiative",
+   "bonus": 6,
+   "hackathon_records": "M9-A, M9-B, M9-C, M9-D, M9-E",
+   "hackathon_checks_reused": "M9-N: initiative_is_action_one_driver; gate_evidence_honest; numbers_locked_before_start; foundation_cited; rollback_trigger_checkable",
+   "meets_standard": "One change, locked hypothesis, lag of 8 weeks or less, rollback defined",
+   "strong_marker": "Rollback rehearsed before launch",
+   "visibility": "Member, coach"
+  },
+  {
+   "artefact": "Strain and containment log",
+   "bonus": 6,
+   "hackathon_records": "M9-F, M9-G, M9-H, M9-I, M9-J",
+   "hackathon_checks_reused": "M9-N: logs_are_facts; strain_logged_honestly; nothing_rewritten; pace_decision_matches_logs; result_matches_locked_numbers; unexpected_learning_separate",
+   "meets_standard": "Weekly entries, buffer updated",
+   "strong_marker": "A strain signal raised before results looked good",
+   "visibility": "Member, coach"
+  }
+ ],
+ "depth_minimums": [
+  {
+   "parameter": "Interviews",
+   "hackathon": "3 Pain Scans; register of 8; consent via Scan Plan",
+   "diamond": "6 to 10 interviews across 3+ functions; consent recorded; co-interview optional (Strong)"
+  },
+  {
+   "parameter": "Contradictions",
+   "hackathon": "3 or more, from 2+ people (chain complete)",
+   "diamond": "Each issue has 3+ linked contradictions from 2+ people; at most 6 issues"
+  },
+  {
+   "parameter": "Anchor",
+   "hackathon": "One sentence, owner-typed, four-question test",
+   "diamond": "One structural noun phrase explaining 2+ issues; word check; coach review; owner presses lock"
+  },
+  {
+   "parameter": "Bottleneck",
+   "hackathon": "One bottleneck with 2+ incidents",
+   "diamond": "3+ events per Failure Group, logged across different days (5 to 10 live runs)"
+  },
+  {
+   "parameter": "Fix test",
+   "hackathon": "Default 7 days (up to 10), 3+ real runs, Mission four-count rule",
+   "diamond": "2 full cycles and 10 working days, witnessed; same four-count rule; events per transaction reduced"
+  },
+  {
+   "parameter": "Seats",
+   "hackathon": "Three Seat Cards; one handover; 3+ observed decisions in a week",
+   "diamond": "Every step has one seat and every decision a limit; clean 10-working-day window; 3+ observed decisions each"
+  },
+  {
+   "parameter": "Know Your Number",
+   "hackathon": "One flow; last five instances frozen as the flow NPR baseline",
+   "diamond": "One order or batch with one invoice; every cost evidenced; flow NPR calculated. A member with a frozen Hackathon baseline can import it"
+  },
+  {
+   "parameter": "Rhythm",
+   "hackathon": "Three Loop Control Records; 3+ planned runs per loop; one window",
+   "diamond": "Up to 3 loops tied to a locked leak and a seat; at least 2 cycles per loop; load cap 3 reviews a week, 30 minutes each, 1 escalation"
+  },
+  {
+   "parameter": "Growth",
+   "hackathon": "One initiative; five-question gate; three locked numbers; 7-day window",
+   "diamond": "Auto readiness check; one change, one profit driver (a leak), one leading indicator with a lag of 8 weeks or less, rollback plan; duration longer than the lag"
+  },
+  {
+   "parameter": "Witness and files",
+   "hackathon": "Typed records only; no files",
+   "diamond": "Evidence files (photo, PDF, screenshot); witness by coach or Cluster partner where required"
+  },
+  {
+   "parameter": "Time",
+   "hackathon": "No fixed dates; windows start when the owner starts",
+   "diamond": "Earliest dates for each seal, counted from the engagement start (not calendar dates); a seal cannot be earned early"
+  }
+ ],
+ "seals": [
+  {
+   "seal": "Number Declared",
+   "earned_when": "Goal Card done; Business NPR reading submitted; CA statement uploaded",
+   "earliest": "Month 3",
+   "codex_gate": "Frame",
+   "years": "Year 1 only"
+  },
+  {
+   "seal": "Anchor Locked",
+   "earned_when": "Anchor certified",
+   "earliest": "Month 2",
+   "codex_gate": "Seer",
+   "years": "Each year"
+  },
+  {
+   "seal": "Flow Frozen",
+   "earned_when": "Fix certified, clean window",
+   "earliest": "Month 4",
+   "codex_gate": "Seer",
+   "years": "Each year"
+  },
+  {
+   "seal": "Seats Certified",
+   "earned_when": "Decision cards and override window certified",
+   "earliest": "Month 6",
+   "codex_gate": "Seer",
+   "years": "Each year"
+  },
+  {
+   "seal": "Number Explained",
+   "earned_when": "Leaks and flow NPR baseline certified",
+   "earliest": "Month 7",
+   "codex_gate": "Knower",
+   "years": "Each year"
+  },
+  {
+   "seal": "Rhythm Running",
+   "earned_when": "Up to 3 loops, 2 cycles each, certified",
+   "earliest": "Month 9",
+   "codex_gate": "Mover",
+   "years": "Each year"
+  },
+  {
+   "seal": "Cycle Closed",
+   "earned_when": "Initiative gate PASS",
+   "earliest": "Month 12",
+   "codex_gate": "Mover",
+   "years": "Each year"
+  }
+ ],
+ "reuse": [
+  {
+   "need": "Status ladder, one coach decision per submission",
+   "hackathon": "Hackathon: Draft, Submitted, Confirmed, Needs resubmission. Diamond: In progress, Ready for review, Certified, Superseded, with review result Not Yet, Meets standard or Strong.",
+   "diamond": "Same server-written ladder; Diamond words are the Diamond names. 'Certified' is Diamond only, as you decided."
+  },
+  {
+   "need": "Locks and versions",
+   "hackathon": "Hackathon app rules L2 to L17, A2",
+   "diamond": "Same: typed declaration, no signature; read-only after lock or freeze; later change is a dated note or a new version; nothing deleted."
+  },
+  {
+   "need": "Flags warn, never block",
+   "hackathon": "Hackathon app rules F1 to F17",
+   "diamond": "Same. Diamond adds the word check for the Anchor and for limits ('as required', 'if unsure')."
+  },
+  {
+   "need": "Privacy",
+   "hackathon": "Hackathon app rules V1 to V20",
+   "diamond": "Same base. Diamond adds the financial wall and the Cluster partner and CA roles."
+  },
+  {
+   "need": "Owner types the Anchor",
+   "hackathon": "Hackathon app rules F10, V6",
+   "diamond": "Same. AI never selects or writes the Anchor."
+  },
+  {
+   "need": "Evidence records",
+   "hackathon": "Hackathon record tables M1 to M9",
+   "diamond": "The same records. Diamond sets higher minimums (Depth tab), adds witness and evidence files, and time-locks seals."
+  },
+  {
+   "need": "Coach checks",
+   "hackathon": "Hackathon coach confirmation checks",
+   "diamond": "Seed the 'Meets standard' criteria for each artefact (Artefacts tab)."
+  },
+  {
+   "need": "Scorecard and outcome measures",
+   "hackathon": "Deliverable 3 scorecard; owner-only fires and overrides per week",
+   "diamond": "Shown on the member home as progress. Not a gate and not ranked."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "DG-1",
+   "topic": "One record library",
+   "decision": "Diamond uses the Hackathon records and rules. No second set of forms.",
+   "source": "Your instruction: build on the Hackathon",
+   "status": "Applied"
+  },
+  {
+   "id": "DG-2",
+   "topic": "Structure",
+   "decision": "The six Bonuses are the six pillars. Goal Card and Business NPR form the year frame, not a seventh Bonus.",
+   "source": "Your instruction; Specification Stage 3",
+   "status": "Applied"
+  },
+  {
+   "id": "DG-3",
+   "topic": "Rubric",
+   "decision": "Four checks (Traceable, Honest, Real, Plain) plus Strong, for every Diamond artefact. The 'three-check rule' in the Catalyst guide is dropped.",
+   "source": "Specification Stage 5; build document",
+   "status": "Applied"
+  },
+  {
+   "id": "DG-4",
+   "topic": "Points and leaderboard",
+   "decision": "Not in the first Diamond release. The Specification and Component 9 rules stay unchanged for a later module. Nothing in the core reads points.",
+   "source": "Specification Stage 1 rule 16; Stage 5",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-5",
+   "topic": "NPR names",
+   "decision": "'Business NPR Reading' is the award metric. 'Flow NPR' is the Hackathon's flow-level Net Profit Ratio, which the earlier Diamond documents call the Flow Profit Ratio. It never counts toward the award.",
+   "source": "Specification rule 8; Development gaps",
+   "status": "Default applied"
+  },
+  {
+   "id": "DG-6",
+   "topic": "Admin access",
+   "decision": "Admin sees setup and counts only, not owner content or private names, all logged. The Specification says Admin sees everything with an audit log.",
+   "source": "Specification Stage 7; Hackathon rule D5-4",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-7",
+   "topic": "AI",
+   "decision": "AI never selects or writes the Anchor. An AI suggestion is not evidence until the owner restates it in their own words; suggestions carry a marker. Silver stays manual. The Mission Diamond notes said AI 'proposes'; the Specification limits it to structure and wording checks.",
+   "source": "Specification rule 14; Mission 1 to 9 Diamond notes",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-8",
+   "topic": "The word 'gate'",
+   "decision": "'The gate' stays the Bonus 6 initiative gate. The coach's certification step is called a 'seal review' in member text. Developer names (Gate, Gate Decision) can stay.",
+   "source": "Hackathon rule; Specification Stage 3",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-9",
+   "topic": "Witness Leader",
+   "decision": "Three things carry the name: the Hackathon 'Witness Leader Laureate' award (12 to 18 months), the Diamond three-year Witness Leader (baseline plus three improvements, three Cycle Closed seals), and the Year 3 Mastery Certificate in the Codex. They need distinct names.",
+   "source": "Codex section 10 and 11; Specification rule 9",
+   "status": "Open: needs your decision"
+  },
+  {
+   "id": "DG-10",
+   "topic": "Cluster partner",
+   "decision": "The Cluster partner is the member's assigned witness and co-interviewer (non-financial). Codex peer pods of 4 to 6 owners are not part of the game.",
+   "source": "Change log decision 1; Codex section 11",
+   "status": "Default applied"
+  },
+  {
+   "id": "DG-11",
+   "topic": "Weekly rhythm",
+   "decision": "Pause weeks 3 a year; one retrieval question on Friday; three bandwidth questions on Monday. With points deferred, the five self-marked habit tasks are dropped; the screen keeps the plan, the tiny action and the Friday upload.",
+   "source": "Specification Stage 6 (unconfirmed items)",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-12",
+   "topic": "Year gates",
+   "decision": "The seven seals are the gates. The Codex year gates (all six scores at 3 or more, total 20 or more) are not used. The scorecard shows as progress.",
+   "source": "Specification Stage 2; Codex section 11",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-13",
+   "topic": "Releases",
+   "decision": "D1 core (frame, six Bonuses, review, seals, home). D2 money module (Business NPR chain, CA upload, financial wall, Cluster partner views). D3 later (points, retrieval bank, dashboard extras, renewal, Witness Leader). D2 must be live before the first cohort's month 3.",
+   "source": "Development order; Specification Stage 3 and 7",
+   "status": "Default applied (needs your approval)"
+  },
+  {
+   "id": "DG-14",
+   "topic": "Know Your Number depth",
+   "decision": "Diamond keeps the lighter 'one order' method. The Hackathon's five-instance baseline can be imported. The flow NPR formula is the Hackathon's confirmed one.",
+   "source": "Specification Stage 3; Mission 7",
+   "status": "Default applied"
+  },
+  {
+   "id": "DG-15",
+   "topic": "Bonus 6 numbers",
+   "decision": "The Hackathon's Performance, Health and Learning numbers map to the profit driver, the strain signal and the leading indicator with its lag. A 'rollback trigger' covers 'containment'.",
+   "source": "Specification Stage 3; Mission 9",
+   "status": "Default applied"
+  },
+  {
+   "id": "DG-16",
+   "topic": "Time-locks",
+   "decision": "Seal earliest dates are counted from the engagement start. The Hackathon's 'no fixed dates' is unaffected: no calendar date is used.",
+   "source": "Specification Stage 2",
+   "status": "Default applied"
+  }
+ ],
+ "checks": [
+  {
+   "topic": "Screens",
+   "note": "The Specification says '16 guided screens'. The tables list 18 (2 orientation plus 16 pillar screens)."
+  },
+  {
+   "topic": "Artefacts",
+   "note": "The 270-point ceiling implies 18 artefacts; the table lists 15. Bonus content with no artefact type: Business Energy Audit (Bonus 4), Founder Dependence Profile (Bonus 5), Result record (Bonus 6). These may be the missing three."
+  },
+  {
+   "topic": "Codex gates",
+   "note": "The Codex has three Year 1 gate sign-offs (Seer, Knower, Mover). The seven seals group into them: Seer = Anchor Locked, Flow Frozen, Seats Certified; Knower = Number Explained; Mover = Rhythm Running, Cycle Closed."
+  },
+  {
+   "topic": "CA step",
+   "note": "CA statement required for the baseline, a reset baseline and the chain-completing reading. The CA sees an upload link only."
+  },
+  {
+   "topic": "Spec decisions",
+   "note": "Change-log decisions stand: Held or Declined resets the chain; Improved without a certified Cycle Closed seal also resets; a not-renewed year or falsified evidence ends the chain."
+  },
+  {
+   "topic": "Not seen",
+   "note": "The P1 to P6 Zoho form documents and the Stage 8 pilot data are not in the project. Platform choices (Zoho Creator, Catalyst) are not carried over."
+  }
+ ]
+}

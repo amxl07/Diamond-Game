@@ -1,6 +1,8 @@
 # Missions 5 to 9: outline, pending the client's files
 
 > **Update, 7 December 2026:** Mission 5 is built, from the approved draft in `spec/hackathon/drafts/M5/` (Phase 7, `08a-mission-5.md`). The rest of this file still applies to Missions 6 to 9.
+>
+> **Update, 12 December 2026:** the client's rules for Missions 5 to 9 and the Bonus 4 to 6 worksheets have arrived. `MISSIONS-6-9-READINESS.md` replaces this file for Missions 6 to 9. The conflicts below are settled there: his rules use "Community" and "the gate" (U5), and there is no Day 180 (D6-4).
 
 Status: **not specified.** The client paused Missions 5 to 9 until Missions 1 to 4 are built (handover note). This file records what is known, so the engine built for Missions 1 to 4 leaves room for them. Do not build anything here until the client sends the Mission 5 to 9 files and the Codex R1, and a crosswalk for Missions 5 to 9 exists (the same shape as `mission_worksheet_crosswalk_M1-M4.json`).
 

@@ -1,0 +1,1150 @@
+{
+ "version": "1.0",
+ "scope": "App rules for Missions 5 to 9. Rules P1 to U4 in app_rules_M1-M4 still apply unless a rule here says otherwise.",
+ "status_legend": {
+  "Source": "Stated in the project files",
+  "Confirmed": "Your decision",
+  "Applied": "Simplest default applied",
+  "Developer": "For the developer to propose"
+ },
+ "enforcement_legend": {
+  "block": "Stops the action",
+  "warn": "Shows a warning, never stops",
+  "show": "Shown to the user",
+  "system": "Automatic behaviour",
+  "view": "A report or view"
+ },
+ "decisions_applied": [
+  "DEC-1 to DEC-6",
+  "DEC-3 extended to M7 freeze and M9 lock (no signature)",
+  "D4 and D5 defaults"
+ ],
+ "prerequisite_matrix": [
+  {
+   "mission": "M5",
+   "opens_when": "M4-H Confirmed (P15)",
+   "submit_requires": "Three Seat Cards; handover card, seat holder and rules; override log and observed decisions; written result with card status (P17)",
+   "start_gate": "Handover starts only after M4-H Confirmed and no placeholders in limits (P16, L20)",
+   "on_confirmed": "Opens M6"
+  },
+  {
+   "mission": "M6",
+   "opens_when": "M5-I Confirmed (P18)",
+   "submit_requires": "One flow kept; sealed figure; one timeline instance; moment; 5+ hidden costs; 3 audit rows; commercial decision; Checkpoint 2 scorecard (P19)",
+   "start_gate": "None. No NPR calculated, nothing fixed",
+   "on_confirmed": "Opens M7 once two instances are on file (P20)"
+  },
+  {
+   "mission": "M7",
+   "opens_when": "M6-J Confirmed and two instances on file (P20)",
+   "submit_requires": "Frozen baseline (P21); baseline set, Visibility Distortion Record, Leakage Record, Impact Trace, calculation, three figures, evidence stack, trusted person",
+   "start_gate": "Freeze needs all six evidence-stack records to pass (L32)",
+   "on_confirmed": "Opens M8"
+  },
+  {
+   "mission": "M8",
+   "opens_when": "M7-J Confirmed (P22)",
+   "submit_requires": "Three Loop Control Records; presentation; observation rules; deviation log; cycle summary; Founder Dependence Profile (P23)",
+   "start_gate": "Runs per loop at least 3 (S13)",
+   "on_confirmed": "Opens M9"
+  },
+  {
+   "mission": "M9",
+   "opens_when": "M8-H Confirmed (P24)",
+   "submit_requires": "Ideas count; initiative; gate decision; if go: locked sheet and card, logs, pace review, result record, final scorecard (P26)",
+   "start_gate": "Window opens only after gate = go and the lock (P25). Locking needs the frozen baseline (P24)",
+   "on_confirmed": "Programme window ends. Award record on hold"
+  }
+ ],
+ "mission_substates": [
+  {
+   "mission": "M5",
+   "states": "Draft cards, Handover in test, Result recorded",
+   "note": "Card status: Draft, In test, Official, Adjusted, Withdrawn (L22)"
+  },
+  {
+   "mission": "M6",
+   "states": "Sealed figure saved, Timeline built, Checkpoint 2 scored",
+   "note": "The sealed figure stays hidden until M7 (V15)"
+  },
+  {
+   "mission": "M7",
+   "states": "Calculation (versions), Evidence stack review, Frozen",
+   "note": "Frozen is final; only a correction note or coach reissue changes it (L34)"
+  },
+  {
+   "mission": "M8",
+   "states": "Records drafted, Presented, In use, Revised",
+   "note": "Records revise as versions during the window (L39)"
+  },
+  {
+   "mission": "M9",
+   "states": "Gate go or not yet, Locked, Window running, Result recorded",
+   "note": "'Not yet' completes the mission honestly (L43)"
+  }
+ ],
+ "money_fields": [
+  {
+   "field": "M6-B expected_npr",
+   "record": "Expected Figure",
+   "visibility": "Hidden from owner and coach until M7 reveal",
+   "ai": "Never"
+  },
+  {
+   "field": "M6-F rupees (and estimate flag)",
+   "record": "Hidden Cost Record",
+   "visibility": "Owner and coach",
+   "ai": "Never"
+  },
+  {
+   "field": "M7-A revenue_earned, direct_cost",
+   "record": "Baseline Set",
+   "visibility": "Owner and coach",
+   "ai": "Never"
+  },
+  {
+   "field": "M7-E amounts, npr_percent, estimate share",
+   "record": "NPR Calculation",
+   "visibility": "Owner and coach; read-only after freeze",
+   "ai": "Never"
+  },
+  {
+   "field": "M7-F reported, expected, verified, gaps",
+   "record": "Three Figures",
+   "visibility": "Owner and coach",
+   "ai": "Never"
+  },
+  {
+   "field": "M9-D starting_value",
+   "record": "Initiative Lock Sheet",
+   "visibility": "Owner and coach; read-only after lock",
+   "ai": "Never"
+  },
+  {
+   "field": "Free text in any record",
+   "record": "All",
+   "visibility": "Flagged when a figure appears",
+   "ai": "Never"
+  }
+ ],
+ "flag_words": [
+  {
+   "record": "M5-A",
+   "field": "decision_text, seat_role",
+   "flagged": "A private name from the Person Register"
+  },
+  {
+   "record": "M5-A",
+   "field": "selected",
+   "flagged": "A high-stakes decision selected (owner must write a reason)"
+  },
+  {
+   "record": "M5-B",
+   "field": "owning_seat",
+   "flagged": "'mainly', 'with help from', or two seats"
+  },
+  {
+   "record": "M5-C",
+   "field": "limit_text",
+   "flagged": "'reasonable', 'normal', 'as needed', 'whatever comes up'"
+  },
+  {
+   "record": "M5-C",
+   "field": "escalation_condition",
+   "flagged": "'if unsure', 'if risky', 'if it feels big', 'uncomfortable'"
+  },
+  {
+   "record": "M5-F, M5-G",
+   "field": "what_i_did, result_as_fact",
+   "flagged": "Verdict words"
+  },
+  {
+   "record": "M6-D",
+   "field": "real_date, proof_reference",
+   "flagged": "A proof date changed after the session"
+  },
+  {
+   "record": "M6-F",
+   "field": "what_happened",
+   "flagged": "Verdict words"
+  },
+  {
+   "record": "M6-F",
+   "field": "seat_involved",
+   "flagged": "A private name"
+  },
+  {
+   "record": "M6-F",
+   "field": "fix_proposed (system)",
+   "flagged": "Solution words (this mission records only)"
+  },
+  {
+   "record": "M7-A",
+   "field": "set and exclusions (coach)",
+   "flagged": "Not the last five in sequence, or an exclusion outside the listed reasons"
+  },
+  {
+   "record": "M7-B",
+   "field": "what_happened",
+   "flagged": "'because' and verdict words"
+  },
+  {
+   "record": "M7-C",
+   "field": "fix_parked_note",
+   "flagged": "Solution words (nothing is fixed this mission)"
+  },
+  {
+   "record": "M8-A",
+   "field": "activity_text",
+   "flagged": "A private name"
+  },
+  {
+   "record": "M8-A",
+   "field": "going_wrong_sentence",
+   "flagged": "Words with no measure"
+  },
+  {
+   "record": "M8-B",
+   "field": "deviation_definition",
+   "flagged": "'promptly', 'soon', 'as needed', 'appropriate', 'regularly', 'serious enough', 'on time'"
+  },
+  {
+   "record": "M8-B",
+   "field": "owner_seat",
+   "flagged": "'and', 'both', 'mainly', or a private name"
+  },
+  {
+   "record": "M8-B",
+   "field": "correction_steps",
+   "flagged": "'sort it out', 'handle it'"
+  },
+  {
+   "record": "M8-B",
+   "field": "escalation_condition",
+   "flagged": "'if unsure', 'if risky', 'if it feels big'"
+  },
+  {
+   "record": "M8-B",
+   "field": "evidence_items",
+   "flagged": "'I'm sure', 'memory'"
+  },
+  {
+   "record": "M8-E",
+   "field": "what_happened",
+   "flagged": "Verdict words, emotional language, 'because'"
+  },
+  {
+   "record": "M8-F",
+   "field": "summary_statements",
+   "flagged": "Verdict words; a statement with no count"
+  },
+  {
+   "record": "M9-B",
+   "field": "initiative_text",
+   "flagged": "'improve' with no change named"
+  },
+  {
+   "record": "M9-B",
+   "field": "profit_driver",
+   "flagged": "'and' between two drivers"
+  },
+  {
+   "record": "M9-C",
+   "field": "q4_note",
+   "flagged": "A 'no' entered with no note"
+  },
+  {
+   "record": "M9-E",
+   "field": "condition_text",
+   "flagged": "'if things get hard', 'if it feels wrong'"
+  },
+  {
+   "record": "M9-G",
+   "field": "what_i_saw",
+   "flagged": "'dramatically', 'improved a lot', 'because'"
+  },
+  {
+   "record": "M9-J",
+   "field": "unexpected_learning",
+   "flagged": "Learning folded into the outcome"
+  }
+ ],
+ "rules": [
+  {
+   "id": "P15",
+   "area": "prerequisite",
+   "mission": "M5",
+   "rule": "Mission 5 opens only when the Mission 4 coach record (M4-H) is Confirmed. A frozen workflow or an honest failure note with a revised Version B both qualify. The Seat Cards sit inside the frozen workflow, or the revised version if the test did not hold.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 5 'Before the session'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P16",
+   "area": "prerequisite",
+   "mission": "M5",
+   "rule": "The handover cannot start (no test start date, no override log, no observed decisions) until M4-H is Confirmed. Before that the owner can work in the session but not start.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 5 worksheet prerequisite",
+   "decision_ref": ""
+  },
+  {
+   "id": "P17",
+   "area": "prerequisite",
+   "mission": "M5",
+   "rule": "A Mission 5 submission needs: three Seat Cards; one chosen handover card with a seat holder and handover rules; the override log and observed decisions; and the written result with a card status and status reason. With fewer than three observed decisions the owner uses a standby week or writes a note to the coach.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 5 Block 7; M5-H",
+   "decision_ref": ""
+  },
+  {
+   "id": "P18",
+   "area": "prerequisite",
+   "mission": "M6",
+   "rule": "Mission 6 opens only when the Mission 5 coach record (M5-I) is Confirmed.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 6 'Before the session'",
+   "decision_ref": ""
+  },
+  {
+   "id": "P19",
+   "area": "prerequisite",
+   "mission": "M6",
+   "rule": "A Mission 6 submission needs: one flow kept from three candidates (M6-A); the sealed expected figure (M6-B); one revenue timeline instance with five points (M6-C, M6-D); the moment chosen (M6-E); at least five hidden costs (M6-F); three Business Energy Audit rows (M6-G); at least one commercial decision (M6-H); and the Checkpoint 2 scorecard. A second instance is optional here (see P20).",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 6 Blocks 2 to 8 and worksheets",
+   "decision_ref": ""
+  },
+  {
+   "id": "P20",
+   "area": "prerequisite",
+   "mission": "M7",
+   "rule": "Mission 7 opens only when the Mission 6 coach record (M6-J) is Confirmed and two timeline instances are on file. An owner with one instance traces a second in the practice window before Mission 7 opens. (Mission 6 calls the second instance optional; Mission 7 requires both.)",
+   "enforcement": "block",
+   "status": "Applied",
+   "source": "Mission 7 worksheet prerequisite; Mission 6 practice plan",
+   "decision_ref": "D6-1"
+  },
+  {
+   "id": "P21",
+   "area": "prerequisite",
+   "mission": "M7",
+   "rule": "A Mission 7 submission needs the baseline frozen (M7-H signed). If the evidence stack is weak, the owner finishes it in the practice window and freezes before submitting.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 7 Blocks 7 and 8",
+   "decision_ref": ""
+  },
+  {
+   "id": "P22",
+   "area": "prerequisite",
+   "mission": "M8",
+   "rule": "Mission 8 opens only when the Mission 7 coach record (M7-J) is Confirmed. Because a Mission 7 submission needs the freeze, the baseline is frozen by then. (Mission 8 also says 'or close to signing'; not needed.)",
+   "enforcement": "block",
+   "status": "Applied",
+   "source": "Mission 8 'Before the session'",
+   "decision_ref": "D6-2"
+  },
+  {
+   "id": "P23",
+   "area": "prerequisite",
+   "mission": "M8",
+   "rule": "A Mission 8 submission needs: three Loop Control Records; a team presentation row for each; observation rules; a deviation log with at least the planned runs per loop, or a standby week or note; the observation cycle summary; and the Founder Dependence Profile.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 8 Block 8 and worksheets",
+   "decision_ref": ""
+  },
+  {
+   "id": "P24",
+   "area": "prerequisite",
+   "mission": "M9",
+   "rule": "Mission 9 opens only when the Mission 8 coach record (M8-H) is Confirmed. The owner can lock numbers only when the baseline is frozen (M7-H); an owner without a frozen baseline cannot lock.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 9 'Before the session' and Block 1",
+   "decision_ref": ""
+  },
+  {
+   "id": "P25",
+   "area": "prerequisite",
+   "mission": "M9",
+   "rule": "The initiative window and the logs open only after the gate says go and the sheet and rollback card are locked together.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 9 Blocks 3 to 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "P26",
+   "area": "prerequisite",
+   "mission": "M9",
+   "rule": "A Mission 9 submission needs: ideas count (M9-A); initiative and gate decision (M9-B, M9-C); and, if the gate said go, the locked sheet and card, both logs, the pace review, the result record and the final scorecard. If the gate said 'not yet', the honest gate decision with the question that stopped it completes the mission.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 9 Blocks 3 and 8",
+   "decision_ref": ""
+  },
+  {
+   "id": "P27",
+   "area": "prerequisite",
+   "mission": "M5-M9",
+   "rule": "Worksheet completeness rules (required fields, row minimums, 'must be true / must be false' fields, and the 'rejected value' rules in F13) block a submission. Flags never do.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your rule; Missions 5 to 9 record tables",
+   "decision_ref": ""
+  },
+  {
+   "id": "L18",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "Exactly three decisions are selected from the ten, and exactly three Seat Cards are written, one per selected decision. Only one card is handed over. Handing over everything at once is not allowed.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Mission 5 'What Mission 5 does not do'; M5-A",
+   "decision_ref": ""
+  },
+  {
+   "id": "L19",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "Selecting a high-stakes decision shows a flag and needs a written reason from the owner. A seat is a role, never a name. A card passes the stranger test.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M5-A rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "L20",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "Before the handover starts, every limit must hold a real number or condition. A square-bracket placeholder left in a limit stops the start. Placeholders are allowed while drafting.",
+   "enforcement": "block",
+   "status": "Applied",
+   "source": "Mission 5 Block 3 and practice plan item 3",
+   "decision_ref": ""
+  },
+  {
+   "id": "L21",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "When the handover starts, the handover card and its Seat Card version are pinned. Any later edit creates a new version and restarts the test; the app asks the owner to confirm. The override definition may be added to but not weakened.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M5-E no_midweek_card_edits; Mission 5 Block 6",
+   "decision_ref": ""
+  },
+  {
+   "id": "L22",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "Seat Card status runs Draft, In test, Official, Adjusted, Withdrawn. A card becomes Official only after real decisions have tested it. Adjusting saves a new version. Withdrawing needs a reason. After Official, changes are deliberate decisions, not quiet drift.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M5-C status; Mission 5 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L23",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "The result is recorded either way. A week with no decision made by the seat without the owner is a valid result and needs a status reason. The coach sees it as a flag, not a failure.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "M5-H rule; M5-I",
+   "decision_ref": ""
+  },
+  {
+   "id": "L24",
+   "area": "lock",
+   "mission": "M5",
+   "rule": "Override log entries are saved as they happen with a system timestamp and are never deleted. An override needs the card, the decision, what the owner did (plain fact), one of four reasons, and whether the seat holder was told.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M5-F",
+   "decision_ref": ""
+  },
+  {
+   "id": "L25",
+   "area": "lock",
+   "mission": "M6",
+   "rule": "The sealed expected figure (M6-B) is sealed on save: read-only, and hidden from the owner and the coach until the Mission 7 reveal.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M6-B sealed = true; Mission 6 Block 2",
+   "decision_ref": ""
+  },
+  {
+   "id": "L26",
+   "area": "lock",
+   "mission": "M6",
+   "rule": "Exactly one flow candidate is kept, and only a candidate whose three tests are all true can be kept. If the Mission 4 test did not hold, that flow counts as 'not stabilised'. The owner cannot tick 'stabilised' without a basis.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M6-A rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "L27",
+   "area": "lock",
+   "mission": "M6",
+   "rule": "A timeline date is either backed by a document or stored as 'not proven'. A date with no document cannot be saved as proven. Changing a proof date after the session is flagged to the coach.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M6-D rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "L28",
+   "area": "lock",
+   "mission": "M6",
+   "rule": "The revenue moment is chosen once for the flow and applied the same way every time. recorded_before_earned and gap_days are calculated (gap only when both dates are proven).",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M6-E",
+   "decision_ref": ""
+  },
+  {
+   "id": "L29",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "The baseline set is the last five completed instances of the flow, in order, none skipped. It must include the two Mission 6 instances. An instance is included only when payment is received and the owner's chosen moment is proven.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M7-A rules; Mission 7 Block 3",
+   "decision_ref": ""
+  },
+  {
+   "id": "L30",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "An instance may be excluded only for: earned moment not proven, outside the Engagement Boundary, or another stated reason. Any other exclusion, or a set that is not the last five in sequence, is flagged to the coach.",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "M7-A",
+   "decision_ref": ""
+  },
+  {
+   "id": "L31",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "Net Profit Ratio versions are kept until the freeze. When a missing paper is found, the instance comes in and the number is recalculated before the freeze. The owner confirms the arithmetic against their papers. Formula: (revenue earned - evidenced direct costs - evidenced hidden costs) / revenue earned x 100, one decimal place, may be negative.",
+   "enforcement": "system",
+   "status": "Confirmed",
+   "source": "Your confirmed NPR formula; M7-E; Mission 7 Block 6",
+   "decision_ref": ""
+  },
+  {
+   "id": "L32",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "The baseline freeze is blocked unless all six evidence-stack records pass (complete, dated, consistent): Revenue Timeline, Hidden Cost Record, Commercial Decision Record, Visibility Distortion Record, Leakage Record, Impact Trace.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M7-G; Mission 7 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L33",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "Only the owner freezes the baseline, by typing 'This is where my business honestly is today. It is a measurement, not a target.' No signature. The number and its linked records become read-only and a snapshot is kept.",
+   "enforcement": "block",
+   "status": "Applied",
+   "source": "M7-H; DEC-3 extended (no signature)",
+   "decision_ref": "DEC-3"
+  },
+  {
+   "id": "L34",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "After the freeze the number is never edited. A genuine error gets a dated correction note beside it (what the error is, the evidence, its effect). Only for a material issue the coach can direct a reissue: version 1 stays visible beside version 2, with the reason.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M7-H correction_notes and coach_directed_reissue; Mission 7 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L35",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "There is no target field for the number. Later missions use the frozen number as a starting value, never as a target.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M7-H; Mission 7 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L36",
+   "area": "lock",
+   "mission": "M7",
+   "rule": "The trusted person must not be a member of staff or the coach. The record stores the person type and a private reference. 'Shared in the Community' must be false.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M7-I; Mission 7 Block 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "L37",
+   "area": "lock",
+   "mission": "M8",
+   "rule": "Each Loop Control Record has one owner seat, escalation as a number plus a condition, at least two numbers in total, at least two observable evidence items, and 'owner may step in earlier' = false.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M8-B rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "L38",
+   "area": "lock",
+   "mission": "M8",
+   "rule": "Three activities are selected from the ten, all from rows that move one of the four things (customer satisfaction, delivery reliability, profit, operational stability). At least one is linked to the frozen workflow (M4-G) or a Seat Card (M5-C).",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M8-A rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "L39",
+   "area": "lock",
+   "mission": "M8",
+   "rule": "During the window a record may be revised, but only as a new version with a dated reason. Each deviation log entry keeps the version it was logged against. A revision does not restart the window.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M8-B, M8-D, M8-E; Mission 8 Block 5",
+   "decision_ref": ""
+  },
+  {
+   "id": "L40",
+   "area": "lock",
+   "mission": "M8",
+   "rule": "A deviation is closed only when it was finished within the agreed time and evidence is attached.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M8-E closed",
+   "decision_ref": ""
+  },
+  {
+   "id": "L41",
+   "area": "lock",
+   "mission": "M8",
+   "rule": "Loops watch and correct. They change no price, discount or cost, and the frozen baseline is not touched.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Mission 8 'What Mission 8 does not do'",
+   "decision_ref": ""
+  },
+  {
+   "id": "L42",
+   "area": "lock",
+   "mission": "M8",
+   "rule": "The Founder Dependence Profile records one structural improvement as 'recorded, not implemented'. The owner may propose it for Mission 9, where it still goes through the gate.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M8-G",
+   "decision_ref": ""
+  },
+  {
+   "id": "L43",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The gate is five questions. A 'no' to question 4 entered with no note is flagged. Decision is 'go' or 'not yet'. 'Go' lets the owner lock. 'Not yet' saves the sheet as waiting, not locked and not rewritten.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-C; Mission 9 Block 3",
+   "decision_ref": ""
+  },
+  {
+   "id": "L44",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The initiative statement is one deliberate change with one profit driver and a source record. No source record means no initiative. A problem written as an initiative is flagged.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-B rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "L45",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The lock sheet (three numbers) and the rollback trigger card are locked together, by the owner only, with a typed declaration ('These numbers and this trigger are locked before I begin. I will not rewrite them.'). No signature. Each starting value must link to a record; 'Memory' is rejected. Expected direction and first review (a day in the window, not a date) are required.",
+   "enforcement": "block",
+   "status": "Applied",
+   "source": "M9-D, M9-E; DEC-3 extended (no signature)",
+   "decision_ref": "DEC-3"
+  },
+  {
+   "id": "L46",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "After the lock the numbers and the trigger are read-only. Changes are dated notes, never edits. The coach can see any attempted edit.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M9-D; Mission 9 Block 5",
+   "decision_ref": ""
+  },
+  {
+   "id": "L47",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "One initiative only. A second idea goes through the gate again, later.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-F second_initiative_blocked",
+   "decision_ref": ""
+  },
+  {
+   "id": "L48",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The frozen baseline is cited on the lock sheet but never edited, and the Net Profit Ratio is not recalculated in Mission 9.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-D baseline_ref; Mission 9 Block 1",
+   "decision_ref": ""
+  },
+  {
+   "id": "L49",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "During the window the card and the numbers are not changed. A change is a dated note. Log entries are saved as they happen; back-dated entries are flagged.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M9-F no_midweek_changes; M9-G",
+   "decision_ref": ""
+  },
+  {
+   "id": "L50",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The result record compares each locked number with what happened. Outcome: Confirmed, Partially confirmed, Not confirmed, Interim, or Rolled back. 'Nothing rewritten' is calculated: true only if the sheet has no edits after the lock. Unexpected learning is recorded separately and never used to explain a miss.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M9-J",
+   "decision_ref": ""
+  },
+  {
+   "id": "L51",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The final scorecard follows the Deliverable 3 rules for Checkpoint 3: a 5 is blocked, an agreed 4 needs a written coach reason, and P6 at 3 or more needs links to M9-C to M9-H.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-K; Deliverable 3",
+   "decision_ref": ""
+  },
+  {
+   "id": "L52",
+   "area": "lock",
+   "mission": "M6",
+   "rule": "Checkpoint 2 (end of Mission 6) follows the Deliverable 3 rules: P4 above 2 is blocked; P5 and P6 above baseline are blocked.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M6-I; Deliverable 3",
+   "decision_ref": ""
+  },
+  {
+   "id": "L53",
+   "area": "lock",
+   "mission": "M9",
+   "rule": "The Diamond interest record is optional. It is never required, never scored and never used in any award check. Nobody follows up unless contact_consent is ticked.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-M",
+   "decision_ref": ""
+  },
+  {
+   "id": "V14",
+   "area": "privacy",
+   "mission": "M5-M9",
+   "rule": "Money figures are private to the owner and the coach, never in a public view, and never sent to AI. The money-bearing fields are: M6-F rupees; M7-A revenue and direct cost; M7-E amounts and NPR; M7-F the three figures; M9-D starting values. Revenue amounts do not appear before Mission 7.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Your rule; Missions 6, 7, 9 privacy lines",
+   "decision_ref": ""
+  },
+  {
+   "id": "V15",
+   "area": "privacy",
+   "mission": "M6-M7",
+   "rule": "The sealed expected figure is hidden from both the owner and the coach until the Mission 7 reveal. After that both see it, read-only. This is the one exception to the coach seeing the owner's records (V8).",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M6-B; M7-F",
+   "decision_ref": ""
+  },
+  {
+   "id": "V16",
+   "area": "privacy",
+   "mission": "M5-M9",
+   "rule": "Group patterns ('what your coach saw') show counts only. They never show a money figure, an NPR, a starting value, a name, or text from a private field.",
+   "enforcement": "view",
+   "status": "Source",
+   "source": "Mission 6 to 9 openings; V9",
+   "decision_ref": ""
+  },
+  {
+   "id": "V17",
+   "area": "privacy",
+   "mission": "M5-M9",
+   "rule": "Seat holders, team members and the trusted person are not app users. They never see any record. Names in the Person Register, People Role Map and trusted-person record stay in private fields (owner and coach).",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M5-D, M7-I; Mission 1 rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "V18",
+   "area": "privacy",
+   "mission": "M5-M9",
+   "rule": "The app posts nothing to the Community. Nothing with a figure or a staff name goes there.",
+   "enforcement": "block",
+   "status": "Confirmed",
+   "source": "Missions 6, 8, 9 rules; V3",
+   "decision_ref": ""
+  },
+  {
+   "id": "V19",
+   "area": "privacy",
+   "mission": "M5-M9",
+   "rule": "Silver stays manual: no owner text goes to AI. Diamond-only fields stay empty and hidden. In Diamond, staff names, customer names and all amounts are removed before any text goes to AI, and the sealed figure, the calculation, the frozen number and the locked sheet stay private.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Diamond notes in Missions 5 to 9",
+   "decision_ref": ""
+  },
+  {
+   "id": "V20",
+   "area": "privacy",
+   "mission": "M5-M9",
+   "rule": "Coach feedback and the coach records are written by the coach only (L16). They contain no figures from private fields in anything the group sees.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "Deliverable 4 rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "R8",
+   "area": "resubmission",
+   "mission": "M5-M9",
+   "rule": "Rules R1 to R7 apply unchanged: one resubmission per mission, within 7 days after the coach's feedback, with feedback required, a second coach record, and no second resubmission.",
+   "enforcement": "block",
+   "status": "Applied",
+   "source": "Deliverable 5; D4-1 to D4-4 applied",
+   "decision_ref": ""
+  },
+  {
+   "id": "R9",
+   "area": "resubmission",
+   "mission": "M7, M9",
+   "rule": "A resubmission cannot change the frozen number or the locked sheet and card. The only route is a dated note or, in Mission 7 for a material issue, a coach-directed reissue (L34).",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M7-H; M9-D",
+   "decision_ref": ""
+  },
+  {
+   "id": "R10",
+   "area": "resubmission",
+   "mission": "M9",
+   "rule": "Falsified or invented evidence removes award eligibility. That is a coach decision outside the checks. The award record (M9-L) stays on hold, so no award logic is built.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Codex; M9-L on hold",
+   "decision_ref": ""
+  },
+  {
+   "id": "S10",
+   "area": "standby",
+   "mission": "M5, M6, M8, M9",
+   "rule": "A standby week is available in Mission 5 (fewer than three decisions through the seat), Mission 6 (no flow candidate passes), Mission 8 (a loop ran fewer than three times) and Mission 9 (window extension). It is not offered in Mission 7, where the sources do not mention it.",
+   "enforcement": "system",
+   "status": "Applied",
+   "source": "Mission 5 Block 7; Mission 6 Block 2; Mission 8 Block 8; M8-D and M9-F",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "S11",
+   "area": "standby",
+   "mission": "M5, M6, M8, M9",
+   "rule": "The standby week follows rule S3: one extra 7-day period, once per mission, requested with a note to the coach, with the same minimums. It does not restart the test or change a locked item.",
+   "enforcement": "system",
+   "status": "Applied",
+   "source": "Deliverable 5",
+   "decision_ref": "D5-1"
+  },
+  {
+   "id": "S12",
+   "area": "standby",
+   "mission": "M5",
+   "rule": "Minimums: at least 3 observed decisions in the handover. Default test length 7 days.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M5-E minimum_observed_decisions 3; test_length_days default 7",
+   "decision_ref": ""
+  },
+  {
+   "id": "S13",
+   "area": "standby",
+   "mission": "M8",
+   "rule": "Minimums: at least 3 planned runs per loop; one spot check on any quiet loop. Default window 7 days. The owner never invents deviations or a quiet week.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M8-D",
+   "decision_ref": ""
+  },
+  {
+   "id": "S14",
+   "area": "standby",
+   "mission": "M9",
+   "rule": "Default window 7 days. If the result needs longer than the window, the owner records an interim result and a later review point as plain text with no date.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M9-F; M9-J",
+   "decision_ref": ""
+  },
+  {
+   "id": "F12",
+   "area": "flag",
+   "mission": "M5-M9",
+   "rule": "Flags warn and never block. The words and patterns that trigger them are in the Flag words tab. They come from the Mission tables only; the Bonus 3 to 6 worksheets were not available.",
+   "enforcement": "warn",
+   "status": "Confirmed",
+   "source": "Your rule",
+   "decision_ref": ""
+  },
+  {
+   "id": "F13",
+   "area": "flag",
+   "mission": "M5-M9",
+   "rule": "Four values are completeness blocks, not flags: M9-D starting_value_source cannot be 'Memory'; M8-B 'owner may step in earlier' must be false; M7-I 'shared in the Community' must be false; M6-C 'real instance' must be true.",
+   "enforcement": "block",
+   "status": "Source",
+   "source": "M9-D, M8-B, M7-I, M6-C rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "F14",
+   "area": "flag",
+   "mission": "M5-M9",
+   "rule": "Coach-only prompts: an empty override log after a week with observed decisions (M5-F); a proof date changed after the session (M6-D); a baseline set that is not the last five or has an unlisted exclusion (M7-A); back-dated entries (M8-E, M9-G, M9-H); an owner step-in whose reason is not 'condition met', which also asks the owner which of the six parts failed (M8-E); a quiet loop with planned runs (M8); an attempted edit of a locked sheet (M9-D).",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "M5-F, M6-D, M7-A, M8-E, M9-D system checks",
+   "decision_ref": ""
+  },
+  {
+   "id": "F15",
+   "area": "flag",
+   "mission": "M5, M8, M9",
+   "rule": "Feeling words in an escalation or rollback condition are flagged ('if unsure', 'if risky', 'if it feels big', 'uncomfortable', 'if things get hard', 'if it feels wrong'). So are limits with no measure ('reasonable', 'normal', 'as needed', 'whatever comes up').",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "M5-C, M8-B, M9-E",
+   "decision_ref": ""
+  },
+  {
+   "id": "F16",
+   "area": "flag",
+   "mission": "M7, M8, M9",
+   "rule": "A cause word ('because') or verdict or emotional wording in a fact line is flagged (M7-B, M8-E, M9-G). Facts, not causes.",
+   "enforcement": "warn",
+   "status": "Source",
+   "source": "M7-B, M8-E, M9-G",
+   "decision_ref": ""
+  },
+  {
+   "id": "F17",
+   "area": "flag",
+   "mission": "M5-M9",
+   "rule": "Self-check answers carry no penalty. They are shown to the coach beside the evidence; the coach reads the evidence.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Missions 5 to 9 scripts",
+   "decision_ref": ""
+  },
+  {
+   "id": "A8",
+   "area": "system",
+   "mission": "M5-M9",
+   "rule": "Every record carries owner_id, cohort_id, mission_id (M5 to M9), created_at and updated_at (as A1).",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Mission worksheet headers",
+   "decision_ref": ""
+  },
+  {
+   "id": "A9",
+   "area": "system",
+   "mission": "M5-M9",
+   "rule": "Versions are saved where the Mission says so: Seat Cards (M5-C), Net Profit Ratio until the freeze (M7-E), Loop Control Records (M8-B), initiative statement before the gate (M9-B). Nothing is overwritten.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M5-C, M7-E, M8-B, M9-B",
+   "decision_ref": ""
+  },
+  {
+   "id": "A10",
+   "area": "system",
+   "mission": "M5-M9",
+   "rule": "Calculated fields are recomputed from the stored rows and shown read-only: Seat Card role from power and willingness (M5-D), result counts (M5-H), recorded-before-earned and gap days (M6-E), NPR and the three figures (M7-E, M7-F), impact score and ranks (M7-D), closed on time and cycle counts (M8-E, M8-F), occurrence counts and once-or-pattern (M9-H), 'nothing rewritten' (M9-J).",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "Mission 5 to 9 worksheets",
+   "decision_ref": ""
+  },
+  {
+   "id": "A11",
+   "area": "system",
+   "mission": "M5-M9",
+   "rule": "Records link to earlier records, not copies: Seat Cards to the frozen workflow and Mission 3 events; hidden costs to M3-D, M4-E and M5-F; distortions to their sources; the lock sheet to the Anchor (M2-F), the flow (M6-A), the Seat Card (M5-C) and the frozen baseline (M7-H).",
+   "enforcement": "system",
+   "status": "Confirmed",
+   "source": "DEC-6; M6-F, M7-B, M9-D",
+   "decision_ref": ""
+  },
+  {
+   "id": "A12",
+   "area": "system",
+   "mission": "M6-M7",
+   "rule": "Owner step-in hours are summed from M3-F, M4-E and M5-F, shown in hours and never priced.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M6-F note; M7-E owner_hours_unpriced",
+   "decision_ref": ""
+  },
+  {
+   "id": "A13",
+   "area": "system",
+   "mission": "M5",
+   "rule": "The Day 1 override count is read from D1V3 (owner_overrides_total) as the baseline beside the handover result.",
+   "enforcement": "system",
+   "status": "Source",
+   "source": "M5-H day1_override_baseline",
+   "decision_ref": ""
+  },
+  {
+   "id": "A14",
+   "area": "system",
+   "mission": "M9",
+   "rule": "First review is 'a day in the window', not a calendar date. The later review point is plain text with no date. No Day 180 is used anywhere.",
+   "enforcement": "system",
+   "status": "Applied",
+   "source": "M9-D, M9-J; your rule: no Day 180",
+   "decision_ref": "D6-4"
+  },
+  {
+   "id": "A15",
+   "area": "system",
+   "mission": "M9",
+   "rule": "The award eligibility record (M9-L) is on hold and is not built. The Diamond mention in Mission 5 is pending your decision and is not built. The optional readiness checklist in Mission 9 (M9-M) is built.",
+   "enforcement": "show",
+   "status": "Source",
+   "source": "Your holds; Mission 5 note",
+   "decision_ref": ""
+  },
+  {
+   "id": "U5",
+   "area": "copy",
+   "mission": "M6-M9",
+   "rule": "The Mission 6 to 9 files still say 'Hub' and, in Mission 9, 'Admission Gate'. The app says 'Community' and 'the gate'. The award certificate footer ('Issued by Witness Leader Hub') belongs to the on-hold award record.",
+   "enforcement": "show",
+   "status": "Confirmed",
+   "source": "Your rules",
+   "decision_ref": ""
+  },
+  {
+   "id": "U6",
+   "area": "copy",
+   "mission": "M5-M9",
+   "rule": "Record names follow the Mission files. These are not on your approved list yet and are kept in one place so they are easy to change: Baseline Set, Revenue Timeline, Hidden Cost Record, Commercial Decision Record, Fatigue Alert, Red Flag questions, Activity Inventory, Deviation Log, Observation Rules, Initiative Lock Sheet, Rollback Trigger Card, Progress Log, Strain Log, Pace Review, Result Record.",
+   "enforcement": "show",
+   "status": "Applied",
+   "source": "Mission 5 to 9 files",
+   "decision_ref": "D6-3"
+  },
+  {
+   "id": "U7",
+   "area": "copy",
+   "mission": "M5-M9",
+   "rule": "Illustrative cases (Richard, Rajesh, Ganesh and the sample trading business) are labelled illustrative. No fees, and no profit or date promises, appear in the app. The frozen number is described as a measurement, never a target.",
+   "enforcement": "show",
+   "status": "Confirmed",
+   "source": "Your rule; Missions 7 and 9",
+   "decision_ref": ""
+  }
+ ],
+ "open_points": [
+  {
+   "id": "D6-1",
+   "topic": "Second timeline instance",
+   "state": "Applied",
+   "sources": "Mission 6 calls the second instance optional. Mission 7 requires both on file and says the baseline set must include both.",
+   "default": "Mission 6 can be submitted with one. Mission 7 opens only when two are on file (P20).",
+   "needs": "Nothing further, unless you want the second instance required in Mission 6."
+  },
+  {
+   "id": "D6-2",
+   "topic": "'Close to signing' (Mission 8)",
+   "state": "Applied",
+   "sources": "Mission 8 says the baseline is frozen 'or the owner is close to signing'. Mission 7 needs the freeze to submit.",
+   "default": "Mission 8 opens on M7-J Confirmed (P22).",
+   "needs": "Nothing further."
+  },
+  {
+   "id": "D6-3",
+   "topic": "Record names not on your approved list",
+   "state": "Applied",
+   "sources": "The Mission files use the names in U6.",
+   "default": "Used as the Mission files spell them, kept in one place.",
+   "needs": "Your approval of each name, or replacements."
+  },
+  {
+   "id": "D6-4",
+   "topic": "Bonus 6 and 'Day 180'",
+   "state": "Applied",
+   "sources": "Bonus 6 runs the initiative for 30 days and uses a Day 180 review. Mission 9 uses one window and 'six-month review, no calendar date'. Your rule: no Day 180.",
+   "default": "Mission 9 followed. No date anywhere (A14).",
+   "needs": "Nothing further."
+  },
+  {
+   "id": "D6-5",
+   "topic": "Diamond mention in Mission 5",
+   "state": "Open",
+   "sources": "Mission 5 has a placeholder: 'pending your decision on where the Diamond glimpse sits'.",
+   "default": "Not built.",
+   "needs": "Your decision."
+  },
+  {
+   "id": "D6-6",
+   "topic": "Bonus 3 to 6 worksheets",
+   "state": "Open",
+   "sources": "Not available in this chat. These rules come from the Mission tables and the Bonus scripts.",
+   "default": "No worksheet-level flags or field limits are claimed.",
+   "needs": "Share the worksheets to complete the spec package."
+  },
+  {
+   "id": "D6-7",
+   "topic": "Coach records and field dictionary for Missions 5 to 9",
+   "state": "Open",
+   "sources": "Your hold was lifted for Missions 1 to 4 only.",
+   "default": "Not specified here. The rules only refer to the checks the Mission files list.",
+   "needs": "Your decision on lifting the hold."
+  },
+  {
+   "id": "D5-4",
+   "topic": "Administrator access, retention, export, deletion",
+   "state": "Open",
+   "sources": "Carried from the Missions 1 to 4 rules. Not in any source.",
+   "default": "Not built. No administrator access to private fields.",
+   "needs": "Your decision and legal advice before launch."
+  }
+ ]
+}

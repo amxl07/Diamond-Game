@@ -11,7 +11,10 @@ These files come from the client's "Hackathon Design" Google Drive folder (share
 | `app_rules_M1-M4.json` | Deliverable 5 | 82 app rules with IDs (P, L, V, R, S, F, A, U), enforcement (block, warn, show, system, view) and status (Source, Confirmed, Default, Developer). Mission states, prerequisite matrix, privacy matrix. Open points D5-1 to D5-6. |
 | `HANDOVER_Pass2_Bonus2_done.md` | Handover note | Scope (Missions 1 to 4 now), decisions made, the Mission-to-worksheet crosswalk, open conflicts for Missions 5 to 9. |
 | `Master_Worksheet_List.pdf` and `MASTER_WORKSHEET_LIST.md` | Master Worksheet List | Every Hackathon record M1 to M9 and how it maps to the flagship and bonus worksheets. The `.md` is a transcription. |
+| `bonus3/` | Bonus 3 | The five Bonus 3 worksheets (HTML), for Mission 5. Received 4 December 2026. |
+| `app_rules_M5-M9.json` | Deliverable 5, Missions 5 to 9 | 81 rules (P15 to P27, L18 to L53, V14 to V20, R8 to R10, S10 to S14, F12 to F17, A8 to A15, U5 to U7), prerequisites, states, money fields, flag words and open points D6-1 to D6-7. Received 8 December 2026. |
+| `bonus4/`, `bonus5/`, `bonus6/` | Bonus 4, 5 and 6 | Five worksheets each (HTML), for Missions 6 and 7, 8, and 9. Received 5 to 7 December 2026; each folder's README has the hashes. |
 
-Not here, and needed before Missions 5 to 9: the client's **Mission 1 to 9 files** (session scripts) and the **Codex R1** (Hackathon rules). The deliverables cite both.
+Not here: the client's **Mission 1 to 9 files** (session scripts), the **Codex R1** (Hackathon rules), and the **field dictionary and coach records for Missions 5 to 9** (held back, his open point D6-7). Missions 5 to 9 are built from drafts until they come (HK-57).
 
 Priority when sources disagree (the client's own order): the client's confirmed decisions, then the Codex R1, then the Mission files and scripts, then the worksheets.

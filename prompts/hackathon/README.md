@@ -15,25 +15,28 @@ This kit adds the Be The Rod Hackathon to the diamondGame repository with Claude
 | `docs/hackathon/MISSIONS-5-9.md` | What is known about Missions 5 to 9, and the open conflicts. |
 | `docs/hackathon/REVIEW-2026-12-04.md` | The review of Phases 0 to 5, with the fixes Phase 6 starts with. |
 | `docs/hackathon/MISSION-5-READINESS.md` | What Bonus 3 holds and how it maps to Mission 5 (its questions answered on 5 December 2026). |
-| `spec/hackathon/source/bonus3/` | The client's Bonus 3 worksheets (HTML). Never edit these. |
+| `docs/hackathon/MISSIONS-6-9-READINESS.md` | What the client sent for Missions 5 to 9 on 5 to 9 December, what is still missing, the record map, decisions HK-57 to HK-65 and the questions for him. |
+| `spec/hackathon/source/bonus3/` to `bonus6/` | The client's Bonus 3 to 6 worksheets (HTML). Never edit these. |
+| `spec/hackathon/source/app_rules_M5-M9.json` | The client's rules for Missions 5 to 9. Never edit it. |
+| `spec/diamond/source/2026-12-09-six-bonuses/` | The client's plan to rebuild the Diamond Game on the Hackathon's records. For discussion only: nothing in the kit builds it. |
 | `spec/hackathon/derived/` | Specs read from the client's files by a script, until the client sends his own. |
 | `spec/hackathon/drafts/M5/` | The Mission 5 specs (crosswalk, coach record M5-I, rules), approved on 5 December 2026. |
 | `packages/hackathon/src/config/settings.js` | The settings, already matching `DECISIONS.md` (the settings test is green). |
 | `prompts/hackathon/00-start-here.md` | The master prompt. Paste it at the start of every session. |
-| `prompts/hackathon/01` to `08a` | One prompt per phase. From Phase 6 the order is `07`, `07b`, `07a`, `08a`. |
+| `prompts/hackathon/01` to `10d` | One prompt per phase. From Phase 6 the order is `07`, `07b`, `07a`, `08a`, then `09`, `09a`, `10a`, `10b`, `10c`, `10d`. `10-method-missions-6-9.md` is the method each mission prompt follows, not a session of its own. |
 
 ## Steps
 
-Phases 0 to 6 are done, and Phase 6b Parts A to C. While there are no real users, every phase goes straight to `main` and is tested on the live site and its database (HK-39).
+Phases 0 to 7 (Mission 5) are done. While there are no real users, every phase goes straight to `main` and is tested on the live site and its database (HK-39).
 
 1. **Each phase is one Claude Code session on `main`.** In order:
-   - `07b-phase-6b-notices-and-pilot.md`, Part D only: the pilot on the live site.
-   - `07a-bonus3-worksheets.md`: the Bonus 3 worksheets in the engine.
-   - `08a-mission-5.md`: Mission 5 from the approved draft.
+   - `09-client-rules-m5-m9.md`: the client's rules for Missions 5 to 9; Mission 5 takes his rule IDs.
+   - `09a-bonus4-6-worksheets.md`: the Bonus 4 to 6 worksheets in the engine.
+   - `10a-mission-6.md`, then `10b-mission-7.md`, `10c-mission-8.md` and `10d-mission-9.md`: each drafts its mission into `spec/hackathon/drafts/M<n>/`, then builds it. Each follows `10-method-missions-6-9.md`.
 2. **In every session,** paste: "Read prompts/hackathon/00-start-here.md and follow it as your instructions for this session. Then do the phase in prompts/hackathon/<file>."
 3. **When it reports green and pushed,** check the phase's "Done when" on the live site, then type `/clear` before the next phase.
 4. **Before Part D,** set in Vercel (Production): `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` and `APP_URL`.
-5. **When the client sends Mission 6 to 9,** run `08-phase-7-next-mission.md` once per mission.
+5. **When the client sends his field dictionary or coach records for Missions 5 to 9,** put them in `spec/hackathon/source/`, run `npm run hk:import`, and ask Claude Code to list where they differ from the drafts before changing code (HK-57).
 6. **Before the first real cohort enrols,** erase the test people and switch HK-39 back to branches and previews.
 
 ## Tips
