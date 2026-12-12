@@ -2,16 +2,13 @@
 
 Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 6.
 
-- **Opens:** P18 (M5-I Confirmed). **Submit:** P19. Mission 7 opens only when M6-J is Confirmed **and** two timeline instances are on file (P20). Mission 6 itself needs only one.
+- **Opens:** P18 (M5-I Confirmed). **Submit:** P19, without the sealed figure and without a scorecard (HK-59, HK-65). Mission 7 opens only when M6-J is Confirmed **and** two timeline instances are on file (P20). Mission 6 itself needs only one.
 - **Worksheets:** B4L1, B4_D3V1 and B4L3.
-- **Records:** M6-A to M6-H, Checkpoint 2 (M6-I) and the coach record M6-J.
+- **Records:** M6-A and M6-C to M6-H, and the coach record M6-J. No M6-B (HK-59) and no Checkpoint 2 (HK-65).
 
 ## What is particular
 
-1. **The sealed figure (M6-B; L25, V15, HK-59).**
-   - The owner types the expected NPR and its reason before looking at any evidence. The `expected_reason` holds no number (the worksheet's own rule).
-   - On save it is sealed: read-only, and hidden from the owner and the coach until Mission 7's Three Figures (M7-F). The API never returns it before then, to anyone, and no group pattern counts it.
-   - Test that both the owner's and the coach's reads return no value before the reveal.
+1. **The expected figure stays on paper (HK-59).** The Hackathon stores no sealed figure; that belongs to the Diamond Game. Where B4L1 section 3 asks for it, show the worksheet's own guidance: write the figure on paper, fold it, put it away, and bring it to Mission 7. There is no field for it in Mission 6. L25 and V15 are not built.
 2. **Flow candidates (M6-A; L26).**
    - Three candidates, each with three tests.
    - Only a candidate with all three true can be kept, and exactly one is kept.
@@ -27,12 +24,11 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 6.
    - Rupees are private (V14).
    - Owner step-in hours are summed from M3-F, M4-E and M5-F, shown in hours and never priced (A12).
    - Solution words in `fix_proposed` are flagged (this mission only records).
-6. **Checkpoint 2 (M6-I; L52, HK-65).** The coach enters it (HK-55). P4 above 2 is refused. Build no baseline comparison.
-7. **Standby (S10):** offered when no flow candidate passes.
+6. **Standby (S10):** offered when no flow candidate passes.
 
 ## Views
 
 - The timeline as five dated points with "proven" or "not proven".
 - On the coach's review, the hidden costs beside the step-in hours.
 
-Commit: `hackathon: Mission 6 (Phase 9) P18 P19 P20 L25 L26 L27 L28 L52 V15`.
+Commit: `hackathon: Mission 6 (Phase 9) P18 P19 P20 L26 L27 L28`.

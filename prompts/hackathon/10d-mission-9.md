@@ -4,9 +4,9 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 9. N
 
 It is the largest mission. If the session runs long, stop at a green point after the lock (items 1 to 4), commit and push, and continue in a new session from `PROGRESS.md`.
 
-- **Opens:** P24 (M8-H Confirmed). **Submit:** P26.
+- **Opens:** P24 (M8-H Confirmed). **Submit:** P26, without a final scorecard (HK-65).
 - **Worksheets:** B6L1, B6L2, B6_D3V3, B6L4 and B6L5, plus D3V5 for Diamond Interest.
-- **Records:** M9-A to M9-K, M9-M and the coach record M9-N. **M9-L, the award, is not built** (R10, A15, HK-63).
+- **Records:** M9-A to M9-J, M9-M and the coach record M9-N. **M9-K (Checkpoint 3) and M9-L (the award) are not built** (HK-65, HK-63).
 
 ## What is particular
 
@@ -33,9 +33,8 @@ It is the largest mission. If the session runs long, stop at a green point after
    - The outcome is Confirmed, Partially confirmed, Not confirmed, Interim or Rolled back. Interim takes a later review point as plain text, with no date.
    - "Nothing rewritten" is calculated: true only if the sheet has no edits after the lock.
    - Unexpected learning is kept apart and never explains a miss.
-7. **Final scorecard (M9-K; L51, HK-65).** The coach enters it. A 5 is refused. A 4 needs the coach's written reason. P6 at 3 or more needs the reason to name the Mission 9 records it rests on.
-8. **Diamond Interest (M9-M; L53, HK-63).** Optional, from the D3V5 questions. Never required, scored or used in any check. Nobody follows up unless `contact_consent` is ticked; then the admin sees the request.
-9. **The end.** M9-N Confirmed ends the programme window for the owner. Nothing opens after it, and the award record stays on hold.
+7. **Diamond Interest (M9-M; L53, HK-63).** Optional, from the D3V5 questions. Never required, scored or used in any check. Nobody follows up unless `contact_consent` is ticked; then the admin sees the request.
+8. **The end.** M9-N Confirmed ends the programme window for the owner. Nothing opens after it, and the award record stays on hold.
 
 ## Views
 
@@ -44,4 +43,4 @@ It is the largest mission. If the session runs long, stop at a green point after
 - Both logs as they arrive.
 - The result beside the locked numbers.
 
-Commit: `hackathon: Mission 9 (Phase 9) P24 P25 P26 L43 to L51 L53 S14 A14`.
+Commit: `hackathon: Mission 9 (Phase 9) P24 P25 P26 L43 to L50 L53 S14 A14`.

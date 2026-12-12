@@ -12,7 +12,7 @@ Work on `main`: start with `git checkout main && git pull`. When the tests are g
 - `spec/hackathon/drafts/M5/`: the shape every draft follows (README, crosswalk, coach record, rules, and `tools/check_m5_drafts.py`).
 - `spec/hackathon/source/coach_confirmation_records_M1-M4.json`: the shape of a coach record.
 - `spec/hackathon/source/MASTER_WORKSHEET_LIST.md`: the mission's record names.
-- `DECISIONS.md`: HK-57 to HK-65.
+- `DECISIONS.md`: HK-57 to HK-68.
 
 If the client's own field dictionary or coach record for this mission is in `spec/hackathon/source/` by now, build from his file instead, and list where it differs from the draft below (HK-57).
 
@@ -20,17 +20,17 @@ If the client's own field dictionary or coach record for this mission is in `spe
 
 Write `spec/hackathon/drafts/M<n>/` in the Mission 5 draft's shape:
 
-1. **`mission_worksheet_crosswalk_M<n>.draft.json`.** One record per Master List record (for example M6-A to M6-I), each field mapped to its worksheet field: name, type, required, row table, limits.
+1. **`mission_worksheet_crosswalk_M<n>.draft.json`.** One record per Master List record (for example M6-A to M6-H, without M6-B: HK-59), each field mapped to its worksheet field: name, type, required, row table, limits.
    - Use the worksheet's own field names, so that his rules' field names (for example `M7-A revenue_earned`) match wherever they can.
    - Use the worksheet's labels, or a `label_proposed` where it has none.
-   - Records with no worksheet (scorecards, the coach record) say so.
-2. **`coach_confirmation_record_M<n>.draft.json`** (HK-62). The checks the coach judges, one for each rule that needs judgement, written as the M1 to M4 coach records are: the check, the evidence to look at and a hint. Use the decision words Confirmed and Needs resubmission.
+   - Records with no worksheet (the coach record) say so. There are no Checkpoint 2 or 3 records (HK-65).
+2. **`coach_confirmation_record_M<n>.draft.json`** (HK-62). This is a stand-in: the client will send his, and it replaces this one. The checks the coach judges, one for each rule that needs judgement, written as the M1 to M4 coach records are: the check, the evidence to look at and a hint. Use the decision words Confirmed and Needs resubmission.
 3. **`app_rules_M<n>.draft.json`.** His rules for the mission, copied with his IDs and status Source, Applied or Confirmed. Then any rule the build still needs that he does not state, as DR-numbered rules with status Default. Keep these few.
 4. **`README.md`.** Where each record comes from; every open point with the default used; anything that conflicts between his rules, the worksheets and the readiness file, and which way you went.
 5. **`tools/check_m<n>_drafts.py`,** adapted from Mission 5's:
    - every field maps to a real worksheet field;
    - every rule ID exists in his file or is DR-numbered;
-   - every record in his `prerequisite_matrix` is present;
+   - every record in his `prerequisite_matrix` is present, except the sealed figure and the scorecards (HK-59, HK-65);
    - every money field from his `money_fields` is marked private.
    Run it and fix what it finds.
 

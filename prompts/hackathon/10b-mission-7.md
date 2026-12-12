@@ -21,7 +21,7 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 7. N
    - (revenue earned − evidenced direct costs − evidenced hidden costs) ÷ revenue earned × 100. One decimal, may be negative, from whole paise, using Phase 8a's calculation.
    - Every recalculation before the freeze is a new version.
    - Revenue amounts appear in no mission before this one (V14).
-4. **Three figures (M7-F).** The reveal: the Day 1 reported figure, the sealed M6-B figure (now shown, read-only, to the owner and the coach) and the verified NPR, with the two gaps.
+4. **Three figures (M7-F; HK-59).** The Day 1 reported figure (read from D1V3), the expected figure the owner typed from the paper written in Mission 6 (`expected_npr` in B4L5), and the verified NPR, with the two gaps calculated. Once M7-F is saved, the expected figure cannot be changed.
 5. **The evidence stack (M7-G; L32).** All six records pass (complete, dated, consistent) or the freeze is refused, listing which failed: Revenue Timeline, Hidden Cost Record, Commercial Decision Record, Visibility Distortion Record, Leakage Record, Impact Trace.
 6. **The freeze (M7-H; L33, L34, L35).**
    - Only the owner, by typing "This is where my business honestly is today. It is a measurement, not a target." No signature.

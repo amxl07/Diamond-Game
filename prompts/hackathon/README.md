@@ -15,7 +15,7 @@ This kit adds the Be The Rod Hackathon to the diamondGame repository with Claude
 | `docs/hackathon/MISSIONS-5-9.md` | What is known about Missions 5 to 9, and the open conflicts. |
 | `docs/hackathon/REVIEW-2026-12-04.md` | The review of Phases 0 to 5, with the fixes Phase 6 starts with. |
 | `docs/hackathon/MISSION-5-READINESS.md` | What Bonus 3 holds and how it maps to Mission 5 (its questions answered on 5 December 2026). |
-| `docs/hackathon/MISSIONS-6-9-READINESS.md` | What the client sent for Missions 5 to 9 on 5 to 9 December, what is still missing, the record map, decisions HK-57 to HK-65 and the questions for him. |
+| `docs/hackathon/MISSIONS-6-9-READINESS.md` | What the client sent for Missions 5 to 9 on 5 to 9 December, what is still missing, the record map, decisions HK-57 to HK-68, and his answers of 12 December. |
 | `spec/hackathon/source/bonus3/` to `bonus6/` | The client's Bonus 3 to 6 worksheets (HTML). Never edit these. |
 | `spec/hackathon/source/app_rules_M5-M9.json` | The client's rules for Missions 5 to 9. Never edit it. |
 | `spec/diamond/source/2026-12-09-six-bonuses/` | The client's plan to rebuild the Diamond Game on the Hackathon's records. For discussion only: nothing in the kit builds it. |
