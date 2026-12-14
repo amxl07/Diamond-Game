@@ -1,0 +1,2725 @@
+{
+ "version": "1.0",
+ "scope": "Coach confirmation records for Missions 5 to 9",
+ "status_values": [
+  "Confirmed",
+  "Needs resubmission"
+ ],
+ "outcome_labels": {
+  "pass_fix": [
+   "Pass",
+   "Needs fixing"
+  ],
+  "pass_flag": [
+   "Pass",
+   "Flag"
+  ]
+ },
+ "common_fields": [
+  {
+   "name": "confirmation_id",
+   "label": "Confirmation ID",
+   "kind": "readonly_text",
+   "data_type": "string",
+   "required": true,
+   "rule_text": "System.",
+   "auto_fill": "system"
+  },
+  {
+   "name": "submission_id",
+   "label": "Submission reviewed",
+   "kind": "link",
+   "data_type": "string",
+   "required": true,
+   "rule_text": "One confirmation per submission.",
+   "auto_fill": "system"
+  },
+  {
+   "name": "mission_id",
+   "label": "Mission",
+   "kind": "readonly_text",
+   "data_type": "string",
+   "required": true,
+   "rule_text": "M5 to M9.",
+   "auto_fill": "from submission"
+  },
+  {
+   "name": "status",
+   "label": "Status",
+   "kind": "select",
+   "data_type": "enum",
+   "required": true,
+   "choices": [
+    "Confirmed",
+    "Needs resubmission"
+   ],
+   "rule_text": "Set by the coach after every active check is answered."
+  },
+  {
+   "name": "coach_feedback",
+   "label": "Feedback to the owner",
+   "kind": "long_text",
+   "data_type": "string",
+   "required": false,
+   "required_when": "status = Needs resubmission",
+   "rule_text": "Plain facts about the evidence. Required when the status is Needs resubmission. No staff names; no money figures.",
+   "scan_for_flags": true,
+   "flags": [
+    "money_figure",
+    "private_name",
+    "verdict_word"
+   ]
+  },
+  {
+   "name": "resubmission_count",
+   "label": "Resubmissions so far",
+   "kind": "number",
+   "data_type": "integer",
+   "required": true,
+   "min": 0,
+   "max": 1,
+   "integer": true,
+   "read_only": true,
+   "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed.",
+   "auto_fill": "system"
+  },
+  {
+   "name": "confirmed_at",
+   "label": "Confirmed at",
+   "kind": "readonly_text",
+   "data_type": "datetime",
+   "required": false,
+   "read_only": true,
+   "rule_text": "System timestamp. Not a deadline.",
+   "auto_fill": "system"
+  }
+ ],
+ "rules": [
+  {
+   "id": "K1-K11",
+   "type": "reference",
+   "text": "Rules K1 to K11 of coach_confirmation_records_M1-M4 apply unchanged: every active check answered; Confirmed only with no 'fix' (a 'flag' does not block it); Needs resubmission needs a 'fix' or 'flag' and feedback; the coach alone writes the record; one resubmission; the next mission stays locked until Confirmed; the coach reviews evidence, not the result; patterns view with no names."
+  },
+  {
+   "id": "K12",
+   "type": "blocking",
+   "text": "The coach cannot see the sealed expected figure (M6-B) before the Mission 7 reveal. The check expected_figure_sealed uses the sealed flag and timestamp only."
+  },
+  {
+   "id": "K13",
+   "type": "rule",
+   "text": "No check may depend on the level of the Net Profit Ratio. The coach reviews evidence, not whether the number is good."
+  },
+  {
+   "id": "K14",
+   "type": "rule",
+   "text": "A scorecard check (M6-J, M9-N) can be 'pass' only when all six agreed_score values are set on that stage's scorecard."
+  },
+  {
+   "id": "K15",
+   "type": "rule",
+   "text": "A check marked inactive (M9-N award_check_reviewed) is not shown to the coach and is not needed to save the record."
+  },
+  {
+   "id": "K16",
+   "type": "view",
+   "text": "The patterns view for Missions 6 to 9 shows counts of 'fix' and 'flag' per check with no owner names and no figures."
+  }
+ ],
+ "open_points": [
+  {
+   "id": "D7-1",
+   "topic": "Resubmission window, second 'fix', owner note, owner view",
+   "state": "Applied",
+   "detail": "D4-1 to D4-4 defaults carry over: 7 days after feedback; no second resubmission; an optional note to the coach; the owner sees status, feedback and fix/flag checks."
+  },
+  {
+   "id": "D7-2",
+   "topic": "Checks added or changed by the app",
+   "state": "None",
+   "detail": "Check lists are copied from the Mission tables. The only additions are hints. M9-N award_check_reviewed is inactive."
+  },
+  {
+   "id": "D7-3",
+   "topic": "Coach records and field dictionary hold",
+   "state": "Lifted by your request",
+   "detail": "Taken as lifting the hold for Missions 5 to 9. The award record (M9-L) stays on hold."
+  }
+ ],
+ "records": [
+  {
+   "record": "M5-I",
+   "mission": "M5",
+   "title": "Mission 5 Coach Confirmation",
+   "cardinality": "1 per submission",
+   "reviews": [
+    "M5-A",
+    "M5-B",
+    "M5-C",
+    "M5-D",
+    "M5-E",
+    "M5-F",
+    "M5-G",
+    "M5-H"
+   ],
+   "unlocks": "Mission 6 opens when status = Confirmed.",
+   "checks": [
+    {
+     "name": "seats_are_roles",
+     "label": "Seats are roles",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Stranger test, no names.",
+     "evidence": [
+      "M5-A.seat_role",
+      "M5-A.stranger_test",
+      "M5-C.seat_role",
+      "M5-C.decision_owned"
+     ],
+     "app_hint": "Show private-name warnings on seat fields.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "one_owner_per_step",
+     "label": "One owner per step",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "No 'mainly', no 'with help from'.",
+     "evidence": [
+      "M5-B.step",
+      "M5-B.owning_seat",
+      "M5-B.assisting_seats",
+      "M5-B.owner_name_hovering"
+     ],
+     "app_hint": "Show 'mainly', 'with help from' and two-seat warnings, and any step where the founder is still the real owner.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "limits_clear_and_measurable",
+     "label": "Limits are clear and measurable",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "A number or a condition on every card.",
+     "evidence": [
+      "M5-C.limit_text",
+      "M5-C.limit_forms",
+      "M5-C.read_aloud_done",
+      "M5-C.hesitation_note"
+     ],
+     "app_hint": "Show words with no measure ('reasonable', 'normal', 'as needed') and any square-bracket placeholder left in a limit.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "escalation_is_a_condition",
+     "label": "Escalation is a condition",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "No feeling words, same answer in any seat.",
+     "evidence": [
+      "M5-C.escalation_condition",
+      "M5-C.escalates_to_seat",
+      "M5-C.what_happens_next",
+      "M5-C.two_people_test"
+     ],
+     "app_hint": "Show feeling-word warnings ('if unsure', 'if risky', 'if it feels big').",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "outcome_owner_on_each_card",
+     "label": "Outcome owner on each card",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Every Seat Card names its outcome owner.",
+     "evidence": [
+      "M5-C.outcome_owner",
+      "M5-H.honest_audit_decision"
+     ],
+     "app_hint": "Show the outcome owner on each card beside the honest audit.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "handover_chosen_well",
+     "label": "Handover chosen well",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Repeats, rule, reversible, one decision, one willing person.",
+     "evidence": [
+      "M5-A.repeats",
+      "M5-A.describable_as_rule",
+      "M5-A.reversible",
+      "M5-A.high_stakes",
+      "M5-A.high_stakes_reason",
+      "M5-E.handover_card_id",
+      "M5-E.one_willing_person",
+      "M5-D.power_over_outcome",
+      "M5-D.willingness",
+      "M5-D.role"
+     ],
+     "app_hint": "Show the chosen card's tests and the seat holder's role. A high-stakes selection shows the owner's written reason.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "seat_told_out_loud",
+     "label": "Seat told out loud",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The seat was announced out loud, covering the five points.",
+     "evidence": [
+      "M5-E.announced_out_loud",
+      "M5-E.announced_date",
+      "M5-E.five_points_covered",
+      "M5-E.test_start_date"
+     ],
+     "app_hint": "Show the announced date beside the start date.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "seat_decided_without_owner",
+     "label": "Seat decided without the owner",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "At least once, or an honest reason.",
+     "evidence": [
+      "M5-G.decided_by",
+      "M5-G.inside_limit",
+      "M5-H.decided_without_owner",
+      "M5-H.q1_seat_decided_without_me",
+      "M5-H.status_reason"
+     ],
+     "app_hint": "Show the count and the owner's reason when it is zero. A zero is a valid result, not a fix.",
+     "note": "Codex acceptance sign.",
+     "active": true
+    },
+    {
+     "name": "overrides_logged_as_facts",
+     "label": "Overrides logged as facts",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "Flags unlogged step-ins, back-dated entries, verdict words.",
+     "evidence": [
+      "M5-F.override_date",
+      "M5-F.what_i_did",
+      "M5-F.reason",
+      "M5-F.told_seat_holder",
+      "M5-F.outcome",
+      "M5-G.linked_override_id"
+     ],
+     "app_hint": "Show an empty log after a week with observed decisions, back-dated entries (timestamp later than the date), and verdict words.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "result_matches_log",
+     "label": "Result matches the log",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The written result agrees with the observed decisions and override log.",
+     "evidence": [
+      "M5-H.decisions_observed",
+      "M5-H.overrides_logged",
+      "M5-H.card_status",
+      "M5-H.limit_clear_to_seat",
+      "M5-G.result_as_fact"
+     ],
+     "app_hint": "Show the counts beside the owner's written answers and the Day 1 override baseline.",
+     "note": "",
+     "active": true
+    }
+   ],
+   "notes": [
+    "P3 is not scored in this mission. Checkpoint 2 is at the end of Mission 6.",
+    "Names appear only in M5-D name_private. Feedback must not repeat them."
+   ],
+   "fields": [
+    {
+     "name": "confirmation_id",
+     "label": "Confirmation ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "System.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "submission_id",
+     "label": "Submission reviewed",
+     "kind": "link",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "One confirmation per submission.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "mission_id",
+     "label": "Mission",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "M5 to M9.",
+     "auto_fill": "from submission"
+    },
+    {
+     "name": "seats_are_roles",
+     "label": "Seats are roles",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Stranger test, no names.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "one_owner_per_step",
+     "label": "One owner per step",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "No 'mainly', no 'with help from'.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "limits_clear_and_measurable",
+     "label": "Limits are clear and measurable",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "A number or a condition on every card.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "escalation_is_a_condition",
+     "label": "Escalation is a condition",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "No feeling words, same answer in any seat.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "outcome_owner_on_each_card",
+     "label": "Outcome owner on each card",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Every Seat Card names its outcome owner.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "handover_chosen_well",
+     "label": "Handover chosen well",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Repeats, rule, reversible, one decision, one willing person.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "seat_told_out_loud",
+     "label": "Seat told out loud",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The seat was announced out loud, covering the five points.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "seat_decided_without_owner",
+     "label": "Seat decided without the owner",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "At least once, or an honest reason.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "overrides_logged_as_facts",
+     "label": "Overrides logged as facts",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "Flags unlogged step-ins, back-dated entries, verdict words.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "result_matches_log",
+     "label": "Result matches the log",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The written result agrees with the observed decisions and override log.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "status",
+     "label": "Status",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "Confirmed",
+      "Needs resubmission"
+     ],
+     "rule_text": "Set by the coach after every active check is answered."
+    },
+    {
+     "name": "coach_feedback",
+     "label": "Feedback to the owner",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "required_when": "status = Needs resubmission",
+     "rule_text": "Plain facts about the evidence. Required when the status is Needs resubmission. No staff names; no money figures.",
+     "scan_for_flags": true,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "name": "resubmission_count",
+     "label": "Resubmissions so far",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "min": 0,
+     "max": 1,
+     "integer": true,
+     "read_only": true,
+     "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "confirmed_at",
+     "label": "Confirmed at",
+     "kind": "readonly_text",
+     "data_type": "datetime",
+     "required": false,
+     "read_only": true,
+     "rule_text": "System timestamp. Not a deadline.",
+     "auto_fill": "system"
+    }
+   ],
+   "field_count": 17,
+   "active_checks": 10
+  },
+  {
+   "record": "M6-J",
+   "mission": "M6",
+   "title": "Mission 6 Coach Confirmation",
+   "cardinality": "1 per submission",
+   "reviews": [
+    "M6-A",
+    "M6-B",
+    "M6-C",
+    "M6-D",
+    "M6-E",
+    "M6-F",
+    "M6-G",
+    "M6-H",
+    "SCORECARD (checkpoint_2)"
+   ],
+   "unlocks": "Mission 7 opens when status = Confirmed and two timeline instances are on file.",
+   "checks": [
+    {
+     "name": "flow_passes_three_tests",
+     "label": "Flow passes the three tests",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "One flow kept, tests answered honestly.",
+     "evidence": [
+      "M6-A.clearly_defined",
+      "M6-A.stabilised",
+      "M6-A.stabilised_basis",
+      "M6-A.evidence_gatherable",
+      "M6-A.kept",
+      "M6-A.m4_flow_ref"
+     ],
+     "app_hint": "Show whether 'stabilised' has a basis. If the Mission 4 test did not hold it must read 'not stabilised'.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "timeline_matches_records",
+     "label": "Timeline matches the records",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Dates agree with the documents.",
+     "evidence": [
+      "M6-C.instance_ref",
+      "M6-C.real_instance",
+      "M6-C.completed",
+      "M6-D.real_date",
+      "M6-D.date_proven",
+      "M6-D.proof_type",
+      "M6-D.proof_reference"
+     ],
+     "app_hint": "Show each point's date beside its document reference.",
+     "note": "Codex acceptance.",
+     "active": true
+    },
+    {
+     "name": "dates_honest",
+     "label": "Dates are honest",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "No guessed dates. 'Not proven' used where needed.",
+     "evidence": [
+      "M6-D.real_date",
+      "M6-D.date_proven",
+      "M6-D.missing_paper"
+     ],
+     "app_hint": "Show a proof date changed after the session (flagged) and any date with no document.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "moment_chosen_with_reason",
+     "label": "Moment chosen with a reason",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The owner chose one of the four moments and says why.",
+     "evidence": [
+      "M6-E.chosen_moment",
+      "M6-E.reason",
+      "M6-E.applied_consistently"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "recorded_before_earned_documented",
+     "label": "Recorded-before-earned documented",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Documented, not judged.",
+     "evidence": [
+      "M6-E.recorded_before_earned",
+      "M6-E.gap_days",
+      "M6-E.private_line",
+      "M6-E.documenting_not_judging"
+     ],
+     "app_hint": "Show the calculated result and the owner's private line (owner and coach only).",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "five_hidden_costs_dated",
+     "label": "Five hidden costs, dated",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Five or more, dated, seats named, estimates marked.",
+     "evidence": [
+      "M6-F.cost_date",
+      "M6-F.type",
+      "M6-F.seat_involved",
+      "M6-F.hours",
+      "M6-F.is_estimate",
+      "M6-F.where_in_accounts",
+      "M6-F.linked_event_id",
+      "M6-F.linked_run_id",
+      "M6-F.linked_override_id"
+     ],
+     "app_hint": "Show the row count and any row with no date, no figure, or an unmarked estimate.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "energy_audit_complete",
+     "label": "Business Energy Audit complete",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Three activities, three zones, red flags where needed.",
+     "evidence": [
+      "M6-G.activity",
+      "M6-G.mental",
+      "M6-G.operational",
+      "M6-G.emotional",
+      "M6-G.fatigue_alert",
+      "M6-G.rf_count",
+      "M6-G.question_beside_score"
+     ],
+     "app_hint": "Show alerts (total 9 or above) that lack red-flag answers or the written question.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "commercial_decision_linked",
+     "label": "Commercial decision linked to a seat",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Linked to a seat.",
+     "evidence": [
+      "M6-H.seat_with_authority",
+      "M6-H.seat_card_ref",
+      "M6-H.inside_seat_limit",
+      "M6-H.recorded_anywhere",
+      "M6-H.judged_note_check"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "expected_figure_sealed",
+     "label": "Expected figure sealed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The expected figure is sealed.",
+     "evidence": [
+      "M6-B.sealed",
+      "M6-B.sealed_timestamp"
+     ],
+     "app_hint": "Show the sealed flag and timestamp only. The coach cannot see the figure until the Mission 7 reveal.",
+     "note": "Sealed from the coach too (app rule V15).",
+     "active": true
+    },
+    {
+     "name": "nothing_calculated_or_fixed",
+     "label": "Nothing calculated or fixed",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "No NPR calculated. No leak 'fixed'.",
+     "evidence": [
+      "M6-F.fix_proposed",
+      "M6-F.what_happened"
+     ],
+     "app_hint": "Show solution-word warnings in the hidden cost entries.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "scorecard_confirmed",
+     "label": "Checkpoint 2 scorecard confirmed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Evidence links agree with scores.",
+     "evidence": [
+      "SCORECARD.self_score",
+      "SCORECARD.evidence_links",
+      "SCORECARD.coach_score",
+      "SCORECARD.agreed_score",
+      "SCORECARD.status"
+     ],
+     "app_hint": "Show each parameter beside its linked records. Limits: P4 not above 2; P5 and P6 not above baseline.",
+     "note": "",
+     "active": true
+    }
+   ],
+   "notes": [
+    "No money figures are reviewed here. Revenue amounts do not appear before Mission 7.",
+    "P4 note: no P4 score above 2 is possible yet."
+   ],
+   "fields": [
+    {
+     "name": "confirmation_id",
+     "label": "Confirmation ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "System.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "submission_id",
+     "label": "Submission reviewed",
+     "kind": "link",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "One confirmation per submission.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "mission_id",
+     "label": "Mission",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "M5 to M9.",
+     "auto_fill": "from submission"
+    },
+    {
+     "name": "flow_passes_three_tests",
+     "label": "Flow passes the three tests",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "One flow kept, tests answered honestly.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "timeline_matches_records",
+     "label": "Timeline matches the records",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Dates agree with the documents.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "dates_honest",
+     "label": "Dates are honest",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "No guessed dates. 'Not proven' used where needed.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "moment_chosen_with_reason",
+     "label": "Moment chosen with a reason",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The owner chose one of the four moments and says why.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "recorded_before_earned_documented",
+     "label": "Recorded-before-earned documented",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Documented, not judged.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "five_hidden_costs_dated",
+     "label": "Five hidden costs, dated",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Five or more, dated, seats named, estimates marked.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "energy_audit_complete",
+     "label": "Business Energy Audit complete",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Three activities, three zones, red flags where needed.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "commercial_decision_linked",
+     "label": "Commercial decision linked to a seat",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Linked to a seat.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "expected_figure_sealed",
+     "label": "Expected figure sealed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The expected figure is sealed.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "nothing_calculated_or_fixed",
+     "label": "Nothing calculated or fixed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "No NPR calculated. No leak 'fixed'.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "scorecard_confirmed",
+     "label": "Checkpoint 2 scorecard confirmed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Evidence links agree with scores.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "status",
+     "label": "Status",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "Confirmed",
+      "Needs resubmission"
+     ],
+     "rule_text": "Set by the coach after every active check is answered."
+    },
+    {
+     "name": "coach_feedback",
+     "label": "Feedback to the owner",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "required_when": "status = Needs resubmission",
+     "rule_text": "Plain facts about the evidence. Required when the status is Needs resubmission. No staff names; no money figures.",
+     "scan_for_flags": true,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "name": "resubmission_count",
+     "label": "Resubmissions so far",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "min": 0,
+     "max": 1,
+     "integer": true,
+     "read_only": true,
+     "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "confirmed_at",
+     "label": "Confirmed at",
+     "kind": "readonly_text",
+     "data_type": "datetime",
+     "required": false,
+     "read_only": true,
+     "rule_text": "System timestamp. Not a deadline.",
+     "auto_fill": "system"
+    }
+   ],
+   "field_count": 18,
+   "active_checks": 11
+  },
+  {
+   "record": "M7-J",
+   "mission": "M7",
+   "title": "Mission 7 Coach Confirmation",
+   "cardinality": "1 per submission",
+   "reviews": [
+    "M7-A",
+    "M7-B",
+    "M7-C",
+    "M7-D",
+    "M7-E",
+    "M7-F",
+    "M7-G",
+    "M7-H",
+    "M7-I"
+   ],
+   "unlocks": "Mission 8 opens when status = Confirmed.",
+   "checks": [
+    {
+     "name": "baseline_set_valid",
+     "label": "Baseline set valid",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Last five in order, none skipped, or a reason.",
+     "evidence": [
+      "M7-A.instance_no",
+      "M7-A.completed",
+      "M7-A.included",
+      "M7-A.exclusion_reason",
+      "M7-A.m6_instance_ref",
+      "M7-A.selection_rule_confirmed",
+      "M7-A.set_size_reason"
+     ],
+     "app_hint": "Show whether the set is the last five in sequence and whether both Mission 6 instances are in it.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "proofs_match_records",
+     "label": "Proofs match the records",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The document references support each date.",
+     "evidence": [
+      "M7-A.order_confirmation_ref",
+      "M7-A.invoice_ref",
+      "M7-A.bank_entry_ref",
+      "M7-A.delivery_proof_ref",
+      "M7-A.books_entry_ref",
+      "M7-A.chosen_moment_proven"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "exclusions_correct",
+     "label": "Exclusions correct",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Unproven instances excluded, not guessed.",
+     "evidence": [
+      "M7-A.included",
+      "M7-A.exclusion_reason",
+      "M7-A.chosen_moment_proven"
+     ],
+     "app_hint": "Show any exclusion outside the listed reasons (flagged).",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "costs_evidenced_not_guessed",
+     "label": "Costs evidenced, not guessed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Estimates marked and separate.",
+     "evidence": [
+      "M7-A.direct_cost",
+      "M7-A.cost_evidence_refs",
+      "M7-A.cost_complete",
+      "M7-E.hidden_costs_estimate_part",
+      "M7-E.estimate_share_percent"
+     ],
+     "app_hint": "Show the estimate share of all costs.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "distortions_complete",
+     "label": "Distortions complete",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Three or more, three lines each, facts not causes.",
+     "evidence": [
+      "M7-B.what_happened",
+      "M7-B.should_have_shown_up",
+      "M7-B.what_report_shows",
+      "M7-B.count_in_set",
+      "M7-B.facts_not_causes"
+     ],
+     "app_hint": "Show 'because' and verdict-word warnings.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "leak_counts_backed",
+     "label": "Leak counts backed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Every count ties to records.",
+     "evidence": [
+      "M7-C.count",
+      "M7-C.linked_ids",
+      "M7-C.instances_affected",
+      "M7-C.incident_or_pattern",
+      "M7-C.feeling_check"
+     ],
+     "app_hint": "Show counts against linked records.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "impact_ranked_by_threat",
+     "label": "Impact ranked by threat",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Patterns are ranked by threat to stability, not frequency.",
+     "evidence": [
+      "M7-D.impact_score",
+      "M7-D.frequency_rank",
+      "M7-D.threat_rank",
+      "M7-D.rank_reason"
+     ],
+     "app_hint": "Show rows where the threat rank differs from the frequency rank and whether a reason is given.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "calculation_correct",
+     "label": "Calculation correct",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Arithmetic and formula.",
+     "evidence": [
+      "M7-E.formula_text",
+      "M7-E.total_revenue_earned",
+      "M7-E.total_direct_costs",
+      "M7-E.hidden_costs_evidenced",
+      "M7-E.net_kept",
+      "M7-E.npr_percent",
+      "M7-E.arithmetic_checked_by_owner"
+     ],
+     "app_hint": "Recompute NPR from the stored rows (confirmed formula) and show any mismatch.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "three_figures_recorded",
+     "label": "Three figures recorded",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Reported, expected and verified figures and the gaps are recorded.",
+     "evidence": [
+      "M7-F.reported_npr",
+      "M7-F.expected_npr",
+      "M7-F.verified_npr",
+      "M7-F.gap_reported_verified",
+      "M7-F.gap_expected_verified",
+      "M7-F.visible_reasons",
+      "M7-F.reflection"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "evidence_stack_complete",
+     "label": "Evidence stack complete",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "All six records are complete, dated and consistent.",
+     "evidence": [
+      "M7-G.record_type",
+      "M7-G.complete",
+      "M7-G.dated",
+      "M7-G.consistent_with_others",
+      "M7-G.all_pass"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "freeze_in_owners_words",
+     "label": "Freeze in the owner's words",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The owner typed the declaration.",
+     "evidence": [
+      "M7-H.freeze_declaration",
+      "M7-H.freeze_timestamp",
+      "M7-H.status"
+     ],
+     "app_hint": "No signature check (DEC-3 extended).",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "trusted_person_shared",
+     "label": "Shared with a trusted person",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Shared with one trusted person who asked 'how do you know?'.",
+     "evidence": [
+      "M7-I.person_type",
+      "M7-I.share_date",
+      "M7-I.asked_how_do_you_know",
+      "M7-I.questions_asked"
+     ],
+     "app_hint": "Show the person type (not staff, not the coach).",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "nothing_fixed_changed_or_targeted",
+     "label": "Nothing fixed, changed or targeted",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "No price, discount or cost changed; no target set.",
+     "evidence": [
+      "M7-C.fix_parked_note",
+      "M7-H.status"
+     ],
+     "app_hint": "Show solution-word warnings in parked fix notes. There is no target field.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "number_not_posted",
+     "label": "Number not posted",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "The number is not posted anywhere public.",
+     "evidence": [
+      "M7-I.shared_in_community"
+     ],
+     "app_hint": "Must be false. The app posts nothing to the Community.",
+     "note": "",
+     "active": true
+    }
+   ],
+   "notes": [
+    "The coach reviews evidence, not whether the number is good. No check may depend on the level of the NPR.",
+    "A genuine error found later is a dated correction note, never an edit."
+   ],
+   "fields": [
+    {
+     "name": "confirmation_id",
+     "label": "Confirmation ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "System.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "submission_id",
+     "label": "Submission reviewed",
+     "kind": "link",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "One confirmation per submission.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "mission_id",
+     "label": "Mission",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "M5 to M9.",
+     "auto_fill": "from submission"
+    },
+    {
+     "name": "baseline_set_valid",
+     "label": "Baseline set valid",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Last five in order, none skipped, or a reason.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "proofs_match_records",
+     "label": "Proofs match the records",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The document references support each date.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "exclusions_correct",
+     "label": "Exclusions correct",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Unproven instances excluded, not guessed.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "costs_evidenced_not_guessed",
+     "label": "Costs evidenced, not guessed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Estimates marked and separate.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "distortions_complete",
+     "label": "Distortions complete",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Three or more, three lines each, facts not causes.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "leak_counts_backed",
+     "label": "Leak counts backed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Every count ties to records.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "impact_ranked_by_threat",
+     "label": "Impact ranked by threat",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Patterns are ranked by threat to stability, not frequency.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "calculation_correct",
+     "label": "Calculation correct",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Arithmetic and formula.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "three_figures_recorded",
+     "label": "Three figures recorded",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Reported, expected and verified figures and the gaps are recorded.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "evidence_stack_complete",
+     "label": "Evidence stack complete",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "All six records are complete, dated and consistent.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "freeze_in_owners_words",
+     "label": "Freeze in the owner's words",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The owner typed the declaration.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "trusted_person_shared",
+     "label": "Shared with a trusted person",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Shared with one trusted person who asked 'how do you know?'.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "nothing_fixed_changed_or_targeted",
+     "label": "Nothing fixed, changed or targeted",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "No price, discount or cost changed; no target set.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "number_not_posted",
+     "label": "Number not posted",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "The number is not posted anywhere public.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "status",
+     "label": "Status",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "Confirmed",
+      "Needs resubmission"
+     ],
+     "rule_text": "Set by the coach after every active check is answered."
+    },
+    {
+     "name": "coach_feedback",
+     "label": "Feedback to the owner",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "required_when": "status = Needs resubmission",
+     "rule_text": "Plain facts about the evidence. Required when the status is Needs resubmission. No staff names; no money figures.",
+     "scan_for_flags": true,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "name": "resubmission_count",
+     "label": "Resubmissions so far",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "min": 0,
+     "max": 1,
+     "integer": true,
+     "read_only": true,
+     "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "confirmed_at",
+     "label": "Confirmed at",
+     "kind": "readonly_text",
+     "data_type": "datetime",
+     "required": false,
+     "read_only": true,
+     "rule_text": "System timestamp. Not a deadline.",
+     "auto_fill": "system"
+    }
+   ],
+   "field_count": 21,
+   "active_checks": 14
+  },
+  {
+   "record": "M8-H",
+   "mission": "M8",
+   "title": "Mission 8 Coach Confirmation",
+   "cardinality": "1 per submission",
+   "reviews": [
+    "M8-A",
+    "M8-B",
+    "M8-C",
+    "M8-D",
+    "M8-E",
+    "M8-F",
+    "M8-G"
+   ],
+   "unlocks": "Mission 9 opens when status = Confirmed.",
+   "checks": [
+    {
+     "name": "numbers_replace_vague_words",
+     "label": "Numbers replace vague words",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "At least two numbers on each record.",
+     "evidence": [
+      "M8-B.deviation_definition",
+      "M8-B.correction_time_number",
+      "M8-B.escalation_threshold_number",
+      "M8-B.numbers_count",
+      "M8-B.vague_words_found"
+     ],
+     "app_hint": "Show vague words found and numbers counted for each record.",
+     "note": "Codex checkpoint.",
+     "active": true
+    },
+    {
+     "name": "one_seat_per_loop",
+     "label": "One seat per loop",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Each loop has one owning seat.",
+     "evidence": [
+      "M8-B.owner_seat",
+      "M8-B.escalates_to_seat"
+     ],
+     "app_hint": "Show 'and', 'both', 'mainly' warnings.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "escalation_is_number_and_condition",
+     "label": "Escalation is a number and a condition",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Same answer in any seat.",
+     "evidence": [
+      "M8-B.escalation_condition",
+      "M8-B.escalation_threshold_number",
+      "M8-B.answer_returns_when",
+      "M8-B.owner_may_step_in_earlier"
+     ],
+     "app_hint": "Show feeling-word warnings. 'Owner may step in earlier' must be false.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "evidence_is_observable",
+     "label": "Evidence is observable",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Evidence items are checkable, not memory.",
+     "evidence": [
+      "M8-B.evidence_items"
+     ],
+     "app_hint": "Show 'I'm sure' and 'memory' warnings.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "stranger_test_credible",
+     "label": "Stranger test credible",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "A stranger could follow the record.",
+     "evidence": [
+      "M8-B.stranger_test_done",
+      "M8-B.gaps_found",
+      "M8-B.mistake_vague_word",
+      "M8-B.mistake_two_owners",
+      "M8-B.mistake_escalation_is_feeling",
+      "M8-B.mistake_correction_sort_it_out",
+      "M8-B.mistake_evidence_is_memory"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "presented_to_team",
+     "label": "Presented to the team",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Corrections recorded.",
+     "evidence": [
+      "M8-C.presented",
+      "M8-C.presented_date",
+      "M8-C.audience_seats",
+      "M8-C.team_corrections",
+      "M8-C.loop_owner_understood",
+      "M8-C.changes_made_version_ref"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "log_is_facts",
+     "label": "Log is facts",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "No blame, no back-dating.",
+     "evidence": [
+      "M8-E.what_happened",
+      "M8-E.observed_at",
+      "M8-E.standard_broken"
+     ],
+     "app_hint": "Show verdict, emotional and 'because' warnings, and back-dated entries.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "corrections_closed_on_time_by_loop_owner",
+     "label": "Corrections closed on time by the loop owner",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Each correction finished within the agreed time, with evidence.",
+     "evidence": [
+      "M8-E.agreed_time",
+      "M8-E.time_taken",
+      "M8-E.within_agreed_time",
+      "M8-E.closed",
+      "M8-E.evidence_refs"
+     ],
+     "app_hint": "Show closed-on-time counts per loop.",
+     "note": "Codex acceptance.",
+     "active": true
+    },
+    {
+     "name": "owner_involvement_honest",
+     "label": "Owner involvement honest",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "The owner's step-ins are logged with their reasons.",
+     "evidence": [
+      "M8-E.owner_involved",
+      "M8-E.owner_reason",
+      "M8-E.part_that_failed",
+      "M8-F.owner_involvement_count",
+      "M8-F.owner_involvement_outside_condition"
+     ],
+     "app_hint": "Show step-ins whose reason is not 'condition met'.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "quiet_loops_checked",
+     "label": "Quiet loops checked",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "A loop with no deviations has been checked.",
+     "evidence": [
+      "M8-F.quiet_loop_loops",
+      "M8-F.quiet_loop_check",
+      "M8-F.quiet_loop_check_evidence",
+      "M8-D.spot_check_planned"
+     ],
+     "app_hint": "Show loops with zero deviations and whether a check was written.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "summary_has_counts",
+     "label": "Summary has counts",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Each summary statement contains a count.",
+     "evidence": [
+      "M8-F.summary_statements",
+      "M8-F.window_honesty_note"
+     ],
+     "app_hint": "Show statements with no number.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "profile_evidence_backed",
+     "label": "Founder Dependence Profile evidence-backed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The structural improvement follows from linked records.",
+     "evidence": [
+      "M8-G.description",
+      "M8-G.work_class",
+      "M8-G.category",
+      "M8-G.seat_with_authority",
+      "M8-G.statement_of_fact",
+      "M8-G.structural_improvement_text",
+      "M8-G.evidence_links"
+     ],
+     "app_hint": "Show the operational share and the top recurring category.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "nothing_changed_beyond_loops",
+     "label": "Nothing changed beyond the loops",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "No price, discount or cost changed.",
+     "evidence": [
+      "M8-B.activity",
+      "M8-E.what_happened"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    }
+   ],
+   "notes": [
+    "No scorecard is taken in Mission 8. Checkpoint 3 is at the end of Mission 9.",
+    "P5 note: a 5 is not possible in this programme window."
+   ],
+   "fields": [
+    {
+     "name": "confirmation_id",
+     "label": "Confirmation ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "System.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "submission_id",
+     "label": "Submission reviewed",
+     "kind": "link",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "One confirmation per submission.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "mission_id",
+     "label": "Mission",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "M5 to M9.",
+     "auto_fill": "from submission"
+    },
+    {
+     "name": "numbers_replace_vague_words",
+     "label": "Numbers replace vague words",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "At least two numbers on each record.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "one_seat_per_loop",
+     "label": "One seat per loop",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Each loop has one owning seat.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "escalation_is_number_and_condition",
+     "label": "Escalation is a number and a condition",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Same answer in any seat.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "evidence_is_observable",
+     "label": "Evidence is observable",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Evidence items are checkable, not memory.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "stranger_test_credible",
+     "label": "Stranger test credible",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "A stranger could follow the record.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "presented_to_team",
+     "label": "Presented to the team",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Corrections recorded.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "log_is_facts",
+     "label": "Log is facts",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "No blame, no back-dating.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "corrections_closed_on_time_by_loop_owner",
+     "label": "Corrections closed on time by the loop owner",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Each correction finished within the agreed time, with evidence.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "owner_involvement_honest",
+     "label": "Owner involvement honest",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "The owner's step-ins are logged with their reasons.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "quiet_loops_checked",
+     "label": "Quiet loops checked",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "A loop with no deviations has been checked.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "summary_has_counts",
+     "label": "Summary has counts",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Each summary statement contains a count.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "profile_evidence_backed",
+     "label": "Founder Dependence Profile evidence-backed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The structural improvement follows from linked records.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "nothing_changed_beyond_loops",
+     "label": "Nothing changed beyond the loops",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "No price, discount or cost changed.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "status",
+     "label": "Status",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "Confirmed",
+      "Needs resubmission"
+     ],
+     "rule_text": "Set by the coach after every active check is answered."
+    },
+    {
+     "name": "coach_feedback",
+     "label": "Feedback to the owner",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "required_when": "status = Needs resubmission",
+     "rule_text": "Plain facts about the evidence. Required when the status is Needs resubmission. No staff names; no money figures.",
+     "scan_for_flags": true,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "name": "resubmission_count",
+     "label": "Resubmissions so far",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "min": 0,
+     "max": 1,
+     "integer": true,
+     "read_only": true,
+     "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "confirmed_at",
+     "label": "Confirmed at",
+     "kind": "readonly_text",
+     "data_type": "datetime",
+     "required": false,
+     "read_only": true,
+     "rule_text": "System timestamp. Not a deadline.",
+     "auto_fill": "system"
+    }
+   ],
+   "field_count": 20,
+   "active_checks": 13
+  },
+  {
+   "record": "M9-N",
+   "mission": "M9",
+   "title": "Mission 9 Coach Confirmation",
+   "cardinality": "1 per submission",
+   "reviews": [
+    "M9-A",
+    "M9-B",
+    "M9-C",
+    "M9-D",
+    "M9-E",
+    "M9-F",
+    "M9-G",
+    "M9-H",
+    "M9-I",
+    "M9-J",
+    "SCORECARD (checkpoint_3)",
+    "M9-M (optional)"
+   ],
+   "unlocks": "Mission 9 is the last mission. When Confirmed, the programme window ends. The award record (M9-L) is on hold and not built.",
+   "checks": [
+    {
+     "name": "initiative_is_action_one_driver",
+     "label": "Initiative is an action with one driver",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "A deliberate change, one profit driver, a source record.",
+     "evidence": [
+      "M9-B.initiative_text",
+      "M9-B.profit_driver",
+      "M9-B.source_record",
+      "M9-B.source_ref",
+      "M9-B.problem_not_initiative_check",
+      "M9-B.one_driver_check"
+     ],
+     "app_hint": "Show 'improve' and 'and' warnings.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "gate_evidence_honest",
+     "label": "Gate evidence honest",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Question 4 not rushed; a 'no' is backed by evidence.",
+     "evidence": [
+      "M9-C.q1_evidence",
+      "M9-C.q2_evidence",
+      "M9-C.q3_way_back",
+      "M9-C.q4_emotional_push",
+      "M9-C.q4_note",
+      "M9-C.q5_evidence",
+      "M9-C.decision",
+      "M9-C.stopped_by_question"
+     ],
+     "app_hint": "Show a 'no' to question 4 with no note. A 'not yet' with an honest reason is a valid result.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "numbers_locked_before_start",
+     "label": "Numbers locked before start",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Starting values come from records, not memory.",
+     "evidence": [
+      "M9-D.kind",
+      "M9-D.name",
+      "M9-D.starting_value_source",
+      "M9-D.expected_direction",
+      "M9-D.first_review",
+      "M9-D.lock_declaration",
+      "M9-D.lock_timestamp",
+      "M9-F.window_start"
+     ],
+     "app_hint": "Show the lock time against the window start and each starting value's source link.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "foundation_cited",
+     "label": "Foundation cited",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Anchor, flow, seat and frozen baseline are cited.",
+     "evidence": [
+      "M9-D.anchor_ref",
+      "M9-D.flow_ref",
+      "M9-D.seat_ref",
+      "M9-D.baseline_ref"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "rollback_trigger_checkable",
+     "label": "Rollback trigger checkable",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "A number or repeated pattern from the logs.",
+     "evidence": [
+      "M9-E.condition_text",
+      "M9-E.condition_number",
+      "M9-E.condition_unit",
+      "M9-E.decider_seat",
+      "M9-E.rollback_means",
+      "M9-E.locked_with_sheet"
+     ],
+     "app_hint": "Show 'if things get hard' and 'if it feels wrong' warnings.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "logs_are_facts",
+     "label": "Logs are facts",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "No back-dating, no 'because', no opinion.",
+     "evidence": [
+      "M9-G.entry_datetime",
+      "M9-G.what_changed",
+      "M9-G.what_i_saw",
+      "M9-G.neutral_language_test",
+      "M9-G.early_movement_not_proof"
+     ],
+     "app_hint": "Show back-dated entries and 'dramatically', 'improved a lot', 'because' warnings.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "strain_logged_honestly",
+     "label": "Strain logged honestly",
+     "outcome": "pass / flag",
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "criterion": "All six strain categories were watched and logged as they happened.",
+     "evidence": [
+      "M9-H.entry_datetime",
+      "M9-H.category",
+      "M9-H.what_happened",
+      "M9-H.occurrence_count",
+      "M9-H.once_or_pattern",
+      "M9-H.rollback_condition_met"
+     ],
+     "app_hint": "Show category counts and whether a pattern met the rollback trigger.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "nothing_rewritten",
+     "label": "Nothing rewritten",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The locked numbers and trigger were not edited after the lock.",
+     "evidence": [
+      "M9-J.nothing_rewritten",
+      "M9-D.dated_notes",
+      "M9-D.status"
+     ],
+     "app_hint": "Show any attempted edit of the locked sheet.",
+     "note": "Codex acceptance.",
+     "active": true
+    },
+    {
+     "name": "pace_decision_matches_logs",
+     "label": "Pace decision matches the logs",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "The pace decision follows the strain log.",
+     "evidence": [
+      "M9-I.q1_strain_increased",
+      "M9-I.q2_temporary_or_recurring",
+      "M9-I.q4_pace_decision",
+      "M9-I.rollback_triggered",
+      "M9-I.evidence_refs"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "result_matches_locked_numbers",
+     "label": "Result matches the locked numbers",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Each locked number is compared with what happened.",
+     "evidence": [
+      "M9-J.per_number_rows",
+      "M9-J.outcome",
+      "M9-J.why_interim",
+      "M9-J.review_point"
+     ],
+     "app_hint": "Show each locked start and expected direction beside the observed value.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "unexpected_learning_separate",
+     "label": "Unexpected learning kept separate",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Not folded into the outcome and never used to explain a miss.",
+     "evidence": [
+      "M9-J.unexpected_learning",
+      "M9-J.learning_hidden_in_outcome_check"
+     ],
+     "app_hint": "",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "scorecard_confirmed",
+     "label": "Final scorecard confirmed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Evidence links agree with scores.",
+     "evidence": [
+      "SCORECARD.self_score",
+      "SCORECARD.evidence_links",
+      "SCORECARD.coach_score",
+      "SCORECARD.agreed_score",
+      "SCORECARD.coach_reason",
+      "SCORECARD.status"
+     ],
+     "app_hint": "A 5 is blocked. An agreed 4 needs a written coach reason. P6 at 3 or more needs links to M9-C to M9-H.",
+     "note": "",
+     "active": true
+    },
+    {
+     "name": "award_check_reviewed",
+     "label": "Award check reviewed",
+     "outcome": "pass / fix",
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "criterion": "Eligibility for the Axis Finisher Award is reviewed.",
+     "evidence": [],
+     "app_hint": "Inactive: the award eligibility record (M9-L) is on hold and not built.",
+     "note": "Inactive until M9-L is specified.",
+     "active": false
+    }
+   ],
+   "notes": [
+    "The optional Diamond interest record (M9-M) is never reviewed, scored or used in any award check.",
+    "Falsified evidence removes award eligibility. That is a coach decision outside these checks."
+   ],
+   "fields": [
+    {
+     "name": "confirmation_id",
+     "label": "Confirmation ID",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "System.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "submission_id",
+     "label": "Submission reviewed",
+     "kind": "link",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "One confirmation per submission.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "mission_id",
+     "label": "Mission",
+     "kind": "readonly_text",
+     "data_type": "string",
+     "required": true,
+     "rule_text": "M5 to M9.",
+     "auto_fill": "from submission"
+    },
+    {
+     "name": "initiative_is_action_one_driver",
+     "label": "Initiative is an action with one driver",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "A deliberate change, one profit driver, a source record.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "gate_evidence_honest",
+     "label": "Gate evidence honest",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Question 4 not rushed; a 'no' is backed by evidence.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "numbers_locked_before_start",
+     "label": "Numbers locked before start",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Starting values come from records, not memory.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "foundation_cited",
+     "label": "Foundation cited",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Anchor, flow, seat and frozen baseline are cited.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "rollback_trigger_checkable",
+     "label": "Rollback trigger checkable",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "A number or repeated pattern from the logs.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "logs_are_facts",
+     "label": "Logs are facts",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "No back-dating, no 'because', no opinion.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "strain_logged_honestly",
+     "label": "Strain logged honestly",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "flag"
+     ],
+     "rule_text": "All six strain categories were watched and logged as they happened.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "nothing_rewritten",
+     "label": "Nothing rewritten",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The locked numbers and trigger were not edited after the lock.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "pace_decision_matches_logs",
+     "label": "Pace decision matches the logs",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "The pace decision follows the strain log.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "result_matches_locked_numbers",
+     "label": "Result matches the locked numbers",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Each locked number is compared with what happened.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "unexpected_learning_separate",
+     "label": "Unexpected learning kept separate",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Not folded into the outcome and never used to explain a miss.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "scorecard_confirmed",
+     "label": "Final scorecard confirmed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Evidence links agree with scores.",
+     "role": "coach",
+     "active": true
+    },
+    {
+     "name": "award_check_reviewed",
+     "label": "Award check reviewed",
+     "kind": "select",
+     "data_type": "enum",
+     "required": false,
+     "choices": [
+      "pass",
+      "fix"
+     ],
+     "rule_text": "Eligibility for the Axis Finisher Award is reviewed.",
+     "role": "coach",
+     "active": false
+    },
+    {
+     "name": "status",
+     "label": "Status",
+     "kind": "select",
+     "data_type": "enum",
+     "required": true,
+     "choices": [
+      "Confirmed",
+      "Needs resubmission"
+     ],
+     "rule_text": "Set by the coach after every active check is answered."
+    },
+    {
+     "name": "coach_feedback",
+     "label": "Feedback to the owner",
+     "kind": "long_text",
+     "data_type": "string",
+     "required": false,
+     "required_when": "status = Needs resubmission",
+     "rule_text": "Plain facts about the evidence. Required when the status is Needs resubmission. No staff names; no money figures.",
+     "scan_for_flags": true,
+     "flags": [
+      "money_figure",
+      "private_name",
+      "verdict_word"
+     ]
+    },
+    {
+     "name": "resubmission_count",
+     "label": "Resubmissions so far",
+     "kind": "number",
+     "data_type": "integer",
+     "required": true,
+     "min": 0,
+     "max": 1,
+     "integer": true,
+     "read_only": true,
+     "rule_text": "0 on the first submission's confirmation, 1 on the resubmission's. System-managed.",
+     "auto_fill": "system"
+    },
+    {
+     "name": "confirmed_at",
+     "label": "Confirmed at",
+     "kind": "readonly_text",
+     "data_type": "datetime",
+     "required": false,
+     "read_only": true,
+     "rule_text": "System timestamp. Not a deadline.",
+     "auto_fill": "system"
+    }
+   ],
+   "field_count": 20,
+   "active_checks": 12
+  }
+ ]
+}

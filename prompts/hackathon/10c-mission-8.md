@@ -4,7 +4,7 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 8. N
 
 - **Opens:** P22 (M7-J Confirmed). **Submit:** P23.
 - **Worksheets:** B5L1, B5_D3V2, B5L3, B5L4 and B5L5.
-- **Records:** M8-A to M8-G and the coach record M8-H.
+- **Records:** his M8-A to M8-G and his coach record M8-H, with all 13 of its checks. Leave out his two notes about Checkpoint 3 and P5 (HK-69).
 
 ## What is particular
 
@@ -23,7 +23,8 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 8. N
    - A window of 7 days by default (7 to 10 allowed).
    - At least 3 planned runs per loop, and a spot check on any quiet loop.
    - The owner never invents deviations or a quiet week.
-5. **Deviation log (M8-E; L40).**
+5. **Deviation log (M8-E; L40, HK-70).**
+   - The owner enters `time_taken` as a number in the loop's own unit (M8-B `correction_time_unit`). `agreed_time` is copied from M8-B, so `within_agreed_time` is always calculated.
    - Rows are saved as they happen and back-dating is flagged.
    - A deviation is closed only when it was finished within the agreed time and evidence is attached.
    - An owner step-in whose reason is not "condition met" is flagged, and asks which of the six parts failed (F14).

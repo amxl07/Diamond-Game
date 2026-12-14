@@ -6,7 +6,8 @@ It is the largest mission. If the session runs long, stop at a green point after
 
 - **Opens:** P24 (M8-H Confirmed). **Submit:** P26, without a final scorecard (HK-65).
 - **Worksheets:** B6L1, B6L2, B6_D3V3, B6L4 and B6L5, plus D3V5 for Diamond Interest.
-- **Records:** M9-A to M9-J, M9-M and the coach record M9-N. **M9-K (Checkpoint 3) and M9-L (the award) are not built** (HK-65, HK-63).
+- **Records:** his M9-A to M9-J and M9-M, and his coach record M9-N. **M9-K (Checkpoint 3) and M9-L (the award) are not built** (HK-65, HK-63).
+- **Coach record M9-N:** his 13 checks without `scorecard_confirmed` (HK-69). `award_check_reviewed` stays inactive (his K15). So 11 show.
 
 ## What is particular
 
@@ -33,7 +34,7 @@ It is the largest mission. If the session runs long, stop at a green point after
    - The outcome is Confirmed, Partially confirmed, Not confirmed, Interim or Rolled back. Interim takes a later review point as plain text, with no date.
    - "Nothing rewritten" is calculated: true only if the sheet has no edits after the lock.
    - Unexpected learning is kept apart and never explains a miss.
-7. **Diamond Interest (M9-M; L53, HK-63).** Optional, from the D3V5 questions. Never required, scored or used in any check. Nobody follows up unless `contact_consent` is ticked; then the admin sees the request.
+7. **Diamond Interest (M9-M; L53, HK-63).** Optional: his four yes-or-no questions, `next_step` and `contact_consent` (the D3V5 questions). Never required, scored or used in any check. Nobody follows up unless `contact_consent` is ticked; then the admin sees the request.
 8. **The end.** M9-N Confirmed ends the programme window for the owner. Nothing opens after it, and the award record stays on hold.
 
 ## Views

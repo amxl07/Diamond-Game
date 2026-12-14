@@ -14,7 +14,9 @@ These files come from the client's "Hackathon Design" Google Drive folder (share
 | `bonus3/` | Bonus 3 | The five Bonus 3 worksheets (HTML), for Mission 5. Received 4 December 2026. |
 | `app_rules_M5-M9.json` | Deliverable 5, Missions 5 to 9 | 81 rules (P15 to P27, L18 to L53, V14 to V20, R8 to R10, S10 to S14, F12 to F17, A8 to A15, U5 to U7), prerequisites, states, money fields, flag words and open points D6-1 to D6-7. Received 8 December 2026. |
 | `bonus4/`, `bonus5/`, `bonus6/` | Bonus 4, 5 and 6 | Five worksheets each (HTML), for Missions 6 and 7, 8, and 9. Received 5 to 7 December 2026; each folder's README has the hashes. |
+| `mission_records_field_dictionary_M5-M9.json` | Field dictionary, Missions 5 to 9 | 43 records and 463 fields (M5-A to M9-M), from the 'Worksheets (database-ready)' tables of his Mission 5 to 9 files; records without field lists (M6-I, M9-K, M9-L, the coach records); gaps G-a to G-l. Received 14 December 2026 (SHA-256 `5627b749b5157723062dac8677e4e4f5765ef9415fb7440bc0a52176f76ec76c`). |
+| `client-scripts/` | His scripts | The scripts that wrote his Mission 5 to 9 files. Never run them. The coach records file his script writes was not sent; it is rebuilt without running it in `spec/hackathon/derived/`. |
 
-Not here: the client's **Mission 1 to 9 files** (session scripts), the **Codex R1** (Hackathon rules), and the **field dictionary and coach records for Missions 5 to 9** (held back, his open point D6-7). Missions 5 to 9 are built from drafts until they come (HK-57).
+Not here: the client's **Mission 1 to 9 files** (session scripts), the **Codex R1** (Hackathon rules), and the **JSON of his Mission 5 to 9 coach records** (only its script came; the file is rebuilt in `spec/hackathon/derived/`).
 
 Priority when sources disagree (the client's own order): the client's confirmed decisions, then the Codex R1, then the Mission files and scripts, then the worksheets.

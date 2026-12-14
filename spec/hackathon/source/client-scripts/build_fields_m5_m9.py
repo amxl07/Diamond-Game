@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Field dictionary for the Mission 5 to 9 records (machine-readable), transcribed from the 'Worksheets (database-ready)'
+tables of the Mission 5-9 files. Coach records are in a separate file. Usage: python3 build_fields_m5_m9.py <out_dir>
+Applied decisions: DEC-3 extended (no signature fields), 'Community' not 'Hub', 'the gate' not 'Admission Gate'.
+"""
+import sys, os, json, re
+OUT = sys.argv[1] if len(sys.argv) > 1 else "/mnt/user-data/outputs"
+
+def dtype(t):
+    t = t.lower()
+    if t.startswith("multi"): return "multi_enum"
+    for k, v in (("integer", "integer"), ("decimal", "decimal"), ("boolean", "boolean"), ("datetime", "datetime"), ("date", "date"),
+                 ("enum", "enum"), ("ordered list", "ordered_list"), ("list", "list"), ("text", "string")):
+        if t.startswith(k): return v
+    return t
+MONEY = {("M6-B", "expected_npr"), ("M6-F", "rupees"), ("M7-A", "revenue_earned"), ("M7-A", "direct_cost"), ("M7-E", "total_revenue_earned"),
+         ("M7-E", "total_direct_costs"), ("M7-E", "hidden_costs_evidenced"), ("M7-E", "hidden_costs_estimate_part"), ("M7-E", "net_kept"),
+         ("M7-E", "npr_percent"), ("M7-E", "estimate_share_percent"), ("M7-F", "reported_npr"), ("M7-F", "expected_npr"), ("M7-F", "verified_npr"),
+         ("M7-F", "gap_reported_verified"), ("M7-F", "gap_expected_verified"), ("M7-H", "verified_npr"), ("M9-D", "starting_value")}
+NAMES = {("M5-D", "name_private")}
+REC = []
+def record(rid, title, card, note=""):
+    r = dict(record=rid, mission=rid.split("-")[0], title=title, cardinality=card, note=note, fields=[]); REC.append(r); return r
+def F(r, name, typ, req, rule="", ch=None, part=None, dropped=False, renamed_from=None):
+    d = dict(name=name, mission_type=typ, data_type=dtype(typ), part=part)
+    rq = req.strip()
+    d["required"] = rq.upper().startswith("Y")
+    d["required_when"] = rq if rq.lower().startswith(("if ", "one of", "set level", "auto or")) else ""
+    d["auto"] = rq.lower() == "auto" or typ.lower().endswith(" auto")
+    d["rule_text"] = rule
+    if ch: d["choices"] = ch.split("; ")
+    m = re.search(r"Flags?\s(.*)", rule)
+    d["flag_rule"] = ("Flags " + m.group(1)) if m else ""
+    d["private_money"] = (r["record"], name) in MONEY
+    d["private_names"] = (r["record"], name) in NAMES
+    d["status"] = "dropped" if dropped else "active"
+    if renamed_from: d["mission_file_name"] = renamed_from
+    r["fields"].append(d)
+
+# ------------------------------------------------------------------------ M5
+r = record("M5-A", "Decision Inventory", "10 rows, 3 selected", "Describe the decision, not the person.")
+F(r, "decision_no", "integer 1 to 10", "Y"); F(r, "decision_text", "text", "Y", "Describe the decision. Flags a private name from M1-C")
+F(r, "source", "multi-enum", "Y", "Day 1 notes, Mission 3 event, override count, other", "Day 1 notes; Mission 3 event; override count; other")
+F(r, "linked_event_id", "text", "N", "Link to M3-D where the owner was pulled in")
+for n in ("repeats", "describable_as_rule", "reversible", "high_stakes"): F(r, n, "boolean", "Y")
+F(r, "selected", "boolean", "Y", "Exactly three. Flags a high-stakes selection, owner must write a reason")
+F(r, "high_stakes_reason", "text", "If selected and high_stakes", "ADDED: the Mission rule says the owner must write a reason, but the Mission table has no field for it (gap G-a)")
+F(r, "seat_role", "text", "If selected", "A role. Flags a name"); F(r, "stranger_test", "boolean", "If selected", "'Replace the name with a stranger: does it still read true?'")
+r = record("M5-B", "Step Ownership", "one row per step of the workflow")
+F(r, "workflow_version_ref", "text", "auto", "Links to the frozen M4-G or the revised version")
+F(r, "step", "enum", "Y", "Same six stages", "Enquiry; Quotation; Approval; Delivery; Invoicing; Payment")
+F(r, "owning_seat", "text", "Y", "One seat. Flags \"mainly\", \"with help from\", or two seats"); F(r, "assisting_seats", "text", "N", "Assisting is not owning")
+F(r, "decides_same_as_owner", "boolean", "Y"); F(r, "owner_name_hovering", "boolean", "Y", "Honest flag: the founder is still the real owner by habit"); F(r, "note", "text", "N")
+r = record("M5-C", "Seat Cards", "3 records, versions allowed")
+F(r, "card_id", "text", "Y", "SC1 to SC3"); F(r, "version_no", "integer", "Y", "Each change saves a new version")
+F(r, "decision_ref", "integer", "Y", "Must be a selected row in M5-A"); F(r, "seat_role", "text", "Y", "A role. Flags a private name")
+F(r, "decision_owned", "text", "Y"); F(r, "limit_text", "text", "Y", "Flags words with no measure: \"reasonable\", \"normal\", \"as needed\", \"whatever comes up\"")
+F(r, "limit_forms", "multi-enum", "Y", "Amount, category, count or frequency, condition. At least one", "Amount; Category; Count or frequency; Condition")
+F(r, "source_threshold_ref", "text", "N", "Link to M4-A where the limit came from Version B")
+F(r, "escalation_condition", "text", "Y", "A condition anyone can check. Flags \"if unsure\", \"if risky\", \"if it feels big\", \"uncomfortable\"")
+F(r, "escalates_to_seat", "text", "Y", "One seat"); F(r, "what_happens_next", "text", "Y", "Answer returns to the seat, with a time")
+F(r, "outcome_owner", "text", "Y", "Default \"this seat\""); F(r, "two_people_test", "boolean", "Y", "Two different people in the seat would escalate the same decisions")
+F(r, "read_aloud_done", "boolean", "Y"); F(r, "hesitation_note", "text", "N"); F(r, "owner_name_crossed_out", "boolean", "Y", "Owner confirms")
+F(r, "status", "enum auto", "auto", "Draft, in test, official, adjusted, withdrawn", "Draft; In test; Official; Adjusted; Withdrawn")
+r = record("M5-D", "Seat Holder and People Role Map", "1 to 3 rows")
+F(r, "card_id", "text", "Y"); F(r, "person_ref", "text", "Y", "From M1-C"); F(r, "name_private", "text", "N", "Owner and coach only")
+F(r, "power_over_outcome", "enum", "Y", "High, low", "High; Low"); F(r, "willingness", "enum", "Y", "High, low", "High; Low")
+F(r, "role", "enum auto", "auto", "Amplifier (high, high), Anchor (low power, high willingness), Neutral (low, low), Blocker (high power, low willingness)", "Amplifier; Anchor; Neutral; Blocker"); F(r, "note", "text", "N")
+r = record("M5-E", "Handover Rules", "1 record")
+F(r, "handover_card_id", "text", "Y", "One card only"); F(r, "one_willing_person", "boolean", "Y"); F(r, "announced_out_loud", "boolean", "Y")
+F(r, "announced_date", "date", "If yes"); F(r, "five_points_covered", "boolean", "Y", "What, why, may decide, must come to me, I answer the same day")
+F(r, "test_start_date", "date", "Y"); F(r, "test_length_days", "integer", "Y", "Default 7"); F(r, "minimum_observed_decisions", "integer auto", "auto", "3")
+F(r, "override_definition", "text", "Y", "Prefilled: stepping into a decision that belongs to the seat. Owner may add, not weaken")
+F(r, "no_midweek_card_edits", "boolean", "Y", "Edits create a new version and restart the test")
+r = record("M5-F", "Founder Override Log", "one row per override", "An empty log after a week with observed decisions shows a prompt, flagged for the coach.")
+F(r, "override_id", "text", "Y", "O1, O2, auto"); F(r, "override_date", "date", "Y", "Entered as it happens. Timestamp recorded"); F(r, "card_id", "text", "Y")
+F(r, "decision", "text", "Y"); F(r, "what_i_did", "text", "Y", "Plain fact. Flags verdict words")
+F(r, "reason", "enum", "Y", "Boundary unclear, low confidence in the person, habit, genuine exception", "Boundary unclear; Low confidence in the person; Habit; Genuine exception")
+F(r, "told_seat_holder", "boolean", "Y"); F(r, "told_date", "date", "If yes"); F(r, "outcome", "text", "Y", "Plain fact")
+r = record("M5-G", "Observed Decisions", "one row per real decision")
+F(r, "obs_id", "text", "Y", "D1, D2, auto"); F(r, "obs_date", "date", "Y"); F(r, "card_id", "text", "Y"); F(r, "decision", "text", "Y")
+F(r, "decided_by", "enum", "Y", "Seat without owner, seat then owner changed, escalated by condition, owner decided", "Seat without owner; Seat then owner changed; Escalated by condition; Owner decided")
+F(r, "inside_limit", "boolean", "Y"); F(r, "escalated", "boolean", "Y"); F(r, "escalated_correctly", "boolean", "If escalated", "Condition was met")
+F(r, "owner_answered_in_time", "boolean", "If escalated", "As agreed on the card"); F(r, "result_as_fact", "text", "Y", "Plain fact"); F(r, "linked_override_id", "text", "N")
+r = record("M5-H", "Result and Seat Status", "1 record", "The seat deciding without the owner at least once is the Codex acceptance sign. A week with no such decision is a valid result and needs a status reason.")
+for n, t, rl in (("decisions_observed", "integer auto", ""), ("decided_without_owner", "integer auto", ""), ("inside_limit_count", "integer auto", ""), ("escalated_by_condition", "integer auto", ""),
+                 ("correct_escalations", "integer auto", ""), ("overrides_logged", "integer auto", ""), ("overrides_by_reason", "text auto", "Count by reason"),
+                 ("day1_override_baseline", "integer auto", "Read-only from Day 1")): F(r, n, t, "auto", rl)
+F(r, "q1_seat_decided_without_me", "text", "Y", "Plain facts", renamed_from="q1_seat_decided_without_m"); F(r, "q2_overrides_count", "text", "Y"); F(r, "q3_most_common_reason", "text", "Y")
+F(r, "honest_audit_decision", "text", "Y", "A decision I approve where someone else would answer, and who should own both")
+F(r, "limit_clear_to_seat", "text", "Y", "If a decision went wrong, was the limit clear? Look at the limit first")
+F(r, "card_status", "enum", "Y", "Official, adjusted, withdrawn", "Official; Adjusted; Withdrawn"); F(r, "adjusted_version_no", "integer", "If adjusted", "A new version in M5-C"); F(r, "status_reason", "text", "Y")
+# ------------------------------------------------------------------------ M6
+r = record("M6-A", "Flow Candidates", "3 rows", "If the Mission 4 result = did not hold, that flow's stabilised defaults to false.")
+F(r, "candidate_no", "integer 1 to 3", "Y"); F(r, "flow_name", "text", "Y"); F(r, "start_event", "text", "Y", "A dateable start"); F(r, "end_event", "text", "Y", "A dateable end")
+F(r, "clearly_defined", "boolean", "Y", "Test one"); F(r, "stabilised", "boolean", "Y", "Test two")
+F(r, "stabilised_basis", "enum", "If yes", "Mission 4 held, other evidence, not stabilised", "Mission 4 held; Other evidence; Not stabilised")
+F(r, "stabilised_evidence_note", "text", "If other", "Coach decides"); F(r, "evidence_gatherable", "boolean", "Y", "Test three")
+F(r, "kept", "boolean", "Y", "Exactly one. Only a row with all three tests true can be kept"); F(r, "why_cut", "text", "If cut", "One line")
+F(r, "m4_flow_ref", "text", "auto", "Links to M3-A and M4-G if the flow is the Mission 4 flow")
+r = record("M6-B", "Expected Figure", "1 record, sealed", "Sealed on save. Hidden from owner and coach until Mission 7. Never sent to AI.")
+F(r, "expected_npr", "decimal", "Y", "The owner's gut figure for the kept flow"); F(r, "reason", "text", "Y")
+F(r, "sealed", "boolean auto", "auto", "True on save. Read-only and hidden from owner and coach until M7"); F(r, "sealed_timestamp", "datetime auto", "auto")
+F(r, "reported_npr_ref", "text auto", "auto", "Links to the Day 1 reported figure, read-only")
+r = record("M6-C", "Revenue Timeline Header", "1 record, optional second", "Mission 7 needs both instances on file (D6-1).")
+F(r, "instance_no", "integer 1 to 2", "Y", "Instance 2 is optional"); F(r, "flow_ref", "text auto", "auto", "From M6-A")
+F(r, "instance_ref", "text", "Y", "An order code. No customer name in public views"); F(r, "real_instance", "boolean", "Y", "Must be true. A real, recent, completed instance")
+F(r, "completed", "boolean", "Y", "Payment received. If false, the coach is asked to decide"); F(r, "prove_it_asked", "enum", "Y", "Trusted person, coach, self only", "Trusted person; Coach; Self only")
+r = record("M6-D", "Timeline Points", "5 rows per instance", "A date with no document is stored as 'not proven'. Back-dating a proof date after the session is flagged.")
+F(r, "instance_no", "integer", "Y")
+F(r, "point", "enum", "Y", "Order confirmed, invoice sent, work delivered, payment received, recorded in books", "Order confirmed; Invoice sent; Work delivered; Payment received; Recorded in books")
+F(r, "real_date", "date", "Y", "Or \"not proven\""); F(r, "date_proven", "boolean", "Y", "A document backs the date")
+F(r, "proof_type", "enum", "If proven", "Order confirmation, invoice, bank entry, delivery proof, ledger entry", "Order confirmation; Invoice; Bank entry; Delivery proof; Ledger entry")
+F(r, "proof_reference", "text", "If proven", "Document number. No names, no amounts"); F(r, "missing_paper", "boolean", "Y", "True if the paper must be found"); F(r, "note", "text", "N", "Plain fact")
+r = record("M6-E", "Revenue Moment Decision", "1 record")
+F(r, "chosen_moment", "enum", "Y", "Order, invoice, payment, delivery", "Order; Invoice; Payment; Delivery"); F(r, "reason", "text", "Y")
+F(r, "applied_consistently", "boolean", "Y", "Owner confirms the same moment is used every time"); F(r, "earned_date", "date auto", "auto", "The date of the chosen point. Blank if \"not proven\"")
+F(r, "books_date", "date auto", "auto", "From M6-D"); F(r, "recorded_before_earned", "enum auto", "auto", "Yes, no, cannot compute", "Yes; No; Cannot compute")
+F(r, "gap_days", "integer auto", "auto", "Only if both dates are proven")
+F(r, "private_line", "text", "Y", "Has anything here shown revenue recorded before the work was truly finished? Owner and coach only"); F(r, "documenting_not_judging", "boolean", "Y", "Owner confirms no blame was written")
+r = record("M6-F", "Hidden Cost Records", "5 or more rows", "owner_stepped_in_count and estimated owner hours are shown from M3-F, M4-E and M5-F.")
+F(r, "cost_id", "text", "Y", "H1, H2, auto"); F(r, "cost_date", "date", "Y", "A real date")
+F(r, "type", "enum", "Y", "Rework, unplanned trip or visit, waiting for approval, emergency purchase, overtime, owner off the books, other", "Rework; Unplanned trip or visit; Waiting for approval; Emergency purchase; Overtime; Owner off the books; Other")
+F(r, "what_happened", "text", "Y", "Plain fact. Flags verdict words"); F(r, "seat_involved", "text", "Y", "A role. Flags a private name")
+F(r, "hours", "decimal", "One of two", "Hours or rupees, at least one"); F(r, "rupees", "decimal", "One of two", "Private"); F(r, "is_estimate", "boolean", "Y", "Required if any figure is given")
+F(r, "where_in_accounts", "enum", "Y", "Nowhere, inside salaries, inside another expense line, don't know", "Nowhere; Inside salaries; Inside another expense line; Don't know")
+F(r, "evidence_ref", "text", "N"); F(r, "linked_event_id", "text", "N", "M3-D"); F(r, "linked_run_id", "text", "N", "M4-E"); F(r, "linked_override_id", "text", "N", "M5-F")
+F(r, "fix_proposed", "boolean", "auto", "Flags solution words. This mission records only")
+r = record("M6-G", "Business Energy Audit", "3 rows")
+F(r, "activity_no", "integer 1 to 3", "Y"); F(r, "activity", "text", "Y", "A recurring activity in the kept flow")
+for n in ("mental", "operational", "emotional"): F(r, n, "integer 0 to 5", "Y")
+F(r, "total", "integer", "auto"); F(r, "fatigue_alert", "boolean", "auto", "True if total is 9 or above")
+for n, rl in (("rf_needs_owner_every_time", "Red Flag question"), ("rf_complex_customisation", ""), ("rf_high_complaints_refunds", ""), ("rf_drained_after_delivery", "")): F(r, n, "boolean", "If alert", rl)
+F(r, "rf_count", "integer", "auto"); F(r, "trusted_person_challenge", "boolean", "N", "Optional")
+F(r, "question_beside_score", "text", "If alert", "Why does my business need me to suffer here at all? Written, not acted on")
+r = record("M6-H", "Commercial Decision Record", "1 or more rows")
+F(r, "decision_id", "text", "Y", "CD1, auto"); F(r, "decision_date", "date", "Y")
+F(r, "decision_type", "enum", "Y", "Discount before closing, extra work promised informally, deadline extended without revising price, scope grew with the charge unchanged, other", "Discount before closing; Extra work promised informally; Deadline extended without revising price; Scope grew with the charge unchanged; Other")
+F(r, "decision_text", "text", "Y", "Plain fact"); F(r, "effect_on_flow", "text", "Y"); F(r, "seat_with_authority", "text", "Y", "A role"); F(r, "seat_card_ref", "text", "N", "Link to M5-C if a card exists")
+F(r, "inside_seat_limit", "enum", "Y", "Yes, no, no card existed", "Yes; No; No card existed"); F(r, "recorded_anywhere", "boolean", "Y"); F(r, "judged_note_check", "boolean", "Y", "Owner confirms no blame was written")
+# ------------------------------------------------------------------------ M7
+r = record("M7-A", "Baseline Set", "up to 5 rows, plus set-level fields", "Last five completed instances, in order, none skipped. Coach is flagged if the set is not the last five in sequence or an instance is excluded for any reason not in the list.")
+F(r, "instance_no", "integer 1 to 5", "Y", part="row"); F(r, "instance_ref", "text", "Y", "An order code. No customer name in public views", part="row")
+F(r, "m6_instance_ref", "text", "If traced", "Must include both Mission 6 instances", part="row"); F(r, "completed", "boolean", "Y", "Payment received. Required to be in the set", part="row")
+for n in ("order_confirmation_ref", "invoice_ref", "bank_entry_ref", "delivery_proof_ref", "books_entry_ref"): F(r, n, "text", "Y", "Document numbers. \"Not proven\" allowed", part="row")
+F(r, "chosen_moment_proven", "boolean", "auto", "From the proofs and M6-E", part="row"); F(r, "included", "boolean", "auto", "True only if completed and the chosen moment is proven", part="row")
+F(r, "exclusion_reason", "enum", "If excluded", "Earned moment not proven, outside the Engagement Boundary, other", "Earned moment not proven; Outside the Engagement Boundary; Other", part="row")
+F(r, "revenue_earned", "decimal", "If included", "Private. Needs a document reference", part="row"); F(r, "direct_cost", "decimal", "If included", "Private", part="row")
+F(r, "cost_evidence_refs", "text", "If included", part="row"); F(r, "cost_complete", "boolean", "If included", "Owner confirms every cost for this instance was found", part="row")
+F(r, "selection_rule_confirmed", "boolean", "set level", "The last five completed instances, in order, none skipped", part="set")
+F(r, "set_size_reason", "text", "If under 5", "Why fewer than five", part="set"); F(r, "note", "text", "N", "Plain fact", part="set")
+r = record("M7-B", "Visibility Distortion Record", "3 or more rows")
+F(r, "vd_id", "text", "Y", "VD1, VD2, auto"); F(r, "what_happened", "text", "Y", "Plain fact. Flags \"because\" and verdict words"); F(r, "period_or_date", "text", "Y")
+F(r, "count_in_set", "integer", "Y", "Instances it appeared in"); F(r, "should_have_shown_up", "text", "Y"); F(r, "what_report_shows", "text", "Y")
+F(r, "report_source", "enum", "Y", "Books, invoice, management report, bank statement, other", "Books; Invoice; Management report; Bank statement; Other")
+F(r, "linked_ids", "list", "Y", "M3-D, M4-E, M5-F, M6-F or M6-H"); F(r, "facts_not_causes", "boolean", "Y", "Owner confirms no cause was written")
+r = record("M7-C", "Leakage Record", "as many as needed")
+F(r, "leak_id", "text", "Y", "LP1, LP2, auto"); F(r, "pattern_text", "text", "Y", "Plain fact"); F(r, "count", "integer", "Y", "Must be backed by linked records"); F(r, "dates", "list", "Y")
+F(r, "instances_affected", "integer auto", "auto", "Out of the set"); F(r, "linked_ids", "list", "Y")
+F(r, "incident_or_pattern", "enum", "Y", "Incident if one instance. Pattern if more than one", "Incident; Pattern")
+F(r, "feeling_check", "boolean", "Y", "Owner confirms it is a count, not \"this always happens\""); F(r, "fix_parked_note", "text", "N", "Flags solution words. Nothing is fixed this mission")
+r = record("M7-D", "Impact Trace", "one row per pattern", "Incidents are listed but not ranked.")
+F(r, "leak_id", "text", "Y")
+for n in ("profit_unpredictable", "repeated_delays", "planning_confidence_reduced", "keeps_affecting_customers", "triggers_further_decisions"): F(r, n, "boolean", "Y")
+F(r, "impact_score", "integer 0 to 5", "auto"); F(r, "frequency_rank", "integer", "auto", "By count"); F(r, "threat_rank", "integer", "Y", "Owner's rank by threat to stability"); F(r, "rank_reason", "text", "If it differs from frequency")
+r = record("M7-E", "NPR Calculation", "versions allowed until freeze", "Formula (confirmed): NPR = (revenue earned - evidenced direct costs - evidenced hidden costs) / revenue earned x 100. One decimal place. May be negative.")
+F(r, "version_no", "integer", "Y"); F(r, "formula_text", "text auto", "auto", "NPR = (revenue earned - evidenced direct costs - evidenced hidden costs) / revenue earned x 100. Formula confirmed by Manoj")
+F(r, "included_instances", "integer auto", "auto"); F(r, "total_revenue_earned", "decimal auto", "auto", "Sum of included"); F(r, "total_direct_costs", "decimal auto", "auto")
+F(r, "hidden_costs_evidenced", "decimal auto", "auto", "From M6-F, including rows added in M7"); F(r, "hidden_costs_estimate_part", "decimal auto", "auto")
+F(r, "hidden_cost_coverage", "enum auto", "auto", "All included instances, some, only the Mission 6 instances", "All included instances; Some; Only the Mission 6 instances")
+F(r, "owner_hours_unpriced", "decimal auto", "auto", "From M3-F, M4-E, M5-F. Shown, not priced"); F(r, "net_kept", "decimal auto", "auto")
+F(r, "npr_percent", "decimal auto", "auto", "One decimal place. Can be negative"); F(r, "estimate_share_percent", "decimal auto", "auto", "Estimates as a share of all costs")
+F(r, "excluded_revenue_note", "text auto", "auto", "Lists excluded instances"); F(r, "arithmetic_checked_by_owner", "boolean", "Y")
+r = record("M7-F", "Three Figures and Gap", "1 record")
+F(r, "reported_npr", "decimal auto", "auto", "Day 1, read-only"); F(r, "expected_npr", "decimal auto", "auto", "Unsealed here, read-only"); F(r, "unsealed_timestamp", "datetime auto", "auto")
+F(r, "verified_npr", "decimal auto", "auto", "From M7-E"); F(r, "gap_reported_verified", "decimal auto", "auto"); F(r, "gap_expected_verified", "decimal auto", "auto")
+F(r, "visible_reasons", "list", "Y", "Linked to rows in M7-B"); F(r, "reflection", "text", "Y", "What the gap tells me. No blame"); F(r, "no_judgement", "boolean", "Y", "Owner confirms")
+r = record("M7-G", "Evidence Stack Review", "6 rows")
+F(r, "record_type", "enum auto", "auto", "Revenue Timeline, Hidden Cost Record, Commercial Decision Record, Visibility Distortion Record, Leakage Record, Impact Trace", "Revenue Timeline; Hidden Cost Record; Commercial Decision Record; Visibility Distortion Record; Leakage Record; Impact Trace")
+F(r, "record_links", "list auto", "auto"); F(r, "complete", "boolean", "Y"); F(r, "dated", "boolean", "Y"); F(r, "consistent_with_others", "boolean", "Y"); F(r, "issue_note", "text", "If any fail")
+F(r, "all_pass", "boolean auto", "auto", "The freeze is blocked unless all six rows pass")
+r = record("M7-H", "Baseline Freeze Record", "1 record", "There is no target field. Later missions use the frozen number as a starting value, never as a target.")
+F(r, "baseline_version_no", "integer auto", "auto"); F(r, "verified_npr", "decimal auto", "auto", "Copied from M7-E"); F(r, "evidence_snapshot_id", "text auto", "auto", "Snapshot of linked records at freeze")
+F(r, "freeze_declaration", "text", "Y", "Owner types: \"This is where my business honestly is today. It is a measurement, not a target.\"")
+F(r, "freeze_signature", "text", "Y", "Typed name. DROPPED: no signature fields (DEC-3 extended)", dropped=True); F(r, "freeze_timestamp", "datetime auto", "auto")
+F(r, "status", "enum auto", "auto", "Frozen, read-only. Linked records become read-only", "Frozen")
+F(r, "correction_notes", "list", "N", "Each: date, genuine error, evidence, effect. The number is never edited")
+F(r, "coach_directed_reissue", "boolean", "N", "Material issue only. Version 1 stays visible beside version 2, with the reason")
+r = record("M7-I", "Trusted Person Share", "1 record")
+F(r, "person_type", "enum", "Y", "Partner or family, accountant, mentor or friend, other. Not staff, not the coach", "Partner or family; Accountant; Mentor or friend; Other")
+F(r, "person_ref", "text", "Y", "Private"); F(r, "share_date", "date", "Y"); F(r, "asked_how_do_you_know", "boolean", "Y"); F(r, "questions_asked", "text", "Y"); F(r, "evidence_gaps_found", "text", "N")
+F(r, "shared_in_community", "boolean", "Y", "Must be false", renamed_from="shared_in_hub")
+# ------------------------------------------------------------------------ M8
+r = record("M8-A", "Activity Inventory", "10 rows, 3 selected")
+F(r, "activity_no", "integer 1 to 10", "Y"); F(r, "activity_text", "text", "Y", "A repeating activity. Flags a private name"); F(r, "repeats", "boolean", "Y")
+F(r, "moves", "enum", "Y", "Customer satisfaction, delivery reliability, profit, operational stability, none", "Customer satisfaction; Delivery reliability; Profit; Operational stability; None")
+F(r, "kept", "boolean auto", "auto", "False if moves = none"); F(r, "selected", "boolean", "Y", "Exactly three, all from kept rows")
+F(r, "going_wrong_sentence", "text", "If selected", "Checkable by a stranger. Flags words with no measure")
+F(r, "anchor_link", "enum", "If selected", "Frozen workflow (M4-G), Seat Card (M5-C), parked leak (M7-C), other", "Frozen workflow (M4-G); Seat Card (M5-C); Parked leak (M7-C); Other")
+F(r, "link_ref", "text", "If selected", "At least one selected row must link to M4-G or M5-C")
+r = record("M8-B", "Loop Control Records", "3 records, versions allowed")
+F(r, "loop_id", "text", "Y", "L1 to L3"); F(r, "version_no", "integer", "Y", "Each change saves a new version"); F(r, "activity", "text", "Y", "One loop")
+F(r, "deviation_definition", "text", "Y", "Flags vague words: promptly, soon, as needed, appropriate, regularly, serious enough, \"on time\"")
+F(r, "owner_seat", "text", "Y", "One seat. Flags \"and\", \"both\", \"mainly\", or a private name"); F(r, "correction_steps", "ordered list", "Y", "In order. Flags \"sort it out\", \"handle it\"")
+F(r, "correction_time_number", "decimal", "Y", "A number"); F(r, "correction_time_unit", "enum", "Y", "Hours, working hours, working days", "Hours; Working hours; Working days")
+F(r, "escalation_condition", "text", "Y", "A condition anyone can check. Flags \"if unsure\", \"if risky\", \"if it feels big\""); F(r, "escalation_threshold_number", "decimal", "Y", "A number")
+F(r, "escalates_to_seat", "text", "Y", "One seat"); F(r, "answer_returns_when", "text", "Y", "A time"); F(r, "owner_may_step_in_earlier", "boolean", "Y", "Must be false")
+F(r, "evidence_items", "list", "Y", "At least two observable items. Flags \"I'm sure\", \"memory\""); F(r, "numbers_count", "integer auto", "auto", "Must be at least 2"); F(r, "vague_words_found", "text auto", "auto")
+F(r, "seat_card_ref", "text", "N", "M5-C"); F(r, "workflow_ref", "text", "N", "M4-G"); F(r, "stranger_test_done", "boolean", "Y"); F(r, "gaps_found", "text", "N")
+for n in ("mistake_vague_word", "mistake_two_owners", "mistake_escalation_is_feeling", "mistake_correction_sort_it_out", "mistake_evidence_is_memory"): F(r, n, "boolean", "Y", "Five-mistake check")
+F(r, "revision_reason", "text", "If version above 1", "Dated"); F(r, "status", "enum auto", "auto", "Draft, presented, in use, revised", "Draft; Presented; In use; Revised")
+r = record("M8-C", "Team Presentation", "3 rows, one per loop")
+F(r, "loop_id", "text", "Y"); F(r, "presented", "boolean", "Y"); F(r, "presented_date", "date", "If yes"); F(r, "audience_seats", "text", "Y", "Seats, not names")
+F(r, "facts_only_process_before_person", "boolean", "Y", "Owner confirms"); F(r, "team_corrections", "text", "Y", "What the team said was wrong or unclear. \"None\" is allowed")
+F(r, "loop_owner_understood", "boolean", "Y"); F(r, "loop_owner_would_still_ask", "text", "N"); F(r, "changes_made_version_ref", "integer", "If changed", "Links to M8-B")
+r = record("M8-D", "Observation Rules", "1 record")
+F(r, "window_start_date", "date", "Y"); F(r, "window_length_days", "integer", "Y", "Default 7. Extended by a standby week if needed"); F(r, "planned_runs_per_loop", "integer", "Y", "At least 3 per loop")
+F(r, "owner_involvement_definition", "text", "Y", "Prefilled: stepping into a loop outside the agreed escalation. Owner may add, not weaken"); F(r, "log_as_it_happens", "boolean", "Y", "Owner agrees")
+F(r, "edits_allowed_with_version", "boolean auto", "auto", "True. A revision does not restart the window"); F(r, "spot_check_planned", "boolean", "Y", "At least one spot check on any quiet loop")
+r = record("M8-E", "Deviation Log", "one row per deviation", "System checks: back-dated entries flagged; an empty log after planned runs prompts the quiet-loop check; an owner step-in with a reason other than 'condition met' asks 'Which of the six parts failed?'.")
+F(r, "deviation_id", "text", "Y", "DV1, auto"); F(r, "loop_id", "text", "Y"); F(r, "lcr_version", "integer auto", "auto", "The version in force at entry")
+F(r, "observed_at", "datetime", "Y", "Entered as it happens. The entry timestamp is also stored"); F(r, "what_happened", "text", "Y", "Plain fact. Flags verdict words, emotional language, \"because\"")
+F(r, "standard_broken", "boolean", "Y", "Recognised against the definition")
+F(r, "noticed_first_by", "enum", "Y", "Loop owner, someone else on the team, the owner, a record or check", "Loop owner; Someone else on the team; The owner; A record or check")
+F(r, "correction_followed_in_order", "boolean", "Y"); F(r, "agreed_time", "text auto", "auto", "From M8-B"); F(r, "time_taken", "text", "Y")
+F(r, "within_agreed_time", "boolean", "auto or Y", "Calculated when agreed_time and time_taken can be compared; otherwise the owner answers (Mission table says 'auto or Y')")
+F(r, "escalation_required", "boolean", "Y"); F(r, "escalated", "boolean", "Y"); F(r, "escalated_by_condition", "boolean", "If escalated", "Condition was actually met")
+F(r, "owner_involved", "boolean", "Y")
+F(r, "owner_reason", "enum", "If involved", "Condition met, boundary unclear, low confidence, habit, genuine exception", "Condition met; Boundary unclear; Low confidence; Habit; Genuine exception")
+F(r, "part_that_failed", "enum", "If involved or late", "Activity, deviation, owner, correction, escalation, evidence, none", "Activity; Deviation; Owner; Correction; Escalation; Evidence; None")
+F(r, "solved_the_problem", "boolean", "Y"); F(r, "evidence_refs", "list", "Y", "Needed to close"); F(r, "closed", "boolean auto", "auto", "True only if within agreed time and evidence attached")
+F(r, "linked_override_id", "text", "N", "M5-F, when the decision belongs to a seat")
+r = record("M8-F", "Observation Cycle Summary", "1 record", "Rhythm Observation Cycle: group by loop, find what recurs, review escalation, review owner involvement, write the summary.")
+for n, t, rl in (("runs_per_loop", "list auto", "From owner entries"), ("deviations_per_loop", "list auto", "From M8-E"), ("closed_on_time_count", "integer auto", ""), ("closed_on_time_rate", "decimal auto", ""),
+                 ("noticed_first_by_loop_owner_count", "integer auto", ""), ("noticed_first_by_owner_count", "integer auto", "")): F(r, n, t, "auto", rl)
+F(r, "what_recurs", "text", "Y", "Owner's reading, with record links"); F(r, "escalation_review", "text", "Y", "By condition versus out of habit or hesitation")
+F(r, "owner_involvement_count", "integer auto", "auto"); F(r, "owner_involvement_outside_condition", "integer auto", "auto")
+F(r, "compared_with_baseline", "text auto", "auto", "Against Day 1 and the Mission 5 override counts, read-only")
+F(r, "summary_statements", "list", "Y", "Three to five. Each must contain a count. Flags verdict words"); F(r, "quiet_loop_loops", "list auto", "auto", "Loops with zero deviations")
+F(r, "quiet_loop_check", "enum", "If quiet", "Stable, nobody watching, deviation not defined precisely, not yet known", "Stable; Nobody watching; Deviation not defined precisely; Not yet known")
+F(r, "quiet_loop_check_evidence", "text", "If quiet", "What the owner checked"); F(r, "window_honesty_note", "boolean", "Y", "Owner confirms one window shows no quarter-sized trend")
+r = record("M8-G", "Founder Dependence Profile", "1 record plus touchpoint lines and review overload lines")
+F(r, "touchpoint_id", "text", "Y", part="touchpoint"); F(r, "touchpoint_date", "date", "Y", part="touchpoint"); F(r, "description", "text", "Y", "Plain fact", part="touchpoint")
+F(r, "kind", "enum", "Y", "Approval, escalation, supplier call, meeting, other", "Approval; Escalation; Supplier call; Meeting; Other", part="touchpoint")
+F(r, "work_class", "enum", "Y", "Strategic, governance, operational", "Strategic; Governance; Operational", part="touchpoint")
+F(r, "category", "text", "If operational", "To find recurrence", part="touchpoint"); F(r, "seat_with_authority", "text", "If operational", "A role", part="touchpoint")
+F(r, "seat_card_ref", "text", "N", "M5-C", part="touchpoint")
+F(r, "cost", "multi-enum", "If operational", "Work waited, manager bypassed, decision delayed, none seen", "Work waited; Manager bypassed; Decision delayed; None seen", part="touchpoint")
+F(r, "linked_ids", "list", "N", "M3-D, M5-F, M8-E", part="touchpoint")
+F(r, "seat", "text", "Y", part="overload"); F(r, "reviews_held", "integer", "Y", part="overload"); F(r, "approvals_held", "integer", "Y", part="overload")
+F(r, "escalation_triggers_into_seat", "integer", "auto", "Counted from M5-C and M8-B", part="overload")
+F(r, "counts_by_class", "list auto", "auto", part="summary"); F(r, "operational_share_percent", "decimal auto", "auto", part="summary"); F(r, "top_recurring_operational_category", "text auto", "auto", part="summary")
+F(r, "statement_of_fact", "text", "Y", "Format: \"I handled N of M operational touchpoints this period.\" No verdict", part="summary")
+F(r, "structural_improvement_text", "text", "Y", "One improvement, supported by linked records", part="summary"); F(r, "evidence_links", "list", "Y", part="summary")
+F(r, "status", "enum auto", "auto", "Recorded, not implemented", "Recorded, not implemented", part="summary"); F(r, "proposed_for_mission9", "boolean", "N", "Optional. Still goes through the gate", part="summary")
+# ------------------------------------------------------------------------ M9
+r = record("M9-A", "Ideas and Principle Check", "1 record")
+F(r, "ideas_alive", "integer", "Y", "Honest count"); F(r, "ideas_moved_frozen_number", "integer", "Y", "Provably moved the frozen number")
+F(r, "principle_most_likely_broken", "enum", "Y", "One at a time, capacity before growth, evidence beats opinion", "One at a time; Capacity before growth; Evidence beats opinion"); F(r, "what_it_would_look_like", "text", "Y")
+r = record("M9-B", "Initiative Statement", "1 record, versions allowed before the gate")
+F(r, "initiative_text", "text", "Y", "One sentence. A deliberate change, not a problem. Flags \"improve\" with no change"); F(r, "profit_driver", "text", "Y", "One driver. Flags \"and\" between drivers")
+F(r, "source_record", "enum", "Y", "Leak pattern (M7-C), Founder Dependence Profile (M8-G), other evidence", "Leak pattern (M7-C); Founder Dependence Profile (M8-G); Other evidence")
+F(r, "source_ref", "text", "Y", "Required. No source means no initiative"); F(r, "problem_not_initiative_check", "boolean", "Y", "Owner confirms it is an action"); F(r, "one_driver_check", "boolean", "Y")
+r = record("M9-C", "The Gate", "1 record", "The Mission file calls this record 'Admission Gate'. The app says 'the gate'. A 'not yet' completes the mission honestly.")
+F(r, "q1_absorb", "enum", "Y", "Yes, no, partly", "Yes; No; Partly"); F(r, "q1_evidence", "text", "Y", "One line, from logs")
+F(r, "q2_structural_reason", "enum", "Y", "Choice list not stated in the Mission table; Yes, no, partly assumed (gap G-f)", "Yes; No; Partly"); F(r, "q2_evidence", "text", "Y", "Links to records")
+F(r, "q3_reversible", "enum", "Y", "Choice list not stated; Yes, no, partly assumed (gap G-f)", "Yes; No; Partly"); F(r, "q3_way_back", "text", "Y", "The practical way back")
+F(r, "q4_emotional_push", "enum", "Y", "No, partly, yes", "No; Partly; Yes"); F(r, "q4_note", "text", "If partly or yes", "Honest note. Flags a \"no\" entered with no note")
+F(r, "q5_other_major_issue", "enum", "Y", "Choice list not stated; Yes, no, partly assumed (gap G-f)", "Yes; No; Partly"); F(r, "q5_evidence", "text", "Y")
+F(r, "decision", "enum", "Y", "Go, not yet", "Go; Not yet"); F(r, "stopped_by_question", "integer", "If not yet", "1 to 5")
+F(r, "sheet_status", "enum auto", "auto", "Go: can lock. Not yet: waiting, not rewritten", "Can lock; Waiting")
+r = record("M9-D", "Initiative Lock Sheet", "3 number rows plus header, versions allowed before lock", "Read-only after lock. Changes are dated notes, never edits. The coach sees any attempted edit.")
+F(r, "initiative_ref", "text auto", "auto", "Links to M9-B", part="header"); F(r, "anchor_ref", "text auto", "auto", "M2-F locked version", part="header"); F(r, "flow_ref", "text auto", "auto", "M6-A", part="header")
+F(r, "seat_ref", "text", "Y", "A Seat Card in M5-C", part="header"); F(r, "baseline_ref", "text auto", "auto", "M7-H, read-only. Cited, never edited", part="header")
+F(r, "lock_declaration", "text", "If locked", "\"These numbers and this trigger are locked before I begin. I will not rewrite them.\"", part="header")
+F(r, "lock_signature", "text", "If locked", "Typed name. DROPPED: no signature fields (DEC-3 extended)", part="header", dropped=True); F(r, "lock_timestamp", "datetime auto", "auto", part="header")
+F(r, "status", "enum auto", "auto", "Draft, waiting, locked, read-only", "Draft; Waiting; Locked; Read-only", part="header")
+F(r, "kind", "enum", "Y", "Performance, Health, Learning", "Performance; Health; Learning", part="number_row"); F(r, "name", "text", "Y", part="number_row")
+F(r, "starting_value", "decimal", "Y", "Private", part="number_row"); F(r, "starting_value_source", "text", "Y", "A record link. \"Memory\" is rejected", part="number_row")
+F(r, "expected_direction", "enum", "Y", "Up, down, hold", "Up; Down; Hold", part="number_row"); F(r, "first_review", "text", "Y", "A day in the window, not a calendar date", part="number_row")
+F(r, "dated_notes", "list", "N", "After lock. Each: date, what, why. The value is never edited", part="number_row")
+r = record("M9-E", "Rollback Trigger Card", "1 record", "Locked together with M9-D.")
+F(r, "condition_text", "text", "Y", "A number or repeated pattern from logs. Flags \"if things get hard\", \"if it feels wrong\""); F(r, "condition_number", "decimal", "Y")
+F(r, "condition_unit", "enum", "Y", "Days, runs, entries", "Days; Runs; Entries"); F(r, "tied_to_health_number", "boolean", "Y"); F(r, "decider_seat", "text", "Y", "One seat")
+F(r, "told_by_seat", "text", "Y", "Who tells the decider"); F(r, "rollback_means", "text", "Y", "Return to the previous way, per the gate")
+F(r, "next_step_after", "text", "Y", "Add nothing new, confirm stability before resuming"); F(r, "locked_with_sheet", "boolean auto", "auto")
+r = record("M9-F", "Window Rules", "1 record")
+F(r, "window_start", "date", "Y", "Set when the owner starts"); F(r, "window_length_days", "integer", "Y", "Default 7. Extended by a standby week if needed"); F(r, "log_as_it_happens", "boolean", "Y")
+F(r, "no_midweek_changes", "boolean", "Y", "Edits create a dated note, not a new value"); F(r, "owner_stepin_definition", "text", "Y", "Prefilled. Owner may add, not weaken")
+F(r, "second_initiative_blocked", "boolean auto", "auto", "True. A second idea goes through the gate again")
+r = record("M9-G", "Progress Log", "one row per entry")
+F(r, "entry_id", "text", "Y", "auto"); F(r, "entry_datetime", "datetime", "Y", "Timestamp stored. Back-dated entries flagged"); F(r, "what_changed", "text", "Y"); F(r, "when", "text", "Y")
+F(r, "what_i_saw", "text", "Y", "A number, a timeframe, a measure. Flags \"dramatically\", \"improved a lot\", \"because\""); F(r, "linked_number", "enum", "N", "Performance, Health, Learning", "Performance; Health; Learning")
+F(r, "neutral_language_test", "boolean", "Y", "Would someone who disagrees have nothing to push back on"); F(r, "early_movement_not_proof", "boolean", "Y", "Owner confirms no cause is claimed")
+r = record("M9-H", "Strain Log", "one row per entry")
+F(r, "entry_id", "text", "Y", "auto"); F(r, "entry_datetime", "datetime", "Y")
+F(r, "category", "enum", "Y", "Increasing workload, slower decisions, rework, responsibility confusion, owner stepping back in, scope creep", "Increasing workload; Slower decisions; Rework; Responsibility confusion; Owner stepping back in; Scope creep")
+F(r, "what_happened", "text", "Y", "Plain fact"); F(r, "appeared_before", "boolean", "Y"); F(r, "occurrence_count", "integer auto", "auto", "By category")
+F(r, "once_or_pattern", "enum auto", "auto", "Once, pattern if 3 or more", "Once; Pattern"); F(r, "rollback_condition_met", "boolean auto", "auto", "Checked against M9-E")
+r = record("M9-I", "Pace Review", "1 per review, at least at the end")
+F(r, "q1_strain_increased", "text", "Y", "From M9-H"); F(r, "q2_temporary_or_recurring", "enum", "Y", "Temporary or recurring (choice list not stated)", "Temporary; Recurring")
+F(r, "q3_adding_new_piece_increases_instability", "enum", "Y", "Choice list not stated; Yes, no, partly assumed (gap G-f)", "Yes; No; Partly")
+F(r, "q4_pace_decision", "enum", "Y", "Maintain, reduce, pause", "Maintain; Reduce; Pause"); F(r, "evidence_refs", "list", "Y"); F(r, "rollback_triggered", "boolean", "Y")
+F(r, "rollback_note", "text", "If triggered", "Facts. Rolling back is not failure")
+r = record("M9-J", "Result Record", "1 record")
+F(r, "per_number_rows", "list", "Y", "Kind, locked start, expected direction, observed value, expected vs actual")
+F(r, "outcome", "enum", "Y", "Confirmed, partially confirmed, not confirmed, interim (needs longer than the window), rolled back", "Confirmed; Partially confirmed; Not confirmed; Interim; Rolled back")
+F(r, "why_interim", "text", "If interim"); F(r, "review_point", "text", "If interim", "Six-month review. No calendar date")
+F(r, "unexpected_learning", "text", "N", "Separate. Never used to explain a miss. Flags this"); F(r, "learning_hidden_in_outcome_check", "boolean", "Y")
+F(r, "nothing_rewritten", "boolean auto", "auto", "True if the sheet has no edits after lock"); F(r, "next_gate_decision", "text", "Y", "A second initiative goes through the gate again"); F(r, "reflection", "text", "Y", "What I learned. No blame")
+r = record("M9-M", "Diamond Interest", "optional, 1 record", "Never required, never scored, never used in any award check. contact_consent must be ticked before anyone follows up.")
+for n in ("authority_to_move_decisions", "can_commit_full_period", "will_log_honest_evidence", "wants_structured_feedback"): F(r, n, "boolean", "N")
+F(r, "next_step", "enum", "N", "Finished Hackathon, book a fit call, not now", "Finished Hackathon; Book a fit call; Not now"); F(r, "contact_consent", "boolean", "N", "Must be ticked before anyone follows up")
+
+NOT_FIELD_RECORDS = [
+    dict(record="M6-I", note="Checkpoint 2 scorecard. Uses the reusable scorecard (SCORECARD, stage = checkpoint_2) in new_record_specs_M1E_scorecard. Mission fields: parameter, baseline_score, checkpoint1_score, checkpoint2_score, evidence_links, coach_score, agreed_score, next_improvement, plus the two outcome measures."),
+    dict(record="M9-K", note="Final scorecard (Checkpoint 3). Uses the reusable scorecard (stage = checkpoint_3). P6 at 3 or more needs links to M9-C to M9-H."),
+    dict(record="M9-L", note="Award eligibility check. ON HOLD: not specified."),
+    dict(record="M5-I, M6-J, M7-J, M8-H, M9-N", note="Coach confirmation records. Specified in coach_confirmation_records_M5-M9."),
+]
+GAPS = [
+    ("G-a", "M5-A high-stakes reason", "The M5-A rule says a high-stakes selection needs a written reason, but the table has no field. Added high_stakes_reason (required when selected and high_stakes).", "Applied; please confirm"),
+    ("G-b", "Signature fields", "M7-H freeze_signature and M9-D lock_signature are dropped (DEC-3 extended). The typed declaration stays.", "Applied"),
+    ("G-c", "Field renamed", "M7-I shared_in_hub is shared_in_community (Community, never Hub). The Mission file name is kept in mission_file_name.", "Applied"),
+    ("G-d", "Record renamed", "M9-C 'Admission Gate' is 'the gate' in the app.", "Applied"),
+    ("G-e", "Formula wording", "M7-E formula_text says 'wording pending your confirmation'. Your confirmed formula is now used.", "Applied"),
+    ("G-f", "Choice lists not stated", "M9-C q2, q3, q5 and M9-I q2, q3 have no choice list in the Mission table. Yes / No / Partly (and Temporary / Recurring) are assumed.", "Assumed; please confirm"),
+    ("G-g", "Calculated fields", "Fields marked auto are recomputed by the app from stored rows (see app rules A10).", "Info"),
+    ("G-h", "M8-E within_agreed_time", "The Mission table says 'auto or Y': calculated when agreed_time and time_taken are comparable, otherwise the owner answers. The two are text fields, so the developer should store both as a number plus a unit.", "Developer to propose"),
+    ("G-i", "M7-A structure", "One record with row fields (up to five instances) and set-level fields (selection_rule_confirmed, set_size_reason, note). Marked with part = row or set.", "Info"),
+    ("G-j", "M8-G and M9-D structure", "Several parts: M8-G has touchpoint lines, review overload lines and a profile summary; M9-D has a header and three number rows.", "Info"),
+    ("G-k", "Worksheet crosswalk", "Not built. The Bonus 3 to 6 worksheets are not in the project, so field-level mapping to worksheets is not possible.", "Open: needs the worksheets"),
+    ("G-l", "Second instance", "M6-C instance 2 is optional here; Mission 7 needs two on file (D6-1).", "Applied"),
+]
+# ------------------------------------------------------------------------ validate vs Mission text
+MFILE = {"M5": "Mission_5__Chair", "M6": "Mission_6__Truth", "M7": "Mission_7__Freeze", "M8": "Mission_8__Cadence", "M9": "Mission_9__Climb"}
+tok = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
+report = {}
+for m, fn in MFILE.items():
+    txt = open(f"/mnt/project/{fn}.pdf", encoding="utf-8", errors="ignore").read()
+    sec = txt.split("Worksheets (database-ready)", 1)[1]
+    present = set(tok.findall(sec))
+    mine = {f.get("mission_file_name", f["name"]) for r_ in REC if r_["mission"] == m for f in r_["fields"]}
+    missing = sorted(n for n in mine if n not in present and n not in ("high_stakes_reason", "q1_seat_decided_without_m"))
+    report[m] = dict(fields=sum(len(r_["fields"]) for r_ in REC if r_["mission"] == m), not_found_in_mission_text=missing)
+json.dump(dict(version="1.0", scope="Mission 5 to 9 record fields", decisions_applied=["DEC-1 to DEC-6", "DEC-3 extended: no signature fields", "Community, not Hub", "the gate, not Admission Gate"],
+               source="Worksheets (database-ready) tables in the Mission 5 to 9 files. Bonus 3 to 6 worksheets were not available.",
+               records=REC, records_without_field_lists=NOT_FIELD_RECORDS, gaps=[dict(id=a, topic=b, detail=c, status=d) for a, b, c, d in GAPS], validation=report),
+          open(os.path.join(OUT, "mission_records_field_dictionary_M5-M9.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("records", len(REC), "fields", sum(len(r_["fields"]) for r_ in REC))
+for m, v in report.items(): print(m, v["fields"], "fields | not found in Mission text:", v["not_found_in_mission_text"])

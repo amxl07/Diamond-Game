@@ -9,7 +9,9 @@ Work on `main`: start with `git checkout main && git pull`. When the tests are g
 - `docs/hackathon/MISSIONS-6-9-READINESS.md`: what arrived, the record map and the Mission 5 differences.
 - `spec/hackathon/source/app_rules_M5-M9.json`: his rules. It is Source: never edit it.
 - `spec/hackathon/drafts/M5/app_rules_M5.draft.json`: the draft Mission 5 was built from.
-- `DECISIONS.md`: HK-57 to HK-68. HK-59, HK-60 and HK-65 to HK-67 are the client's answers of 12 December 2026.
+- `DECISIONS.md`: HK-57 to HK-71. HK-59, HK-60 and HK-65 to HK-67 are the client's answers of 12 December 2026.
+
+His field dictionary and coach records (14 December) are imported later, in `09b`. This session is about his rules only.
 
 ## Steps
 

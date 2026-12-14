@@ -4,7 +4,7 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 7. N
 
 - **Opens:** P20 (M6-J Confirmed and two timeline instances on file). **Submit:** P21, the frozen baseline.
 - **Worksheets:** B4L4 and B4L5.
-- **Records:** M7-A to M7-I, the correction notes and the coach record M7-J.
+- **Records:** his M7-A to M7-I (the correction notes are his M7-H `correction_notes`) and his coach record M7-J, with all 14 of its checks.
 - **No standby week** (S10 does not offer one in Mission 7).
 
 ## What is particular
@@ -21,7 +21,10 @@ Follow `10-method-missions-6-9.md`. This adds what is particular to Mission 7. N
    - (revenue earned − evidenced direct costs − evidenced hidden costs) ÷ revenue earned × 100. One decimal, may be negative, from whole paise, using Phase 8a's calculation.
    - Every recalculation before the freeze is a new version.
    - Revenue amounts appear in no mission before this one (V14).
-4. **Three figures (M7-F; HK-59).** The Day 1 reported figure (read from D1V3), the expected figure the owner typed from the paper written in Mission 6 (`expected_npr` in B4L5), and the verified NPR, with the two gaps calculated. Once M7-F is saved, the expected figure cannot be changed.
+4. **Three figures (M7-F; HK-59, HK-69).** The Day 1 reported figure (read from D1V3), the expected figure and the verified NPR (from M7-E), with the two gaps calculated.
+   - His `expected_npr` is marked `auto` ("unsealed here"). In the Hackathon it is a field the owner types, from the paper written in Mission 6, as in B4L5. Once M7-F is saved, it cannot be changed.
+   - His `unsealed_timestamp` is not built.
+   - All the figures are private (V14).
 5. **The evidence stack (M7-G; L32).** All six records pass (complete, dated, consistent) or the freeze is refused, listing which failed: Revenue Timeline, Hidden Cost Record, Commercial Decision Record, Visibility Distortion Record, Leakage Record, Impact Trace.
 6. **The freeze (M7-H; L33, L34, L35).**
    - Only the owner, by typing "This is where my business honestly is today. It is a measurement, not a target." No signature.
