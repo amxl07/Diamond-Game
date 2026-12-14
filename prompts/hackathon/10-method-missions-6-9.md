@@ -8,11 +8,11 @@ Work on `main`: start with `git checkout main && git pull`. When the tests are g
 
 - `docs/hackathon/MISSIONS-6-9-READINESS.md`: the record map row for this mission.
 - `spec/hackathon/source/mission_records_field_dictionary_M5-M9.json`: his records and fields for this mission. This is the record spec.
-- `spec/hackathon/derived/coach_confirmation_records_M5-M9.json`: his coach record for this mission (rebuilt from his script; see `derived/README.md`). Never run anything in `spec/hackathon/source/client-scripts/`.
+- `spec/hackathon/source/coach_confirmation_records_M5-M9.json`: his coach record for this mission. Never run anything in `spec/hackathon/source/client-scripts/`.
 - `spec/hackathon/source/app_rules_M5-M9.json`: his rules for this mission, plus the shared ones (V14 to V20, R8 to R10, S10 to S14, F12 to F17, A8 to A15, U5 to U7, P27).
 - `spec/hackathon/derived/bonus4_6_worksheet_spec.derived.json`: the worksheets that feed this mission.
 - `spec/hackathon/source/mission_worksheet_crosswalk_M1-M4.json`: the shape of a crosswalk and its status words.
-- `DECISIONS.md`: HK-57 to HK-71. HK-69 lists what the Hackathon leaves out of his files.
+- `DECISIONS.md`: HK-57 to HK-72. HK-69 lists what the Hackathon leaves out of his files.
 
 ## Step 1: map his fields to the worksheets
 

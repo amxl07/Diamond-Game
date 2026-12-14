@@ -15,11 +15,11 @@ This kit adds the Be The Rod Hackathon to the diamondGame repository with Claude
 | `docs/hackathon/MISSIONS-5-9.md` | What is known about Missions 5 to 9, and the open conflicts. |
 | `docs/hackathon/REVIEW-2026-12-04.md` | The review of Phases 0 to 5, with the fixes Phase 6 starts with. |
 | `docs/hackathon/MISSION-5-READINESS.md` | What Bonus 3 holds and how it maps to Mission 5 (its questions answered on 5 December 2026). |
-| `docs/hackathon/MISSIONS-6-9-READINESS.md` | What the client sent for Missions 5 to 9 (5 to 14 December), the record map, decisions HK-57 to HK-71, and his answers of 12 December. |
+| `docs/hackathon/MISSIONS-6-9-READINESS.md` | What the client sent for Missions 5 to 9 (5 to 14 December), the record map, decisions HK-57 to HK-72, and his answers of 12 December. |
 | `spec/hackathon/source/bonus3/` to `bonus6/` | The client's Bonus 3 to 6 worksheets (HTML). Never edit these. |
 | `spec/hackathon/source/app_rules_M5-M9.json` | The client's rules for Missions 5 to 9. Never edit it. |
 | `spec/hackathon/source/mission_records_field_dictionary_M5-M9.json` | The client's records and fields for Missions 5 to 9 (14 December). Never edit it. |
-| `spec/hackathon/derived/coach_confirmation_records_M5-M9.json` | The client's coach records for Missions 5 to 9, rebuilt from his script without running it. His scripts in `spec/hackathon/source/client-scripts/` are never run. |
+| `spec/hackathon/source/coach_confirmation_records_M5-M9.json` | The client's coach records for Missions 5 to 9 (14 December). Never edit it. His scripts in `spec/hackathon/source/client-scripts/` are never run. |
 | `spec/diamond/source/2026-12-09-six-bonuses/` | The client's plan to rebuild the Diamond Game on the Hackathon's records. For discussion only: nothing in the kit builds it. |
 | `spec/hackathon/derived/` | Specs read from the client's files by a script, until the client sends his own. |
 | `spec/hackathon/drafts/M5/` | The Mission 5 specs (crosswalk, coach record M5-I, rules), approved on 5 December 2026. |
@@ -39,7 +39,7 @@ Phases 0 to 7 (Mission 5) are done. While there are no real users, every phase g
 2. **In every session,** paste: "Read prompts/hackathon/00-start-here.md and follow it as your instructions for this session. Then do the phase in prompts/hackathon/<file>."
 3. **When it reports green and pushed,** check the phase's "Done when" on the live site, then type `/clear` before the next phase.
 4. **Before Part D,** set in Vercel (Production): `RESEND_API_KEY`, `HK_MAIL_FROM`, `HK_SUPPORT_EMAIL` and `APP_URL`.
-5. **When the client sends the JSON of his Mission 5 to 9 coach records,** put it in `spec/hackathon/source/`, run `npm run hk:import`, and ask Claude Code to list where it differs from the rebuilt copy in `spec/hackathon/derived/` before changing code (HK-62).
+5. **When the client changes a file in his Drive folder "App and Build Rules - M5 to M9",** put the new JSON in `spec/hackathon/source/`, run `npm run hk:import`, and ask Claude Code to list what changed before changing code (HK-72).
 6. **Before the first real cohort enrols,** erase the test people and switch HK-39 back to branches and previews.
 
 ## Tips

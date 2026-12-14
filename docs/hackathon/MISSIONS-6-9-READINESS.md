@@ -2,13 +2,14 @@
 
 Written on 12 December 2026, after reading the client's Drive folder. This replaces the "pending" status of `MISSIONS-5-9.md`.
 
-> **Update, 14 December 2026.** The client's field dictionary for Missions 5 to 9 arrived (`spec/hackathon/source/mission_records_field_dictionary_M5-M9.json`: 43 records, 463 fields). So did the script of his coach records, rebuilt without running it into `spec/hackathon/derived/coach_confirmation_records_M5-M9.json` (61 checks). Missions 6 to 9 are built from his files, not drafts (HK-57, HK-62). What his 12 December answers took out is dropped at import: the sealed figure and the Checkpoint 2 and 3 checks (HK-69). Mission 5 is brought into line with his files (HK-71). In the record map below, the worksheet column is still what each session maps his fields to.
+> **Update, 14 December 2026.** The client's field dictionary for Missions 5 to 9 arrived (`spec/hackathon/source/mission_records_field_dictionary_M5-M9.json`: 43 records, 463 fields). So did his coach records, `spec/hackathon/source/coach_confirmation_records_M5-M9.json` (61 checks): first as a script, rebuilt without running it, then as his own file, the same byte for byte. His Drive folder "App and Build Rules - M5 to M9" holds the whole current set (HK-72). Missions 6 to 9 are built from his files, not drafts (HK-57, HK-62). What his 12 December answers took out is dropped at import: the sealed figure and the Checkpoint 2 and 3 checks (HK-69). Mission 5 is brought into line with his files (HK-71). In the record map below, the worksheet column is still what each session maps his fields to.
 
 ## What the client sent
 
 | File (Drive) | Date | What it is | In the repo |
 | --- | --- | --- | --- |
 | `app_rules_M5-M9.json` | 8 Dec | His rules for Missions 5 to 9 (Deliverable 5 for M5–M9). It holds 81 rules: 63 Source, 10 "Applied" defaults and 8 of his decisions. It also has the prerequisites per mission, the states, the money fields, 28 flag-word lines and 8 open points. | `spec/hackathon/source/app_rules_M5-M9.json` |
+| Folder "App and Build Rules - M5 to M9" | 14 Dec | His current set: field dictionary and coach records (JSON and spreadsheets), a spreadsheet of the rules, and his scripts (HK-72) | `spec/hackathon/source/` |
 | Bonus 4, Profit Truth Formula (5 worksheets) | 5 Dec | The worksheets for Missions 6 and 7 | `spec/hackathon/source/bonus4/` |
 | Bonus 5, Operating Rhythm Blueprint (5) | 6 Dec | The worksheets for Mission 8 | `spec/hackathon/source/bonus5/` |
 | Bonus 6, Governed Growth Launchpad (5) | 7 Dec | The worksheets for Mission 9 | `spec/hackathon/source/bonus6/` |
@@ -18,7 +19,7 @@ A machine-readable spec of the 15 worksheets is in `spec/hackathon/derived/bonus
 
 ## What did not arrive
 
-1. **The JSON of his coach records for Missions 5 to 9.** His field dictionary came on 14 December, and so did the script of his coach records, but not the file it writes. That file is rebuilt from the script without running it (HK-62).
+1. **Nothing for the records and coach records.** His folder "App and Build Rules - M5 to M9" (14 December) has the field dictionary, the coach records and a spreadsheet view of the rules (HK-72).
 2. **The Mission 5 to 9 files themselves.** His rules cite their blocks and record tables (for example "Mission 6 Block 2", "M7-A revenue_earned").
 
 Missions 6 to 9 are built from his field dictionary, his coach records and his rules (HK-57). He had no Bonus worksheets, so each mission session maps his fields to the worksheets itself (his gap G-k).
@@ -95,7 +96,7 @@ The whole set: V14 to V20 (privacy), R8 to R10 (resubmission), S10 to S14 (stand
 | HK-59 | The sealed expected figure is not in the Hackathon: it belongs to the Diamond Game. The owner writes it on paper in Mission 6 and types it at Mission 7 (M7-F). (Client, 12 December.) |
 | HK-60 | A figure in a Seat Card limit is not flagged as money (M5-Q4). (Client, 12 December.) |
 | HK-61 | The Bonus versions of D3V1, D3V2 and D3V3 are the worksheets for Missions 6, 8 and 9. The flagship D3V1 to D3V3 in Deliverable 1 stay as they are, told apart by `level`, as with B3_D2V4. |
-| HK-62 | His coach records came as a script; the file is rebuilt from it without running it and replaces our drafts. |
+| HK-62 | His own coach records file (14 December), which replaces our drafts. It matched our copy rebuilt from his script byte for byte. |
 | HK-63 | The award record (M9-L) is not built (R10, A15). Diamond Interest (M9-M) is built as optional, from D3V5's questions (L53). |
 | HK-64 | Team Presentation (M8-C): each loop has a row, either presented with a date or not presented with a note. That satisfies both P23 and the worksheet, which calls presenting optional. |
 | HK-65 | Checkpoints 2 and 3 are removed from the Hackathon: M6-I, M9-K, L51 and L52 are not built, and P19 and P26 do not ask for a scorecard. Checkpoint 1 stays. (Client, 12 December.) |
@@ -105,6 +106,7 @@ The whole set: V14 to V20 (privacy), R8 to R10 (resubmission), S10 to S14 (stand
 | HK-69 | From his 14 December files, the Hackathon drops what his 12 December answers took out: M6-B, the sealed-figure and scorecard coach checks, his rules K12 and K14, and the Checkpoint 2 and 3 notes. |
 | HK-70 | His gaps: G-a kept, G-f's assumed choices used, G-h times stored as a number in the loop's own unit. |
 | HK-71 | Mission 5 follows his field dictionary and his coach record M5-I (10 checks), in place of our draft. |
+| HK-72 | His folder "App and Build Rules - M5 to M9" is his current set. The sealed figure and Checkpoints 2 and 3 stay out of the Hackathon over it (HK-59, HK-65, HK-69). |
 
 His own open points: D6-1, D6-2 and D6-4 he applied himself, and we follow them. D6-6 is answered: the worksheets have arrived, so their own flags are added as warnings. D6-5 and D5-4 he answered on 12 December (HK-67, HK-66). D6-3 and D6-7 wait for his coach records (HK-68, HK-62).
 
@@ -136,7 +138,7 @@ Read it as a proposal for a separate piece of work, to scope and price with the 
 
 | Question | His answer | What we do |
 | --- | --- | --- |
-| Field dictionary and coach records for Missions 5 to 9 | Sent on 14 December: the field dictionary, and the coach records as a script. | Built from his files (HK-57, HK-62). |
+| Field dictionary and coach records for Missions 5 to 9 | Sent on 14 December, in his folder "App and Build Rules - M5 to M9". | Built from his files (HK-57, HK-62, HK-72). |
 | Record names (D6-3) | They come with the coach records. | The titles in his field dictionary (HK-68). |
 | Diamond line in Mission 5 (D6-5) | The Diamond Build rules will connect it. | Mission 5 shows none (HK-67). |
 | Money flag on Seat Card limits | No. | Not flagged (HK-60). |

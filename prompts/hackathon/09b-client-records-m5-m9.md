@@ -13,12 +13,11 @@ Work on `main`: start with `git checkout main && git pull`. When the tests are g
 
 - `docs/hackathon/MISSIONS-6-9-READINESS.md`: the update of 14 December.
 - `spec/hackathon/source/mission_records_field_dictionary_M5-M9.json`: his records and fields (43 records, 463 fields), the records without field lists, and his gaps G-a to G-l. It is Source: never edit it.
-- `spec/hackathon/derived/coach_confirmation_records_M5-M9.json` and `spec/hackathon/derived/README.md`: his coach records, rebuilt from his script without running it.
+- `spec/hackathon/source/coach_confirmation_records_M5-M9.json`: his coach records (61 checks, rules K1 to K16, open points D7-1 to D7-3). It is Source: never edit it.
   - **Never run anything in `spec/hackathon/source/client-scripts/`.**
-  - If `spec/hackathon/source/coach_confirmation_records_M5-M9.json` exists by now, it is his own file. Import that one instead, list any difference from the rebuilt copy, and delete the rebuilt copy.
 - `spec/hackathon/drafts/M5/` and `docs/hackathon/MISSION-5-READINESS.md`: what Mission 5 is built from now.
 - How `scripts/hackathon/import-spec.mjs` imports the Missions 1 to 4 crosswalk and coach records: the shape to follow.
-- `DECISIONS.md`: HK-57, HK-62 and HK-68 to HK-71.
+- `DECISIONS.md`: HK-57, HK-62 and HK-68 to HK-72.
 
 ## Steps
 
