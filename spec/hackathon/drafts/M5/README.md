@@ -15,7 +15,11 @@ The client's status words apply: **Source** means stated in Bonus 3 or the Maste
 
 ## Rule IDs (HK-58, 15 December 2026)
 
-The client's own rules for Missions 5 to 9 (`spec/hackathon/source/app_rules_M5-M9.json`) rank above these drafts. The app uses his rule IDs: each draft rule maps to his rule with the same meaning, or stays as DR1 to DR4 where his rules have none (the table is at the end of `docs/hackathon/MISSION-5-READINESS.md`). These files keep the draft's own IDs; `import-spec.mjs` reads their notes and hints through that table.
+The client's own rules for Missions 5 to 9 (`spec/hackathon/source/app_rules_M5-M9.json`) rank above these drafts. The app uses his rule IDs: each draft rule maps to his rule with the same meaning, or stays as DR1 to DR4 where his rules have none (the table is at the end of `docs/hackathon/MISSION-5-READINESS.md`). These files keep the draft's own IDs.
+
+## His records replace the crosswalk and the coach record (HK-71, 16 December 2026)
+
+The client's field dictionary and coach records for Missions 5 to 9 (14 December) rank above these drafts. `import-spec.mjs` reads his files for Mission 5's records and M5-I, with `spec/hackathon/derived/M5/crosswalk_M5.json` for the worksheets' words. Of these drafts it still reads only `app_rules_M5.draft.json`, for DR1 to DR4. The crosswalk and the coach record stay here as history: nothing is deleted. The differences are listed in `docs/hackathon/MISSION-5-READINESS.md`.
 
 ## Checked
 
