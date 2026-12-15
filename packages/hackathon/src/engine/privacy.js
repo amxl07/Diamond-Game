@@ -1,8 +1,10 @@
 // The privacy set (D5-4): the notice (HK-40), the owner's own export (HK-41), erasure on request (HK-42) and
 // retention (HK-43). Erasure redacts: every row keeps its structure and loses its content. No row is ever removed.
+// Since 12 December 2026 the notice, the owner's export and request, and the retention list are switched off (HK-66):
+// the admin starts an erasure (startFor), for an owner who emailed or a test person before the first cohort (HK-39).
 //
 //   hk_privacy: { userId, version, at }
-//   hk_erasure: { ownerId, userId, cohortId, source ('request' or 'retention'), note, status, requestedAt, dueBy,
+//   hk_erasure: { ownerId, userId, cohortId, source ('request', 'admin' or 'retention'), note, status, requestedAt, dueBy,
 //                 scheduledAt, scheduledBy, eraseAt, cancelledAt, cancelledBy, cancelReason, erasedAt, counts }
 //   status: Requested -> Scheduled -> Erased, or Cancelled before the erasure time.
 import { refuse, istDate, addDays, addMonths } from '@diamond/core/lib/util.js';
@@ -59,6 +61,19 @@ export async function request(ctx, owner, { note }) {
   await audit(ctx, 'Asked to erase my data', '', owner.id);
   return mine(row);
 }
+
+// HK-42, HK-66: the admin starts an erasure for an owner, with the reason (an emailed request, a test person). It is
+// scheduled at once, so the owner is told 48 hours before, and it can be cancelled until then.
+export async function startFor(ctx, owner, { note }) {
+  if ((await ctx.store.find('hk_erasure', { ownerId: owner.id })).some(r => OPEN.includes(r.status)))
+    refuse('rule', 'HK-42 An erasure for this owner is already waiting or scheduled. Schedule or cancel that one.');
+  const why = text(note, 'why this owner\'s data is erased');
+  const row = await ctx.store.insert('hk_erasure', { ownerId: owner.id, userId: owner.userId, cohortId: owner.cohortId, source: 'admin', note: why,
+    status: 'Requested', requestedAt: nowIso(ctx), dueBy: addDays(istDate(ctx.now()), setting('erasure.withinDays')) });
+  const out = await scheduleRow(ctx, row);
+  await audit(ctx, 'Scheduled an erasure', `Runs ${out.eraseAt}`, owner.id);
+  return out;
+}
 const mine = r => r && { id: r.id, status: r.status, requestedAt: r.requestedAt, dueBy: r.dueBy, eraseAt: r.eraseAt ?? null };
 export async function myRequest(ctx, owner) {
   const list = (await ctx.store.find('hk_erasure', { ownerId: owner.id })).sort((a, b) => (a.requestedAt < b.requestedAt ? 1 : -1));
@@ -78,7 +93,9 @@ async function scheduleRow(ctx, r) {
   const eraseAt = new Date(ctx.now() + setting('erasure.noticeHours') * 3600000).toISOString();
   await ctx.store.update('hk_erasure', r.id, { status: 'Scheduled', scheduledAt: nowIso(ctx), scheduledBy: ctx.user.id, eraseAt });
   const user = await ctx.store.get('users', r.userId);
-  await notify(ctx, r.source === 'retention' ? 'retentionWarning' : 'erasureWarning', user, { date: longDate(istDate(Date.parse(eraseAt))), time: istTime(eraseAt), link: '#/hk/account' }, { ownerId: r.ownerId });
+  // The warning offers the download only while the owner has one (HK-41); otherwise the plain notice (HK-66).
+  const kind = r.source === 'retention' ? 'retentionWarning' : r.source === 'request' && setting('privacy.ownerExport') ? 'erasureWarning' : 'erasureNotice';
+  await notify(ctx, kind, user, { date: longDate(istDate(Date.parse(eraseAt))), time: istTime(eraseAt), link: '#/hk/account' }, { ownerId: r.ownerId });
   return { ...r, status: 'Scheduled', eraseAt };
 }
 export async function schedule(ctx, { requestId }) {
@@ -150,6 +167,7 @@ async function run(ctx, r) {
 // job only counts the due cohorts; a person erases them, with the 48-hour notice.
 export const cohortEnd = c => addDays(c.startDate, 13 * 7);
 export async function dueCohorts(ctx) {
+  if (!setting('retention.cohorts')) return []; // HK-66: the list is switched off
   const today = istDate(ctx.now()), out = [];
   for (const c of await ctx.store.find('hk_cohorts', {})) {
     const endedOn = cohortEnd(c), dueSince = addMonths(endedOn, setting('retention.monthsAfterCohortEnd'));
@@ -160,6 +178,7 @@ export async function dueCohorts(ctx) {
   return out;
 }
 export async function eraseCohort(ctx, { cohortId }) {
+  if (!setting('retention.cohorts')) refuse('rule', 'HK-43 Erasing a cohort after its retention time is switched off for this programme. Erase an owner from the Erasure page.');
   if (!(await dueCohorts(ctx)).some(c => c.cohortId === cohortId)) refuse('rule', `HK-43 This cohort is not due for erasure: that is ${setting('retention.monthsAfterCohortEnd')} months after it ends.`);
   const today = istDate(ctx.now());
   let scheduled = 0;

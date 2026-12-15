@@ -1,12 +1,12 @@
-// The scorecard (Deliverable 3, HK-55): Checkpoints 1, 2 and 3. The coach scores the six parameters, P1 to P6, from 0
-// to 5, with an optional written reason, and earlier checkpoints' scores sit beside them. With all six set the card is
-// Agreed and read-only (L14). Owners read it, and only while scorecard.ownerSees is on (HkApp.jsx).
+// The scorecard (Deliverable 3, HK-55): Checkpoint 1, the only one in the Hackathon since HK-65. The coach scores the
+// six parameters, P1 to P6, from 0 to 5, with an optional written reason. With all six set the card is Agreed and
+// read-only (L14). Owners read it, and only while scorecard.ownerSees is on (HkApp.jsx).
 import { useState } from 'react';
 import { useHk, useHkAct } from '../lib/hooks.js';
 import { Head, Load, Field, Pill, Choices, useBusy } from '../components/ui.jsx';
 import { Flags, hkHref, plainCode } from './parts.jsx';
 
-const STAGES = [['checkpoint_1', 'Checkpoint 1 (Mission 3)'], ['checkpoint_2', 'Checkpoint 2 (Mission 6)'], ['checkpoint_3', 'Checkpoint 3 (Mission 9)']];
+const STAGES = [['checkpoint_1', 'Checkpoint 1 (Mission 3)']];
 const SCORES = ['0', '1', '2', '3', '4', '5'];
 const set0 = v => v !== '' && v != null;
 
@@ -61,11 +61,10 @@ function Card({ c, viewer, ownerId, reload }) {
       <div className="stack">
         {c.rows.map(r0 => {
           const r = rows[r0.code];
-          const earlier = [['Checkpoint 1', r0.prior_cp1_score], ['Checkpoint 2', r0.prior_cp2_score]].filter(([, v]) => v !== undefined);
           const head = 'sc-h-' + r0.code;
           return (
             <section key={r0.code} className="item">
-              <div className="top-line"><span className="title" id={head}>{owner ? plainCode(r0.parameter) : r0.parameter}</span>{earlier.length > 0 && <span className="small mute">{earlier.map(([l, v]) => `${l}: ${v ?? '–'}`).join(' · ')}</span>}</div>
+              <div className="top-line"><span className="title" id={head}>{owner ? plainCode(r0.parameter) : r0.parameter}</span></div>
               <div style={{ marginTop: 10 }}>
                 <div className="field"><p className="f" id={'sc-l-' + r0.code}>Score</p>
                   {edit ? <Choices name={'sc-' + r0.code} labelledBy={`${head} sc-l-${r0.code}`} value={set0(r.agreed_score) ? String(r.agreed_score) : ''} options={SCORES} onChange={v => set(r0.code, 'agreed_score', v)} />

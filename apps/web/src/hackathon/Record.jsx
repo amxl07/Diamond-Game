@@ -156,7 +156,7 @@ function Editor({ first, viewer, ownerId }) {
   const send = async (fn, args, confirmed) => {
     try { apply(await hkCall(fn, Object.assign({}, where, args, confirmed ? { confirmRestart: true } : {}))); return true; }
     catch (e) {
-      if (e instanceof ApiError && (e.rules.includes('L9') || e.rules.includes('L19')) && /test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
+      if (e instanceof ApiError && (e.rules.includes('L9') || e.rules.includes('L21')) && /test is running/.test(e.message) && !confirmed) { setRestart({ fn, args, message: e.message }); return false; }
       toast(e.message, true); return false;
     }
   };
@@ -313,7 +313,7 @@ function Withdraw({ row, t, save, close }) {
   );
 }
 
-// DEC-3, HK-17: the owner types the sentence. L5 for the Anchor, L11 for the freeze, L20 for an Official Seat Card.
+// DEC-3, HK-17: the owner types the sentence. L5 for the Anchor, L11 for the freeze, L22 for an Official Seat Card.
 const DECLARE = {
   lock: { fn: 'lockAnchor', sentence: COPY.anchorDeclaration, title: 'Lock my Anchor', done: 'Locked your Anchor.',
     help: 'Only you can lock it, once your coach\'s four-question test has passed and your own checks are done.' },
@@ -346,7 +346,7 @@ function Declare({ kind, rec, apply }) {
   );
 }
 
-// L6, L12, L21: after a lock, a freeze or an Official card, a change is a new, dated decision with a reason. Never a
+// L6, L12, L22: after a lock, a freeze or an Official card, a change is a new, dated decision with a reason. Never a
 // quiet edit. A change can be to the record's own fields or to a row's (a Seat Card's limit, for example).
 function Decision({ def, top, rec, save, lock }) {
   const editable = [...top.filter(f => !f.system).map(f => ({ key: f.name, f, label: f.label })),

@@ -1,7 +1,7 @@
 // The Hackathon shell (Be The Rod, Silver): the role's navigation and the routes under #/hk. It uses Diamond's
-// design system, Steady (styles/app.css). Every screen reaches data through hkCall(). Before
-// anything else, a person acknowledges the privacy notice (HK-40); it stays in the account menu with the owner's
-// "Download my data" (HK-41) and "Ask to erase my data" (HK-42).
+// design system, Steady (styles/app.css). Every screen reaches data through hkCall(). While the privacy notice is
+// switched on, a person acknowledges it before anything else (HK-40); since 12 December 2026 it is off, and a note on
+// the sign-in page says who sees what (HK-66). The account menu keeps what is switched on (Privacy.jsx).
 import { useEffect, useState } from 'react';
 import { icons } from '../components/icons.jsx';
 import { Logo } from '../components/Logo.jsx';
@@ -69,7 +69,7 @@ export default function HkApp({ me, parts, both, signOut, refresh }) {
   useEffect(() => { setMore(false); }, [route]);
   useEffect(() => { document.title = 'Be The Rod Hackathon'; return () => { document.title = 'Diamond Game'; }; }, []); // D5-6: the page says where it is
   setHkViewer(me.role); // HK-38: an owner's screens show refusals without their rule IDs
-  if (!me.privacy?.acknowledgedAt) return <div className="hk"><main className="bare" id="hkmain"><PrivacyGate onDone={refresh} signOut={signOut} /></main></div>;
+  if (me.privacy && !me.privacy.acknowledgedAt) return <div className="hk"><main className="bare" id="hkmain"><PrivacyGate onDone={refresh} signOut={signOut} /></main></div>;
   const nav = NAV[me.role];
   const here = PARENT[parts[0]] ?? parts[0] ?? '';
   const isOn = path => (path === 'owners' && parts[0] === 'owner') || here === path;

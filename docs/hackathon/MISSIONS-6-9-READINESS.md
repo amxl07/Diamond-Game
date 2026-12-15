@@ -119,7 +119,7 @@ Mission 5 is built from our draft. His rules, his field dictionary and his coach
 3. **U7:** illustrative cases are labelled, and the frozen number is never called a target. Check the copy.
 4. **S12:** the default test is 7 days. The draft allowed 7 to 10, with 7 by default: keep that.
 5. **The money list:** figures in limits are not flagged (HK-60, confirmed).
-6. **IDs:** his P18 is our P15 (Mission 6 opens). His P15 to P17, L18 to L24, S10 to S12, F12 to F15, A8 to A13, V14 and U5 to U6 replace ours with the same meaning (HK-58).
+6. **IDs:** his IDs replace the draft's (HK-58). Done on 15 December 2026: the table, rule by rule, is at the end of `MISSION-5-READINESS.md`. Four draft rules have no counterpart in his files and stay as DR1 to DR4.
 
 ## The Diamond plan (9 December)
 
@@ -149,6 +149,6 @@ Read it as a proposal for a separate piece of work, to scope and price with the 
 
 ## Build order
 
-1. `09-client-rules-m5-m9.md`: import his rules as Source, adopt his IDs and align Mission 5.
+1. `09-client-rules-m5-m9.md`: import his rules as Source, adopt his IDs and align Mission 5. Done on 15 December 2026.
 2. `09a-bonus4-6-worksheets.md`: the fifteen worksheets in the engine.
 3. `10a-mission-6.md`, `10b-mission-7.md`, `10c-mission-8.md` and `10d-mission-9.md`: one mission each, following `10-method-missions-6-9.md`. Each maps his fields to the worksheets in `spec/hackathon/derived/M<n>/`, then builds the mission from his files.

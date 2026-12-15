@@ -1,6 +1,6 @@
-// The scorecard (Deliverable 3): rules S1 to S10, cited as SC-S1 to SC-S10 (standby has its own S1 to S9), every
-// stage limit (L14, D3-2), and HK-55: the coach alone enters the six scores, there is no baseline, and owners do not
-// see the card for now.
+// The scorecard (Deliverable 3): rules S1 to S10, cited as SC-S1 to SC-S10 (standby has its own S1 to S9), the stage
+// limit (L14), and HK-55: the coach alone enters the six scores, there is no baseline, and owners do not see the card
+// for now. HK-65: Checkpoint 1 is the only stage; Checkpoints 2 and 3 belong to the Diamond Game.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, ok, refused } from './world.js';
@@ -23,15 +23,27 @@ test('SC-S1 SC-S2 six rows, P1 to P6, each scored by the coach as a whole number
   assert.deepEqual([five.status, five.rows.map(r => r.agreed_score)], ['Draft', [1, 1, 0, 1, 0, null]]);
 });
 
-test('SC-S3 SC-S9 three stages, Checkpoints 1, 2 and 3, in order; no baseline (HK-55)', async () => {
-  assert.deepEqual(STAGES, ['checkpoint_1', 'checkpoint_2', 'checkpoint_3']);
+test('SC-S3 SC-S9 HK-65 one stage, Checkpoint 1; a Checkpoint 2 or 3 entry is refused as unknown, and there is no baseline (HK-55)', async () => {
+  assert.deepEqual(STAGES, ['checkpoint_1']);
   const w = await world(), asha = w.as('asha');
-  refused(await score(asha, [], 'baseline'), 'input', /^SC-S3 Stage: checkpoint_1, checkpoint_2, checkpoint_3/);
-  refused(await asha('getScorecard', { ownerId: 'own_a', stage: 'baseline' }), 'input', /^SC-S3 /);
-  refused(await score(asha, [], 'checkpoint_2'), 'rule', /^SC-S3 Agree the Checkpoint 1 scorecard first/);
+  for (const stage of ['baseline', 'checkpoint_2', 'checkpoint_3']) {
+    refused(await score(asha, scoreRows([1, 1, 0, 1, 0, 0]), stage), 'input', /^SC-S3 Stage: checkpoint_1\.$/);
+    refused(await asha('getScorecard', { ownerId: 'own_a', stage }), 'input', /^SC-S3 /);
+  }
   ok(await score(asha, scoreRows([1, 1, 0, 1, 0, 0])));
-  assert.equal((await w.store.find('hk_scorecards', { ownerId: 'own_a', stage: 'checkpoint_1' })).length, 1);
-  refused(await score(asha, [], 'checkpoint_2'), 'rule', /^Checkpoint 2 is part of Mission 6, which is not in the app yet/);
+  assert.equal((await w.store.find('hk_scorecards', { ownerId: 'own_a' })).length, 1);
+});
+
+test('HK-65 Checkpoint 2 and 3 cards saved before stay in the table and are hidden; Checkpoint 1 is unchanged', async () => {
+  const w = await world(), asha = w.as('asha');
+  for (const stage of ['checkpoint_2', 'checkpoint_3'])
+    await w.store.insert('hk_scorecards', { ownerId: 'own_a', cohortId: 'coh_1', stage, missionId: stage === 'checkpoint_2' ? 'M6' : 'M9', status: 'Draft', rows: [], history: [], flagsOpen: [] });
+  ok(await score(asha, scoreRows([1, 1, 0, 1, 0, 0])));
+  const file = ok(await asha('ownerFile', { ownerId: 'own_a' }));
+  assert.deepEqual(file.scorecards.map(c => [c.stage, c.status]), [['checkpoint_1', 'Agreed']]);
+  assert.deepEqual((await w.store.find('hk_scorecards', { ownerId: 'own_a' })).map(c => c.stage).sort(), ['checkpoint_1', 'checkpoint_2', 'checkpoint_3'], 'nothing is deleted');
+  assert.ok(file.missions.every(m => m.checkpoint == null || m.checkpoint === 1), 'the Rod shows Checkpoint 1 only');
+  assert.equal(file.missions.find(m => m.missionId === 'M3').checkpoint, 1);
 });
 
 test('HK-55 Checkpoint 1 can be scored once the owner reaches Mission 3', async () => {
@@ -92,17 +104,11 @@ test('SC-S10 HK-55 Mission 3 is submitted without a scorecard; the coach scores 
   ok(await asha('saveCoachRecord', { submissionId, checks: { ...passAll('M3') }, status: 'Confirmed' }));
 });
 
-test('L14 Checkpoint 1 refuses P2 above 2; Checkpoint 2 refuses P4 above 2; Checkpoint 3 refuses any 5, and a 4 needs a coach reason (D3-2)', async () => {
+test('L14 Checkpoint 1 refuses P2 above 2, and P3 to P6 have no limit', async () => {
   const w = await world(), asha = w.as('asha');
   refused(await score(asha, [{ parameter: 'P2', agreed_score: 3 }]), 'rule', /^L14 Checkpoint 1: P2 MVW quality and test, score 3\. P2 is 2 at most/);
   ok(await score(asha, [{ parameter: 'P3', agreed_score: 4 }]), 'P3 to P6 have no limit at Checkpoint 1');
-  const rows = (code, v, extra = {}) => [{ code, agreed_score: v, ...extra }];
-  assert.equal(stageLimits('checkpoint_2', rows('P4', 3)).length, 1);
-  assert.equal(stageLimits('checkpoint_2', rows('P4', 2)).length, 0);
-  assert.equal(stageLimits('checkpoint_2', rows('P5', 3)).length, 0, 'no baseline to stay at');
-  assert.match(stageLimits('checkpoint_3', rows('P2', 5))[0].message, /A 5 is blocked: the score is capped at 4/);
-  assert.match(stageLimits('checkpoint_3', rows('P2', 4))[0].message, /a 4 needs a written coach reason/);
-  assert.equal(stageLimits('checkpoint_3', rows('P2', 4, { coach_reason: 'Held across two cycles' })).length, 0);
+  assert.deepEqual(stageLimits('checkpoint_1', [{ code: 'P2', agreed_score: 2 }, { code: 'P4', agreed_score: 5 }]), []);
 });
 
 test('F1 the coach\'s reason is flagged for money and staff names, never refused', async () => {

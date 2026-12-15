@@ -105,7 +105,7 @@ function CheckinNow({ status }) {
 // the checkpoints between the missions. Confirmed is coral, the current mission ringed, the rest later. The coach's
 // copy (codes) names each mission's step and the scorecard checkpoints; the owner's shows the missions alone while
 // the scorecard is the coach's (HK-55).
-const CP = { 1: 'your first scorecard', 2: 'your second scorecard', 3: 'the final scorecard' };
+const CP = { 1: 'your scorecard' }; // HK-65: Checkpoint 1 only
 export function RodCard({ missions, codes }) {
   const byId = Object.fromEntries(missions.map(m => [m.missionId, m]));
   const current = missions.find(m => m.state !== 'Confirmed' && m.state !== 'Locked') || null;
@@ -116,7 +116,7 @@ export function RodCard({ missions, codes }) {
     const m = byId[id], later = !m.inApp && m.state !== 'Locked';
     const sub = codes ? m.step + (later ? ', not in the app yet' : '') : later ? 'Not in the app yet' : undefined;
     const st = { title: `Mission ${m.no}. ${m.name}`, sub, when: m.state + (m.final ? ' (final)' : ''), state: kind(m) };
-    return m.checkpoint && checkpoints ? [st, { title: `Checkpoint ${m.checkpoint}`, sub: m.checkpoint === 3 ? 'The final scorecard' : 'Scorecard', state: m.state === 'Confirmed' ? 'done' : 'later', cp: true }] : [st];
+    return m.checkpoint && checkpoints ? [st, { title: `Checkpoint ${m.checkpoint}`, sub: 'Scorecard', state: m.state === 'Confirmed' ? 'done' : 'later', cp: true }] : [st];
   })]);
   return (
     <section className="box rodcard" aria-labelledby="rod-h">

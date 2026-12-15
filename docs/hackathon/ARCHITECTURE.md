@@ -27,11 +27,13 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
   src/engine/derived.js           values worked out from the records: confirmed scans, the bottleneck's incidents, the test result
   src/engine/standby.js           standby weeks and Mission 4's practice window (S1 to S9)
   src/engine/coach.js             coach confirmation records (K1 to K11), the queue, the review data (K10, F9, F11), patterns (K9)
-  src/engine/scorecard.js         the scorecard: Checkpoints 1 to 3, scored by the coach alone (S1 to S10, stage limits, HK-55)
+  src/engine/scorecard.js         the scorecard: Checkpoint 1, scored by the coach alone (S1 to S10, the stage limit, HK-55; no
+                                  Checkpoints 2 and 3 since HK-65)
   src/engine/day1.js              Day 1 carry-in from the flagship worksheets' JSON files, and P2's four items
   src/engine/checkin.js           the weekly check-in and its coach alert (HK-1; switched off since 9 December 2026)
   src/engine/access.js            who may read or write what (V1 to V13)
-  src/engine/privacy.js           the notice, self-export, erasure and retention (HK-40 to HK-43)
+  src/engine/privacy.js           the notice, self-export, erasure and retention (HK-40 to HK-43; since HK-66 only the
+                                  admin's erasure is on, and a note shows on the Hackathon's sign-in page)
   src/engine/pilot.js             the admin's pilot measures (counts only)
   src/engine/refusals.js          where the app stopped someone, as content-free facts (HK-54)
   src/notify/                     the emails (HK-5): outbox.js (rows, sending, retries, the cap), notices.js (which
@@ -60,7 +62,7 @@ Hackathon tables (all prefixed `hk_`, all add-only: no delete anywhere):
 | hk_versions | saved version of a versioned record | recordId, ownerId, versionNo, data, reason, createdAt, pinnedBy (testId) |
 | hk_submissions | submission | ownerId, missionId, submissionNo (1 or 2), ownerNoteToCoach, submittedAt, recordRefs [{recordId, version}] |
 | hk_coach_records | coach confirmation | submissionId, missionId, recordCode ("M1-F"), checks {name: pass, fix or flag}, status, coachFeedback, resubmissionCount, lockVerified, confirmedAt, minutes |
-| hk_scorecards | owner × checkpoint | ownerId, stage (checkpoint_1 to 3), status (Draft, Agreed), rows [6] {code, parameter, agreed_score, coach_reason}, coachId, history. Cards from before HK-55 keep the owner's fields and the baseline stage, unread |
+| hk_scorecards | owner × checkpoint | ownerId, stage (checkpoint_1; cards for checkpoint_2 and 3 saved before HK-65 stay, unread), status (Draft, Agreed), rows [6] {code, parameter, agreed_score, coach_reason}, coachId, history. Cards from before HK-55 keep the owner's fields and the baseline stage, unread |
 | hk_checkins | owner × week | ownerId, weekStart, firesThisWeek, overridesThisWeek, slotDaysKept, needFromCoach |
 | hk_standby | standby request | ownerId, missionId, note, requestedAt, until |
 | hk_awards | award decision | ownerId, award, eligibleAt, issuedAt, issuedBy |
@@ -118,6 +120,6 @@ One account per person across programmes. Keep `users` as the login table, and D
 ## Tests
 
 - `packages/hackathon/test/` runs with `node --test`. Name tests by rule ID: `test('L5 Anchor lock needs the coach four-question test passed', …)`.
-- `scripts/hackathon/rule-matrix.mjs` writes `docs/hackathon/RULE-MATRIX.md`: every rule ID from `app_rules_M1-M4.json`, its enforcement, and the test(s) that cite it. Every `block` rule needs at least one test; `show` and `view` rules need a screen test or a note.
+- `scripts/hackathon/rule-matrix.mjs` writes `docs/hackathon/RULE-MATRIX.md`: every rule ID from `app_rules_M1-M4.json`, the client's `app_rules_M5-M9.json` and the Mission 5 draft's DR1 to DR4, its enforcement, and the test(s) that cite it. Every `block` rule needs at least one test; `show` and `view` rules need a screen test or a note. A rule for missions not yet in the app reads "not built yet", and one the client took out "not built (client decision)".
 - Add the Hackathon tests to the Postgres run (`npm run test:pg`).
 - `scripts/hackathon/walk.mjs` walks every Hackathon route (and Diamond's) in Chrome at 390 px and 1280 px and runs the scripted flows. Playwright is not a dependency: point `PLAYWRIGHT` at an installed copy (see the script's header).

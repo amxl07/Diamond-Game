@@ -46,8 +46,8 @@ export function register(def) {
   def('requestStandby', ['owner'], async (ctx, a) => S.requestStandby(ctx, await own(ctx, a), a)); // S1 to S9
   def('lockAnchor', ['owner'], async (ctx, a) => M.lockAnchor(ctx, await own(ctx, a), a));      // L5 L7
   def('freezeWorkflow', ['owner'], async (ctx, a) => M.freezeWorkflow(ctx, await own(ctx, a), a)); // L11
-  def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L20, L21
-  // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A11, L19).
+  def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L22
+  // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A10, L21).
   def('handoverView', READERS, async (ctx, a) => D.handoverView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the handover test' })).id, istDate(ctx.now())));
 
   // The scorecard (Deliverable 3): Checkpoints 1 to 3, entered by the coach alone (scoreScorecard, coach.js). Owners

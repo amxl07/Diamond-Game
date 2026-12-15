@@ -1,6 +1,6 @@
 // Values the app works out from an owner's records and never takes as typed: the confirmed Pain Scans (P4), the
 // evidence chain (L4), the bottleneck's incidents (P10), the test result (DEC-2, P11, L11) and, in Mission 5, the
-// workflow it builds on (P18), the handover card (A9) and the seat result (A11). records.js writes them onto the
+// workflow it builds on (P15), the handover card (A11) and the seat result (A10). records.js writes them onto the
 // records the owner sees (M2-A, M2-C, M3-E, M3-F, M4-F, M5-B, M5-E, M5-H); the rules read them here, from current records.
 //
 // Each comes as a pure function of records ({ data, rows }: a record or a saved version of one), so the coach's
@@ -57,7 +57,7 @@ export async function testResult(ctx, ownerId) {
 }
 
 /* ---------------- Mission 5 ---------------- */
-// P18: the workflow Mission 4 left, as a Version B version: the frozen one, or the revised one a Failure Note names,
+// P15: the workflow Mission 4 left, as a Version B version: the frozen one, or the revised one a Failure Note names,
 // or else (a Mission 4 confirmed with too few runs, S8) the current one. HK-51: its steps are those its Five Questions
 // name (M4-B).
 export async function workflowVersion(ctx, ownerId) {
@@ -70,14 +70,14 @@ export async function workflowVersion(ctx, ownerId) {
 export const workflowSteps = async (ctx, ownerId) =>
   [...new Set(active(await find(ctx, ownerId, 'M4-B', null), 'five_questions').map(r => r.data.step).filter(Boolean))];
 
-// A9: the Seat Card the handover test hands over is the card for the decision M5-D names.
+// A11: the Seat Card the handover test hands over is the card for the decision M5-D names.
 export async function handoverCard(ctx, ownerId) {
   const holder = await find(ctx, ownerId, 'M5-D', null), cards = await find(ctx, ownerId, 'M5-C', null);
   const ref = holder?.data.handover_decision_ref ?? null;
   return { holder, cards, card: ref ? active(cards, 'seat_cards').find(r => r.data.decision_ref === ref) || null : null };
 }
 
-// A11, L19: the handover test's counts and seat result, from the latest test's rows on both logs (B3L5's result).
+// A10, L21: the handover test's counts and seat result, from the latest test's rows on both logs (B3L5's result).
 // Earlier rows stay on the logs against their test. A pure function of records, for the coach's review, and a loader.
 const testNo = t => Number(String(t ?? '').slice(1)) || 0;
 export const LOGS_M5 = [['M5-F', 'override_log'], ['M5-G', 'observed_decisions']];
@@ -94,7 +94,7 @@ export async function handover(ctx, ownerId, result) {
   return handoverFrom({ rules: await find(ctx, ownerId, 'M5-E', null), overrides: await find(ctx, ownerId, 'M5-F', null),
     observed: await find(ctx, ownerId, 'M5-G', null), result: result ?? await find(ctx, ownerId, 'M5-H', null) });
 }
-// The Seat Card version a handover test took (L19); it keeps its marker after the test ends.
+// The Seat Card version a handover test took (L21); it keeps its marker after the test ends.
 export const testedCard = (ctx, cards, testId) => (cards && testId ? ctx.store.one('hk_versions', { recordKey: cards.id, pinnedBy: testId }) : null);
 // The handover test at a glance (08a): the card it took, both logs as they grow, the days left and the result.
 export async function handoverView(ctx, ownerId, today) {

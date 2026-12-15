@@ -8,8 +8,8 @@ export const COPY = {
   // DEC-3: typed declarations, no signature. The owner types the sentence (HK-17).
   anchorDeclaration: 'I name this Anchor in my own words.',
   freezeDeclaration: 'This is now my official way of working.',
-  officialDeclaration: 'This is now my official way of working.', // L20, M5-Q7: the same sentence makes a Seat Card Official
-  // L21, B3L5: once Official, a card changes only by a dated decision.
+  officialDeclaration: 'This is now my official way of working.', // L22, M5-Q7: the same sentence makes a Seat Card Official
+  // L22, B3L5: once Official, a card changes only by a dated decision.
   officialLocked: 'Once official, the card changes only by a deliberate decision, never by a quiet tweak.',
   // F14, B3L5's own words: the coach's prompts on the handover logs.
   cleanOverrideLog: 'A log with no overrides should make you ask whether every step-in was logged.',
@@ -46,7 +46,16 @@ export const LABELS = {
 
 export { ruleIds } from './rule-ids.js'; // HK-38
 
+// HK-66 (the client, 12 December 2026): the note under the Hackathon's sign-in form, in place of the privacy set.
+// {support} is HK_SUPPORT_EMAIL; until it is set, the last sentence is eraseNoSupport.
+export const SIGN_IN_NOTE = {
+  text: 'What you write here is seen only by you and your coach. The programme admin sees your progress, not your private figures. Other owners never see your work, nothing is posted to the Community for you, and no AI reads it.',
+  erase: 'To have your data erased, email {support}.',
+  eraseNoSupport: 'To have your data erased, ask your coach.',
+};
+
 // HK-40: the privacy notice, version 1, as written in DECISION-LOG-2026-12-05.md. {support} is HK_SUPPORT_EMAIL.
+// Switched off since 12 December 2026 (HK-66).
 export const PRIVACY_NOTICE = {
   title: 'Your data in the Be The Rod Hackathon',
   sections: [
@@ -90,6 +99,8 @@ export const EMAILS = {
   invite: { subject: 'Your place in the Be The Rod Hackathon', body: 'You have been enrolled in the Be The Rod Hackathon. Set your password with this link. It works once, for 7 days: {link}. After that, sign in at {app}/hackathon.' },
   signInLink: { subject: 'Your sign-in link', body: 'Choose a new password with this link. It works once, for 1 hour: {link}. If you did not ask for it, ignore this email.' },
   extraAttempt: { subject: 'Mission {n}: one more attempt', body: 'The programme team has given one more attempt at Mission {n}. The new window closes on {date}: {link}' },
+  // HK-66: an erasure the admin starts (an emailed request, or a test person), while the owner has no download.
+  erasureNotice: { subject: 'Your Hackathon data will be erased on {date}', body: 'Your Hackathon data will be erased on {date} at {time} IST. If this is a mistake, reply to this email.' },
   erasureWarning: { subject: 'Your Hackathon data will be erased on {date}', body: 'As you asked, your Hackathon data will be erased on {date} at {time} IST. To keep a copy, download it first: {link}. If this is a mistake, reply to this email.' },
   retentionWarning: { subject: 'Your Hackathon data will be erased on {date}', body: 'Your cohort ended 12 months ago, so your Hackathon data will be erased on {date} at {time} IST. To keep a copy, download it first: {link}. If this is a mistake, reply to this email.' },
 };

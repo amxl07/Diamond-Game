@@ -321,9 +321,9 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await o8('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_text: 'Urgent orders confirmed before 3 pm, for dispatch within 2 days' } }));
   ok(await o8('submitMission', { missionId: 'M5', ownerNote: 'Adjusted: the cut-off moves to 3 pm. The new card is not tested yet.' }));
   at('2026-12-01'); await review(c(owners[7]), owners[7].ownerId, 'M5', { checks: { seat_holder_chosen: 'pass', override_log_honest: 'flag' } });
-  // 7. Mid-test: the handover test started on 7 December (L19), with two decisions and an override logged so far.
+  // 7. Mid-test: the handover test started on 7 December (L21), with two decisions and an override logged so far.
   at('2026-12-06'); await setupM5(o7, { start: '2026-12-07' });
-  ok(await o7('saveRecord', { recordId: 'M5-E', values: { test_length_days: 10 } })); // A13: few urgent orders, so 10 days (and HK-44 keeps it running whatever today is)
+  ok(await o7('saveRecord', { recordId: 'M5-E', values: { test_length_days: 10 } })); // S12: few urgent orders, so 10 days (and HK-44 keeps it running whatever today is)
   at('2026-12-08', 17); ok(await o7('addRow', { recordId: 'M5-G', table: 'observed_decisions', values: observed('2026-12-08') }));
   at('2026-12-09', 17); ok(await o7('addRow', { recordId: 'M5-G', table: 'observed_decisions', values: observed('2026-12-09', { decided_by: 'Escalated to me by the stated condition', escalated: 'Yes', escalated_correctly: 'Yes' }) }));
   ok(await o7('addRow', { recordId: 'M5-F', table: 'override_log', values: override('2026-12-09', { reason: 'Boundary unclear', told_seat_holder: 'No' }) }));

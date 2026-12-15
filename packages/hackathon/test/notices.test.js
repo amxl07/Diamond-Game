@@ -2,7 +2,7 @@
 // trigger, reminders off, the daily cap, retries, held without a key, and no owner content in any email.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, ok, refused, checkinsOn } from './world.js';
+import { world, ok, refused, checkinsOn, withSetting } from './world.js';
 import { doM1, review, through, SENT, sentinelJourney } from './journey.js';
 import { mailFromEnv } from '../src/notify/outbox.js';
 import { resend } from '../src/notify/resend.js';
@@ -195,7 +195,7 @@ test('HK-5 the Resend adapter posts to Resend\'s API with the key and throws the
   } finally { globalThis.fetch = real; }
 });
 
-test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel in every text sends only mission numbers and names; erasure clears the owner from the outbox', checkinsOn(async () => {
+test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel in every text sends only mission numbers and names; erasure clears the owner from the outbox (with the owner\'s request and export switched on)', checkinsOn(withSetting('erasure.onRequest', true, withSetting('privacy.ownerExport', true, async () => {
   const box = mailbox(), w = await world({ fresh: true, mailer: box.mailer, appUrl: APP });
   const a = await sentinelJourney(w);
   // The coach's decisions: feedback on the resubmission ask, then each next mission (Mission 5 is in the app, HK-47).
@@ -217,4 +217,4 @@ test('HK-5 HK-42 no owner content in any email: a full journey with a sentinel i
   const after = JSON.stringify(await outbox(w));
   for (const word of ['Owner A', 'u_a@example.com']) assert.ok(!after.includes(word), word + ' is gone from the outbox, the coach\'s digests included');
   assert.ok((await outbox(w, { userId: 'u_asha' })).some(r => r.kind === 'digest' && r.erasedAt && r.body === null));
-}));
+}))));

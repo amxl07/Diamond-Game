@@ -277,6 +277,8 @@ On `main`. The five Bonus 3 worksheets run in the worksheet engine like Bonus 1 
 
 ### Phase 7: Mission 5, Chair (7 December 2026)
 
+The rule IDs in this entry are the draft's. Since Phase 8 the app uses the client's (HK-58); the table is at the end of `docs/hackathon/MISSION-5-READINESS.md`.
+
 On `main`, from the approved draft in `spec/hackathon/drafts/M5/` (no client Mission 5 file has arrived, M5-Q1). Mission 5 opens on M4-H Confirmed, runs its handover test and opens Mission 6 on M5-I Confirmed.
 
 - **Import.** `import-spec.mjs` reads the three draft files beside the client's: their records, the coach record M5-I (`'M5-I': 'D4'`) and 26 rules, with `label_proposed` and `table_proposed`, their hashes in `SPEC_HASH`, and `approvedDraft: '2026-12-05'` on every draft record and rule so the client's own file can be told apart and replace them. 39 records, 414 fields, 108 rules, 5 coach records, no missing targets.
@@ -367,11 +369,33 @@ Built before the first real test users enrol, on request: from now on, every tim
 
 On request, before the first real test users enrol: every row of `diamond.rows` was deleted except the two admins, Amal Manoj and Manoj Thomas (their `users` and `credentials` rows, their Hackathon admin rows in `hk_people` and their `hk_privacy` acknowledgements): 1,621 rows deleted, 8 kept, by one SQL statement. No backup was taken, by choice. Gone: every other account (Diamond's sample people, the coaches, the Part D test coach and owner, and the owner enrolled earlier that day), every Diamond and Hackathon cohort, all records, emails, refusal and audit logs. The evidence bucket was already empty. This is outside the app's "nothing is deleted" rule, a one-off reset of test data. Part D's pending erasure (10 December) and the test coach's removal no longer apply.
 
+### Phase 8: the client's rules for Missions 5 to 9 (15 December 2026)
+
+On `main`, from `prompts/hackathon/09-client-rules-m5-m9.md`. The client's `app_rules_M5-M9.json` is now the source for every Mission 5 to 9 rule.
+
+- **Import.** `import-spec.mjs` reads his file beside `app_rules_M1-M4.json` and hashes it in `SPEC_HASH`. His 81 rules enter `RULES` as written. Draft Mission 5 rules with a counterpart in his files are not imported; the four with none stay as DR1 to DR4, each with `approvedDraft` and its `draftId`. The draft's crosswalk notes and coach hints are read through the same table (`DRAFT_IDS`), so the generated config cites his IDs. His `flag_words`, `money_fields`, `prerequisite_matrix` and `mission_substates` are exported from `rules.js` for the mission phases. 167 rules in all.
+- **IDs (HK-58).** Every draft ID in the code, the refusal messages, the tests, the walk, the web app (the restart dialog listened for L19 and now listens for L21) and the living docs follows the table in `MISSION-5-READINESS.md`. `OPENS` is M5 P15, M6 P18, M7 P20, M8 P22, M9 P24. Mission 5's record completeness now cites P27, his rule for Missions 5 to 9, where Missions 1 to 4 keep P14. Searched afterwards: no draft ID is left with the draft's meaning outside the dated history.
+- **Mission 5's differences.**
+  - L20: a `[placeholder]` in any Seat Card's limit refuses the test start date and the first log row; drafting with one is fine.
+  - F17: Mission 5's self-check answers are marked "no penalty" beside the evidence on the coach's review (HK-73, a default).
+  - U7: a test checks that Mission 5's own words name no illustrative case without the label.
+  - His Mission 5 flag words: every line was already raised by the Bonus 3 flags, so nothing new is flagged; a test runs each line (F12, F15), and a figure in a limit is still not money (HK-60).
+  - S12: 7 days by default, 7 to 10 allowed, as before.
+- **Privacy V16 to V20 on Mission 5.** Tests: the patterns are counts only, with no name, figure, private text or coach feedback (V16, V20); only the coach writes the coach record (V20); no function posts to the Community or calls AI, and the emails carry no owner text (V18, V19). R8 and A8 have tests too. All held already: no code change.
+- **Checkpoints 2 and 3 removed (HK-65).** Gone from `SCORECARD_STAGES`, the missions' `checkpoint` fields, the default calendar, the scorecard engine (its Checkpoint 2 and 3 limits, the earlier scores beside a card, the stage order), the scorecard screen, the Rod and the admin's calendar column. A Checkpoint 2 or 3 call is refused as an unknown stage (input, SC-S3). Cards saved for them stay in `hk_scorecards` and are not shown; cohorts made before keep the checkpoints in their stored calendar, and the screen shows Checkpoint 1 only. Checkpoint 1 is unchanged. D3-2 is retired.
+- **Privacy in the Hackathon (HK-66).**
+  - The note shows under the Hackathon sign-in form only, from a new public `signInNote` ("ask your coach" until `HK_SUPPORT_EMAIL` is set).
+  - Switched off: the first-sign-in notice (`privacy.notice`, new under HK-40), "Download my data" (`privacy.ownerExport`), "Ask to erase my data" (`erasure.onRequest`) and the list of cohorts due for erasure (`retention.cohorts`, new under HK-43). Their code stays behind the settings, and their old tests switch each one back on. `me` returns `privacy: null` while the notice is off. The account menu keeps "Email reminders" for owners.
+  - The admin's erasure stays. With the owner's request off, the admin starts one from the Erasure page: `scheduleErasure` with an owner and a reason schedules it at once. The owner gets the 48-hour email without the download sentence (`erasureNotice`). The yearly redaction of the logs still runs.
+- **Rule matrix.** A rule whose missions are all still to be built reads "not built yet (Mission N)". L25, V15, L51 and L52 read "not built (client decision)", and P19, P26 and A15 name the part the client took out (the sealed figure, the Checkpoint 2 and final scorecards, the Diamond line). Neither counts as a blocking rule without a test.
+- **Not built, by the client's decision:** the Diamond line is A15 in his file. The phase prompt called it U5, the draft's number; his U5 is "Community" and "the gate" for Missions 6 to 9.
+- Tests: Diamond's 30 and the Hackathon's 336 pass on both stores. Rule matrix: 197 rules, 47 not built yet or by decision; 67 blocking rules built, all with a test. The web app and the demo build. The walk gained three steps (no notice before the new owner's home; the note on `/hackathon`, not on Diamond's sign-in) and passed: 364 page visits at 390 and 1280 px with no problems, and every flow step, Mission 5 to Confirmed included (fewer visits than before: no Checkpoint 2 or 3 pages).
+- **Default added:** HK-73.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
 - **Worksheet warnings on a choice change.** The F9 prompts reach the coach, and the owner sees "which was it?" and the clean-log question on the Test Log. "A scenario that does not match the log" is not ported yet.
-- **Checkpoint 3's P6 evidence rule** (links to M9-C to M9-H) waits for Mission 9.
 - **`npm run test:pg` is slow** and memory-hungry (every test file runs its own in-process Postgres). On this machine, run it in chunks with `--test-concurrency=2`.
 - **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
 - **HK-39 goes back to branches and previews**: real test users enrol from 8 December. Set up a Preview environment with its own Supabase project before the next change.
@@ -383,6 +407,6 @@ On request, before the first real test users enrol: every row of `diamond.rows` 
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
-- **Mission 5 is built from the approved draft.** When the client's own Mission 5 file arrives, list every difference first (M5-Q1).
-- **The Diamond line in Mission 5** waits for the client's wording (M5-Q12).
-- Next: the pilot insights (the journey page and screen-level signals) if wanted; then Phase 7 for Missions 6 to 9 when the client's files arrive.
+- **Mission 5's records and coach record** still come from the approved draft; his field dictionary and coach record M5-I replace them in `09b` (HK-71).
+- **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
+- Next: `09a-bonus4-6-worksheets.md`, then `09b-client-records-m5-m9.md`, then Missions 6 to 9 (`10a` to `10d`).

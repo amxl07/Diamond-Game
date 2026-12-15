@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { build, OUT_DIR, lf } from '../../../scripts/hackathon/import-spec.mjs';
+import { build, OUT_DIR, SOURCE_DIR, lf, DRAFT_IDS } from '../../../scripts/hackathon/import-spec.mjs';
 import { RECORDS } from '../src/config/generated/records.js';
-import { RULES } from '../src/config/generated/rules.js';
+import { RULES, FLAG_WORDS, MONEY_FIELDS, PREREQUISITES_M5_M9, MISSION_SUBSTATES } from '../src/config/generated/rules.js';
 import { COACH_RECORDS } from '../src/config/generated/coach-records.js';
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { CALCS } from '../src/config/generated/calcs.js';
@@ -14,9 +14,9 @@ import { SHARED_FLAGS, CUSTOM_FLAGS, CUSTOM_LOGIC_SOURCE } from '../src/config/g
 const fresh = build();
 const fields = RECORDS.flatMap(r => r.fields.map(f => ({ record: r.record, ...f })));
 
-test('Generated config counts: 39 records, 108 rules, 5 coach records (Mission 5 from its approved draft), 25 worksheets and 5 derived (Bonus 3)', () => {
+test('Generated config counts: 39 records, 167 rules (82 for Missions 1 to 4, the client\'s 81 for Missions 5 to 9, DR1 to DR4 from the Mission 5 draft), 5 coach records, 25 worksheets and 5 derived (Bonus 3)', () => {
   assert.equal(RECORDS.length, 39);
-  assert.equal(RULES.length, 108);
+  assert.equal(RULES.length, 167);
   assert.equal(COACH_RECORDS.length, 5);
   assert.equal(Object.keys(WORKSHEETS).length, 30);
   assert.equal(Object.values(WORKSHEETS).filter(w => w.derived).length, 5);
@@ -39,7 +39,7 @@ test('M5-Q1 the Mission 5 draft is imported beside the client’s files and mark
   assert.deepEqual(m5.map(r => r.record), ['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H', 'M5-I']);
   assert.ok(m5.every(r => r.approvedDraft === '2026-12-05'));
   assert.ok(RECORDS.filter(r => r.mission !== 'M5').every(r => !r.approvedDraft));
-  assert.deepEqual(RULES.filter(r => r.approvedDraft).map(r => r.id).length, 26);
+  assert.deepEqual(RULES.filter(r => r.approvedDraft).map(r => [r.id, r.draftId]), [['DR1', 'P17'], ['DR2', 'L24'], ['DR3', 'L25'], ['DR4', 'A14']]);
   assert.ok(RULES.filter(r => r.approvedDraft).every(r => r.mission === 'M5' && ['Source', 'Confirmed'].includes(r.status)));
   assert.ok(!RULES.find(r => r.id === 'P12').approvedDraft, 'P12, the client\'s own rule, opens Mission 5');
   assert.ok(COACH_RECORDS.find(r => r.record === 'M5-I').approvedDraft);
@@ -50,8 +50,28 @@ test('M5-Q1 the Mission 5 draft is imported beside the client’s files and mark
   assert.equal(f('M5-E', 'test_end_date').label, 'Test ends');
   assert.equal(f('M5-C', 'approve_but_someone_else_answers').table, 'seat_cards');
   assert.equal(f('M5-C', 'card_status').table, 'seat_cards');
-  assert.equal(f('M5-E', 'test_length_days').min, 7); // A13
+  assert.equal(f('M5-E', 'test_length_days').min, 7); // S12
   assert.equal(f('M5-E', 'test_length_days').max, 10);
+});
+
+test('HK-58 the client\'s rules for Missions 5 to 9 rank above the Mission 5 draft, and no rule ID means two things', () => {
+  const his = JSON.parse(readFileSync(SOURCE_DIR + 'app_rules_M5-M9.json', 'utf8'));
+  assert.equal(his.rules.length, 81);
+  for (const r of his.rules) assert.deepEqual(RULES.find(x => x.id === r.id)?.rule, r.rule, r.id);
+  assert.ok(RULES.filter(r => his.rules.some(h => h.id === r.id)).every(r => !r.approvedDraft), 'his text, never the draft\'s');
+  assert.equal(new Set(RULES.map(r => r.id)).size, RULES.length);
+  // Every draft rule is mapped: to his rule with the same meaning, or to DR1 and on (MISSION-5-READINESS.md).
+  const draft = JSON.parse(readFileSync(SOURCE_DIR + '../drafts/M5/app_rules_M5.draft.json', 'utf8'));
+  assert.deepEqual(Object.keys(DRAFT_IDS).sort(), draft.rules.map(r => r.id).sort());
+  for (const to of Object.values(DRAFT_IDS)) assert.ok(RULES.some(r => r.id === to), to);
+  // The draft's notes and hints carry his IDs.
+  const note = (r, n) => fields.find(x => x.record === r && x.name === n).note;
+  assert.match(note('M5-E', 'test_length_days'), /\(S12\)/);
+  assert.match(note('M5-H', 'any_override'), /\(DR2\)/);
+  assert.match(COACH_RECORDS.find(r => r.record === 'M5-I').checks.find(c => c.name === 'status_matches_log').app_hint, /\(A10\)/);
+  // His other tables, as data for later phases.
+  assert.deepEqual([FLAG_WORDS.length, MONEY_FIELDS.length, PREREQUISITES_M5_M9.length, MISSION_SUBSTATES.length], [28, 7, 5, 5]);
+  assert.match(fresh.files['spec-hash.js'], /"app_rules_M5-M9\.json": "[0-9a-f]{64}"/);
 });
 
 test('Every crosswalk worksheet target resolves', () => {

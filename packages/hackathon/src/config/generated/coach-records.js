@@ -1756,14 +1756,14 @@ export const COACH_RECORDS = [
           "M5-H.adjusted_change",
           "M5-H.adjusted_version_no"
         ],
-        "app_hint": "Recompute the seat result from M5-F and M5-G (A11). Show any mismatch.",
+        "app_hint": "Recompute the seat result from M5-F and M5-G (A10). Show any mismatch.",
         "worksheet_flags_surfaced": [],
         "note": "Official, Adjusted and Withdrawn all complete the mission (M5-Q9)."
       }
     ],
     "notes": [
       "Coaches review evidence, not whether the seat worked (K7).",
-      "Money figures in limits stay private to the owner and coach (V4, V14)."
+      "Money figures in limits stay private to the owner and coach (V4, V17)."
     ],
     "fields": [
       {

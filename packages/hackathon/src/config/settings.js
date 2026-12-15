@@ -25,12 +25,16 @@ export const SETTINGS = {
   'notify.resubmissionReminderDays': { value: 2, decision: 'HK-5', status: 'Decided' },
   'notify.checkinReminder': { value: true, decision: 'HK-5', status: 'Decided' },
   'scorecard.ownerSees': { value: false, decision: 'HK-55', status: 'Decided' },
-  // Privacy (D5-4, HK-40 to HK-43). Erasure redacts content and never deletes a row.
+  // Privacy (D5-4, HK-40 to HK-43). Erasure redacts content and never deletes a row. Since 12 December 2026 a note on
+  // the Hackathon's sign-in page replaces the notice, the owner's export and erasure request, and the retention list
+  // (HK-66): they are switched off here, and the admin's erasure stays.
+  'privacy.notice': { value: false, decision: 'HK-40', status: 'Decided' },
   'privacy.noticeVersion': { value: 1, decision: 'HK-40', status: 'Decided' },
-  'privacy.ownerExport': { value: true, decision: 'HK-41', status: 'Decided' },
-  'erasure.onRequest': { value: true, decision: 'HK-42', status: 'Decided' },
+  'privacy.ownerExport': { value: false, decision: 'HK-41', status: 'Decided' },
+  'erasure.onRequest': { value: false, decision: 'HK-42', status: 'Decided' },
   'erasure.noticeHours': { value: 48, decision: 'HK-42', status: 'Decided' },
   'erasure.withinDays': { value: 30, decision: 'HK-42', status: 'Decided' },
+  'retention.cohorts': { value: false, decision: 'HK-43', status: 'Decided' },
   'retention.monthsAfterCohortEnd': { value: 12, decision: 'HK-43', status: 'Decided' },
   'retention.logDays': { value: 365, decision: 'HK-43', status: 'Decided' },
   // A pace guide only (P1): dates never open or close a mission. Weeks count from the cohort's start.
@@ -38,9 +42,9 @@ export const SETTINGS = {
     value: [
       { mission: 'M1', fromWeek: 1, toWeek: 2 }, { mission: 'M2', fromWeek: 3, toWeek: 3 },
       { mission: 'M3', fromWeek: 4, toWeek: 4, checkpoint: 1 }, { mission: 'M4', fromWeek: 5, toWeek: 6 },
-      { mission: 'M5', fromWeek: 7, toWeek: 7 }, { mission: 'M6', fromWeek: 8, toWeek: 8, checkpoint: 2 },
+      { mission: 'M5', fromWeek: 7, toWeek: 7 }, { mission: 'M6', fromWeek: 8, toWeek: 8 },
       { mission: 'M7', fromWeek: 9, toWeek: 9 }, { mission: 'M8', fromWeek: 10, toWeek: 11 },
-      { mission: 'M9', fromWeek: 12, toWeek: 13, checkpoint: 3 },
+      { mission: 'M9', fromWeek: 12, toWeek: 13 }, // HK-65: Checkpoint 1 only
     ],
     decision: 'HK-7', status: 'Decided',
   },

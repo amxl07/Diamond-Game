@@ -3,8 +3,9 @@
 //   Check 2, your role: the person's Hackathon role (hk_people) must be one the function lists. A person with no
 //            Hackathon role reaches nothing (V11).
 //   Check 3, assignment: each function reaches an owner's records only through access.reach() (V1, V8).
-//   Then the privacy notice: a Hackathon person reaches nothing else until they have acknowledged its current version
-//            (HK-40).
+//   Then the privacy notice, while it is switched on: a Hackathon person reaches nothing else until they have
+//            acknowledged its current version (HK-40). Since 12 December 2026 it is off: a note on the sign-in page
+//            says the same (HK-66).
 // Refusals of checks 1 to 3 go to the Hackathon's own audit log, hk_audit (HK-36). Rule and input refusals, where the
 // app stopped someone, go to hk_refusals as content-free facts (HK-54, engine/refusals.js). There is no delete anywhere.
 import { Refusal, clone } from '@diamond/core/lib/util.js';
@@ -69,7 +70,7 @@ export function createHackathonBackend({ store, clock = () => Date.now(), allowD
           if (!ctx.role) throw new Refusal('role', 'You are not in the Hackathon.');       // V11
           if (!f.roles.includes(ctx.role)) throw new Refusal('role', 'Your role cannot do this.'); // check 2
         }
-        if (ctx.role && !NO_NOTICE.includes(name) && !(await store.one('hk_privacy', { userId: ctx.user.id, version: setting('privacy.noticeVersion') })))
+        if (setting('privacy.notice') && ctx.role && !NO_NOTICE.includes(name) && !(await store.one('hk_privacy', { userId: ctx.user.id, version: setting('privacy.noticeVersion') })))
           throw new Refusal('rule', 'HK-40 Read the privacy notice first, then carry on.');
       }
       return { ok: true, data: clone(await f.fn(ctx, clone(args || {}))) };

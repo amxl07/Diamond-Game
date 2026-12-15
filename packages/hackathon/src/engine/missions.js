@@ -142,22 +142,24 @@ export async function markedRecords(ctx, m) {
   return out;
 }
 
-/* ---------------- the tests: Mission 4's (P10, L9) and Mission 5's handover test (P17, L19) ---------------- */
+/* ---------------- the tests: Mission 4's (P10, L9) and Mission 5's handover test (DR1, L20, L21) ---------------- */
 // Each test has its rules record (with the start date), the records pinned when it starts, its logs, and its start
 // gate. Test ids are T{n} in Mission 4 and H{n} in Mission 5, so a restart of one never touches the other's pins.
 const TESTS = {
   M4: { rules: 'M4-D', pinned: WORKFLOW, logs: { 'M4-E': 'test_log' }, prefix: 'T',
     noStart: 'L9 Write your Test Rules, with the test start date, before you log a run.' },
   M5: { rules: 'M5-E', pinned: HANDOVER, logs: { 'M5-F': 'override_log', 'M5-G': 'observed_decisions' }, prefix: 'H',
-    noStart: 'L19 Write your Handover Rules, with the test start date, before you log an override or a decision.' },
+    noStart: 'L21 Write your Handover Rules, with the test start date, before you log an override or a decision.' },
 };
 // P10: no test start date and no test log until the Bottleneck Note is Named with at least two incidents.
 async function gateM4(ctx, owner) {
   if (!(await D.bottleneck(ctx, owner.id)).named)
     refuse('rule', 'P10 No test can start until your Bottleneck Note is Named, with at least two incidents. Work with the sample set in the session, and finish your catch-up tracing first.');
 }
-// P17: no test start date and no log rows until the handover Seat Card is complete (a measurable form, empty chair Yes,
-// name crossed out Yes), M5-D names one willing person, and the seat holder has been told out loud.
+// DR1: no test start date and no log rows until the handover Seat Card is complete (a measurable form, empty chair Yes,
+// name crossed out Yes), M5-D names one willing person, and the seat holder has been told out loud. L20: and no limit on
+// any Seat Card still holds a [placeholder], which is fine while drafting. (P16, M4-H Confirmed, holds already: nothing
+// in Mission 5 is written before it opens, P15.)
 async function gateM5(ctx, owner, rules) {
   const { holder, card } = await D.handoverCard(ctx, owner.id), missing = [];
   if (!card) missing.push('a Seat Card for the decision you hand over first (Seat Holder and People Role Map)');
@@ -168,9 +170,12 @@ async function gateM5(ctx, owner, rules) {
   }
   if (holder?.data.one_willing_person !== true || !filled(holder?.data.seat_holder_ref)) missing.push('one willing person named as the seat holder');
   if (rules?.data.announced_out_loud !== true) missing.push('the seat holder told out loud');
-  if (missing.length) refuse('rule', `P17 The handover test cannot start yet. Still needed: ${missing.join('; ')}.`);
+  if (missing.length) refuse('rule', `DR1 The handover test cannot start yet. Still needed: ${missing.join('; ')}.`);
+  const cards = await find(ctx, owner.id, 'M5-C', null);
+  const held = (cards?.rows.seat_cards || []).filter(r => !r.withdrawn && /\[[^\]]*\]/.test(r.data.limit_text ?? '')).map(r => r.code);
+  if (held.length) refuse('rule', `L20 The handover test cannot start while a limit holds a [placeholder]. Write the real number or condition on ${held.join(', ')}.`);
 }
-// L9, L19, HK-25: the first log row of a test starts it. The current versions are pinned as the test, and every row
+// L9, L21, HK-25: the first log row of a test starts it. The current versions are pinned as the test, and every row
 // carries the test it was logged in. A row logged when the pinned records are not all pinned by one test (after a
 // restart, or once the test has ended) starts the next test.
 export async function guardTest(ctx, owner, def, before, rec) {
@@ -366,18 +371,18 @@ export async function freezeWorkflow(ctx, owner, { declaration }) {
   return V.freeze(ctx, owner.id);
 }
 
-// L20 (M5-Q7): only the owner makes the card Official, only on the seat result "Seat decided without me" (at least
+// L22 (M5-Q7): only the owner makes the card Official, only on the seat result "Seat decided without me" (at least
 // three real decisions and at least one without the owner), with the typed declaration. The server stamps the time.
-// L21: the Seat Cards and the result are then read-only; a later change is a dated decision.
+// L22: the Seat Cards and the result are then read-only; a later change is a dated decision.
 export async function makeCardOfficial(ctx, owner, { declaration }) {
   const m = await missionRow(ctx, owner, 'M5');
   if (m.state === 'Locked') refuse('rule', lockedMessage('M5'));
   if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M5'));
   const h = await D.handover(ctx, owner.id);
   if (h.seat_result !== SEAT_DECIDED)
-    refuse('rule', `L20 A card is made Official only on the seat result “${SEAT_DECIDED}”: at least three real decisions, and at least one without you. `
+    refuse('rule', `L22 A card is made Official only on the seat result “${SEAT_DECIDED}”: at least three real decisions, and at least one without you. `
       + (h.seat_result ? `Your logs say “${h.seat_result}”. Choose Adjusted or Withdrawn, or keep testing.` : 'Your logs and your result are not complete yet.'));
-  if (!sameSentence(declaration, COPY.officialDeclaration)) refuse('input', `L20 Type the declaration: “${COPY.officialDeclaration}”`);
+  if (!sameSentence(declaration, COPY.officialDeclaration)) refuse('input', `L22 Type the declaration: “${COPY.officialDeclaration}”`);
   if ((await find(ctx, owner.id, 'M5-C', null))?.lock) refuse('rule', 'Your Seat Card is Official already.');
   const official = RECORDS['M5-H'].fields.find(f => f.name === 'card_status').choices.find(c => c.startsWith('Official'));
   const at = nowIso(ctx);

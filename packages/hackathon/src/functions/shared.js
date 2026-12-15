@@ -1,7 +1,7 @@
 // Functions every Hackathon role calls, and the /hackathon page's public ones (D5-5).
 import { refuse } from '@diamond/core/lib/util.js';
 import { ITERATIONS, sha256, randomToken, pbkdf2, makeLink } from '@diamond/core/lib/passwords.js';
-import { COPY } from '../config/copy.js';
+import { COPY, SIGN_IN_NOTE, fill } from '../config/copy.js';
 import { setting } from '../config/settings.js';
 import { audit, nowIso } from '../engine/access.js';
 import * as PV from '../engine/privacy.js';
@@ -14,14 +14,18 @@ const ROLES = ['owner', 'coach', 'admin'];
 export function register(def, { allowDevLogin, supportEmail }) {
   // Who is signed in: the caller's Hackathon role (null if they are not in the Hackathon) and, for an owner, their
   // owner id and cohort. diamondRole tells the web app whether to ask Diamond too (one account across programmes).
-  // privacy says whether the current notice is acknowledged (HK-40); reminders, for an owner, whether they get the
-// reminder emails (HK-5).
+  // privacy says whether the current notice is acknowledged (HK-40), and is null while the notice is switched off
+  // (HK-66); reminders, for an owner, whether they get the reminder emails (HK-5).
   def('me', 'any', async ctx => {
     const o = ctx.person?.ownerId ? await ctx.store.get('hk_owners', ctx.person.ownerId) : null;
-    const ack = ctx.role ? await PV.acknowledged(ctx, ctx.user.id) : null;
+    const ack = ctx.role && setting('privacy.notice') ? await PV.acknowledged(ctx, ctx.user.id) : null;
     return { id: ctx.user.id, name: ctx.user.name, role: ctx.role, ownerId: o?.id ?? null, cohortId: o?.cohortId ?? null, business: o?.business ?? null, diamondRole: ctx.user.role || null, reminders: o ? !o.remindersOff : null,
-      privacy: { version: setting('privacy.noticeVersion'), acknowledgedAt: ack?.at ?? null } };
+      privacy: setting('privacy.notice') ? { version: setting('privacy.noticeVersion'), acknowledgedAt: ack?.at ?? null } : null };
   });
+
+  // HK-66: the note under the Hackathon's sign-in form. {support} is HK_SUPPORT_EMAIL; until it is set, the last
+  // sentence sends the owner to their coach.
+  def('signInNote', 'public', async () => ({ text: [SIGN_IN_NOTE.text, supportEmail ? fill(SIGN_IN_NOTE.erase, { support: supportEmail }) : SIGN_IN_NOTE.eraseNoSupport].join(' ') }));
 
   // HK-40: the privacy notice, acknowledged once per version before anything else, and always in the account menu.
   def('privacyNotice', ROLES, async ctx => PV.notice(ctx, supportEmail));

@@ -29,8 +29,8 @@ import { addDays } from '@diamond/core/lib/util.js';
 
 const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it is split or its words restored
 const RUNS = ['M4-E', 'test_log'];    // L10: a run stays on the log; it is edited, never withdrawn
-// The logs and the date each row is for. A row is added as it happens and is never withdrawn (L10, L23); the system
-// stamps it (A3, A8, G6, G20) and one saved on a later day than its date is back-dated.
+// The logs and the date each row is for. A row is added as it happens and is never withdrawn (L10, L24); the system
+// stamps it (A3, L24, G6, G20) and one saved on a later day than its date is back-dated.
 const LOGS = { 'M4-E.test_log': 'log_date', 'M5-F.override_log': 'override_date', 'M5-G.observed_decisions': 'obs_date' };
 const logDate = (def, t) => LOGS[`${def.record}.${t.name}`];
 const is = (def, t, [r, n]) => def.record === r && t.name === n;
@@ -145,7 +145,7 @@ const merge = (data, values) => {
 const tableOf = (def, name) => def.tables[name] || refuse('input', `${def.title} has no table “${name}”.`);
 const rowAt = (rec, t, rowId) => rec.rows[t.name].find(r => r.rowId === rowId) || refuse('input', `${t.label}: there is no row ${rowId}.`);
 const rowWhere = (t, row) => (row ? `${t.itemLabel} ${row.code ?? ''}`.trim() : 'New ' + t.itemLabel.toLowerCase()) + ', ';
-function stamp(def, t, row) { // A3, A8: a log row saved on a later day than its date is back-dated
+function stamp(def, t, row) { // A3, L24: a log row saved on a later day than its date is back-dated
   const d = logDate(def, t);
   if (d) row.backDated = !!(row.data[d] && istDate(Date.parse(row.data.entry_timestamp)) > row.data[d]);
 }
@@ -162,7 +162,7 @@ export async function addRowIn(ctx, rec, def, t, input) {
   const at = nowIso(ctx);
   const row = { rowId: 'r' + ++rec.rowSeq, data: merge({}, values), history: [], withdrawn: null, createdAt: at, updatedAt: at };
   if (t.code) { const c = nextCode(t, rec.rows[t.name], rec.instance); row.seq = c.seq; row.code = c.code; row.data[t.code.field] = c.code; }
-  if (logDate(def, t)) row.data.entry_timestamp = at; // the system's time, never the owner's (A3, A8, G6, G20)
+  if (logDate(def, t)) row.data.entry_timestamp = at; // the system's time, never the owner's (A3, L24, G6, G20)
   stamp(def, t, row);
   rec.rows[t.name].push(row);
   return row;
@@ -184,7 +184,7 @@ export async function editRowIn(ctx, rec, def, t, rowId, input) {
 export function withdrawRowIn(ctx, rec, def, t, rowId, reason) {
   const row = rowAt(rec, t, rowId);
   if (is(def, t, RUNS)) refuse('rule', 'L10 A run stays on the test log, breaks as well as passes. If it was logged wrong, edit it: your coach still sees what it said before.');
-  if (logDate(def, t)) refuse('rule', `L23 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
+  if (logDate(def, t)) refuse('rule', `L24 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
   if (row.withdrawn) refuse('rule', `${rowWhere(t, row)}this row was withdrawn already.`);
   if (!filled(reason)) refuse('input', 'Say why you are withdrawing it. The row stays, with your reason, for your coach.');
   row.withdrawn = { reason: String(reason).trim(), at: nowIso(ctx), by: ctx.user.id };
@@ -253,17 +253,17 @@ async function derive(ctx, rec, def) {
     if (flow) rec.data.flow_ref = flow.id;
     if (!filled(rec.data.line1_bottleneck) && filled(note?.data.bottleneck_sentence)) rec.data.line1_bottleneck = note.data.bottleneck_sentence;
   }
-  if (id === 'M5-B') { // P18: built on the workflow Mission 4 left; a link already made stays if there is none
+  if (id === 'M5-B') { // P15: built on the workflow Mission 4 left; a link already made stays if there is none
     const v = await D.workflowVersion(ctx, ownerId);
     if (v) rec.data.workflow_ref = v.id;
   }
-  if (id === 'M5-D') rec.data = merge(rec.data, CALC.holdrole(rec.data)); // A12: the People Role Map, never typed
-  if (id === 'M5-E') { // A9: the card, its limit and escalation, the holder and the Day 1 count are links, not copies
+  if (id === 'M5-D') rec.data = merge(rec.data, CALC.holdrole(rec.data)); // A10: the People Role Map, never typed
+  if (id === 'M5-E') { // A11: the card, its limit and escalation, the holder and the Day 1 count are links, not copies
     const { holder, cards, card } = await D.handoverCard(ctx, ownerId);
     const tested = await D.testedCard(ctx, cards, (await D.handover(ctx, ownerId)).testId);
     const day1 = (await latestDay1(ctx, ownerId, 'D1V3'))?.data.owner_overrides_total;
     const m = await ctx.store.one('hk_missions', { ownerId, missionId: 'M5' });
-    for (const [k, v] of Object.entries(HANDOVER_PREFILL)) if (!filled(rec.data[k])) rec.data[k] = v; // A13: 7 days unless set
+    for (const [k, v] of Object.entries(HANDOVER_PREFILL)) if (!filled(rec.data[k])) rec.data[k] = v; // S12: 7 days unless set
     const start = rec.data.test_start_date, length = rec.data.test_length_days;
     rec.data = merge(rec.data, {
       seat_card_ref: card?.code ?? null, seat_holder_ref: holder?.data.seat_holder_ref ?? null,
@@ -273,7 +273,7 @@ async function derive(ctx, rec, def) {
       ...(Number.isInteger(day1) ? { day1_override_baseline: day1 } : {}), // P2: from Day 1 when it was imported; typed otherwise
     });
   }
-  if (id === 'M5-H') { // A11: the counts and the seat result from the latest test's logs. L22: the Adjusted card's version.
+  if (id === 'M5-H') { // A10: the counts and the seat result from the latest test's logs. L22: the Adjusted card's version.
     const h = await D.handover(ctx, ownerId, rec), cards = await find(ctx, ownerId, 'M5-C', null);
     const tested = await D.testedCard(ctx, cards, h.testId);
     const adjusted = String(rec.data.card_status ?? '').startsWith('Adjusted') && tested && cards.versionNo > tested.versionNo ? cards.versionNo : null;
@@ -377,8 +377,8 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
   if (def.record === 'M1-D1') await consent(ctx, rec, found);
   const changed = !sameValue(before, { data: rec.data, rows: rec.rows });
   if (opts.decision && !changed) refuse('input', 'Nothing changed. A decision changes something and says why.');
-  if (changed) await M.guardTest(ctx, owner, def, before, rec); // P10, P17, L9, L19
-  let restartsTest = null; // L9, L19: only the owner's own change restarts a test, never a value the app works out
+  if (changed) await M.guardTest(ctx, owner, def, before, rec); // P10, DR1, L20, L9, L21
+  let restartsTest = null; // L9, L21: only the owner's own change restarts a test, never a value the app works out
   if (changed && rec.pinnedBy && !sameValue(owned(def, before), owned(def, rec))) restartsTest = await V.restart(ctx, rec, def, before, opts, await testEnded(ctx, owner, def));
   const flagsOpen = await flagsFor(ctx, rec, def);
   if (changed || !found || !sameValue(flagsOpen, rec.flagsOpen)) {
@@ -425,7 +425,7 @@ async function applyValues(ctx, rec, def, values) {
   if (def.record === 'M2-F' && values?.lock_status === 'Locked' && !rec.lock)
     refuse('rule', 'L5 Locking the Anchor is its own step. Only you can lock it, once your coach\'s four-question test has passed and your own checks are done.');
   if (def.record === 'M5-H' && String(values?.card_status ?? '').startsWith('Official') && !String(rec.data.card_status ?? '').startsWith('Official'))
-    refuse('rule', `L20 Making the card Official is its own step: only you can do it, once your seat result is “Seat decided without me”, by typing “${COPY.officialDeclaration}”`);
+    refuse('rule', `L22 Making the card Official is its own step: only you can do it, once your seat result is “Seat decided without me”, by typing “${COPY.officialDeclaration}”`);
   const top = {};
   for (const [k, v] of Object.entries(values || {})) {
     if (!def.tables[k]) { top[k] = v; continue; }
@@ -462,7 +462,7 @@ export async function resolve(ctx, def, rec, keepPrivate) { // A4: show linked v
   }
   return linked;
 }
-// M5-C card_status: worked out when the card is read, so a pinned or Official card never changes for it (L19, L21).
+// M5-C card_status: worked out when the card is read, so a pinned or Official card never changes for it (L21, L22).
 async function withCardStatus(ctx, rec, def) {
   if (def.record !== 'M5-C' || !rec.ownerId) return rec;
   const { card } = await D.handoverCard(ctx, rec.ownerId), decided = (await find(ctx, rec.ownerId, 'M5-H', null))?.data.card_status;

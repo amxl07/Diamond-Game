@@ -10,11 +10,11 @@ import { buildDemoCohort, baselineProfileFile, review as coachReview } from '../
 const states = async call => Object.fromEntries(ok(await call('home')).missions.map(m => [m.missionId, m.state]));
 const rows = (r, t) => r.rows[t].filter(x => !x.withdrawn);
 
-test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29)', async () => {
+test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29 HK-65 HK-66)', async () => {
   const w = await world({ fresh: true }), admin = w.as('admin');
   const cohort = ok(await admin('createCohort', { name: 'Cohort 2 (illustrative)', startDate: '2026-12-07' }));
   assert.deepEqual(cohort.calendar.slice(0, 3).map(c => [c.mission, c.from, c.to]), [['M1', '2026-12-07', '2026-12-20'], ['M2', '2026-12-21', '2026-12-27'], ['M3', '2026-12-28', '2027-01-03']]);
-  assert.deepEqual(cohort.calendar.filter(c => c.checkpoint).map(c => [c.mission, c.checkpoint]), [['M3', 1], ['M6', 2], ['M9', 3]]);
+  assert.deepEqual(cohort.calendar.filter(c => c.checkpoint).map(c => [c.mission, c.checkpoint]), [['M3', 1]], 'HK-65: Checkpoint 1 only');
   const coach = ok(await admin('addCoach', { name: 'Chitra Das (illustrative)', email: 'chitra.coach@example.com' }));
   refused(await admin('enrolOwner', { name: 'Owner C', email: 'c@example.com', business: 'Chandran Prints', cohortId: cohort.id, coachId: 'u_a' }), 'input', /Choose a coach/);
   const enrolled = ok(await admin('enrolOwner', { name: 'Owner C (illustrative)', email: 'Owner.C@Example.com', business: 'Chandran Prints (illustrative)', city: 'Kannur', cohortId: cohort.id, coachId: coach.userId }));
@@ -23,16 +23,14 @@ test('Scenario A: enrolment and Day 1 (P1 P2 HK-4 HK-7 HK-29)', async () => {
   assert.equal((await w.store.find('users', { email: 'owner.c@example.com' })).length, 1, 'one account per person');
 
   const c = (fn, args) => w.B.call(fn, enrolled.userId, args);
-  assert.deepEqual(ok(await c('me')), { id: enrolled.userId, name: 'Owner C (illustrative)', role: 'owner', ownerId: enrolled.ownerId, cohortId: cohort.id, business: 'Chandran Prints (illustrative)', diamondRole: null, reminders: true, privacy: { version: 1, acknowledgedAt: null } });
-  refused(await c('home'), 'rule', /^HK-40 /); // the privacy notice comes first
-  ok(await c('acknowledgePrivacy'));
+  assert.deepEqual(ok(await c('me')), { id: enrolled.userId, name: 'Owner C (illustrative)', role: 'owner', ownerId: enrolled.ownerId, cohortId: cohort.id, business: 'Chandran Prints (illustrative)', diamondRole: null, reminders: true, privacy: null });
+  ok(await c('home'), 'HK-66: straight in, no notice first');
   assert.deepEqual(await states(c), { M1: 'Open', M2: 'Locked', M3: 'Locked', M4: 'Locked', M5: 'Locked', M6: 'Locked', M7: 'Locked', M8: 'Locked', M9: 'Locked' });
   assert.equal((await w.store.one('hk_missions', { ownerId: enrolled.ownerId, missionId: 'M1' })).state, 'Open', 'enrolment writes Mission 1\'s row');
   assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, ['npr', 'fires', 'overrides'], 'P2 shows them');
   ok(await c('saveRecord', { recordId: 'M1-B', values: { business_in_scope: 'The print shop in Kannur' } }), 'and blocks nothing');
   ok(await c('importDay1', { file: JSON.stringify(baselineProfileFile()) })); // D1V3_baseline-profile.json
   assert.deepEqual(ok(await c('getMission', { missionId: 'M1' })).day1.missing, [], 'the Baseline Profile brings all three');
-  ok(await w.B.call('acknowledgePrivacy', coach.userId));
   assert.ok(ok(await w.B.call('owners', coach.userId)).some(o => o.ownerId === enrolled.ownerId), 'the coach sees the new owner');
 });
 

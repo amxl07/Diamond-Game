@@ -154,11 +154,14 @@ if (flows) {
   await a.context.close();
   const walker = (await api('/api/dev/accounts')).data.find(x => x.email === 'walk.owner@example.com');
   const w = await session(null, WIDTHS[0]);
+  const NOTE = /seen only by you and your coach/;
+  await w.page.goto(BASE + '/hackathon'); await settle(w.page);
+  step('The Hackathon sign-in page shows the sign-in note (HK-66)', NOTE.test(await w.page.locator('body').innerText()));
   await w.page.goto(BASE + '/'); await settle(w.page);
+  step('Diamond\'s sign-in page does not (HK-66)', !NOTE.test(await w.page.locator('body').innerText()));
   await w.page.getByRole('button', { name: /Walk Owner/ }).first().click(); await w.page.locator('.hk main').waitFor(); await settle(w.page);
-  await w.page.getByRole('button', { name: "I've read this" }).click(); // HK-40: the notice comes first
   await w.page.locator('main').getByText(/Mission 1\. Mirror/).first().waitFor({ timeout: 10000 }).catch(() => {}); await settle(w.page);
-  step('The new owner signs in from the picker and lands on the Hackathon home', /Mission 1\. Mirror/.test(await w.page.locator('main').innerText()));
+  step('The new owner signs in from the picker and lands on the Hackathon home, with no privacy notice first (HK-66)', /Mission 1\. Mirror/.test(await w.page.locator('main').innerText()) && !(await w.page.getByRole('button', { name: "I've read this" }).count()));
   // HK-1 is switched off, and the Foundation items stay on their own page: the home asks for neither.
   step('The home asks for no weekly check-in and shows no Foundation items (HK-1)', !/check-in|check in|Foundation items|Day 1/i.test(await w.page.locator('main').innerText()));
   // In the browser: the boundary (fields save on blur), the first fire (a new row) and Scan Plan slot 1.
@@ -253,11 +256,11 @@ if (flows) {
   await settle(f.page);
   step('The mission shows the standby week, never as a penalty (S6)', /Standby weeks are there for this/.test(await f.page.locator('main').innerText()));
   // 6. Mission 5, from mid-test to Confirmed: the owner logs a third decision and makes the card Official in the
-  // browser (L20), fills the four questions, submits; the coach confirms in the browser and Mission 6 opens (P15).
+  // browser (L22), fills the four questions, submits; the coach confirms in the browser and Mission 6 opens (P18).
   const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
   const ni = await session(nisha.id, WIDTHS[0]), nOwner = call(await tokenFor(nisha.id));
   await open(ni.page, 'hk/mission/M5');
-  step('The mission shows the handover test with the days left (L19)', /Handover test[\s\S]*days? left/.test(await ni.page.locator('main').innerText()));
+  step('The mission shows the handover test with the days left (L21)', /Handover test[\s\S]*days? left/.test(await ni.page.locator('main').innerText()));
   await open(ni.page, 'hk/record/M5-G');
   if (!(await ni.page.locator('form.formcard').count())) await ni.page.getByRole('button', { name: /^Add decision/ }).click();
   const row = ni.page.locator('form.formcard');
@@ -268,19 +271,19 @@ if (flows) {
     await row.getByRole('radiogroup', { name: q }).getByLabel(a, { exact: true }).check();
   await row.getByLabel(/^The result/).fill('The order left on the date set');
   await saved(ni.page, 'addRow', () => row.getByRole('button', { name: /^Add/ }).click());
-  step('The owner logs an observed decision in the browser, stamped by the app (A8)', (await nOwner('getRecord', { recordId: 'M5-G' })).data.rows.observed_decisions.length === 3);
+  step('The owner logs an observed decision in the browser, stamped by the app (L24)', (await nOwner('getRecord', { recordId: 'M5-G' })).data.rows.observed_decisions.length === 3);
   S.ok(await nOwner('saveRecord', { recordId: 'M5-H', values: S.result5() })); // the four questions, through the API the screen uses
   await open(ni.page, 'hk/record/M5-H');
   await ni.page.getByLabel(/^Type: /).fill(S.OFFICIAL);
   await ni.page.getByRole('button', { name: 'Make my card Official' }).click();
-  step('The owner makes the card Official with the typed declaration (L20)', /Made your card Official/.test(await toast(ni.page, /Made your card Official/)));
+  step('The owner makes the card Official with the typed declaration (L22)', /Made your card Official/.test(await toast(ni.page, /Made your card Official/)));
   await open(ni.page, 'hk/mission/M5');
   await ni.page.getByRole('button', { name: 'Submit Mission 5' }).click();
-  step('The owner submits Mission 5 in the browser (P16)', /Submitted Mission 5/.test(await toast(ni.page, /Submitted Mission 5/)));
+  step('The owner submits Mission 5 in the browser (P17)', /Submitted Mission 5/.test(await toast(ni.page, /Submitted Mission 5/)));
   const sub6 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Thomas Printers') && q.missionId === 'M5');
   step('The coach confirms Mission 5 in the browser (twelve checks, M5-I)', /Confirmed Mission 5/.test(await decide(c.page, sub6.submissionId)));
   await open(ni.page, 'hk');
-  step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P15)', (await ni.page.locator('.roddots .done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
+  step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P18)', (await ni.page.locator('.roddots .done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
 
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.

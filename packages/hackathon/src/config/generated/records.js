@@ -9762,7 +9762,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Link to one of the three decisions chosen in M5-A. The worksheets copy the decision in three places (A9)."
+        "note": "Link to one of the three decisions chosen in M5-A. The worksheets copy the decision in three places (A11)."
       },
       {
         "name": "seat_role",
@@ -10603,7 +10603,7 @@ export const RECORDS = [
         "targets": [],
         "not_proven": false,
         "hidden": false,
-        "note": "After a card is made Official, a change is a new, dated decision with a reason (L21), as M4-G."
+        "note": "After a card is made Official, a change is a new, dated decision with a reason (L22), as M4-G."
       }
     ]
   },
@@ -10830,7 +10830,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Amplifier, Anchor, Neutral or Blocker, from power and willingness (A12). The app always calculates it."
+        "note": "Amplifier, Anchor, Neutral or Blocker, from power and willingness (A10). The app always calculates it."
       },
       {
         "name": "holder_note",
@@ -10934,7 +10934,7 @@ export const RECORDS = [
         "targets": [],
         "not_proven": false,
         "hidden": false,
-        "note": "The Seat Card pack version pinned when the test starts (L19)."
+        "note": "The Seat Card pack version pinned when the test starts (L21)."
       },
       {
         "name": "limit_shown",
@@ -11136,7 +11136,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Prefilled 7; up to 10 if few decisions come through the seat (A13)."
+        "note": "Prefilled 7; up to 10 if few decisions come through the seat (S12)."
       },
       {
         "name": "test_end_date",
@@ -11195,7 +11195,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Prefilled. May be added to, not weakened (custom flag overridedef, L19)."
+        "note": "Prefilled. May be added to, not weakened (custom flag overridedef, L21)."
       },
       {
         "name": "day1_override_baseline",
@@ -11224,7 +11224,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Filled from Day 1 (D1V3 owner_overrides_total) when it was imported (P2); typed otherwise (A9)."
+        "note": "Filled from Day 1 (D1V3 owner_overrides_total) when it was imported (P2); typed otherwise (A11)."
       },
       {
         "name": "no_midweek_card_edits",
@@ -11252,7 +11252,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "App: an edit to the pinned card saves a new version and restarts the test after the owner confirms (L19)."
+        "note": "App: an edit to the pinned card saves a new version and restarts the test after the owner confirms (L21)."
       },
       {
         "name": "standby_week_used",
@@ -11291,7 +11291,7 @@ export const RECORDS = [
       "B3L5"
     ],
     "source": "worksheet",
-    "note": "An escalation by the stated condition is not an override and is not logged here. Rows are added as things happen and never deleted (L23).",
+    "note": "An escalation by the stated condition is not an override and is not logged here. Rows are added as things happen and never deleted (L24).",
     "approvedDraft": "2026-12-05",
     "fields": [
       {
@@ -11569,7 +11569,7 @@ export const RECORDS = [
         "targets": [],
         "not_proven": false,
         "hidden": false,
-        "note": "The system stores it and flags rows saved on a later day than their date (A8), as for M4-E."
+        "note": "The system stores it and flags rows saved on a later day than their date (L24), as for M4-E."
       }
     ]
   },
@@ -11859,7 +11859,7 @@ export const RECORDS = [
         "targets": [],
         "not_proven": false,
         "hidden": false,
-        "note": "As M5-F (A8)."
+        "note": "As M5-F (L24)."
       }
     ]
   },
@@ -11904,7 +11904,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Worksheet choices Yes / No. No needs an empty override log; Yes needs at least one row (L24)."
+        "note": "Worksheet choices Yes / No. No needs an empty override log; Yes needs at least one row (DR2)."
       },
       {
         "name": "decisions_observed",
@@ -12156,7 +12156,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Seat decided without me (3 or more decisions and at least 1 without the owner), Seat did not decide without me, or Too few decisions to say (A11)."
+        "note": "Seat decided without me (3 or more decisions and at least 1 without the owner), Seat did not decide without me, or Too few decisions to say (A10)."
       },
       {
         "name": "q1_seat_decided_without_me",
@@ -12404,7 +12404,7 @@ export const RECORDS = [
         ],
         "not_proven": false,
         "hidden": false,
-        "note": "Server time when Official is saved with the result and the declaration (L20). The worksheet stamps the browser date."
+        "note": "Server time when Official is saved with the result and the declaration (L22). The worksheet stamps the browser date."
       },
       {
         "name": "adjusted_change",

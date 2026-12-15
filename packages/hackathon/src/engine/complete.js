@@ -1,5 +1,6 @@
-// What stops a submission: each record's completeness (P14) and each mission's own requirements (P4, P8, P10, P11,
-// L4). Only these block; flags never do (F1). Every gap names its rule, its record and what is missing, in plain words.
+// What stops a submission: each record's completeness (P14; P27 from Mission 5 on, the client's rule for Missions 5 to
+// 9) and each mission's own requirements (P4, P8, P10, P11, L4, and Mission 5's P15, P17, L18, L22, DR2). Only these
+// block; flags never do (F1). Every gap names its rule, its record and what is missing, in plain words.
 //
 //   recordGaps(def, rec)                                     -> [gap]
 //   missionGaps(ctx, owner, missionId, { ownerNote, standbyUsed }) -> [gap]
@@ -38,7 +39,7 @@ export const WHEN = {
   'If selected and high stakes': ({ row }) => isYes(row.selected) && isYes(row.high_stakes),
   'M5-C.seat_cards.who_answers_today': ({ row }) => isYes(row.approve_but_someone_else_answers),
   'If adjusted': ({ data }) => String(data.card_status ?? '').startsWith('Adjusted'),
-  'If official': () => false, // M5-H official_declaration: makeCardOfficial writes it (L20)
+  'If official': () => false, // M5-H official_declaration: makeCardOfficial writes it (L22)
 };
 export const whenOf = (def, f) => WHEN[`${def.record}.${f.table ? f.table + '.' : ''}${f.name}`] || WHEN[f.required_when];
 
@@ -73,9 +74,10 @@ function onRows(rec, table, extra, specId) {
     .map(g => ({ field: table, rowId: rows[g.row]?.rowId, message: g.message.replace(/^Seat Card \d+/, 'Seat Card ' + rows[g.row]?.code) }));
 }
 
+const COMPLETE = { M1: 'P14', M2: 'P14', M3: 'P14', M4: 'P14' }; // P27 for Missions 5 to 9
 export function recordGaps(def, rec) {
-  const gaps = [], where = place(def, rec.instance);
-  const gap = (message, extra = {}) => gaps.push({ rule: 'P14', recordId: def.record, instance: rec.instance, ...extra, message: `${where}: ${message}` });
+  const gaps = [], where = place(def, rec.instance), rule = COMPLETE[def.mission] || 'P27';
+  const gap = (message, extra = {}) => gaps.push({ rule, recordId: def.record, instance: rec.instance, ...extra, message: `${where}: ${message}` });
   for (const f of def.top) if (needs(def, f, { data: rec.data, rec }) && empty(f, rec.data[f.name])) gap(`${todo(f)} “${label(f)}”.`, { field: f.name });
   for (const t of Object.values(def.tables)) {
     let complete = 0;
@@ -107,14 +109,14 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   const orders = of('M3-B').map(r => r.instance);
   if (!orders.length) orders.push(1);
 
-  // L24: no override log is needed when the owner did not step in.
+  // DR2: no override log is needed when the owner did not step in.
   const optional = missionId === 'M5' && isNo(one('M5-H')?.data.any_override) ? ['M5-F'] : [];
   for (const def of missionRecords(missionId).filter(d => d.store === 'records' && d.record !== 'M4-G' && !optional.includes(d.record))) { // M4-G: P11
     const have = of(def.record);
     for (const n of instancesNeeded(def, have, orders)) {
       const rec = have.find(r => r.instance === n);
       if (rec) gaps.push(...recordGaps(def, rec));
-      else gap(missionId === 'M5' ? 'P16' : 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
+      else gap(missionId === 'M5' ? 'P17' : 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
     }
   }
   const noted = filled(ownerNote);
@@ -155,7 +157,7 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   return gaps;
 }
 
-// P16: what a Mission 5 submission needs beyond each record being complete (P14).
+// P17: what a Mission 5 submission needs beyond each record being complete (P27).
 async function chairGaps(ctx, owner, one, { noted, standbyUsed }) {
   const out = [], gap = (rule, recordId, message, extra = {}) => out.push({ rule, recordId, instance: null, ...extra, message });
   const inventory = one('M5-A'), cards = one('M5-C'), holder = one('M5-D'), result = one('M5-H');
@@ -172,24 +174,25 @@ async function chairGaps(ctx, owner, one, { noted, standbyUsed }) {
   }
   const handed = holder?.data.handover_decision_ref;
   if (handed && !chosen.has(handed)) gap('L18', 'M5-D', `Seat Holder: ${handed} is not one of your three chosen decisions. Hand over one of them.`);
-  // P18: a row for each step of the Mission 4 workflow (HK-51: the steps its Five Questions name).
+  // P15: a row for each step of the Mission 4 workflow (HK-51: the steps its Five Questions name).
   const steps = await D.workflowSteps(ctx, owner.id), owners = one('M5-B');
   const owned = new Set(owners ? activeRows(owners, 'step_owners').map(r => r.data.step) : []);
   const missing = steps.filter(s => !owned.has(s));
-  if (owners && missing.length) gap('P18', 'M5-B', `Step Ownership: give each step of your Mission 4 workflow one owning seat. No row yet for ${missing.join(', ')}.`);
-  // L24: the answer to stepping in and the override log agree (the latest test's rows).
+  if (owners && missing.length) gap('P15', 'M5-B', `Step Ownership: give each step of your Mission 4 workflow one owning seat. No row yet for ${missing.join(', ')}.`);
+  // DR2: the answer to stepping in and the override log agree (the latest test's rows).
   const h = await D.handover(ctx, owner.id);
   if (isNo(result?.data.any_override) && h.overrides.length)
-    gap('L24', 'M5-F', `You answered No to stepping in, but your Founder Override Log has ${h.overrides.length} override${h.overrides.length === 1 ? '' : 's'} from this test. Every step-in counts: answer Yes.`);
-  if (isYes(result?.data.any_override) && !h.overrides.length) gap('L24', 'M5-F', 'You answered Yes to stepping in: log each override in your Founder Override Log.');
+    gap('DR2', 'M5-F', `You answered No to stepping in, but your Founder Override Log has ${h.overrides.length} override${h.overrides.length === 1 ? '' : 's'} from this test. Every step-in counts: answer Yes.`);
+  if (isYes(result?.data.any_override) && !h.overrides.length) gap('DR2', 'M5-F', 'You answered Yes to stepping in: log each override in your Founder Override Log.');
   // L22, M5-Q9: Adjusted saves the change as a new Seat Card version, later than the one the test took.
   if (String(result?.data.card_status ?? '').startsWith('Adjusted') && !result.data.adjusted_version_no) {
     const tested = await D.testedCard(ctx, cards, h.testId);
     gap('L22', 'M5-C', `Your decision is Adjusted: change the card on your Seat Cards first. It is saved as a new version${tested ? `, later than version ${tested.versionNo}, the one you tested` : ''}.`);
   }
-  // S11: too few decisions to say, after a standby week or with a note to the coach. Decisions are never invented.
+  // P17, S12: too few decisions to say (fewer than 3), after a standby week or with a note to the coach. Decisions are
+  // never invented.
   if (h.seat_result === 'Too few decisions to say' && !standbyUsed && !noted)
-    gap('S11', 'M5-G', `Your logs have ${h.decisions_observed} real decision${h.decisions_observed === 1 ? '' : 's'}, fewer than 3. Submit after a standby week, or with a note to your coach saying why. Do not invent decisions.`, { noteResolves: true });
+    gap('P17', 'M5-G', `Your logs have ${h.decisions_observed} real decision${h.decisions_observed === 1 ? '' : 's'}, fewer than 3. Submit after a standby week, or with a note to your coach saying why. Do not invent decisions.`, { noteResolves: true });
   return out;
 }
 

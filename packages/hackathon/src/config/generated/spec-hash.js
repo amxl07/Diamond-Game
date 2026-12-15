@@ -6,6 +6,7 @@ export const SPEC_HASH = {
   "new_record_specs_M1E_scorecard.json": "11d20a73663c79d3e702f6b53ffb66638508e9c3f3f588943c030052f033d164",
   "coach_confirmation_records_M1-M4.json": "4ac802a8afa4e2211c4650313ce00fc0c1510925dfc873e3283164ac4f6ff600",
   "app_rules_M1-M4.json": "14115c0210bab9580d587fbc006f2dc5dcfc7b4fc01cc3df323fe780eca530d8",
+  "app_rules_M5-M9.json": "de2d4230a11d6d8f2a2f9c64b02af1470801441b6288156afc852935541ca954",
   "bonus3_worksheet_spec.derived.json": "8a3ca12e606f4e95b019ecf0471976d0293123e0cbef5b8cf3911862d65969d3",
   "mission_worksheet_crosswalk_M5.draft.json": "ad5dd06d1377dec59695f0964442aa9de00bf54f1dc65da16531a6c2386548ae",
   "coach_confirmation_record_M5.draft.json": "e084784f41ccd2d37b7f91bd7bd0ecb115d153c449c3939fab443ce95d156b9d",

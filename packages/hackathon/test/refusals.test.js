@@ -4,7 +4,7 @@
 // them. Like the audit log, it is not the owner's data and loses who after retention.logDays (HK-43).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, ok, refused } from './world.js';
+import { world, ok, refused, withSetting } from './world.js';
 import { doM1, SENT } from './journey.js';
 
 const rows = w => w.store.find('hk_refusals', {});
@@ -47,7 +47,7 @@ test('HK-54 access refusals stay in the audit log only; successful calls and the
   assert.ok((await w.store.find('hk_audit', {})).some(x => x.action === 'Refused pilotMeasures'));
 });
 
-test('HK-54 HK-41 HK-43 the refusal log is not the owner\'s data: their export leaves it out, and after retention.logDays it loses who', async () => {
+test('HK-54 HK-41 HK-43 the refusal log is not the owner\'s data: their export leaves it out, and after retention.logDays it loses who (the export switched on)', withSetting('privacy.ownerExport', true, async () => {
   const w = await world({ fresh: true }), a = w.as('a');
   refused(await a('submitMission', { missionId: 'M1' }), 'rule');
   const mine = JSON.parse(ok(await a('exportMyData')).json);
@@ -56,7 +56,7 @@ test('HK-54 HK-41 HK-43 the refusal log is not the owner\'s data: their export l
   ok(await w.B.call('dailyJob', '__job__', {}));
   const [row] = await rows(w);
   assert.deepEqual([row.userId, row.ownerId, row.key, !!row.redactedAt, row.fn, row.count], [null, null, null, true, 'submitMission', 1]);
-});
+}));
 
 test('HK-54 D5-4 the pilot page lists where the app stopped people and what was missing at submission', async () => {
   const w = await world({ fresh: true }), a = w.as('a'), b = w.as('b');

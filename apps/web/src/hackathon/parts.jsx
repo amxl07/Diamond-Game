@@ -66,7 +66,7 @@ export function saveJson({ json, filename }) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-// Mission 5's handover test at a glance (A11, L19): the card it took, both logs as they grow, the days left and the
+// Mission 5's handover test at a glance (A10, L21): the card it took, both logs as they grow, the days left and the
 // result. The owner sees it on the mission; the coach on the owner's file.
 export function HandoverTest({ ownerId }) {
   const q = useHk('handoverView', ownerId ? { ownerId } : {});

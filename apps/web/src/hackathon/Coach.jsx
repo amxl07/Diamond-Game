@@ -259,8 +259,8 @@ function OwnerFile({ f, viewer }) {
     </>
   );
 }
-// Checkpoint 1, which the coach scores once the owner reaches Mission 3 (HK-55). Checkpoints 2 and 3 come with
-// Missions 6 and 9.
+// Checkpoint 1, which the coach scores once the owner reaches Mission 3 (HK-55). It is the only checkpoint: Checkpoints
+// 2 and 3 belong to the Diamond Game (HK-65).
 function ScorecardRow({ f, viewer }) {
   const card = f.scorecards.find(x => x.stage === 'checkpoint_1');
   const reached = f.missions.some(m => m.missionId === 'M3' && m.state !== 'Locked');

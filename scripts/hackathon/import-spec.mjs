@@ -1,6 +1,6 @@
-// Reads the client's five JSON files in spec/hackathon/source, the derived Bonus 3 worksheet spec in
-// spec/hackathon/derived and the approved Mission 5 draft in spec/hackathon/drafts/M5, and writes the Hackathon's
-// generated config to packages/hackathon/src/config/generated.
+// Reads the client's JSON files in spec/hackathon/source (his rules for Missions 5 to 9 among them), the derived
+// Bonus 3 worksheet spec in spec/hackathon/derived and the approved Mission 5 draft in spec/hackathon/drafts/M5, and
+// writes the Hackathon's generated config to packages/hackathon/src/config/generated.
 // Deterministic: the same sources always give the same files.
 //
 //   npm run hk:import
@@ -20,6 +20,7 @@ const FILES = {
   newRecords: 'new_record_specs_M1E_scorecard.json',
   coach: 'coach_confirmation_records_M1-M4.json',
   rules: 'app_rules_M1-M4.json',
+  rulesM5M9: 'app_rules_M5-M9.json', // his rules for Missions 5 to 9 (HK-58): they rank above the Mission 5 draft's
 };
 // Not the client's files: read from his worksheets until he sends his own spec (spec/hackathon/derived/README.md).
 // Their worksheets carry derived: true. They join WORKSHEETS by spec_id, so B3_D2V4 (exported as D2V4) stays
@@ -30,6 +31,20 @@ const DERIVED = { bonus3: 'bonus3_worksheet_spec.derived.json' };
 const DRAFTS_DIR = ROOT + 'spec/hackathon/drafts/M5/';
 const DRAFTS = { crosswalkM5: 'mission_worksheet_crosswalk_M5.draft.json', coachM5: 'coach_confirmation_record_M5.draft.json', rulesM5: 'app_rules_M5.draft.json' };
 const APPROVED_DRAFT = '2026-12-05';
+
+// HK-58: each draft rule, mapped to the client's rule with the same meaning (app_rules_M5-M9.json, or one of his
+// Missions 1 to 4 rules), or kept as DR1, DR2 and on where his rules have no counterpart. The table, with the reasons,
+// is at the end of docs/hackathon/MISSION-5-READINESS.md. A draft rule with his counterpart is not imported; a DR rule
+// keeps the draft's text. The draft's crosswalk and coach record cite the draft's IDs in their notes and hints: they
+// are read with his.
+export const DRAFT_IDS = {
+  P15: 'P18', P16: 'P17', P17: 'DR1', P18: 'P15',
+  L18: 'L18', L19: 'L21', L20: 'L22', L21: 'L22', L22: 'L22', L23: 'L24', L24: 'DR2', L25: 'DR3',
+  A8: 'L24', A9: 'A11', A10: 'A11', A11: 'A10', A12: 'A10', A13: 'S12', A14: 'DR4',
+  S10: 'S10', S11: 'P17', F12: 'F12', F13: 'V14', F14: 'F14', V14: 'V17', U5: 'U6',
+};
+const DRAFT_ID = new RegExp(`(?<![\\w-])(${Object.keys(DRAFT_IDS).join('|')})(?![\\w-])`, 'g');
+const hisIds = text => text.replace(DRAFT_ID, id => DRAFT_IDS[id]);
 
 // Git may check the files out with CRLF on Windows; hash and compare them with LF so every machine agrees.
 export const lf = s => s.replace(/\r\n/g, '\n');
@@ -73,13 +88,15 @@ export function build() {
   const raw = {}, src = {};
   for (const [k, f] of Object.entries(FILES)) { raw[k] = lf(readFileSync(SOURCE_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
   for (const [k, f] of Object.entries(DERIVED)) { raw[k] = lf(readFileSync(DERIVED_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
-  for (const [k, f] of Object.entries(DRAFTS)) { raw[k] = lf(readFileSync(DRAFTS_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
+  for (const [k, f] of Object.entries(DRAFTS)) { raw[k] = lf(readFileSync(DRAFTS_DIR + f, 'utf8')); src[k] = JSON.parse(k === 'rulesM5' ? raw[k] : hisIds(raw[k])); }
   const draft = x => ({ ...x, approvedDraft: APPROVED_DRAFT });
   const { worksheet: W, newRecords: D3 } = src;
   const X = { records: [...src.crosswalk.records, ...src.crosswalkM5.records.map(draft)] };
   const D4 = { ...src.coach, records: [...src.coach.records, ...src.coachM5.records.map(draft)] };
-  const D5 = { ...src.rules, rules: [...src.rules.rules, ...src.rulesM5.rules.map(draft)],
-    prerequisite_matrix: [...src.rules.prerequisite_matrix, ...src.rulesM5.prerequisite_matrix], privacy_matrix: [...src.rules.privacy_matrix, ...src.rulesM5.privacy_matrix] };
+  // His rules for Missions 5 to 9, then the draft rules his have no counterpart for, as DR1 and on (HK-58).
+  const kept = src.rulesM5.rules.filter(r => DRAFT_IDS[r.id].startsWith('DR')).map(r => ({ ...draft(r), id: DRAFT_IDS[r.id], draftId: r.id }));
+  const D5 = { ...src.rules, rules: [...src.rules.rules, ...src.rulesM5M9.rules, ...kept] };
+  const M59 = src.rulesM5M9;
   const all = [...W.worksheets, ...Object.keys(DERIVED).flatMap(k => src[k].worksheets.map(w => ({ ...w, derived: true })))];
   const worksheets = Object.fromEntries(all.map(w => [w.spec_id, w]));
   if (Object.keys(worksheets).length !== all.length) throw new Error('Two worksheets share a spec_id');
@@ -179,8 +196,8 @@ export function build() {
   const calcs = all.flatMap(w => w.calculations.map(({ spec_id, id, inputs, outputs, formula, trigger, guards, stale_check, note }) =>
     ({ spec_id, id, inputs, outputs, formula, trigger, guards, stale_check, note })));
 
-  const rules = D5.rules.map(({ id, area, mission, rule, enforcement, status, source, decision_ref, approvedDraft }) =>
-    ({ id, area, mission, rule, enforcement, status, source, decision_ref: decision_ref || null, ...(approvedDraft ? { approvedDraft } : {}) }));
+  const rules = D5.rules.map(({ id, area, mission, rule, enforcement, status, source, decision_ref, approvedDraft, draftId }) =>
+    ({ id, area, mission, rule, enforcement, status, source, decision_ref: decision_ref || null, ...(approvedDraft ? { approvedDraft, draftId } : {}) }));
   if (new Set(rules.map(r => r.id)).size !== rules.length) throw new Error('Two rules share an ID');
 
   const sheets = Object.fromEntries(all.map(({ custom_logic_source, ...w }) => [w.spec_id, w]));
@@ -196,7 +213,9 @@ export function build() {
     'worksheets.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3); custom_logic_source is in flags.js', { WORKSHEET_SPEC: meta, WORKSHEETS: sheets }),
     'flags.js': js('Deliverables 1 and 3, and spec/hackathon/derived (Bonus 3)', { SHARED_FLAGS: W.shared_flags, CUSTOM_FLAGS: customFlags, CUSTOM_LOGIC_SOURCE: logic }),
     'calcs.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3); metadata only, the functions are in engine/calcs.js', { CALCS: calcs }),
-    'rules.js': js('Deliverable 5 and the approved Mission 5 draft', { RULES: rules, MISSION_STATES: D5.mission_states, PREREQUISITES: D5.prerequisite_matrix, PRIVACY: D5.privacy_matrix }),
+    'rules.js': js('Deliverable 5, the client\'s rules for Missions 5 to 9 and the approved Mission 5 draft\'s DR rules', { RULES: rules, MISSION_STATES: D5.mission_states, PREREQUISITES: D5.prerequisite_matrix, PRIVACY: D5.privacy_matrix,
+      // His tables for Missions 5 to 9, as data for the mission phases (09-client-rules-m5-m9.md).
+      PREREQUISITES_M5_M9: M59.prerequisite_matrix, MISSION_SUBSTATES: M59.mission_substates, MONEY_FIELDS: M59.money_fields, FLAG_WORDS: M59.flag_words }),
     'coach-records.js': js('Deliverable 4 and the approved Mission 5 draft', { COACH_RECORDS: D4.records, COACH_COMMON_FIELDS: D4.common_fields, COACH_STATUS_VALUES: D4.status_values,
       COACH_OUTCOME_LABELS: D4.outcome_labels, SUBMISSION_INTERFACE: D4.submission_interface, COACH_RULES: D4.rules }),
     'scan-plan.js': js('Deliverable 3, M1-E', { SCAN_PLAN: scanPlan }),

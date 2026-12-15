@@ -59,7 +59,8 @@ export function register(def) {
 
   // HK-42 and HK-43: erasure requests and due cohorts, scheduled with the 48-hour notice, cancelled or run.
   def('erasures', ['admin'], async ctx => ({ requests: await PV.requests(ctx), dueCohorts: await PV.dueCohorts(ctx) }));
-  def('scheduleErasure', ['admin'], async (ctx, a) => PV.schedule(ctx, a));
+  // HK-66: with the owner's own request switched off, the admin starts an erasure for an owner (ownerId and a note).
+  def('scheduleErasure', ['admin'], async (ctx, a) => (a.requestId ? PV.schedule(ctx, a) : PV.startFor(ctx, await reach(ctx, a.ownerId), a)));
   def('cancelErasure', ['admin'], async (ctx, a) => PV.cancel(ctx, a));
   def('eraseNow', ['admin'], async (ctx, a) => PV.eraseNow(ctx, a));
   def('eraseCohort', ['admin'], async (ctx, a) => PV.eraseCohort(ctx, a));

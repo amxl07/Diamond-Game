@@ -29,7 +29,7 @@ This kit adds the Be The Rod Hackathon to the diamondGame repository with Claude
 
 ## Steps
 
-Phases 0 to 7 (Mission 5) are done. While there are no real users, every phase goes straight to `main` and is tested on the live site and its database (HK-39).
+Phases 0 to 7 (Mission 5) and 8 (`09`, the client's rules for Missions 5 to 9) are done. While there are no real users, every phase goes straight to `main` and is tested on the live site and its database (HK-39).
 
 1. **Each phase is one Claude Code session on `main`.** In order:
    - `09-client-rules-m5-m9.md`: the client's rules for Missions 5 to 9; Mission 5 takes his rule IDs.

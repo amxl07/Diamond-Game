@@ -96,7 +96,7 @@ function Cohort({ c }) {
       <p className="small mute">The calendar is a pace guide only. Dates never open or close a mission (P1, HK-7).</p>
       <div className="scroll"><table>
         <thead><tr><th>Mission</th><th>From</th><th>To</th><th>Checkpoint</th></tr></thead>
-        <tbody>{(c.calendar || []).map(w => <tr key={w.mission}><td>Mission {w.mission.slice(1)}</td><td><On d={w.from} /></td><td><On d={w.to} /></td><td>{w.checkpoint ? 'Checkpoint ' + w.checkpoint : ''}</td></tr>)}</tbody>
+        <tbody>{(c.calendar || []).map(w => <tr key={w.mission}><td>Mission {w.mission.slice(1)}</td><td><On d={w.from} /></td><td><On d={w.to} /></td><td>{w.checkpoint === 1 ? 'Checkpoint 1' : ''}</td></tr>)}</tbody>
       </table></div>
     </details>
   );
@@ -238,7 +238,10 @@ function AddCoach({ done }) {
   );
 }
 
-/* ---------------- erasure (HK-42, HK-43) ---------------- */
+/* ---------------- erasure (HK-42, HK-43, HK-66) ---------------- */
+// HK-66: owners email to ask (their own button is switched off), so the admin starts an erasure here. It also clears
+// the test people before the first cohort (HK-39). The list of cohorts due for erasure shows only while it is on.
+const cohortsDue = () => SETTINGS['retention.cohorts'].value;
 export function ErasurePage() {
   const q = useHk('erasures', {});
   const act = useHkAct();
@@ -248,7 +251,8 @@ export function ErasurePage() {
   const after = () => { setCancel(null); setReason(''); q.reload(); };
   return (
     <>
-      <Head title="Erasure" sub="Owners who asked to erase their data, and cohorts 12 months after they ended. Erasure redacts every row: it keeps the dates, states and counts, and nothing the owner wrote. The owner is told 48 hours before." />
+      <Head title="Erasure" sub="Erase an owner's data when they email to ask, or a test person before the first cohort. Erasure redacts every row: it keeps the dates, states and counts, and nothing the owner wrote. The owner is told 48 hours before." />
+      <StartErasure after={() => q.reload()} />
       <Load q={q} what="the requests">{d => (
         <>
           <section className="sect" style={{ marginTop: 0 }}>
@@ -258,7 +262,7 @@ export function ErasurePage() {
                 <thead><tr><th>Owner</th><th>Status</th><th>Due by</th><th /></tr></thead>
                 <tbody>{d.requests.map(r => (
                   <tr key={r.id}>
-                    <td data-l="Owner">{r.business || 'Erased owner'}<div className="tiny mute">{r.source === 'retention' ? 'Retention' : 'Asked'} {fmtWhen(r.requestedAt)}</div></td>
+                    <td data-l="Owner">{r.business || 'Erased owner'}<div className="tiny mute">{r.source === 'retention' ? 'Retention' : r.source === 'admin' ? 'Started by the admin' : 'Asked'} {fmtWhen(r.requestedAt)}</div></td>
                     <td data-l="Status"><ErasureStatus s={r.status} />{r.status === 'Scheduled' && <div className="tiny mute">Erases {fmtWhen(r.eraseAt)}</div>}{r.erasedAt && <div className="tiny mute">{fmtWhen(r.erasedAt)}</div>}</td>
                     <td data-l="Due by"><On d={r.dueBy} /></td>
                     <td data-l="">{r.status === 'Requested' && <button className="btn sm" disabled={busy} onClick={() => run(() => act('scheduleErasure', { requestId: r.id }, { ok: 'Scheduled the erasure', after }))}>Schedule the erasure</button>}
@@ -270,9 +274,9 @@ export function ErasurePage() {
                   </tr>
                 ))}</tbody>
               </table></div>
-            ) : <Empty>No one has asked to erase their data. Requests show here with the date each is due by.</Empty>}
+            ) : <Empty>No erasures yet. Each one shows here with the date it is due by.</Empty>}
           </section>
-          <section className="sect">
+          {cohortsDue() && <section className="sect">
             <h2>Due for erasure</h2>
             {d.dueCohorts.length ? (
               <ul className="ruled box">{d.dueCohorts.map(c => <li key={c.cohortId}><span className="grow"><b>{c.name}</b><div className="tiny mute">Ended <On d={c.endedOn} />; due since <On d={c.dueSince} />. {c.owners} {c.owners === 1 ? 'owner' : 'owners'}.</div></span>
@@ -281,7 +285,7 @@ export function ErasurePage() {
                   <p>An erasure is scheduled for each of its {c.owners} {c.owners === 1 ? 'owner' : 'owners'}. Each is told 48 hours before, and each can be cancelled until then.</p>
                 </Confirm></li>)}</ul>
             ) : <Empty>No cohort is due. A cohort is due 12 months after it ends.</Empty>}
-          </section>
+          </section>}
           {cancel && (
             <Dialog title="Cancel the erasure" onClose={() => setCancel(null)}>
               <form onSubmit={e => { e.preventDefault(); run(() => act('cancelErasure', { requestId: cancel.id, reason }, { ok: 'Cancelled the erasure', after })); }}>
@@ -293,6 +297,31 @@ export function ErasurePage() {
         </>
       )}</Load>
     </>
+  );
+}
+
+// The admin starts an erasure for one owner, with the reason. It is scheduled at once and can be cancelled until it runs.
+function StartErasure({ after }) {
+  const q = useHk('owners', {});
+  const act = useHkAct();
+  const [v, setV] = useState({ ownerId: '', note: '' });
+  const [busy, run] = useBusy();
+  const submit = e => { e.preventDefault(); run(() => act('scheduleErasure', v, { ok: 'Scheduled the erasure', after: () => { setV({ ownerId: '', note: '' }); after(); } })); };
+  return (
+    <section className="box" aria-labelledby="se-h" style={{ marginBottom: 16 }}>
+      <h2 id="se-h">Erase an owner's data</h2>
+      <Load q={q} what="the owners">{owners => (
+        <form onSubmit={submit}>
+          <div className="formgrid">
+            <Field label="Owner" id="se-o"><select id="se-o" value={v.ownerId} onChange={e => setV(Object.assign({}, v, { ownerId: e.target.value }))} required>
+              <option value="">Choose…</option>{owners.map(o => <option key={o.ownerId} value={o.ownerId}>{o.business}{o.cohort ? `, ${o.cohort}` : ''}</option>)}</select></Field>
+            <Field label="Why (for the audit log)" id="se-n" wide><textarea id="se-n" value={v.note} onChange={e => setV(Object.assign({}, v, { note: e.target.value }))} required minLength={3} placeholder="The owner emailed to ask, or a test person before the first cohort" /></Field>
+          </div>
+          <button className="btn" disabled={busy}>{busy ? 'Scheduling…' : 'Schedule the erasure'}</button>
+          <p className="help">The owner is emailed at once, and the erasure can run 48 hours later. You can cancel it until then.</p>
+        </form>
+      )}</Load>
+    </section>
   );
 }
 

@@ -64,3 +64,38 @@ These follow patterns Missions 1 to 4 already have, so most of the engine is reu
 
 - **Now:** add the five Bonus 3 worksheets to the worksheet engine: fields, flags, calculations and blocking rules, with tests (`prompts/hackathon/07a-bonus3-worksheets.md`). Nothing changes on screen yet. When the Mission 5 spec arrives, the records only need mapping.
 - **When the client answers:** Mission 5 itself, with `prompts/hackathon/08-phase-7-next-mission.md`.
+
+## The draft's rule IDs and the client's (HK-58, 15 December 2026)
+
+The client's `app_rules_M5-M9.json` is the source for Mission 5's rules. Each draft rule takes his rule with the same meaning; a draft rule with no counterpart in his files keeps its text as DR1 to DR4. The code, the refusal messages, the tests, the rule matrix and `OPENS` use the right-hand column. The draft files in `spec/hackathon/drafts/M5/` keep their own IDs: `scripts/hackathon/import-spec.mjs` reads them through this table (`DRAFT_IDS`), so the generated notes and hints use his IDs too. Where his ID already meant something else in the draft (his L20 is the draft's placeholder rule, not the draft's Official rule), only his meaning is used anywhere in the app.
+
+| Draft | What it says | His ID | Why |
+| --- | --- | --- | --- |
+| P15 | Mission 6 opens when M5-I is Confirmed | P18 | The same rule |
+| P16 | What a Mission 5 submission needs | P17 | The same rule; his adds the status reason, and a standby week or a note below three decisions |
+| P17 | The handover test cannot start until the card is complete, one willing person is named and the seat holder told | DR1 | His P16 is the start gate too, but its condition is M4-H Confirmed, which always holds once Mission 5 is open (P15). The draft's three conditions are not in his rules, so they stay as DR1 |
+| P18 | Step Ownership is built on the Mission 4 workflow, frozen or revised | P15 | His P15 says the Seat Cards sit inside the frozen workflow or the revised one |
+| L18 | Exactly three chosen; a card only for a chosen decision; a high-stakes choice needs a reason | L18, L19 | His L18 has the three and the cards; his L19 the high-stakes reason (and the seat as a role) |
+| L19 | The test pins the card and the rules; an edit restarts it; the override definition only grows | L21 | The same rule |
+| L20 | Official needs "Seat decided without me" and the typed declaration | L22 | His L22: Official only after real decisions tested the card. The typed declaration is M5-Q7 |
+| L21 | After Official, a change is a dated decision | L22 | His L22: "After Official, changes are deliberate decisions" |
+| L22 | Adjusted saves a new version; Withdrawn says why; each completes the mission | L22 | The same rule (with L23: the result is recorded either way) |
+| L23 | Log rows are never deleted; an edit keeps the earlier text | L24 | His L24: saved as they happen, never deleted |
+| L24 | The answer to stepping in agrees with the override log | DR2 | B3L5's own check; his F14 only prompts the coach about an empty log |
+| L25 | The coach directs a reissue of an Official card | DR3 | His L25 is the sealed figure (not built, HK-59); his L34 is Mission 7's reissue. L17 is cited beside it |
+| A8 | Log rows get the system's time; a later save is back-dated | L24 | His L24 has the system timestamp; back-dated rows are coach prompts (F14). His A8 is the record header |
+| A9 | Links, not copies | A11 | The same rule |
+| A10 | The seat holder is picked from the Person Register; names stay there | A11 | A link (A11); the names stay private (V17) |
+| A11 | The counts and the seat result are calculated | A10 | His A10 lists the result counts (M5-H) |
+| A12 | The People Role Map is calculated | A10 | His A10 lists the Seat Card role from power and willingness (M5-D) |
+| A13 | The test lasts 7 to 10 days, 7 by default | S12 | His S12: default 7 days; the draft's 7 to 10 stays |
+| A14 | Codes D1 to D10, SC1 to SC3, O1, OD1, never reused | DR4 | No counterpart; his A14 is Mission 9's first review |
+| S10 | A standby week for the handover test | S10 | The same rule (and S11) |
+| S11 | After a standby week, too few decisions can be submitted with a note | P17 | His P17: below three observed decisions, a standby week or a note |
+| F12 | The Bonus 3 flags run on Mission 5 | F12 | The same rule (his F15 lists the feeling and no-measure words) |
+| F13 | Limit fields skip the money flag | V14 | His V14 lists the money fields, and limits are not among them; HK-60 confirms it. His F13 is Missions 6 to 9's four rejected values |
+| F14 | The coach's prompts on the handover logs | F14 | The same rule |
+| V14 | Mission 5's records are the owner's and the coach's only | V17 | His V17. His V14 is money |
+| U5 | The approved names | U6 | His U6 (record names). His U5 is "Community" and "the gate" for Missions 6 to 9 |
+
+Searched after the change: every draft ID above is used in the code, tests and living docs only with his meaning. The dated history (PROGRESS.md's Phase 7, commit messages, the decision log and the draft files) keeps the draft's IDs, read through this table.

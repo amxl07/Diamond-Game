@@ -13,6 +13,10 @@ The client's status words apply: **Source** means stated in Bonus 3 or the Maste
 - `label_proposed`: a label for a field that has no worksheet source.
 - `table_proposed`: the row table a field belongs to, where its only worksheet target sits in another table. This is for B3L3's answers, which go on each Seat Card.
 
+## Rule IDs (HK-58, 15 December 2026)
+
+The client's own rules for Missions 5 to 9 (`spec/hackathon/source/app_rules_M5-M9.json`) rank above these drafts. The app uses his rule IDs: each draft rule maps to his rule with the same meaning, or stays as DR1 to DR4 where his rules have none (the table is at the end of `docs/hackathon/MISSION-5-READINESS.md`). These files keep the draft's own IDs; `import-spec.mjs` reads their notes and hints through that table.
+
 ## Checked
 
 - `tools/check_m5_drafts.py` passes:

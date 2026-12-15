@@ -263,7 +263,7 @@ export async function reviewView(ctx, owner, sub) {
     for (const k of ['runs_logged', 'owner_rescue_count', 'extra_effort_count', 'workaround_count', 'bottleneck_reappeared_count', 'result']) derived['M4-F.' + k] = r[k];
     derived['M4-G.chain_complete'] = r.chainComplete;
   }
-  if (sub.missionId === 'M5') { // A11: the seat result recomputed from the submitted logs (the status_matches_log hint)
+  if (sub.missionId === 'M5') { // A10: the seat result recomputed from the submitted logs (the status_matches_log hint)
     const h = D.handoverFrom({ rules: one('M5-E'), overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
     for (const k of ['decisions_observed', 'decided_without_owner', 'overrides_logged', 'most_common_reason', 'seat_result']) derived['M5-H.' + k] = h[k];
   }

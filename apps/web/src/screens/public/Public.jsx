@@ -141,6 +141,14 @@ function EmailLink() {
   );
 }
 
+// HK-66, on /hackathon only: who sees what the owner writes, in place of a privacy notice. The server words it, with
+// the support address once HK_SUPPORT_EMAIL is set. Nothing shows if it cannot be fetched.
+function SignInNote() {
+  const [text, setText] = useState('');
+  useEffect(() => { hkCall('signInNote', {}).then(r => setText(r.text), () => {}); }, []);
+  return text ? <p className="help" id="si-note" style={{ marginTop: 14 }}>{text}</p> : null;
+}
+
 function PasswordSignIn({ t, onIn, hk }) {
   const [v, setV] = useState({ email: '', password: '', remember: true });
   const [err, setErr] = useState('');
@@ -225,6 +233,7 @@ export function SignIn({ onIn, hk }) {
           {t.mode === 'demo' && <p style={{ marginTop: 20 }}><button className="btn sm quiet" onClick={() => t.reset()}>Reset the demo data</button></p>}
         </section>
       )}
+      {hk && t && <SignInNote />}
       {hk && t && <EmailLink />}
       {!hk && <p className="auth-foot">Chartered accountant with a reference code? <a href="#/ca">Upload a CA statement</a>.</p>}
     </AuthFrame>

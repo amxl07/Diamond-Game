@@ -10,7 +10,7 @@ The Freedom Sequence takes an owner-operator from being the only person who can 
 | --- | --- | --- | --- |
 | Flagship | 3 days, 15 videos | Fills 15 worksheets (D1V1 to D3V5), downloads each as a PDF and submits it in the Community | Standalone HTML worksheets (exist) |
 | Bonus courses | Self-paced, 6 courses of 5 lessons | Deeper worksheets per step (B1 and B2 built; B3 to B6 postponed) | Standalone HTML worksheets (exist) |
-| **Hackathon (Silver)** | **About 90 days** | **Nine missions, each confirmed by a coach before the next opens; three checkpoints; weekly Inner Circle call; weekly check-in** | **This build** |
+| **Hackathon (Silver)** | **About 90 days** | **Nine missions, each confirmed by a coach before the next opens; Checkpoint 1 (Checkpoints 2 and 3 belong to the Diamond Game, HK-65); weekly Inner Circle call** | **This build** |
 | Diamond Game | 12 months, renewable | Seven seals, Evidence Ledger, Business NPR chain with CA statements | Built: this repository |
 
 Diamond asks for a completed Hackathon with quality evidence, or a 20-minute fit call, plus the authority to move decisions in the business (D3V5).
@@ -26,12 +26,12 @@ Dates never open or close a mission (rule P1). The month grouping below is the p
 | 1 | 3. Trace | P2 Flow | Follow one real order and see where you step in. **Checkpoint 1** | M3-A to M3-G, coach M3-H |
 | 2: building what holds | 4. Prove | P2 Flow | A fix is only a fix once real work has tested it | M4-A to M4-G, coach M4-H |
 | 2 | 5. Chair | P3 Authority | Authority belongs to the chair, not the person | M5-A to M5-H, coach M5-I |
-| 2 | 6. Truth | P4 Number | Learn what you actually earned and where it leaks. **Checkpoint 2** | M6-A to M6-I, coach M6-J |
+| 2 | 6. Truth | P4 Number | Learn what you actually earned and where it leaks | M6-A to M6-H (no M6-B or M6-I in the Hackathon: HK-59, HK-65), coach M6-J |
 | 3: knowing, keeping and growing | 7. Freeze | P4 Number | Freeze your number so you cannot quietly rewrite it | M7-A to M7-I, coach M7-J |
 | 3 | 8. Cadence | P5 Rhythm | Build the rhythm that catches drift before you do | M8-A to M8-G, coach M8-H |
-| 3 | 9. Climb | P6 Grow | Grow one step, locked, proven and calm. **Checkpoint 3**, award check, Diamond interest | M9-A to M9-M, coach M9-N |
+| 3 | 9. Climb | P6 Grow | Grow one step, locked, proven and calm. Award check (on hold), Diamond interest | M9-A to M9-M (no M9-K or M9-L: HK-65, HK-63), coach M9-N |
 
-**Scope now: Missions 1 to 5**, the Day 1 inputs and Checkpoint 1. Mission 5 is built from the draft the client approved on 5 December 2026 (`spec/hackathon/drafts/M5/`). Missions 6 to 9 wait for the client's Mission files (see `MISSIONS-5-9.md`).
+**Scope now: Missions 1 to 5**, the Day 1 inputs and Checkpoint 1. Mission 5 is built from the draft the client approved on 5 December 2026 (`spec/hackathon/drafts/M5/`). Mission 5 uses the client's rule IDs (HK-58). Missions 6 to 9 are built from the client's own files (`MISSIONS-6-9-READINESS.md`).
 
 ## People
 
@@ -63,11 +63,11 @@ Resubmitted --(coach: still a fix)--> Needs resubmission (final): next mission s
 
 ## Checkpoints and scores
 
-One reusable scorecard, four stages: **baseline** (Day 1), **checkpoint_1** (end of Mission 3), **checkpoint_2** (Mission 6), **checkpoint_3** (Mission 9, the "final scorecard"). Six parameters scored 0 to 5, total out of 30:
+One scorecard, at **Checkpoint 1** (end of Mission 3). The baseline went on 9 December 2026 (HK-55), and Checkpoints 2 and 3 on 12 December, to the Diamond Game (HK-65). Six parameters scored 0 to 5, total out of 30:
 
 P1 Anchor quality and evidence · P2 MVW quality and test · P3 Authority architecture · P4 Profit visibility evidence · P5 Performance review and action closure · P6 Growth gate and rollback logic
 
-The owner self-rates, the coach confirms, the evidence decides any disagreement; the agreed score is the result. Stage limits block impossible scores (P2 above 2 at Checkpoint 1; P4 above 2, P5 and P6 above baseline at Checkpoint 2; any 5 at Checkpoint 3). A score of 3 or more needs an evidence link at checkpoints.
+The coach alone scores, from what the records show (HK-55); owners do not see the card for now. A stage limit blocks an impossible score: P2 above 2 at Checkpoint 1.
 
 ## Recognition
 
@@ -78,6 +78,6 @@ The **Axis Finisher Award**, issued by the Community, for finishing all nine mis
 - "Community", never "Hub" (U1). "The gate", never "Admission Gate".
 - Approved names exactly (U2): Seat Cards, Loop Control Record, Failure Group, Pain Scan, Goal Card, Person Register, Engagement Boundary, 5-Why Ladder, Workflow Map, Execution Event, Minimum Viable Workflow, Version A/B, Five Questions, Handover Checks, Test Log.
 - Illustrative cases are always labelled illustrative. No fees, and no profit or date promises (U3).
-- Checkpoints 1, 2 and 3 only (U4).
+- Checkpoints 1, 2 and 3 only (U4); in the Hackathon, Checkpoint 1 alone (HK-65).
 - Ground rules: facts, not faults; describe the seat, not the person; staff names only in private fields; money figures stay private; everything is confidential by default.
 - Flag messages describe the writing, never the person (F6).

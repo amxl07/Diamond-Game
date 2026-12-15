@@ -1,4 +1,5 @@
-// The scorecard (Deliverable 3): Checkpoints 1, 2 and 3, one per owner per stage, in that order (SC-S3). Six rows,
+// The scorecard (Deliverable 3): Checkpoint 1, one per owner (SC-S3). Checkpoints 2 and 3 left the Hackathon on 12
+// December 2026 and belong to the Diamond Game (HK-65); cards saved for them stay in the table, unread. Six rows,
 // P1 to P6, each scored as a whole number 0 to 5 (SC-S1, SC-S2). The coach alone enters them (HK-55): one score per
 // parameter, the result, with an optional written reason. With all six set the card is Agreed and read-only (SC-S7,
 // L14). There is no baseline stage (D3-3, retired 9 December 2026), and owners do not see the card for now.
@@ -12,8 +13,8 @@
 // read.
 import { refuse } from '@diamond/core/lib/util.js';
 import { SCORECARD } from '../config/generated/scorecard.js';
-import { SCORECARD_STAGES, IN_SCOPE } from '../config/programme.js';
-import { normalise, filled } from './fields.js';
+import { SCORECARD_STAGES } from '../config/programme.js';
+import { normalise } from './fields.js';
 import { scan } from './flags.js';
 import { nowIso } from './access.js';
 import { privateNames } from './records.js';
@@ -24,7 +25,7 @@ const PARAMS = SCORECARD.parameters.map(p => p.code);
 const FIELD = Object.fromEntries([...SCORECARD.header_fields, ...SCORECARD.row_fields].map(f => [f.name, f]));
 const ROW = ['agreed_score', 'coach_reason'];
 const EARLIER = ['prior_cp1_score', 'prior_cp2_score'];
-const NAME = { checkpoint_1: 'Checkpoint 1', checkpoint_2: 'Checkpoint 2', checkpoint_3: 'Checkpoint 3' };
+const NAME = { checkpoint_1: 'Checkpoint 1' };
 const pname = code => FIELD.parameter.choices.find(c => c.startsWith(code + ' '));
 const SCORE = { kind: 'number', min: 0, max: 5, integer: true };
 const SCAN = { fields: [{ name: 'rows', kind: 'row_table', columns: [FIELD.coach_reason] }] };
@@ -39,9 +40,6 @@ export function stageLimits(stage, rows) {
     if (v == null) continue;
     const at = `${pname(r.code)}, score ${v}`;
     if (stage === 'checkpoint_1' && r.code === 'P2' && v > 2) add(r, 'agreed_score', `${at}. P2 is 2 at most: a 3 needs the workflow to have held across real orders (Mission 4).`);
-    if (stage === 'checkpoint_2' && r.code === 'P4' && v > 2) add(r, 'agreed_score', `${at}. P4 is 2 at most: revenue moment evidenced but baseline not frozen.`);
-    if (stage === 'checkpoint_3' && v === 5) add(r, 'agreed_score', `${at}. A 5 is blocked: the score is capped at 4.`);
-    if (stage === 'checkpoint_3' && v === 4 && !filled(r.coach_reason)) add(r, 'coach_reason', `${pname(r.code)}: a 4 needs a written coach reason.`); // D3-2
   }
   return out;
 }
@@ -57,32 +55,24 @@ function stageOf(stage) {
   return stage;
 }
 const load = async (ctx, owner, stage) => (await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage })) || blank(owner, stage);
-const scoresOf = card => Object.fromEntries((card?.rows || []).map(r => [r.code, r.agreed_score ?? null]));
 const total = rows => (rows.every(r => r.agreed_score != null) ? rows.reduce((n, r) => n + r.agreed_score, 0) : null); // SC-S6
 
-// SC-S4: earlier checkpoints' scores sit beside this card, read-only. Only the coach's fields are shown.
+// Only the coach's fields are shown. SC-S4's earlier scores have nothing to show: Checkpoint 1 is the first and only one.
 export async function view(ctx, owner, stage) {
-  const card = await load(ctx, owner, stageOf(stage)), i = STAGES.indexOf(stage);
-  const [cp1, cp2] = (await Promise.all(STAGES.slice(0, i).map(s => ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: s })))).map(scoresOf);
+  const card = await load(ctx, owner, stageOf(stage));
   return {
     id: card.id, ownerId: owner.id, stage, stageName: NAME[stage], missionId: SCORECARD_STAGES[stage],
     status: card.status === 'Agreed' ? 'Agreed' : 'Draft', agreedAt: card.agreedAt ?? null, updatedAt: card.updatedAt ?? null,
     flagsOpen: (card.flagsOpen || []).filter(f => f.field === 'coach_reason'),
-    rows: card.rows.map(r => ({ code: r.code, parameter: r.parameter, agreed_score: r.agreed_score ?? null, coach_reason: r.coach_reason ?? null,
-      ...(i >= 1 ? { prior_cp1_score: cp1?.[r.code] ?? null } : {}), ...(i >= 2 ? { prior_cp2_score: cp2?.[r.code] ?? null } : {}) })),
+    rows: card.rows.map(r => ({ code: r.code, parameter: r.parameter, agreed_score: r.agreed_score ?? null, coach_reason: r.coach_reason ?? null })),
     total: total(card.rows),
   };
 }
 
 /* ---------------- writing ---------------- */
-// SC-S3: a stage opens once the one before it is agreed. A checkpoint belongs to its mission: it can be scored once
-// the owner reaches that mission, and Checkpoints 2 and 3 wait for Missions 6 and 9 to be in the app.
+// A checkpoint belongs to its mission: it can be scored once the owner reaches that mission.
 async function guard(ctx, owner, stage) {
-  const i = STAGES.indexOf(stage);
-  if (i > 0 && (await ctx.store.one('hk_scorecards', { ownerId: owner.id, stage: STAGES[i - 1] }))?.status !== 'Agreed')
-    refuse('rule', `SC-S3 Agree the ${NAME[STAGES[i - 1]]} scorecard first. The order is Checkpoints 1, 2 and 3.`);
   const missionId = SCORECARD_STAGES[stage], no = M.missionOf(missionId).no;
-  if (!IN_SCOPE.includes(missionId)) refuse('rule', `${NAME[stage]} is part of Mission ${no}, which is not in the app yet.`);
   if ((await M.missionRow(ctx, owner, missionId)).state === 'Locked') refuse('rule', `${NAME[stage]} is scored in Mission ${no}. The owner has not reached it yet.`);
 }
 

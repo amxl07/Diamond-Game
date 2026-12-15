@@ -17,7 +17,7 @@ import { find, write, privateNames } from './records.js';
 import { missionRow, missionOf, setStandby } from './missions.js';
 
 // The test window of Mission 4 (Test Rules) or Mission 5 (Handover Rules): the start date and length the owner set
-// (7 to 10 days, S7, A13), plus the standby week if one was used (S4, S10). Null until the rules give a start date
+// (7 to 10 days, S7, S12), plus the standby week if one was used (S4, S10). Null until the rules give a start date
 // and a length.
 const RULES = { M4: 'M4-D', M5: 'M5-E' };
 export async function practiceWindow(ctx, owner, missionId = 'M4') {

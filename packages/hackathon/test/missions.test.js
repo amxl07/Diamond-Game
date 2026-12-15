@@ -30,7 +30,7 @@ test('P3 P7 P9 P12 P13 each mission opens only when the coach confirms the one b
   const w2 = await world({ fresh: true });
   await through(w2, 'M4');
   assert.deepEqual(Object.values(await states(w2)), ['Confirmed', 'Confirmed', 'Confirmed', 'Confirmed', 'Open', 'Locked', 'Locked', 'Locked', 'Locked'], 'P12: Mission 5 opens on M4-H Confirmed');
-  refused(await w2.as('a')('submitMission', { missionId: 'M5' }), 'rule', /^P16 Mission 5 is not ready to submit/);
+  refused(await w2.as('a')('submitMission', { missionId: 'M5' }), 'rule', /^P17 Mission 5 is not ready to submit/);
   refused(await w2.as('a')('submitMission', { missionId: 'M6' }), 'rule', /not in the app yet/); // HK-22: Missions 6 to 9 wait for their files
 });
 
