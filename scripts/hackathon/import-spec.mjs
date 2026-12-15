@@ -1,6 +1,7 @@
-// Reads the client's JSON files in spec/hackathon/source (his rules for Missions 5 to 9 among them), the derived
-// Bonus 3 worksheet spec in spec/hackathon/derived and the approved Mission 5 draft in spec/hackathon/drafts/M5, and
-// writes the Hackathon's generated config to packages/hackathon/src/config/generated.
+// Reads the client's JSON files in spec/hackathon/source (his rules, field dictionary and coach records for Missions
+// 5 to 9 among them), the derived Bonus 3 to 6 worksheet specs and Mission 5's crosswalk in spec/hackathon/derived, and
+// the approved Mission 5 draft's rules in spec/hackathon/drafts/M5, and writes the Hackathon's generated config to
+// packages/hackathon/src/config/generated.
 // Deterministic: the same sources always give the same files.
 //
 //   npm run hk:import
@@ -21,30 +22,33 @@ const FILES = {
   coach: 'coach_confirmation_records_M1-M4.json',
   rules: 'app_rules_M1-M4.json',
   rulesM5M9: 'app_rules_M5-M9.json', // his rules for Missions 5 to 9 (HK-58): they rank above the Mission 5 draft's
+  dictionary: 'mission_records_field_dictionary_M5-M9.json', // his records and fields for Missions 5 to 9 (HK-57, HK-71)
+  coachM5M9: 'coach_confirmation_records_M5-M9.json', // his coach records for Missions 5 to 9 (HK-62)
 };
+// Mission 5's crosswalk: his fields to the Bonus 3 worksheet fields, words for fields no worksheet holds, and the app's
+// own fields beside his (HK-71, HK-75). Not the client's file.
+const CROSSWALK_M5 = 'M5/crosswalk_M5.json';
 // Not the client's files: read from his worksheets until he sends his own spec (spec/hackathon/derived/README.md).
 // Their worksheets carry derived: true. They join WORKSHEETS by spec_id, so B3_D2V4 (exported as D2V4) stays
 // apart from the flagship D2V4, and B4_D3V1, B5_D3V2 and B6_D3V3 from the flagship D3V1 to D3V3 (HK-61).
 const DERIVED = { bonus3: 'bonus3_worksheet_spec.derived.json', bonus46: 'bonus4_6_worksheet_spec.derived.json' };
-// Mission 5: the approved draft of 5 December 2026 (spec/hackathon/drafts/M5/README.md), read beside the client's
-// files until his own Mission 5 file arrives and replaces it (M5-Q1). Its records and rules carry approvedDraft.
+// Mission 5's approved draft of 5 December 2026 (spec/hackathon/drafts/M5/README.md). Since HK-71 only its rules are
+// read, for DR1 to DR4; his field dictionary and coach records replace its crosswalk and coach record, which stay in
+// the folder as history.
 const DRAFTS_DIR = ROOT + 'spec/hackathon/drafts/M5/';
-const DRAFTS = { crosswalkM5: 'mission_worksheet_crosswalk_M5.draft.json', coachM5: 'coach_confirmation_record_M5.draft.json', rulesM5: 'app_rules_M5.draft.json' };
+const DRAFTS = { rulesM5: 'app_rules_M5.draft.json' };
 const APPROVED_DRAFT = '2026-12-05';
 
 // HK-58: each draft rule, mapped to the client's rule with the same meaning (app_rules_M5-M9.json, or one of his
 // Missions 1 to 4 rules), or kept as DR1, DR2 and on where his rules have no counterpart. The table, with the reasons,
 // is at the end of docs/hackathon/MISSION-5-READINESS.md. A draft rule with his counterpart is not imported; a DR rule
-// keeps the draft's text. The draft's crosswalk and coach record cite the draft's IDs in their notes and hints: they
-// are read with his.
+// keeps the draft's text.
 export const DRAFT_IDS = {
   P15: 'P18', P16: 'P17', P17: 'DR1', P18: 'P15',
   L18: 'L18', L19: 'L21', L20: 'L22', L21: 'L22', L22: 'L22', L23: 'L24', L24: 'DR2', L25: 'DR3',
   A8: 'L24', A9: 'A11', A10: 'A11', A11: 'A10', A12: 'A10', A13: 'S12', A14: 'DR4',
   S10: 'S10', S11: 'P17', F12: 'F12', F13: 'V14', F14: 'F14', V14: 'V17', U5: 'U6',
 };
-const DRAFT_ID = new RegExp(`(?<![\\w-])(${Object.keys(DRAFT_IDS).join('|')})(?![\\w-])`, 'g');
-const hisIds = text => text.replace(DRAFT_ID, id => DRAFT_IDS[id]);
 
 // Git may check the files out with CRLF on Windows; hash and compare them with LF so every machine agrees.
 export const lf = s => s.replace(/\r\n/g, '\n');
@@ -82,17 +86,89 @@ function kindFor(dataType, srcKind) {
 const NOT_PROVEN = ['M3-C.real_date'];
 
 // Records specified in Deliverable 3 or 4 take their field details from there, not from a worksheet.
-const DIRECT = { 'M1-E': 'D3', 'M3-G': 'D3', 'M1-F': 'D4', 'M2-G': 'D4', 'M3-H': 'D4', 'M4-H': 'D4', 'M5-I': 'D4' };
+const DIRECT = { 'M1-E': 'D3', 'M3-G': 'D3', 'M1-F': 'D4', 'M2-G': 'D4', 'M3-H': 'D4', 'M4-H': 'D4' };
+
+/* ---------------- Missions 5 to 9: his field dictionary and coach records ---------------- */
+// HK-69: what his answers of 12 December took out of the Hackathon (the sealed figure, HK-59; Checkpoints 2 and 3,
+// HK-65), dropped here and never edited in his files. The import report lists each.
+export const HK69 = {
+  decision: 'HK-69',
+  records: ['M6-B'],                                  // the sealed expected figure
+  fields: ['M7-F.unsealed_timestamp'],
+  typed: ['M7-F.expected_npr'],                       // typed by the owner from paper, not calculated
+  checks: ['M6-J.expected_figure_sealed', 'M6-J.scorecard_confirmed', 'M9-N.scorecard_confirmed'],
+  coachRules: ['K12', 'K14'],
+  reviews: /^SCORECARD/,                              // the scorecard entries in the coach records' review lists
+  notes: {                                            // sentences about Checkpoints 2 and 3 or score limits
+    'M5-I': ['Checkpoint 2 is at the end of Mission 6.'],
+    'M6-J': ['P4 note: no P4 score above 2 is possible yet.'],
+    'M8-H': ['No scorecard is taken in Mission 8. Checkpoint 3 is at the end of Mission 9.', 'P5 note: a 5 is not possible in this programme window.'],
+  },
+};
+// Where his fields sit: a row table by record (by part where a record has several), or the record itself. A record of
+// one is all on the record. Missions 6 to 9 are provisional until each mission's session (HK-57).
+const TABLE_OF = {
+  'M5-A': 'decisions', 'M5-B': 'step_owners', 'M5-C': 'seat_cards', 'M5-D': 'holders', 'M5-F': 'override_log', 'M5-G': 'observed_decisions',
+  'M6-A': 'candidates', 'M6-D': 'points', 'M6-F': 'hidden_costs', 'M6-G': 'energy_audit', 'M6-H': 'commercial_decisions',
+  'M7-A': { row: 'instances' }, 'M7-B': 'distortions', 'M7-C': 'leaks', 'M7-D': 'patterns', 'M7-G': 'stack_review',
+  'M8-A': 'activities', 'M8-B': 'loops', 'M8-C': 'presentations', 'M8-E': 'deviation_log', 'M8-G': { touchpoint: 'touchpoints', overload: 'seat_loads' },
+  'M9-D': { number_row: 'numbers' }, 'M9-G': 'progress_log', 'M9-H': 'strain_log', 'M9-I': 'reviews',
+};
+const ON_RECORD = ['M5-B.workflow_version_ref', 'M5-C.version_no']; // a row record's field that belongs to the record
+const tableOf = (record, f) => {
+  const t = TABLE_OF[record];
+  if (!t || ON_RECORD.includes(`${record}.${f.name}`)) return null;
+  return typeof t === 'string' ? t : t[f.part] ?? null;
+};
+// His required_when phrases as conditions on the field they name, by the phrase or by record.field where the same
+// words mean different fields. A condition reads the row a column is on, or the record. Phrases left pending here
+// (the report lists them) need their mission's own logic and wait for its session.
+const yes = field => ({ field, is: 'yes' }), no = field => ({ field, is: 'no' });
+export const WHEN_M59 = {
+  'If selected': yes('selected'),
+  'If selected and high_stakes': { all: [yes('selected'), yes('high_stakes')] },
+  'If escalated': yes('escalated'),
+  'If adjusted': { field: 'card_status', starts: 'Adjusted' },
+  'M5-E.announced_date': yes('announced_out_loud'),
+  'M5-F.told_date': yes('told_seat_holder'),
+  'M6-A.stabilised_basis': yes('stabilised'),
+  'If cut': no('kept'),
+  'If proven': yes('date_proven'),
+  'If alert': yes('fatigue_alert'),
+  'If excluded': no('included'),
+  'If included': yes('included'),
+  'set level': { always: true },
+  'If version above 1': { field: 'version_no', gt: 1 },
+  'M8-C.presented_date': yes('presented'),
+  'If involved': yes('owner_involved'),
+  'If operational': { field: 'work_class', in: ['Operational'] },
+  'If partly or yes': { field: 'q4_emotional_push', in: ['Partly', 'Yes'] },
+  'If not yet': { field: 'decision', in: ['Not yet'] },
+  'If locked': { never: true }, // the lock writes it (as M2-F)
+  'If triggered': yes('rollback_triggered'),
+  'If interim': { field: 'outcome', starts: 'Interim' },
+};
+const DKIND = { string: 'short_text', integer: 'number', decimal: 'number', boolean: 'yes_no', enum: 'select', multi_enum: 'multi_select',
+  date: 'date', datetime: 'datetime', list: 'link_list', ordered_list: 'link_list' };
+const TICKS = ['M5-E.five_points_covered']; // a boolean that is a statement to tick, as the worksheets' declarations
+function dictKind(record, f, src) {
+  if (f.data_type === 'boolean') return src ? (src.kind === 'checkbox' ? 'checkbox' : 'yes_no') : TICKS.includes(`${record}.${f.name}`) ? 'checkbox' : 'yes_no';
+  if (f.data_type === 'string' && ['short_text', 'long_text'].includes(src?.kind)) return src.kind;
+  return DKIND[f.data_type] || (() => { throw new Error(`No kind for ${record}.${f.name} (${f.data_type})`); })();
+}
+// The sentences HK-69 drops from a coach record's notes.
+const dropSentences = (list, drop = []) => list.map(n => drop.reduce((t, d) => t.replace(d, ''), n).trim()).filter(Boolean);
 
 export function build() {
   const raw = {}, src = {};
   for (const [k, f] of Object.entries(FILES)) { raw[k] = lf(readFileSync(SOURCE_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
   for (const [k, f] of Object.entries(DERIVED)) { raw[k] = lf(readFileSync(DERIVED_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
-  for (const [k, f] of Object.entries(DRAFTS)) { raw[k] = lf(readFileSync(DRAFTS_DIR + f, 'utf8')); src[k] = JSON.parse(k === 'rulesM5' ? raw[k] : hisIds(raw[k])); }
+  for (const [k, f] of Object.entries(DRAFTS)) { raw[k] = lf(readFileSync(DRAFTS_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
+  raw.crosswalkM5 = lf(readFileSync(DERIVED_DIR + CROSSWALK_M5, 'utf8')); src.crosswalkM5 = JSON.parse(raw.crosswalkM5);
   const draft = x => ({ ...x, approvedDraft: APPROVED_DRAFT });
   const { worksheet: W, newRecords: D3 } = src;
-  const X = { records: [...src.crosswalk.records, ...src.crosswalkM5.records.map(draft)] };
-  const D4 = { ...src.coach, records: [...src.coach.records, ...src.coachM5.records.map(draft)] };
+  const X = { records: src.crosswalk.records };
+  const D4 = src.coach;
   // His rules for Missions 5 to 9, then the draft rules his have no counterpart for, as DR1 and on (HK-58).
   const kept = src.rulesM5.rules.filter(r => DRAFT_IDS[r.id].startsWith('DR')).map(r => ({ ...draft(r), id: DRAFT_IDS[r.id], draftId: r.id }));
   const D5 = { ...src.rules, rules: [...src.rules.rules, ...src.rulesM5M9.rules, ...kept] };
@@ -187,6 +263,88 @@ export function build() {
       ...(r.approvedDraft ? { approvedDraft: r.approvedDraft } : {}), fields };
   });
 
+  // His field dictionary (Missions 5 to 9), with Mission 5's crosswalk for words, rule text and flags (HK-71).
+  const XM5 = src.crosswalkM5, hk69 = [], pending = [];
+  for (const r of src.dictionary.records) {
+    if (HK69.records.includes(r.record)) { hk69.push(`record ${r.record} ${r.title}`); continue; }
+    const fields = [];
+    for (const df of r.fields) {
+      const key = `${r.record}.${df.name}`;
+      if (df.status === 'dropped') continue; // his own drops (DEC-3 extended: no signature fields)
+      if (HK69.fields.includes(key)) { hk69.push(`field ${key}`); continue; }
+      const t = XM5.fields[key] || null, hit = t ? target(t) : null;
+      if (t && !hit) missing.push(`${key} -> ${t}`);
+      const s = hit?.field || null, typed = HK69.typed.includes(key);
+      if (typed) hk69.push(`field ${key} typed by the owner, not calculated`);
+      const when = df.required_when ? WHEN_M59[key] ?? WHEN_M59[df.required_when] ?? null : null;
+      if (df.required_when && !when) pending.push(`${key}: "${df.required_when}"`);
+      const kind = dictKind(r.record, df, s), auto = df.auto && !typed;
+      const range = /(\d+) to (\d+)/.exec(df.mission_type || '');
+      const f = {
+        name: df.name,
+        label: s?.label ?? XM5.labels[key] ?? null,
+        kind,
+        data_type: df.data_type,
+        required: !!df.required && !auto && !df.required_when,
+        required_when: df.required_when || null,
+        when,
+        choices: kind === 'yes_no' ? ['Yes', 'No'] : df.choices || (['select', 'multi_select'].includes(kind) ? s?.choices?.filter(c => c !== 'Other step') || null : null),
+        choices_from: null,
+        min: s?.min ?? (range ? +range[1] : null),
+        max: s?.max ?? (range ? +range[2] : null),
+        read_only: auto,
+        private: !!(df.private_money || df.private_names || s?.private),
+        money: !!df.private_money, // V14
+        names_source: !!df.private_names,
+        scan_for_flags: !!s?.scan_for_flags,
+        skip_verdict: !!s?.skip_verdict,
+        flags: s?.flags || [],
+        flag_rule: df.flag_rule || null, // his flag words (F12), for each mission's session
+        rule_text: s?.rule_text || df.rule_text || null,
+        role: null,
+        status: 'DICTIONARY',
+        decision_ref: null,
+        table: tableOf(r.record, df),
+        targets: t ? [t] : [],
+        not_proven: false,
+        hidden: false,
+        note: null,
+        ...(df.mission_file_name ? { alias: df.mission_file_name } : {}),
+      };
+      if (!f.label) unlabelled.push(key);
+      fields.push(f);
+    }
+    for (const a of XM5.app_fields.filter(a => a.record === r.record)) // the app's own fields beside his (HK-75)
+      fields.push({ name: a.name, label: a.label, kind: a.kind, data_type: a.data_type, required: false, required_when: null, when: null, choices: null,
+        choices_from: null, min: null, max: null, read_only: true, private: false, money: false, names_source: false, scan_for_flags: false, skip_verdict: false,
+        flags: [], flag_rule: null, rule_text: a.reason, role: null, status: 'APP', decision_ref: a.rule, table: a.table === 'row' ? TABLE_OF[r.record] : null,
+        targets: [], not_proven: false, hidden: false, note: null });
+    const worksheets = [...new Set(fields.flatMap(f => f.targets.map(t => t.split(':')[0])))];
+    records.push({ record: r.record, mission: r.mission, title: r.title, cardinality: r.cardinality, worksheets, source: 'dictionary', note: r.note || null, fields });
+  }
+  // His coach records (Missions 5 to 9), less what HK-69 takes out; K15: an inactive check is kept but never shown.
+  const coachM59 = src.coachM5M9.records.map(c => {
+    const drop = ch => HK69.checks.includes(`${c.record}.${ch.name}`);
+    for (const ch of c.checks.filter(drop)) hk69.push(`coach check ${c.record}.${ch.name}`);
+    for (const v of c.reviews.filter(x => HK69.reviews.test(x))) hk69.push(`review entry "${v}" in ${c.record}`);
+    for (const n of HK69.notes[c.record] || []) hk69.push(`note "${n}" in ${c.record}`);
+    const checks = c.checks.filter(ch => !drop(ch)), names = new Set(c.checks.filter(drop).map(ch => ch.name));
+    return { ...c, reviews: c.reviews.filter(x => !HK69.reviews.test(x)), checks, notes: dropSentences(c.notes, HK69.notes[c.record]),
+      fields: c.fields.filter(f => !names.has(f.name)), active_checks: checks.filter(ch => ch.active !== false).length };
+  });
+  for (const c of coachM59) records.push({ record: c.record, mission: c.mission, title: c.title, cardinality: c.cardinality, worksheets: [], source: 'coach', note: null,
+    fields: c.fields.map(f => ({ name: f.name, label: f.label, kind: f.kind, data_type: f.data_type, required: !!f.required, required_when: f.required_when || null, when: null,
+      choices: f.choices || null, choices_from: null, min: f.min ?? null, max: f.max ?? null, read_only: !!f.read_only || !!f.auto_fill, private: false, money: false, names_source: false,
+      scan_for_flags: !!f.scan_for_flags, skip_verdict: false, flags: f.flags || [], flag_rule: null, rule_text: f.rule_text || null, role: f.role || null,
+      status: 'COACH', decision_ref: null, table: null, targets: [], not_proven: false, hidden: false, note: null, ...(f.active === false ? { active: false } : {}) })) });
+  for (const k of HK69.coachRules) hk69.push(`coach rule ${k}`);
+  const coachRecords = [...D4.records, ...coachM59];
+  const coachRules = [...D4.rules, ...src.coachM5M9.rules.filter(x => /^K\d+$/.test(x.id) && !HK69.coachRules.includes(x.id))];
+  // Every evidence field of every kept check resolves to an imported field (the scorecard aside, HK-55).
+  const fieldSet = new Set(records.flatMap(r => r.fields.map(f => `${r.record}.${f.name}`)));
+  for (const c of coachRecords) for (const ch of c.checks) for (const e of ch.evidence || [])
+    if (!e.startsWith('SCORECARD.') && !fieldSet.has(e)) missing.push(`${c.record}.${ch.name} evidence -> ${e}`);
+
   const customFlags = {};
   for (const w of all) if (w.custom_flags.length) customFlags[w.spec_id] = w.custom_flags.map(({ key, categories, messages, attached_to }) => ({ key, categories, messages, attached_to }));
   customFlags['M1-E'] = scanPlan.custom_flags.map(f => ({ key: f.key, categories: [f.category], messages: [f.message], attached_to: ['person_ref'] }));
@@ -203,21 +361,21 @@ export function build() {
   const sheets = Object.fromEntries(all.map(({ custom_logic_source, ...w }) => [w.spec_id, w]));
   const meta = { spec_version: W.spec_version, generated_at: W.generated_at, scope: W.scope, terms: W.terms, behaviour: W.behaviour, privacy: W.privacy, open_issues: W.open_issues };
 
-  const hashes = Object.fromEntries(Object.entries({ ...FILES, ...DERIVED, ...DRAFTS }).map(([k, f]) => [f, createHash('sha256').update(raw[k]).digest('hex')]));
+  const hashes = Object.fromEntries(Object.entries({ ...FILES, ...DERIVED, ...DRAFTS, crosswalkM5: CROSSWALK_M5 }).map(([k, f]) => [f, createHash('sha256').update(raw[k]).digest('hex')]));
 
   const js = (what, exports) => `// Generated by scripts/hackathon/import-spec.mjs from spec/hackathon/source (${what}). Do not edit: run npm run hk:import.\n` +
     Object.entries(exports).map(([k, v]) => `\nexport const ${k} = ${JSON.stringify(v, null, 2)};\n`).join('');
 
   const files = {
-    'records.js': js('crosswalk, worksheets, Deliverables 3 and 4, and the approved Mission 5 draft', { RECORDS: records }),
+    'records.js': js('crosswalk, worksheets, Deliverables 3 and 4, and his field dictionary and coach records for Missions 5 to 9', { RECORDS: records }),
     'worksheets.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3 to 6); custom_logic_source is in flags.js', { WORKSHEET_SPEC: meta, WORKSHEETS: sheets }),
     'flags.js': js('Deliverables 1 and 3, and spec/hackathon/derived (Bonus 3 to 6)', { SHARED_FLAGS: W.shared_flags, CUSTOM_FLAGS: customFlags, CUSTOM_LOGIC_SOURCE: logic }),
     'calcs.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3 to 6); metadata only, the functions are in engine/calcs.js', { CALCS: calcs }),
     'rules.js': js('Deliverable 5, the client\'s rules for Missions 5 to 9 and the approved Mission 5 draft\'s DR rules', { RULES: rules, MISSION_STATES: D5.mission_states, PREREQUISITES: D5.prerequisite_matrix, PRIVACY: D5.privacy_matrix,
       // His tables for Missions 5 to 9, as data for the mission phases (09-client-rules-m5-m9.md).
       PREREQUISITES_M5_M9: M59.prerequisite_matrix, MISSION_SUBSTATES: M59.mission_substates, MONEY_FIELDS: M59.money_fields, FLAG_WORDS: M59.flag_words }),
-    'coach-records.js': js('Deliverable 4 and the approved Mission 5 draft', { COACH_RECORDS: D4.records, COACH_COMMON_FIELDS: D4.common_fields, COACH_STATUS_VALUES: D4.status_values,
-      COACH_OUTCOME_LABELS: D4.outcome_labels, SUBMISSION_INTERFACE: D4.submission_interface, COACH_RULES: D4.rules }),
+    'coach-records.js': js('Deliverable 4 and his coach records for Missions 5 to 9, less HK-69', { COACH_RECORDS: coachRecords, COACH_COMMON_FIELDS: D4.common_fields, COACH_STATUS_VALUES: D4.status_values,
+      COACH_OUTCOME_LABELS: D4.outcome_labels, SUBMISSION_INTERFACE: D4.submission_interface, COACH_RULES: coachRules }),
     'scan-plan.js': js('Deliverable 3, M1-E', { SCAN_PLAN: scanPlan }),
     'scorecard.js': js('Deliverable 3, reusable scorecard', { SCORECARD: scorecard }),
     'spec-hash.js': js('SHA-256 of each source, derived and draft file, line endings as LF', { SPEC_HASH: hashes }),
@@ -229,7 +387,7 @@ export function build() {
     dropped: X.records.reduce((n, r) => n + r.fields.filter(f => f.status === 'DROPPED').length, 0),
     worksheets: all.length, derived: all.filter(w => w.derived).length, calcs: calcs.length, sharedFlags: W.shared_flags.length,
     customFlags: Object.values(customFlags).reduce((n, l) => n + l.length, 0),
-    rules: rules.length, coachRecords: D4.records.length, coachRules: D4.rules.length,
+    rules: rules.length, coachRecords: coachRecords.length, coachRules: coachRules.length, hk69, pending,
     scanPlanRules: scanPlan.behaviours.length, scorecardRules: scorecard.behaviours.length,
     missing, unlabelled,
   };
@@ -250,7 +408,9 @@ function main() {
   flags        ${s.sharedFlags} shared, ${s.customFlags} custom
   rules        ${s.rules} app rules, ${s.coachRules} coach (K), ${s.scanPlanRules} Scan Plan (E), ${s.scorecardRules} scorecard (S)
   coach        ${s.coachRecords} coach confirmation records
-  missing worksheet targets: ${s.missing.length ? '\n    ' + s.missing.join('\n    ') : 'none'}
+  missing targets (worksheet fields and coach evidence): ${s.missing.length ? '\n    ' + s.missing.join('\n    ') : 'none'}
+  ${HK69.decision}, left out of his files: ${s.hk69.length}${s.hk69.length ? '\n    ' + s.hk69.join('\n    ') : ''}
+  his required_when phrases left to each mission's session: ${s.pending.length}${s.pending.length ? '\n    ' + s.pending.join('\n    ') : ''}
   fields with no client label (APP_DERIVED or GAP, the screens will need words): ${s.unlabelled.length}
   ${changed.length ? 'wrote ' + changed.join(', ') : 'no changes: the generated files are current'}`);
   if (s.missing.length) process.exitCode = 1;

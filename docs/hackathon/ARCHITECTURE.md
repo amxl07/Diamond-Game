@@ -90,7 +90,7 @@ One account per person across programmes. Keep `users` as the login table, and D
 
 ## Records and the worksheet engine
 
-1. `import-spec.mjs` merges three sources per Mission record: the crosswalk (the app fields and their meaning), the worksheet spec (labels, rule text, kinds, choices, flags, calculations) and Deliverable 3 or 4 for new records. It writes generated config with a hash of the inputs.
+1. `import-spec.mjs` merges three sources per Mission record: the crosswalk (the app fields and their meaning), the worksheet spec (labels, rule text, kinds, choices, flags, calculations) and Deliverable 3 or 4 for new records. From Mission 5 on, the client's field dictionary and coach records name the records and fields instead (HK-57, HK-62, HK-71): Mission 5's crosswalk (`spec/hackathon/derived/M5/crosswalk_M5.json`) ties his fields to the Bonus 3 worksheets, and Missions 6 to 9 get theirs in each mission's session. What HK-69 takes out is dropped from one list in the script, and the import report lists it. It writes generated config with a hash of the inputs.
 2. The record form on screen is generated from that config, like Diamond's `ITEM_TYPES`: a new field appears in the form, the detail view and the coach review with no screen change.
 3. Fields marked `DIAMOND_ONLY` in the crosswalk are stored empty and hidden (V6). `DROPPED` fields are not imported.
 4. Row tables keep a stable `rowId` per row, never reuse it, and keep the earlier text of an edited row in `history` (L10).

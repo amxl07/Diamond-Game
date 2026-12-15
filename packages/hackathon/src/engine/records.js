@@ -89,7 +89,7 @@ function clean(def, level, input, where) {
   return out;
 }
 
-// The places a row link may point to: one ([record, table]) or several (`rows`, M5-A's source_ref).
+// The places a row link may point to: one ([record, table]) or several (`rows`, M5-A's linked_event_id).
 const sourcesOf = spec => spec.rows || [spec.row];
 async function rowByCode(ctx, ownerId, spec, code) {
   for (const [target, table] of sourcesOf(spec)) {
@@ -255,33 +255,33 @@ async function derive(ctx, rec, def) {
   }
   if (id === 'M5-B') { // P15: built on the workflow Mission 4 left; a link already made stays if there is none
     const v = await D.workflowVersion(ctx, ownerId);
-    if (v) rec.data.workflow_ref = v.id;
+    if (v) rec.data.workflow_version_ref = v.id;
   }
-  if (id === 'M5-D') rec.data = merge(rec.data, CALC.holdrole(rec.data)); // A10: the People Role Map, never typed
-  if (id === 'M5-E') { // A11: the card, its limit and escalation, the holder and the Day 1 count are links, not copies
-    const { holder, cards, card } = await D.handoverCard(ctx, ownerId);
+  if (id === 'M5-D') for (const r of rec.rows.holders || []) r.data.role = CALC.holdrole(r.data).holder_role; // A10: the People Role Map, never typed
+  if (id === 'M5-E') { // S12, S10, L21: the length and the definition prefilled, the end, the minimum and the card version under test
+    const { cards } = await D.handoverCard(ctx, ownerId);
     const tested = await D.testedCard(ctx, cards, (await D.handover(ctx, ownerId)).testId);
-    const day1 = (await latestDay1(ctx, ownerId, 'D1V3'))?.data.owner_overrides_total;
     const m = await ctx.store.one('hk_missions', { ownerId, missionId: 'M5' });
     for (const [k, v] of Object.entries(HANDOVER_PREFILL)) if (!filled(rec.data[k])) rec.data[k] = v; // S12: 7 days unless set
     const start = rec.data.test_start_date, length = rec.data.test_length_days;
     rec.data = merge(rec.data, {
-      seat_card_ref: card?.code ?? null, seat_holder_ref: holder?.data.seat_holder_ref ?? null,
-      limit_shown: card?.data.limit_text ?? null, escalation_shown: card?.data.escalation_condition ?? null,
-      card_version_pinned: tested?.versionNo ?? null, standby_week_used: !!m?.standbyUsedAt,
+      card_version_pinned: tested?.versionNo ?? null, standby_week_used: !!m?.standbyUsedAt, minimum_observed_decisions: MIN_OBSERVED,
       test_end_date: start && length ? addDays(start, length - 1 + (m?.standbyUsedAt ? setting('standby.days') : 0)) : null, // S10
-      ...(Number.isInteger(day1) ? { day1_override_baseline: day1 } : {}), // P2: from Day 1 when it was imported; typed otherwise
     });
   }
-  if (id === 'M5-H') { // A10: the counts and the seat result from the latest test's logs. L22: the Adjusted card's version.
+  if (id === 'M5-H') { // A10: the counts and the seat result from the latest test's logs; A13: the Day 1 count from D1V3;
+    // L22: the Adjusted card's version.
+    const day1 = (await latestDay1(ctx, ownerId, 'D1V3'))?.data.owner_overrides_total;
     const h = await D.handover(ctx, ownerId, rec), cards = await find(ctx, ownerId, 'M5-C', null);
     const tested = await D.testedCard(ctx, cards, h.testId);
     const adjusted = String(rec.data.card_status ?? '').startsWith('Adjusted') && tested && cards.versionNo > tested.versionNo ? cards.versionNo : null;
-    rec.data = merge(rec.data, { ...Object.fromEntries(RESULT_M5.map(k => [k, h[k] ?? null])), adjusted_version_no: adjusted });
+    rec.data = merge(rec.data, { ...Object.fromEntries(RESULT_M5.map(k => [k, h[k] ?? null])), adjusted_version_no: adjusted,
+      day1_override_baseline: Number.isInteger(day1) ? day1 : null });
   }
 }
 const RESULT_M5 = ['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
-  'overrides_logged', 'overrides_by_reason', 'most_common_reason', 'seat_result'];
+  'overrides_logged', 'overrides_by_reason', 'seat_result'];
+const MIN_OBSERVED = 3; // S12: at least three observed decisions
 
 // L1, P6, E3: a Pain Scan record S{n}, catch-up scans included, is created only when Scan Plan slot n shows Agreed
 // with consent recorded; it is with the slot's person, and it is saved only with consent confirmed.
@@ -349,10 +349,6 @@ async function flagsFor(ctx, rec, def) {
     if (filled(copied) && filled(rec.data.line1_bottleneck) && rec.data.line1_bottleneck !== copied)
       out.push({ field: 'line1_bottleneck', key: 'L8', coach: true, message: 'Line 1 is not the same as the Bottleneck Note. It is copied from there and changes only to correct a typo.' });
   }
-  if (def.record === 'M5-C') { // F12: B3L3's hint on each card, where M5-Q2 keeps B3L3's answers
-    const rows = active.seat_cards;
-    out.push(...CUSTOM.B3L3.hints({ decision_owners: rows.map(r => r.data) }, WORKSHEETS.B3L3).map(({ row, table, ...h }) => ({ ...h, table: 'seat_cards', rowId: rows[row].rowId })));
-  }
   if (def.record === 'M5-H') { // HK-49: the warnings in B3L5's result message are hints on the seat result
     const h = await D.handover(ctx, rec.ownerId, rec);
     out.push(...CUSTOM.B3L5.hints(h.values, WORKSHEETS.B3L5).filter(x => !x.table));
@@ -409,7 +405,7 @@ async function testEnded(ctx, owner, def) {
 const DEPENDENTS = {
   'M1-C': ['M1-E', 'M2-A'], 'M1-D1': ['M2-A', 'M2-B'], 'M1-D2': ['M2-C'], 'M1-E': ['M1-E'],
   'M2-A': ['M2-B', 'M2-C'], 'M2-B': ['M2-C'], 'M2-C': ['M2-B'], 'M3-D': ['M3-E', 'M3-F'], 'M3-E': ['M3-F'], 'M4-E': ['M4-F'],
-  'M4-A': ['M5-B'], 'M4-G': ['M5-B'], 'M5-C': ['M5-E'], 'M5-D': ['M5-E'], 'M5-E': ['M5-H'], 'M5-F': ['M5-E', 'M5-H'], 'M5-G': ['M5-E', 'M5-H'],
+  'M4-A': ['M5-B'], 'M4-G': ['M5-B'], 'M5-C': ['M5-E', 'M5-H'], 'M5-E': ['M5-H'], 'M5-F': ['M5-E', 'M5-H'], 'M5-G': ['M5-E', 'M5-H'],
 };
 async function refresh(ctx, owner, def, depth) {
   if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
@@ -462,12 +458,12 @@ export async function resolve(ctx, def, rec, keepPrivate) { // A4: show linked v
   }
   return linked;
 }
-// M5-C card_status: worked out when the card is read, so a pinned or Official card never changes for it (L21, L22).
+// M5-C status: worked out when the card is read, so a pinned or Official card never changes for it (L21, L22).
 async function withCardStatus(ctx, rec, def) {
   if (def.record !== 'M5-C' || !rec.ownerId) return rec;
   const { card } = await D.handoverCard(ctx, rec.ownerId), decided = (await find(ctx, rec.ownerId, 'M5-H', null))?.data.card_status;
   const at = { handoverCode: card?.code ?? null, pinned: !!rec.pinnedBy, decided };
-  return { ...rec, rows: { ...rec.rows, seat_cards: rec.rows.seat_cards.map(r => ({ ...r, data: { ...r.data, card_status: D.cardStatus(r, at) } })) } };
+  return { ...rec, rows: { ...rec.rows, seat_cards: rec.rows.seat_cards.map(r => ({ ...r, data: { ...r.data, status: D.cardStatus(r, at) } })) } };
 }
 // What is left on this record before its mission can be submitted (P14): for the owner, the same items the home
 // counts (missionGaps), for this record and this instance, while the mission is open or needs resubmission.

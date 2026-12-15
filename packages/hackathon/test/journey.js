@@ -9,7 +9,7 @@ import { RECORDS } from '../src/config/programme.js';
 
 export { fires, boundary, slot, scanRecord, doM1, confirmEntries, contradiction, PAIRS, doM2, order, map, event, bottleneckNote,
   fiveQuestions, handover, fourQuestions, doM4, named, testReady, checkpoint1, scoreRows, CHECKPOINT_1, passAll, FREEZE, DECLARE,
-  decisions, stepOwners, seatCard, seatCards, holder, handoverRules, override, observed, result5, CARD_STATUS, setupM5, doM5, OFFICIAL, SEATS } from '../src/seed/demo-cohort.js';
+  decisions, stepOwners, seatCard, seatCards, holder, holders, handoverRules, override, observed, result5, CARD_STATUS, setupM5, doM5, OFFICIAL, SEATS } from '../src/seed/demo-cohort.js';
 
 export const doM3 = (w, a, opts) => S.doM3(a, opts);
 

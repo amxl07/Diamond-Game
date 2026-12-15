@@ -7,7 +7,7 @@ import { createBackend, MemoryStore, TABLES } from '@diamond/core';
 import { world, ok, refused, emptyStore, NOW } from './world.js';
 import { doM1 } from './journey.js';
 import { HK_TABLES } from '../src/index.js';
-import { RECORDS, DAY1 } from '../src/config/programme.js';
+import { RECORDS, DAY1, IN_SCOPE } from '../src/config/programme.js';
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { COACH_RECORDS } from '../src/config/generated/coach-records.js';
 import { COPY, LABELS, ruleIds } from '../src/config/copy.js';
@@ -18,9 +18,11 @@ import { createHackathonBackend } from '../src/backend.js';
 
 test('HK-35 no Hackathon screen model carries a field without a label', async () => {
   assert.equal(Object.keys(LABELS).length, 27);
-  for (const def of Object.values(RECORDS)) for (const f of publicDef(def).fields) assert.ok(f.label && f.label !== f.name, `${def.record}.${f.name}`);
+  // Missions 6 to 9's records are imported, not shown: each gets its words in its mission's session (HK-57).
+  const shown = Object.values(RECORDS).filter(def => IN_SCOPE.includes(def.mission) || !/^M\d$/.test(def.mission));
+  for (const def of shown) for (const f of publicDef(def).fields) assert.ok(f.label && f.label !== f.name, `${def.record}.${f.name}`);
   for (const id of DAY1) for (const f of WORKSHEETS[id].fields) assert.ok(f.label, `${id}.${f.name}`);
-  for (const r of COACH_RECORDS) for (const c of r.checks) assert.ok(c.label, `${r.record}.${c.name}`);
+  for (const r of COACH_RECORDS) for (const c of r.checks) assert.ok(c.label, `${r.record}.${c.name}`); // his, for Missions 5 to 9, have theirs
   // What the screens receive: a record's definition and the coach's review evidence.
   const w = await world({ fresh: true }), a = w.as('a');
   await doM1(a);

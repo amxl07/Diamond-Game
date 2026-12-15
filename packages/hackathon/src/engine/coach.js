@@ -208,28 +208,27 @@ function prompts(byRecord) {
   return out;
 }
 
-// F14: Mission 5's coach-only prompts, from what was submitted (the latest handover test's rows). M5-I's
-// seat_holder_chosen hint: the People Role Map result with the worksheet's advice for it.
-const STEPPED_IN = ['Seat decided, then I changed it', 'I decided'];
+// F14: Mission 5's coach-only prompts, from what was submitted (the latest handover test's rows), on his fields (HK-71).
+// M5-I's handover_chosen_well hint: the seat holder's People Role Map result with the worksheet's advice for it.
 function chairPrompts(byRecord) {
   const one = id => byRecord[id]?.[0] || null, out = [];
   if (!one('M5-H') && !one('M5-G')) return out;
-  const h = D.handoverFrom({ rules: one('M5-E'), overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
-  if (isNo(one('M5-H')?.data.any_override) || h.overrides_logged === 0)
-    out.push({ key: 'clean_override_log', recordId: 'M5-H', fields: ['any_override'], message: COPY.cleanOverrideLog });
-  const steps = h.observed.filter(r => STEPPED_IN.includes(r.data.decided_by)).length;
-  if (steps > h.overrides.length)
-    out.push({ key: 'unlogged_overrides', recordId: 'M5-G', fields: ['decided_by'], message: `Your Observed Decisions show ${steps} decision(s) where you stepped in, but your override log has ${h.overrides.length}. Log every step-in.` }); // B3L5's words
+  const h = D.handoverFrom({ overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
+  if (h.overrides.length === 0 && h.observed.length > 0) // an empty override log after a week with observed decisions
+    out.push({ key: 'clean_override_log', recordId: 'M5-F', fields: ['override_date'], message: COPY.cleanOverrideLog });
+  const steps = h.observed.filter(r => D.STEPPED_IN.includes(r.data.decided_by));
+  if (steps.length > h.overrides.length || steps.some(r => !filled(r.data.linked_override_id)))
+    out.push({ key: 'unlogged_overrides', recordId: 'M5-G', fields: ['linked_override_id'], message: `Your Observed Decisions show ${steps.length} decision(s) where you stepped in, but your override log has ${h.overrides.length}. Log every step-in.` }); // B3L5's words
   for (const [recordId, rows, date] of [['M5-F', h.overrides, 'override_date'], ['M5-G', h.observed, 'obs_date']])
     for (const r of rows) if (r.backDated)
       out.push({ key: 'back_dated', recordId, code: r.code, fields: [date, 'entry_timestamp'], message: `${r.code} was saved on ${istDate(Date.parse(r.data.entry_timestamp))}, a later day than its date, ${r.data[date]}.` });
-  for (const r of h.observed) if (r.data.escalated_correctly === 'No')
+  for (const r of h.observed) if (isYes(r.data.escalated) && isNo(r.data.escalated_correctly))
     out.push({ key: 'condition_not_met', recordId: 'M5-G', code: r.code, fields: ['escalated_correctly'], message: `${r.code}: ${COPY.conditionNotMet}` });
   const e = one('M5-E')?.data;
   if (e?.announced_date && e.test_start_date && e.announced_date > e.test_start_date)
     out.push({ key: 'told_after_start', recordId: 'M5-E', fields: ['announced_date', 'test_start_date'], message: `The seat holder was told on ${e.announced_date}, after the test started on ${e.test_start_date}.` });
-  const role = one('M5-D')?.data.holder_role;
-  if (ADVICE[role]) out.push({ key: 'role_map', recordId: 'M5-D', fields: ['holder_role'], message: `${role}. ${ADVICE[role]}` });
+  const handed = one('M5-E')?.data.handover_card_id, role = (one('M5-D')?.rows.holders || []).find(r => !r.withdrawn && r.data.card_id === handed)?.data.role;
+  if (ADVICE[role]) out.push({ key: 'role_map', recordId: 'M5-D', fields: ['role'], message: `${role}. ${ADVICE[role]}` });
   return out;
 }
 
@@ -263,9 +262,9 @@ export async function reviewView(ctx, owner, sub) {
     for (const k of ['runs_logged', 'owner_rescue_count', 'extra_effort_count', 'workaround_count', 'bottleneck_reappeared_count', 'result']) derived['M4-F.' + k] = r[k];
     derived['M4-G.chain_complete'] = r.chainComplete;
   }
-  if (sub.missionId === 'M5') { // A10: the seat result recomputed from the submitted logs (the status_matches_log hint)
-    const h = D.handoverFrom({ rules: one('M5-E'), overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
-    for (const k of ['decisions_observed', 'decided_without_owner', 'overrides_logged', 'most_common_reason', 'seat_result']) derived['M5-H.' + k] = h[k];
+  if (sub.missionId === 'M5') { // A10: the seat result recomputed from the submitted logs (beside result_matches_log)
+    const h = D.handoverFrom({ overrides: one('M5-F'), observed: one('M5-G'), result: one('M5-H') });
+    for (const k of ['decisions_observed', 'decided_without_owner', 'overrides_logged', 'seat_result']) derived['M5-H.' + k] = h[k];
   }
 
   const evidence = ref => {

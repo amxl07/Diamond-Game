@@ -400,10 +400,14 @@ test('L13 R7 a Failure Note and its revised Version B are always allowed on Did 
   ok(await a('resubmitMission', { missionId: 'M4' }));
 });
 
-test('P14 HK-16 every required_when condition in the Mission records has a reading', async () => {
-  const { RECORDS } = await import('../src/config/programme.js');
+test('P14 HK-16 HK-57 every required_when condition in the Mission records in the app has a reading; the rest are the import\'s pending list', async () => {
+  const { RECORDS, IN_SCOPE } = await import('../src/config/programme.js');
   const { whenOf } = await import('../src/engine/complete.js');
+  const { build } = await import('../../../scripts/hackathon/import-spec.mjs');
   const conditions = Object.values(RECORDS).filter(d => d.store === 'records').flatMap(d => d.fields.filter(f => f.required_when).map(f => [d, f]));
-  assert.ok(conditions.length >= 20);
-  for (const [d, f] of conditions) assert.equal(typeof whenOf(d, f), 'function', `${d.record}.${f.name}: “${f.required_when}”`);
+  const inApp = conditions.filter(([d]) => IN_SCOPE.includes(d.mission));
+  assert.ok(inApp.length >= 20);
+  for (const [d, f] of inApp) assert.equal(typeof whenOf(d, f), 'function', `${d.record}.${f.name}: “${f.required_when}”`);
+  const unread = conditions.filter(([d, f]) => !whenOf(d, f)).map(([d, f]) => `${d.record}.${f.name}: "${f.required_when}"`);
+  assert.deepEqual(unread.sort(), [...build().summary.pending].sort());
 });

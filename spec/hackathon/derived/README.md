@@ -45,6 +45,10 @@ The fifteen Bonus 4, 5 and 6 worksheets in `spec/hackathon/source/bonus4/` to `b
 
 **How it was checked.** The engine's calculations, and its blocking checks, were run against the worksheets' own HTML and code in Chrome on the same values: the test fixtures and 136 variations that reach every branch. Every calculated output was the same. The only blocking difference is by design: where a worksheet says "press Freeze my baseline", the app names what still stops the freeze (HK-49).
 
+## `M5/crosswalk_M5.json` (HK-71, HK-75)
+
+Mission 5's crosswalk, written by hand on 16 December 2026: not the client's file. His field dictionary names Mission 5's fields; this file says which Bonus 3 worksheet field each one is (`fields`), so it takes the worksheet's words, checks and flags. `labels` gives words to his fields no worksheet holds (the card ID, the limit forms, the person, the five points). `app_fields` lists the app's own read-only fields beside his, each with the rule that needs it (L21, L22, L24, S10, S12, A10). The import hashes it with the client's files and fails if a target does not resolve. When the client sends his own Mission 5 crosswalk, his replaces this file.
+
 ## Coach records for Missions 5 to 9 (removed)
 
 On 14 December 2026 the client sent only the script that writes his coach records. `tools/extract_coach_records_m5_m9.py` rebuilt the file from it without running it: it reads the script's syntax tree and evaluates only literals, `dict(...)` calls and his `C(...)` helper. The same day his own `coach_confirmation_records_M5-M9.json` arrived and was the same byte for byte, so the rebuilt copy was removed. His file is in `spec/hackathon/source/`. The tool is kept in case he sends a script without its output again.

@@ -2,6 +2,8 @@
 
 > **Update, 5 December 2026:** the Mission 5 draft made from Bonus 3 is approved, and every question below is answered. See `DECISIONS.md` (section Mission 5) and `spec/hackathon/drafts/M5/`. Build with `prompts/hackathon/08a-mission-5.md`.
 
+> **Update, 16 December 2026:** the client's own field dictionary and coach record M5-I (14 December) replace the draft's records and checks (HK-71). The differences are in "His files of 14 December" at the end. The draft's crosswalk and coach record stay in `spec/hackathon/drafts/M5/` as history; only its rules DR1 to DR4 are still read.
+
 Status on 4 December 2026: **Bonus 3 has arrived; the Mission 5 spec has not.** The client's Drive folder gained one new folder, "Bonus 3 - Authority Seat Blueprint", with five worksheets (`spec/hackathon/source/bonus3/`). No other file in the folder changed after 2 December. There is still:
 
 - no Mission 5 file (the session script);
@@ -99,3 +101,21 @@ The client's `app_rules_M5-M9.json` is the source for Mission 5's rules. Each dr
 | U5 | The approved names | U6 | His U6 (record names). His U5 is "Community" and "the gate" for Missions 6 to 9 |
 
 Searched after the change: every draft ID above is used in the code, tests and living docs only with his meaning. The dated history (PROGRESS.md's Phase 7, commit messages, the decision log and the draft files) keeps the draft's IDs, read through this table.
+
+## His files of 14 December (HK-71, 16 December 2026)
+
+His `mission_records_field_dictionary_M5-M9.json` and `coach_confirmation_records_M5-M9.json` rank above the draft (M5-Q1). The import reads them; `spec/hackathon/derived/M5/crosswalk_M5.json` gives his fields the worksheets' words and flags, words for the fields no worksheet holds, and the app's own read-only fields beside his (HK-75). Where his files leave a gap, HK-75 says what the app does.
+
+| Record | The draft | His file | What the app does now |
+| --- | --- | --- | --- |
+| M5-A Decision Inventory | Codes D1 to D10; where it was found is a link (`source_ref`) | `decision_no` is a whole number; `source` is a multi-select (Day 1 notes, Mission 3 event, override count, other) with `linked_event_id` | Decisions 1 to 10 (DR4, HK-75); `linked_event_id` links to Mission 3's events or Mission 4's test runs (A11) |
+| M5-B Step Ownership | `workflow_ref` | `workflow_version_ref` (auto) | The same link to the frozen or revised Mission 4 workflow (P15), under his name |
+| M5-C Seat Cards | `card_no`; four "uses" answers; `empty_chair`; `name_crossed_out`; `escalates_to`; B3L3's answers on each card; a foundation statement; `card_status` | `card_id`; `limit_forms` (Amount, Category, Count or frequency, Condition); `source_threshold_ref`; `escalates_to_seat`; `owner_name_crossed_out`; `status` (auto); no empty chair, no B3L3 answers, no foundation statement | Codes SC1 to SC3; a limit needs a form; the crossed-out name is the card's completeness check; `status` is worked out when the card is read (L21, L22); the change log stays as the app's field (L22) |
+| M5-D Seat Holder and People Role Map | One record: the decision handed over, the holder, one willing person, the role | One to three rows, one per card: `card_id`, `person_ref`, `name_private` (private), power, willingness, `role` (auto), note | A Seat Holder row per card; `role` is calculated (A10); the person is picked from the Person Register (A11, V17) |
+| M5-E Handover Rules | Links to the card, its limit and escalation, the holder; the Day 1 count | `handover_card_id`; `one_willing_person`; `five_points_covered`; `minimum_observed_decisions` (auto, 3); `announced_date` only if told | The card handed over is `handover_card_id`, its holder that card's M5-D row (A11). The app keeps the card version under test (L21), the test's end (S12) and the standby week (S10) |
+| M5-F Founder Override Log | Needed only after "Yes" to stepping in | `card_id`; `told_date` if told | Every row names its card; the log may be empty (F14 prompts the coach); each row keeps its saved time (L24) |
+| M5-G Observed Decisions | B3L5's words for who decided; "Not applicable" for escalation | `card_id`; his words (Seat without owner, Seat then owner changed, Escalated by condition, Owner decided); `escalated_correctly` and `owner_answered_in_time` Yes or No if escalated; `linked_override_id` | His words, read as B3L5's for the result (A10); a step-in with no override logged is a coach prompt (F14) |
+| M5-H Result and Seat Status | `any_override`, `most_common_reason`, `adjusted_change`; long status choices | `day1_override_baseline` (auto); `honest_audit_decision`; status Official, Adjusted or Withdrawn | No stepping-in answer: DR2 is retired (HK-75). The Day 1 count comes from D1V3 (A13). Adjusted needs a new card version later than the one tested (L22) |
+| M5-I Coach Confirmation | Our 12 checks | His 10: seats_are_roles, one_owner_per_step, limits_clear_and_measurable, escalation_is_a_condition, outcome_owner_on_each_card, handover_chosen_well, seat_told_out_loud, seat_decided_without_owner (pass or flag), overrides_logged_as_facts (pass or flag), result_matches_log | His checks, each with his evidence fields; the coach's prompts sit beside the check whose evidence they name. Coach records saved against the draft's checks stay as they were (nothing is deleted) |
+
+The start gate (DR1) reads his fields: a limit form, the owner's name crossed out, one willing person, the card's seat holder and the seat holder told out loud. The empty chair left with his card.

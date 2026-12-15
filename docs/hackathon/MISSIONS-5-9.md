@@ -2,6 +2,8 @@
 
 > **Update, 7 December 2026:** Mission 5 is built, from the approved draft in `spec/hackathon/drafts/M5/` (Phase 7, `08a-mission-5.md`). The rest of this file still applies to Missions 6 to 9.
 >
+> **Update, 16 December 2026:** Mission 5 now follows the client's field dictionary and coach record M5-I (HK-71). His records and coach records for Missions 6 to 9 are imported; those missions stay locked until their sessions (`10a` to `10d`).
+>
 > **Update, 15 December 2026:** Mission 5 now uses the client's rule IDs (HK-58); the draft's IDs are mapped at the end of `MISSION-5-READINESS.md`, and his Missions 6 to 9 rules are in the rule matrix as "not built yet". For Missions 6 to 9, read `MISSIONS-6-9-READINESS.md`.
 >
 > **Update, 12 December 2026:** the client's rules for Missions 5 to 9 and the Bonus 4 to 6 worksheets have arrived. `MISSIONS-6-9-READINESS.md` replaces this file for Missions 6 to 9. The conflicts below are settled there: his rules use "Community" and "the gate" (U5), and there is no Day 180 (D6-4).

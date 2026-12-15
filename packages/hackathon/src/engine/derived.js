@@ -70,29 +70,40 @@ export async function workflowVersion(ctx, ownerId) {
 export const workflowSteps = async (ctx, ownerId) =>
   [...new Set(active(await find(ctx, ownerId, 'M4-B', null), 'five_questions').map(r => r.data.step).filter(Boolean))];
 
-// A11: the Seat Card the handover test hands over is the card for the decision M5-D names.
+// A11 (HK-71): the Seat Card the handover test hands over is the one the Handover Rules name; its seat holder is the
+// Seat Holder row for that card.
 export async function handoverCard(ctx, ownerId) {
-  const holder = await find(ctx, ownerId, 'M5-D', null), cards = await find(ctx, ownerId, 'M5-C', null);
-  const ref = holder?.data.handover_decision_ref ?? null;
-  return { holder, cards, card: ref ? active(cards, 'seat_cards').find(r => r.data.decision_ref === ref) || null : null };
+  const rules = await find(ctx, ownerId, 'M5-E', null), cards = await find(ctx, ownerId, 'M5-C', null), holders = await find(ctx, ownerId, 'M5-D', null);
+  const code = rules?.data.handover_card_id ?? null;
+  return { rules, cards, holders, card: code ? active(cards, 'seat_cards').find(r => r.code === code) || null : null,
+    holder: code ? active(holders, 'holders').find(r => r.data.card_id === code) || null : null };
 }
+
+// His words for who decided (M5-G), read as B3L5's, whose calculation of the result the app runs (A10).
+export const DECIDED = { 'Seat without owner': 'Seat decided without me', 'Seat then owner changed': 'Seat decided, then I changed it',
+  'Escalated by condition': 'Escalated to me by the stated condition', 'Owner decided': 'I decided' };
+export const STEPPED_IN = ['Seat then owner changed', 'Owner decided'];
+const asB3L5 = d => ({ ...d, decided_by: DECIDED[d.decided_by] ?? d.decided_by,
+  escalated_correctly: !isYes(d.escalated) ? 'Not applicable (not escalated)' : d.escalated_correctly == null ? null : isYes(d.escalated_correctly) ? 'Yes' : 'No' });
 
 // A10, L21: the handover test's counts and seat result, from the latest test's rows on both logs (B3L5's result).
 // Earlier rows stay on the logs against their test. A pure function of records, for the coach's review, and a loader.
 const testNo = t => Number(String(t ?? '').slice(1)) || 0;
 export const LOGS_M5 = [['M5-F', 'override_log'], ['M5-G', 'observed_decisions']];
 export const latestHandoverTest = (...logs) => logs.flatMap(([rec, t]) => active(rec, t)).map(r => r.testId).filter(Boolean).sort((a, b) => testNo(a) - testNo(b)).at(-1) ?? null;
-export function handoverFrom({ rules, overrides, observed, result }) {
+// His records have no "did I step in?" answer: an override logged is a step-in (HK-75). The Day 1 count is only beside
+// the result, so a missing one does not hold the counts back.
+export function handoverFrom({ overrides, observed, result }) {
   const testId = latestHandoverTest([overrides, 'override_log'], [observed, 'observed_decisions']);
   const latest = (rec, t) => active(rec, t).filter(r => (r.testId ?? null) === testId);
   const ov = latest(overrides, 'override_log'), obs = latest(observed, 'observed_decisions');
-  const values = { any_override: result?.data.any_override ?? null, day1_override_baseline: rules?.data.day1_override_baseline ?? null,
-    card_status: result?.data.card_status ?? null, override_log: ov.map(r => r.data), observed_decisions: obs.map(r => r.data) };
+  const values = { any_override: ov.length ? 'Yes' : 'No', day1_override_baseline: result?.data.day1_override_baseline ?? 0,
+    card_status: result?.data.card_status ?? null, override_log: ov.map(r => r.data), observed_decisions: obs.map(r => asB3L5(r.data)) };
   return { ...CALC.result(values, WORKSHEETS.B3L5), testId, values, overrides: ov, observed: obs };
 }
 export async function handover(ctx, ownerId, result) {
-  return handoverFrom({ rules: await find(ctx, ownerId, 'M5-E', null), overrides: await find(ctx, ownerId, 'M5-F', null),
-    observed: await find(ctx, ownerId, 'M5-G', null), result: result ?? await find(ctx, ownerId, 'M5-H', null) });
+  return handoverFrom({ overrides: await find(ctx, ownerId, 'M5-F', null), observed: await find(ctx, ownerId, 'M5-G', null),
+    result: result ?? await find(ctx, ownerId, 'M5-H', null) });
 }
 // The Seat Card version a handover test took (L21); it keeps its marker after the test ends.
 export const testedCard = (ctx, cards, testId) => (cards && testId ? ctx.store.one('hk_versions', { recordKey: cards.id, pinnedBy: testId }) : null);
@@ -110,7 +121,7 @@ export async function handoverView(ctx, ownerId, today) {
     overrides: h.overrides.map(row), observed: h.observed.map(row),
     result: Object.fromEntries(['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
       'overrides_logged', 'overrides_by_reason', 'most_common_reason', 'seat_result'].map(k => [k, h[k] ?? null])),
-    day1Overrides: rules?.data.day1_override_baseline ?? null,
+    day1Overrides: (await find(ctx, ownerId, 'M5-H', null))?.data.day1_override_baseline ?? null, // A13: on the result since HK-71
   };
 }
 // The card's status (Draft, In test, Official, Adjusted, Withdrawn), worked out when it is read: only the card the

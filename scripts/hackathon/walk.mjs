@@ -265,9 +265,10 @@ if (flows) {
   if (!(await ni.page.locator('form.formcard').count())) await ni.page.getByRole('button', { name: /^Add decision/ }).click();
   const row = ni.page.locator('form.formcard');
   await row.getByLabel('Date (real date)').fill(today);
+  await row.getByLabel('Seat Card').selectOption('SC1'); // his records name the card on every row (HK-71)
   await row.getByLabel(/^The decision/).fill('The dispatch date of order 4630');
-  await row.getByLabel('Seat decided without me', { exact: true }).check();
-  for (const [q, a] of [['Was it inside the limit?', 'Yes'], ['Was it escalated?', 'No'], [/^If escalated/, 'Not applicable (not escalated)']])
+  await row.getByLabel('Seat without owner', { exact: true }).check();
+  for (const [q, a] of [['Was it inside the limit?', 'Yes'], ['Was it escalated?', 'No']])
     await row.getByRole('radiogroup', { name: q }).getByLabel(a, { exact: true }).check();
   await row.getByLabel(/^The result/).fill('The order left on the date set');
   await saved(ni.page, 'addRow', () => row.getByRole('button', { name: /^Add/ }).click());
@@ -281,7 +282,7 @@ if (flows) {
   await ni.page.getByRole('button', { name: 'Submit Mission 5' }).click();
   step('The owner submits Mission 5 in the browser (P17)', /Submitted Mission 5/.test(await toast(ni.page, /Submitted Mission 5/)));
   const sub6 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Thomas Printers') && q.missionId === 'M5');
-  step('The coach confirms Mission 5 in the browser (twelve checks, M5-I)', /Confirmed Mission 5/.test(await decide(c.page, sub6.submissionId)));
+  step('The coach confirms Mission 5 in the browser (his ten checks, M5-I)', /Confirmed Mission 5/.test(await decide(c.page, sub6.submissionId)));
   await open(ni.page, 'hk');
   step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P18)', (await ni.page.locator('.roddots .done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
 

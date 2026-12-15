@@ -29,9 +29,10 @@ const cites = id => { const re = new RegExp(`(?<![\\w-])${id}(?![\\w-])`); retur
 const BLOCK = { block: 'block', blocking: 'block' };
 
 // Where a rule's mission column says more than its content does: F13's four values are in Missions 6 to 9.
-const ONLY = { F13: 'M6-M9' };
+const ONLY = { F13: 'M6-M9', K13: 'M6-M9', K16: 'M6-M9' }; // his coach rules for the Net Profit Ratio and Missions 6 to 9's patterns
 // Not built, by the client's decision (12 December 2026), and rules built in part.
-const CLIENT = { L25: 'the sealed figure, HK-59', V15: 'the sealed figure, HK-59', L51: 'Checkpoint 3, HK-65', L52: 'Checkpoint 2, HK-65' };
+const CLIENT = { L25: 'the sealed figure, HK-59', V15: 'the sealed figure, HK-59', L51: 'Checkpoint 3, HK-65', L52: 'Checkpoint 2, HK-65',
+  DR2: 'his Mission 5 records have no stepping-in answer to check against the override log, HK-75' };
 const PART = { P19: 'the sealed figure (HK-59) and the Checkpoint 2 scorecard (HK-65)', P26: 'the final scorecard (HK-65)', A15: 'the Diamond line in Mission 5 (HK-67)' };
 // "M5-M9" or "M5, M6, M8, M9" -> mission ids; "all" and the like -> null (every mission).
 const missionsOf = s => {
@@ -54,7 +55,7 @@ function notBuilt(r) {
 const cell = s => String(s ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const sections = [
   { title: 'App rules (Deliverable 5; the client\'s rules for Missions 5 to 9; DR1 to DR4 from the Mission 5 draft, HK-58)', rows: RULES.map(r => ({ id: r.id, cite: r.id, enforcement: r.enforcement, status: r.status, text: r.rule, missing: notBuilt(r), part: PART[r.id] })) },
-  { title: 'Coach records (Deliverable 4)', rows: COACH_RULES.map(r => ({ id: r.id, cite: r.id, enforcement: r.type, status: '', text: r.text })) },
+  { title: 'Coach records (Deliverable 4; his K13, K15 and K16 for Missions 5 to 9, HK-62)', rows: COACH_RULES.map(r => ({ id: r.id, cite: r.id, enforcement: r.type, status: '', text: r.text, missing: notBuilt(r) })) },
   { title: 'Scan Plan, M1-E (Deliverable 3)', rows: SCAN_PLAN.behaviours.map(r => ({ id: r.id, cite: r.id, enforcement: r.type, status: '', text: r.text })) },
   { title: 'Scorecard (Deliverable 3; tests cite these as SC-S1 to SC-S10)', rows: SCORECARD.behaviours.map(r => ({ id: r.id, cite: 'SC-' + r.id, enforcement: r.type, status: '', text: r.text })) },
 ];

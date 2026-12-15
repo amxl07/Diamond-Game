@@ -1,12 +1,13 @@
-// Mission 5 (Chair), from its approved draft (spec/hackathon/drafts/M5), under the client's rule IDs (HK-58; the draft's
-// own IDs are mapped in docs/hackathon/MISSION-5-READINESS.md): the Decision Inventory, Step Ownership, Seat
-// Cards, the seat holder, the handover test with its two logs, the result and the card's status, and the coach's
-// M5-I. Tests are named by rule ID. Every business and person here is invented (illustrative).
+// Mission 5 (Chair), on the client's field dictionary and coach record of 14 December (HK-71) and his rule IDs (HK-58;
+// the approved draft's own IDs are mapped in docs/hackathon/MISSION-5-READINESS.md): the Decision Inventory, Step
+// Ownership, Seat Cards, the seat holders, the handover test with its two logs, the result and the card's status, and
+// the coach's M5-I with his ten checks. Tests are named by rule ID. Every business and person here is invented
+// (illustrative).
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { world, ok, refused, register } from './world.js';
-import { through, review, pending, state, checksOf, decisions, stepOwners, seatCard, seatCards, holder, handoverRules, override, observed,
+import { through, review, pending, state, checksOf, decisions, stepOwners, seatCard, seatCards, holder, holders, handoverRules, override, observed,
   result5, CARD_STATUS, setupM5, doM5, OFFICIAL, SEATS } from './journey.js';
 import { COPY, LABELS } from '../src/config/copy.js';
 import { missionRecords, SELF_CHECKS } from '../src/config/programme.js';
@@ -25,10 +26,10 @@ const rec = (a, recordId) => a('getRecord', { recordId }).then(ok);
 const addObs = (a, date, extra) => a('addRow', { recordId: 'M5-G', table: 'observed_decisions', values: observed(date, extra) });
 const addOverride = (a, date, extra) => a('addRow', { recordId: 'M5-F', table: 'override_log', values: override(date, extra) });
 
-test('DR4 Mission 5 codes: decisions D1 to D10, Seat Cards SC1 to SC3, overrides O1, observed decisions OD1; a code is never reused', async () => {
+test('DR4 HK-71 Mission 5 codes: decisions 1 to 10 (his whole numbers), Seat Cards SC1 to SC3, overrides O1, observed decisions OD1; a code is never reused', async () => {
   const w = await m5World(), a = w.as('a');
   await setupM5(a);
-  assert.deepEqual((await rec(a, 'M5-A')).rows.decisions.map(r => r.code), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10']);
+  assert.deepEqual((await rec(a, 'M5-A')).rows.decisions.map(r => r.code), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   refused(await a('addRow', { recordId: 'M5-A', table: 'decisions', values: decisions()[0] }), 'input', /10 at most/); // M5-Q5: exactly ten
   const cards = await rec(a, 'M5-C');
   assert.deepEqual(cards.rows.seat_cards.map(r => r.code), ['SC1', 'SC2', 'SC3']);
@@ -42,29 +43,31 @@ test('DR4 Mission 5 codes: decisions D1 to D10, Seat Cards SC1 to SC3, overrides
   assert.equal(again.row.code, 'SC4');
 });
 
-test('L18 L19 exactly three decisions are chosen; only a chosen decision can have a Seat Card or be handed over; a high-stakes choice needs a reason', async () => {
+test('L18 L19 exactly three decisions are chosen; only a chosen decision can have a Seat Card, and only a Seat Card is handed over; a high-stakes choice needs a reason', async () => {
   const w = await m5World(), a = w.as('a');
   const four = decisions().map((d, i) => (i === 3 ? { ...d, selected: 'Yes', seat_role: SEATS[0], stranger_test: 'Yes', high_stakes: 'Yes' } : d));
   ok(await a('saveRecord', { recordId: 'M5-A', values: { decisions: four } }));
-  refused(await a('saveRecord', { recordId: 'M5-C', values: { seat_cards: [seatCard(0, { decision_ref: 'D5' })] } }), 'input', /^L18 New seat card, .*D5 is not one of the three decisions you chose/);
-  refused(await a('saveRecord', { recordId: 'M5-D', values: { ...holder(), handover_decision_ref: 'D6' } }), 'input', /^L18 .*D6 is not one of the three decisions you chose/);
+  refused(await a('saveRecord', { recordId: 'M5-C', values: { seat_cards: [seatCard(0, { decision_ref: 5 })] } }), 'input', /^L18 New seat card, .*5 is not one of the three decisions you chose/);
   const options = (await rec(a, 'M5-C')).options['seat_cards.decision_ref'];
-  assert.deepEqual(options.map(o => o.value), ['D1', 'D2', 'D3', 'D4'], 'only chosen decisions are offered');
-  ok(await a('saveRecord', { recordId: 'M5-C', values: { ...seatCards(), seat_cards: [seatCard(0), seatCard(1), seatCard(2, { decision_ref: 'D1' })] } }));
+  assert.deepEqual(options.map(o => o.value), ['1', '2', '3', '4'], 'only chosen decisions are offered');
+  ok(await a('saveRecord', { recordId: 'M5-C', values: { seat_cards: [seatCard(0), seatCard(1), seatCard(2, { decision_ref: 1 })] } }));
+  refused(await a('saveRecord', { recordId: 'M5-E', values: { handover_card_id: 'SC9' } }), 'input', /^L18 .*“SC9” is not in your Seat Cards/);
   const gaps = refused(await a('submitMission', { missionId: 'M5' }), 'rule').details.gaps;
   const l18 = gaps.filter(g => g.rule === 'L18').map(g => g.message);
   assert.ok(l18.includes('Decision Inventory: choose exactly three decisions. You have chosen 4.'));
-  assert.ok(l18.includes('Seat Cards SC1 and SC3 are both for D1. One card for each chosen decision.'));
+  assert.ok(l18.includes('Seat Cards SC1 and SC3 are both for decision 1. One card for each chosen decision.'));
   // L19, B3L1: a chosen high-stakes decision needs a reason (P27, the worksheet's rule).
-  assert.ok(gaps.some(g => g.recordId === 'M5-A' && /D4: complete .*If chosen and high stakes: why am I choosing/.test(g.message)));
+  assert.ok(gaps.some(g => g.recordId === 'M5-A' && /4: complete .*If chosen and high stakes: why am I choosing/.test(g.message)));
 });
 
 test('A10 the People Role Map is calculated from power and willingness, never typed; Neutral and Blocker are shown to the coach with the worksheet\'s advice', async () => {
   const w = await m5World(), a = w.as('a');
   ok(await a('saveRecord', { recordId: 'M5-A', values: { decisions: decisions() } }));
+  ok(await a('saveRecord', { recordId: 'M5-C', values: seatCards() }));
+  const row = ok(await a('saveRecord', { recordId: 'M5-D', values: holders() })).rows.holders[0];
   for (const [power, will, role] of [['High', 'High', 'Amplifier'], ['High', 'Low', 'Blocker'], ['Low', 'High', 'Anchor'], ['Low', 'Low', 'Neutral']]) {
-    const out = ok(await a('saveRecord', { recordId: 'M5-D', values: { ...holder(), power_over_outcome: power, willingness: will, holder_role: 'Amplifier' } }));
-    assert.equal(out.data.holder_role, role, `${power} power, ${will} willingness`);
+    const out = ok(await a('editRow', { recordId: 'M5-D', table: 'holders', rowId: row.rowId, values: { power_over_outcome: power, willingness: will, role: 'Amplifier' } }));
+    assert.equal(out.row.data.role, role, `${power} power, ${will} willingness`);
   }
 });
 
@@ -72,32 +75,32 @@ test('A11 V17 M5-Q11 HK-52 the seat holder is picked from the Person Register; o
   const w = await world({ fresh: true }), a = w.as('a');
   await through(w, 'M4');
   ok(await a('saveRecord', { recordId: 'M5-A', values: { decisions: decisions() } }));
-  refused(await a('saveRecord', { recordId: 'M5-D', values: { ...holder(), seat_holder_ref: 'P12' } }), 'input', /^A11 .*“P12” is not in your Person Register/);
+  ok(await a('saveRecord', { recordId: 'M5-C', values: seatCards() }));
+  refused(await a('saveRecord', { recordId: 'M5-D', values: { holders: [holder({ card_id: 'SC7' })] } }), 'input', /^A11 .*“SC7” is not in your Seat Cards/);
+  refused(await a('saveRecord', { recordId: 'M5-D', values: { holders: [holder({ person_ref: 'P12' })] } }), 'input', /^A11 .*“P12” is not in your Person Register/);
   const added = ok(await a('addRow', { recordId: 'M1-C', table: 'register', values: { function: 'Sets dispatch dates', step_in_chain: 'Delivery', what_they_touch: 'Order book', name_private: 'Rekha Nair' } }));
   assert.equal(added.row.code, 'P9');
-  const out = ok(await a('saveRecord', { recordId: 'M5-D', values: { ...holder(), seat_holder_ref: 'P9' } }));
+  const out = ok(await a('saveRecord', { recordId: 'M5-D', values: { holders: [holder({ person_ref: 'P9' })] } }));
   assert.equal(out.linked.P9.data.function, 'Sets dispatch dates');
   assert.ok(!JSON.stringify((await rec(a, 'M5-D')).data).includes('Rekha'), 'the name stays in M1-C name_private (V2)');
 });
 
-test('DR1 the handover test cannot start until its Seat Card is complete, one willing person is named and the seat holder was told out loud', async () => {
+test('DR1 HK-71 the handover test cannot start until its Seat Card is complete and has its seat holder, one willing person is named and the seat holder was told out loud', async () => {
   const w = await m5World(), a = w.as('a');
   ok(await a('saveRecord', { recordId: 'M5-A', values: { decisions: decisions() } }));
   const notYet = /^DR1 The handover test cannot start yet\. Still needed: /;
-  // No card for the handed-over decision yet: no start date, and no log rows.
-  ok(await a('saveRecord', { recordId: 'M5-D', values: holder() }));
-  refused(await a('saveRecord', { recordId: 'M5-E', values: handoverRules() }), 'rule', notYet);
-  ok(await a('saveRecord', { recordId: 'M5-C', values: { ...seatCards(), seat_cards: [seatCard(0, { empty_chair: 'No', uses_category: 'No', uses_condition: 'No' }), seatCard(1), seatCard(2)] } }));
+  // No card handed over yet: no start date, and no log rows.
+  refused(await a('saveRecord', { recordId: 'M5-E', values: { ...handoverRules(), handover_card_id: null } }), 'rule', /^DR1 .*the Seat Card you hand over first/);
+  ok(await a('saveRecord', { recordId: 'M5-C', values: { seat_cards: [seatCard(0, { limit_forms: [], owner_name_crossed_out: 'No' }), seatCard(1), seatCard(2)] } }));
   const r = refused(await a('saveRecord', { recordId: 'M5-E', values: handoverRules() }), 'rule', notYet);
-  assert.match(r.error, /a measurable form for the limit on SC1; the empty-chair test answered Yes on SC1/);
+  assert.match(r.error, /a measurable form for the limit on SC1; your name crossed out on SC1; one willing person named as the seat holder\.$/);
   const sc1 = (await rec(a, 'M5-C')).rows.seat_cards[0];
-  ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { empty_chair: 'Yes', uses_condition: 'Yes' } }));
-  ok(await a('saveRecord', { recordId: 'M5-D', values: { one_willing_person: false } }));
-  refused(await a('saveRecord', { recordId: 'M5-E', values: { ...handoverRules(), announced_out_loud: false } }), 'rule', /one willing person named as the seat holder; the seat holder told out loud\.$/);
-  ok(await a('saveRecord', { recordId: 'M5-E', values: { ...handoverRules(), announced_out_loud: false, test_start_date: null } })); // no start date: saved
+  ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_forms: ['Condition'], owner_name_crossed_out: 'Yes' } }));
+  ok(await a('saveRecord', { recordId: 'M5-D', values: holders() }));
+  refused(await a('saveRecord', { recordId: 'M5-E', values: { ...handoverRules(), one_willing_person: false, announced_out_loud: false } }), 'rule', /one willing person named as the seat holder; the seat holder told out loud\.$/);
+  ok(await a('saveRecord', { recordId: 'M5-E', values: { ...handoverRules(), one_willing_person: false, announced_out_loud: false, test_start_date: null } })); // no start date: saved
   refused(await addObs(a, '2026-12-16'), 'rule', notYet);
-  ok(await a('saveRecord', { recordId: 'M5-D', values: { one_willing_person: true } }));
-  ok(await a('saveRecord', { recordId: 'M5-E', values: { announced_out_loud: true } }));
+  ok(await a('saveRecord', { recordId: 'M5-E', values: { one_willing_person: true, announced_out_loud: true } }));
   refused(await addObs(a, '2026-12-16'), 'rule', /^L21 Write your Handover Rules, with the test start date/);
   ok(await a('saveRecord', { recordId: 'M5-E', values: { test_start_date: '2026-12-15' } }));
   ok(await addObs(a, '2026-12-16'));
@@ -117,8 +120,8 @@ test('L21 S12 A9 the first log row pins the Seat Cards and Handover Rules; an ed
   const cards = await rec(a, 'M5-C'), rules = await rec(a, 'M5-E');
   assert.deepEqual([cards.pinnedBy, rules.pinnedBy], ['H1', 'H1']);
   assert.equal(rules.data.card_version_pinned, cards.versionNo);
-  assert.equal(cards.rows.seat_cards[0].data.card_status, 'In test');
-  assert.deepEqual(cards.rows.seat_cards.slice(1).map(r => r.data.card_status), ['Draft', 'Draft']);
+  assert.equal(cards.rows.seat_cards[0].data.status, 'In test');
+  assert.deepEqual(cards.rows.seat_cards.slice(1).map(r => r.data.status), ['Draft', 'Draft']);
   // L21: an edit to the pinned card asks first; confirmed, it is a new version and the test restarts.
   const sc1 = cards.rows.seat_cards[0];
   refused(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_text: 'Urgent orders confirmed before 3 pm' } }), 'rule', /^L21 Your handover test is running on this version/);
@@ -153,41 +156,42 @@ test('L24 F14 HK-50 both logs stamp each row with the system time, mark a row sa
   assert.equal(edited.row.data.entry_timestamp, '2026-12-04T06:30:00.000Z', 'the time is the system\'s: what the owner sends for it is ignored');
 });
 
-test('A11 A13 the Handover Rules link the card under test, its limit and escalation, the holder and the Day 1 override count (from D1V3 when imported)', async () => {
+test('A11 A13 S12 HK-71 the Handover Rules name the card handed over and work out the test\'s end and its minimum; the Day 1 override count is on the result (from D1V3 when imported)', async () => {
   const w = await m5World(), a = w.as('a');
   ok(await a('importDay1', { file: { worksheet_id: 'D1V3', version: '1.0', fields: { owner_overrides_total: 9 } } }));
   await setupM5(a);
   const r = await rec(a, 'M5-E');
-  assert.deepEqual([r.data.seat_card_ref, r.data.seat_holder_ref, r.data.limit_shown, r.data.escalation_shown, r.data.day1_override_baseline],
-    ['SC1', 'P4', seatCard(0).limit_text, seatCard(0).escalation_condition, 9]);
+  assert.equal(r.data.handover_card_id, 'SC1');
   assert.equal(r.linked.SC1.data.seat_role, SEATS[0]);
-  assert.equal(r.data.test_end_date, '2026-12-21'); // 7 days from 15 December
+  assert.deepEqual([r.data.test_end_date, r.data.minimum_observed_decisions], ['2026-12-21', 3]); // 7 days from 15 December
+  const h = ok(await a('saveRecord', { recordId: 'M5-H', values: { ...result5(), day1_override_baseline: 2 } }));
+  assert.equal(h.data.day1_override_baseline, 9, 'worked out from D1V3, never typed');
   const b = await rec(a, 'M5-B');
-  assert.equal(b.data.workflow_ref, undefined, 'P15: no Mission 4 workflow in this owner\'s records yet');
+  assert.equal(b.data.workflow_version_ref, undefined, 'P15: no Mission 4 workflow in this owner\'s records yet');
 });
 
-test('A10 DR2 the seat result is calculated from the latest test; the answer to stepping in must agree with the override log', async () => {
+test('A10 HK-75 the seat result is calculated from the latest test in his words; an override logged is a step-in, and there is no stepping-in answer to disagree with the log', async () => {
   const w = await m5World(), a = w.as('a');
   await setupM5(a);
   ok(await addObs(a, '2026-12-16'));
-  ok(await addObs(a, '2026-12-17', { decided_by: 'Escalated to me by the stated condition', escalated: 'Yes', escalated_correctly: 'Yes' }));
-  let h = ok(await a('saveRecord', { recordId: 'M5-H', values: result5({ any_override: 'No' }) }));
+  ok(await addObs(a, '2026-12-17', { decided_by: 'Escalated by condition', escalated: 'Yes', escalated_correctly: 'Yes', owner_answered_in_time: 'Yes' }));
+  let h = ok(await a('saveRecord', { recordId: 'M5-H', values: result5() }));
   assert.equal(h.data.seat_result, 'Too few decisions to say');
   assert.ok(h.flagsOpen.some(f => f.key === 'too_few'), 'B3L5\'s result warning, a hint (HK-49)');
-  ok(await addObs(a, '2026-12-18', { decided_by: 'I decided' }));
+  const od3 = ok(await addObs(a, '2026-12-18', { decided_by: 'Owner decided' })).row;
   h = await rec(a, 'M5-H');
   assert.deepEqual([h.data.decisions_observed, h.data.decided_without_owner, h.data.escalated_by_condition, h.data.correct_escalations, h.data.seat_result],
     [3, 1, 1, 1, 'Seat decided without me']);
-  assert.ok(h.flagsOpen.some(f => f.key === 'unlogged_overrides'));
-  // DR2: No with an override logged, and Yes with none, both stop the submission.
+  assert.ok(h.flagsOpen.some(f => f.key === 'unlogged_overrides'), 'a step-in with no override logged');
   ok(await addOverride(a, '2026-12-18'));
-  let gaps = refused(await a('submitMission', { missionId: 'M5' }), 'rule').details.gaps;
-  assert.ok(gaps.some(g => g.rule === 'DR2' && /answered No to stepping in, but your Founder Override Log has 1 override/.test(g.message)));
-  assert.equal((await rec(a, 'M5-H')).data.seat_result, undefined, 'no result while the answer and the log disagree');
-  h = ok(await a('saveRecord', { recordId: 'M5-H', values: { any_override: 'Yes' } }));
-  assert.deepEqual([h.data.overrides_logged, h.data.most_common_reason, h.data.overrides_by_reason],
-    [1, 'Habit', 'Boundary unclear: 0; Low confidence in the person: 0; Habit: 1; Genuine exception: 0']);
-  gaps = refused(await a('submitMission', { missionId: 'M5' }), 'rule').details.gaps;
+  ok(await a('editRow', { recordId: 'M5-G', table: 'observed_decisions', rowId: od3.rowId, values: { linked_override_id: 'O1' } }));
+  refused(await a('editRow', { recordId: 'M5-G', table: 'observed_decisions', rowId: od3.rowId, values: { linked_override_id: 'O7' } }), 'input', /^A11 .*“O7” is not in your Founder Override Log/);
+  h = await rec(a, 'M5-H');
+  assert.deepEqual([h.data.overrides_logged, h.data.overrides_by_reason, h.data.seat_result],
+    [1, 'Boundary unclear: 0; Low confidence in the person: 0; Habit: 1; Genuine exception: 0', 'Seat decided without me']);
+  assert.ok(!h.flagsOpen.some(f => f.key === 'unlogged_overrides'));
+  assert.equal(h.data.any_override, undefined, 'HK-75: his result has no stepping-in answer');
+  const gaps = refused(await a('submitMission', { missionId: 'M5' }), 'rule').details.gaps;
   assert.ok(!gaps.some(g => g.rule === 'DR2'));
   // Escalations by the stated condition are not overrides (A10).
   assert.equal(h.data.overrides_logged, 1);
@@ -197,7 +201,7 @@ test('L22 only the owner makes a card Official, only on Seat decided without me 
   const w = await m5World(), a = w.as('a');
   await setupM5(a);
   for (const d of ['2026-12-16', '2026-12-17']) ok(await addObs(a, d));
-  ok(await a('saveRecord', { recordId: 'M5-H', values: result5({ any_override: 'No' }) }));
+  ok(await a('saveRecord', { recordId: 'M5-H', values: result5() }));
   refused(await a('makeCardOfficial', { declaration: OFFICIAL }), 'rule', /^L22 A card is made Official only on the seat result “Seat decided without me”.*Your logs say “Too few decisions to say”/);
   refused(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Official } }), 'rule', /^L22 Making the card Official is its own step/);
   ok(await addObs(a, '2026-12-18'));
@@ -208,9 +212,9 @@ test('L22 only the owner makes a card Official, only on Seat decided without me 
   assert.equal(out.data.official_timestamp, '2026-12-04T06:30:00.000Z', 'the server\'s time');
   assert.equal(out.lock.kind, 'official');
   const cards = await rec(a, 'M5-C');
-  assert.equal(cards.rows.seat_cards[0].data.card_status, 'Official');
+  assert.equal(cards.rows.seat_cards[0].data.status, 'Official');
   // L22: read-only; a change is a dated decision with a reason, kept in the change log.
-  refused(await a('saveRecord', { recordId: 'M5-C', values: { foundation_statement: 'x' } }), 'rule', /^L22 Your Seat Card is Official\. Once official, the card changes only by a deliberate decision/);
+  refused(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: cards.rows.seat_cards[0].rowId, values: { hesitation_note: 'x' } }), 'rule', /^L22 Your Seat Card is Official\. Once official, the card changes only by a deliberate decision/);
   refused(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Withdrawn } }), 'rule', /^L22/);
   const changed = ok(await a('recordChange', { recordId: 'M5-C', values: { seat_cards: [{ rowId: cards.rows.seat_cards[1].rowId, limit_text: 'Discounts up to 4 percent on repeat orders' }] }, reason: 'The margin review lowered the discount' }));
   assert.equal(changed.changeLog.at(-1).reason, 'The margin review lowered the discount');
@@ -221,26 +225,24 @@ test('L22 only the owner makes a card Official, only on Seat decided without me 
   assert.equal(after.pinnedBy, null, 'a decided card asks for no restart: the test is over (L22)');
 });
 
-test('L22 L23 Adjusted needs what changed and a new Seat Card version later than the one tested; Withdrawn needs the reason from the logs', async () => {
+test('L22 L23 HK-71 Adjusted needs a new Seat Card version later than the one tested; Withdrawn needs the reason from the logs', async () => {
   const w = await world({ fresh: true }), a = w.as('a');
   await through(w, 'M4');
   await setupM5(a);
   for (const d of ['2026-12-16', '2026-12-17', '2026-12-18']) ok(await addObs(a, d));
   ok(await addOverride(a, '2026-12-17'));
   ok(await a('saveRecord', { recordId: 'M5-H', values: result5({ card_status: CARD_STATUS.Adjusted }) }));
-  let gaps = refused(await a('submitMission', { missionId: 'M5', ownerNote: 'x' }), 'rule').details.gaps;
-  assert.ok(gaps.some(g => g.recordId === 'M5-H' && /What I changed on the card/.test(g.message)), 'adjusted_change is required');
+  const gaps = refused(await a('submitMission', { missionId: 'M5', ownerNote: 'x' }), 'rule').details.gaps;
   assert.ok(gaps.some(g => g.rule === 'L22' && /later than version \d+, the one you tested/.test(g.message)));
-  ok(await a('saveRecord', { recordId: 'M5-H', values: { adjusted_change: 'The cut-off moves to 3 pm' } }));
   const tested = (await rec(a, 'M5-C')).versionNo;
   const sc1 = (await rec(a, 'M5-C')).rows.seat_cards[0];
   const edited = ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_text: 'Urgent orders confirmed before 3 pm, for dispatch within 2 days' } }));
   assert.equal(edited.record.restartsTest, undefined, 'the test has ended: no confirmation, no restart');
   const h = await rec(a, 'M5-H');
   assert.equal(h.data.adjusted_version_no, tested + 1);
-  assert.equal((await rec(a, 'M5-C')).rows.seat_cards[0].data.card_status, 'Adjusted');
+  assert.equal((await rec(a, 'M5-C')).rows.seat_cards[0].data.status, 'Adjusted');
   const missing = async () => ok(await a('home')).current.missing;
-  assert.deepEqual(await missing(), [], 'Adjusted, with what changed and the new version, completes the mission (M5-Q9)');
+  assert.deepEqual(await missing(), [], 'Adjusted, with the new version, completes the mission (M5-Q9)');
   ok(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Withdrawn, status_reason: null } }));
   assert.ok((await missing()).some(g => g.recordId === 'M5-H' && /“Why \(plain facts\)”/.test(g.message)), 'Withdrawn says why');
   ok(await a('saveRecord', { recordId: 'M5-H', values: { status_reason: 'The seat holder was on leave for four of the seven days' } }));
@@ -257,8 +259,9 @@ test('DR3 L17 the coach directs a reissue of an Official card; version 1 stays b
   const h = await rec(a, 'M5-H');
   assert.deepEqual([h.lock, h.data.card_status, h.data.official_declaration], [null, undefined, undefined]);
   // The reissued card is still the one the test took: changing it restarts the test once the owner confirms (L21).
-  refused(await a('saveRecord', { recordId: 'M5-C', values: { foundation_statement: 'Urgent orders get their dispatch date from one seat, by a written rule.' } }), 'rule', /^L21/);
-  ok(await a('saveRecord', { recordId: 'M5-C', values: { foundation_statement: 'Urgent orders get their dispatch date from one seat, by a written rule.' }, confirmRestart: true }));
+  const sc1 = official.rows.seat_cards[0], change = { hesitation_note: 'OD2 and OD3 were mine: the seat needs the order book first' };
+  refused(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: change }), 'rule', /^L21/);
+  ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: change, confirmRestart: true }));
   const v = ok(await a('listVersions', { recordId: 'M5-C' }));
   assert.equal(v.at(-1).versionNo, official.versionNo + 1);
   assert.equal(v.at(-1).reason, 'Reissue directed by your coach: OD2 and OD3 were set by you, not the seat');
@@ -288,8 +291,8 @@ test('P15 HK-51 Step Ownership is built on the Mission 4 workflow: the frozen Ve
   await through(w, 'M4');
   const b = ok(await a('saveRecord', { recordId: 'M5-B', values: { step_owners: stepOwners().filter(s => s.step !== 'Delivery').concat([{ step: 'Payment', owning_seat: 'The Accounts Clerk', decides_same_as_owner: 'Yes', owner_name_hovering: 'No' }]) } }));
   const frozen = ok(await a('getRecord', { recordId: 'M4-A' }));
-  assert.equal(b.linked[b.data.workflow_ref].versionNo, frozen.lock.versionNo);
-  assert.equal(b.linked[b.data.workflow_ref].title, frozen.title, 'the link reads as the record\'s title and version, never an id');
+  assert.equal(b.linked[b.data.workflow_version_ref].versionNo, frozen.lock.versionNo);
+  assert.equal(b.linked[b.data.workflow_version_ref].title, frozen.title, 'the link reads as the record\'s title and version, never an id');
   const gaps = refused(await a('submitMission', { missionId: 'M5' }), 'rule').details.gaps;
   assert.ok(gaps.some(g => g.rule === 'P15' && g.message === 'Step Ownership: give each step of your Mission 4 workflow one owning seat. No row yet for Delivery.'));
   refused(await a('addRow', { recordId: 'M5-B', table: 'step_owners', values: { step: 'Other step', owning_seat: 'x' } }), 'input', /Choose one of the listed answers/); // DEC-1, M5-Q6
@@ -302,14 +305,15 @@ test('P17 P27 a Mission 5 submission lists every gap, each with its rule ID', as
   const w = await world({ fresh: true }), a = w.as('a');
   await through(w, 'M4');
   const r = refused(await a('submitMission', { missionId: 'M5' }), 'rule', /^P17 Mission 5 is not ready to submit\. Decision Inventory: not started\./);
-  assert.deepEqual(r.details.gaps.map(g => [g.rule, g.recordId]), ['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => ['P17', id]));
+  // HK-75: an empty Founder Override Log is a valid log, so it need not be started.
+  assert.deepEqual(r.details.gaps.map(g => [g.rule, g.recordId]), ['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-G', 'M5-H'].map(id => ['P17', id]));
   await setupM5(a);
-  ok(await a('saveRecord', { recordId: 'M5-H', values: { any_override: 'No' } }));
+  ok(await a('saveRecord', { recordId: 'M5-H', values: { q1_seat_decided_without_me: 'Not yet' } }));
   const home = ok(await a('home'));
   assert.equal(home.current.missionId, 'M5');
   const gaps = home.current.missing;
   assert.ok(gaps.every(g => g.rule && g.message), 'each gap names its rule');
-  assert.ok(!gaps.some(g => g.recordId === 'M5-F'), 'DR2: no override log is needed after No');
+  assert.ok(!gaps.some(g => g.recordId === 'M5-F'), 'HK-75: no override log is needed');
   assert.ok(gaps.some(g => g.rule === 'P17' && g.recordId === 'M5-G' && /Observed Decisions: not started/.test(g.message)));
   assert.ok(gaps.some(g => g.recordId === 'M5-H' && /“My decision”/.test(g.message)));
 });
@@ -320,17 +324,16 @@ test('F12 F15 V14 HK-60 the Bonus 3 flags warn on Mission 5 fields, and never bl
   assert.ok(out.flagsOpen.some(f => f.key === 'custom:seat' && f.rowId === out.rows.decisions[0].rowId));
   const b = ok(await a('saveRecord', { recordId: 'M5-B', values: { step_owners: [{ step: 'Quotation', owning_seat: 'Mainly the Sales Coordinator', decides_same_as_owner: 'Yes', owner_name_hovering: 'No' }] } }));
   assert.ok(b.flagsOpen.some(f => f.key === 'custom:oseat'));
-  const card = seatCard(0, { limit_text: 'Discounts up to ₹5,000 on reasonable orders', escalation_condition: 'If it feels risky', escalates_to: 'The Sales Manager or the owner',
-    what_happens_next: 'They answer', outcome_owner: 'The founder', decision_owned: 'Discounts up to ₹5,000', approve_but_someone_else_answers: 'Yes', who_answers_today: SEATS[1] });
-  const c = ok(await a('saveRecord', { recordId: 'M5-C', values: { ...seatCards(), seat_cards: [card, seatCard(1), seatCard(2)] } }));
+  const card = seatCard(0, { limit_text: 'Discounts up to ₹5,000 on reasonable orders', escalation_condition: 'If it feels risky', escalates_to_seat: 'The Sales Manager or the owner',
+    what_happens_next: 'They answer', outcome_owner: 'The founder', decision_owned: 'Discounts up to ₹5,000' });
+  const c = ok(await a('saveRecord', { recordId: 'M5-C', values: { seat_cards: [card, seatCard(1), seatCard(2)] } }));
   const on = field => c.flagsOpen.filter(f => f.field === field).map(f => f.key);
   assert.deepEqual(on('limit_text'), ['custom:limit'], 'HK-60: a vague word is flagged; the amount is not');
   assert.ok(on('decision_owned').includes('money_figure'), 'other fields keep the money flag (F7)');
   assert.ok(on('escalation_condition').includes('custom:feeling'));
-  assert.ok(on('escalates_to').includes('custom:oneseat'));
+  assert.ok(on('escalates_to_seat').includes('custom:oneseat'));
   assert.ok(on('what_happens_next').includes('custom:nexttime'));
   assert.ok(on('outcome_owner').includes('custom:oowner'));
-  assert.ok(on('approve_but_someone_else_answers').includes('hidden_authority'), 'B3L3\'s hint on the card (M5-Q2)');
   const e = ok(await a('saveRecord', { recordId: 'M5-E', values: { override_definition: 'When I take over' } }));
   assert.ok(e.flagsOpen.some(f => f.key === 'custom:overridedef'));
 });
@@ -345,8 +348,8 @@ test('V17 V1 Mission 5 records are the owner\'s and their coach\'s only; the Peo
   }
   refused(await w.as('b')('handoverView', { ownerId: 'own_a' }), 'assign');
   refused(await w.as('ben')('handoverView', { ownerId: 'own_a' }), 'assign');
-  refused(await w.as('asha')('saveRecord', { recordId: 'M5-D', ownerId: 'own_a', values: { holder_note: 'x' } }), 'role');
-  assert.equal((await rec(a, 'M5-D')).data.holder_role, 'Amplifier');
+  refused(await w.as('asha')('saveRecord', { recordId: 'M5-D', ownerId: 'own_a', values: { holders: [holder({ note: 'x' })] } }), 'role');
+  assert.equal((await rec(a, 'M5-D')).rows.holders[0].data.role, 'Amplifier');
   const outbox = await w.store.find('hk_outbox', {});
   assert.ok(!JSON.stringify(outbox).includes('Amplifier'), 'no email carries the role map (V3)');
 });
@@ -357,20 +360,23 @@ test('F14 K10 the coach sees Mission 5\'s prompts, the recomputed seat result an
   await setupM5(a, { start: '2026-12-01' });
   ok(await a('saveRecord', { recordId: 'M5-E', values: { announced_date: '2026-12-02' } })); // told after the test started
   ok(await addObs(a, '2026-12-02'));
-  ok(await addObs(a, '2026-12-03', { decided_by: 'I decided' }));
-  ok(await addObs(a, '2026-12-04', { decided_by: 'Escalated to me by the stated condition', escalated: 'Yes', escalated_correctly: 'No' }));
-  ok(await a('saveRecord', { recordId: 'M5-H', values: result5({ any_override: 'No', card_status: CARD_STATUS.Withdrawn }) }));
+  ok(await addObs(a, '2026-12-03', { decided_by: 'Owner decided' }));
+  ok(await addObs(a, '2026-12-04', { decided_by: 'Escalated by condition', escalated: 'Yes', escalated_correctly: 'No', owner_answered_in_time: 'Yes' }));
+  ok(await a('saveRecord', { recordId: 'M5-H', values: result5({ card_status: CARD_STATUS.Withdrawn }) }));
   const sub = ok(await a('submitMission', { missionId: 'M5' })).submission;
   const view = ok(await w.as('asha')('reviewView', { submissionId: sub.id }));
   const keys = view.prompts.map(p => p.key);
   for (const k of ['clean_override_log', 'unlogged_overrides', 'back_dated', 'condition_not_met', 'told_after_start', 'role_map']) assert.ok(keys.includes(k), k);
   assert.ok(view.prompts.every(p => !p.owner), 'coach-only prompts');
   const check = name => view.checks.find(c => c.name === name);
-  assert.equal(view.checks.length, 12);
-  assert.ok(check('override_log_honest').prompts.some(p => p.key === 'clean_override_log'));
-  assert.ok(check('seat_told_before_test').prompts.some(p => p.key === 'told_after_start'));
-  assert.deepEqual(check('status_matches_log').evidence.find(e => e.ref === 'M5-H.seat_result').values.map(v => v.value), ['Seat decided without me']);
-  assert.ok(check('seat_holder_chosen').hint);
+  assert.equal(view.checks.length, 10, 'his ten checks (HK-62)');
+  for (const c of coachDef('M5').checks) for (const ref of c.evidence) // each check shows his evidence fields, with their words
+    assert.ok(check(c.name).evidence.some(e => e.ref === ref && e.label && e.label !== e.field), `${c.name}: ${ref}`);
+  assert.ok(check('overrides_logged_as_facts').prompts.some(p => p.key === 'clean_override_log'));
+  assert.ok(check('overrides_logged_as_facts').prompts.some(p => p.key === 'unlogged_overrides'));
+  assert.ok(check('seat_told_out_loud').prompts.some(p => p.key === 'told_after_start'));
+  assert.ok(check('handover_chosen_well').prompts.some(p => p.key === 'role_map'));
+  assert.deepEqual(check('result_matches_log').evidence.find(e => e.ref === 'M5-H.decisions_observed').values.map(v => v.value), [3]);
   assert.deepEqual(view.handover.map(d => [d.date, d.observed.map(o => o.code), d.overrides.map(o => o.code)]),
     [['2026-12-02', ['OD1'], []], ['2026-12-03', ['OD2'], []], ['2026-12-04', ['OD3'], []]]);
   // The owner never sees the coach's prompts (D4-4).
@@ -382,7 +388,7 @@ test('R7 S10 a Mission 5 resubmission adds no log rows, except in a standby week
   await through(w, 'M4');
   await doM5(a);
   ok(await a('submitMission', { missionId: 'M5' }));
-  await review(w, 'M5', { status: 'Needs resubmission', checks: { four_questions_answered: 'fix' }, coachFeedback: 'Answer question 2 against the Day 1 count of 6.' });
+  await review(w, 'M5', { status: 'Needs resubmission', checks: { result_matches_log: 'fix' }, coachFeedback: 'Answer question 2 against the Day 1 count of 6.' });
   assert.equal(await state(w, 'M5'), 'Needs resubmission');
   refused(await addObs(a, '2026-12-19'), 'rule', /^R7 A resubmission fixes what your coach marked\. It adds nothing to your Observed Decisions, except in a standby week\./);
   refused(await a('saveRecord', { recordId: 'M5-A', values: { decisions: [] } }), 'rule', /^R7 .*Decision Inventory was not marked/);
@@ -395,14 +401,14 @@ test('U6 A15 HK-67 Mission 5 shows the approved names and the worksheet\'s seat 
   const w = await m5World(), a = w.as('a');
   const m = ok(await a('getMission', { missionId: 'M5' }));
   assert.deepEqual(m.records.map(r => r.title), ['Decision Inventory', 'Step Ownership', 'Seat Cards', 'Seat Holder and People Role Map', 'Handover Rules',
-    'Founder Override Log', 'Observed Decisions', 'Result and Seat Status', 'Coach Confirmation']);
+    'Founder Override Log', 'Observed Decisions', 'Result and Seat Status', 'Mission 5 Coach Confirmation']);
   assert.equal(m.name, 'Chair');
   await setupM5(a);
   const results = new Set();
   for (const n of [2, 3]) { // too few, then three decisions with one without the owner
     ok(await addObs(a, '2026-12-1' + (4 + n)));
-    if (n === 2) ok(await addObs(a, '2026-12-15', { decided_by: 'I decided' }));
-    ok(await a('saveRecord', { recordId: 'M5-H', values: { any_override: 'Yes' } }));
+    if (n === 2) ok(await addObs(a, '2026-12-15', { decided_by: 'Owner decided' }));
+    ok(await a('saveRecord', { recordId: 'M5-H', values: { q2_overrides_count: 'One' } }));
     ok(await addOverride(a, '2026-12-15'));
     results.add((await rec(a, 'M5-H')).data.seat_result);
   }
@@ -423,12 +429,13 @@ test('P12 P15 P18 K7 a whole Mission 5 through the one door: from M4-H Confirmed
   assert.equal(await state(w, 'M5'), 'Submitted');
   refused(await a('saveRecord', { recordId: 'M5-B', values: { step_owners: [] } }), 'rule', /^L15/);
   refused(await a('submitMission', { missionId: 'M6' }), 'rule', /^P18 Mission 6 opens when your coach confirms Mission 5\.|not in the app yet/);
-  // K1 K2: the coach answers all twelve checks; a flag (seat_holder_chosen) does not stop a confirmation (K7).
+  // K1 K2: the coach answers all ten of his checks; a flag (seat_decided_without_owner) does not stop a confirmation (K7).
   const c = w.as('asha');
-  assert.equal(checksOf('M5').length, 12);
+  assert.deepEqual(checksOf('M5').map(x => x.name), ['seats_are_roles', 'one_owner_per_step', 'limits_clear_and_measurable', 'escalation_is_a_condition',
+    'outcome_owner_on_each_card', 'handover_chosen_well', 'seat_told_out_loud', 'seat_decided_without_owner', 'overrides_logged_as_facts', 'result_matches_log']);
   refused(await c('saveCoachRecord', { submissionId: sub.id, checks: { seats_are_roles: 'pass' }, status: 'Confirmed' }), 'rule', /^K1/);
   refused(await c('saveCoachRecord', { submissionId: sub.id, checks: { seats_are_roles: 'flag' } }), 'input');
-  await review(w, 'M5', { checks: { seat_holder_chosen: 'flag', override_log_honest: 'flag' } });
+  await review(w, 'M5', { checks: { seat_decided_without_owner: 'flag', overrides_logged_as_facts: 'flag' } });
   assert.deepEqual([await state(w, 'M5'), await state(w, 'M6')], ['Confirmed', 'Open'], 'P18: Mission 6 opens on M5-I Confirmed');
   refused(await a('submitMission', { missionId: 'M6' }), 'rule', /not in the app yet/); // HK-22
   const cr = await w.store.one('hk_coach_records', { submissionId: sub.id });
@@ -450,8 +457,8 @@ test('P15 P16 nothing in Mission 5, the handover test included, starts until the
 test('L20 a [placeholder] left in any Seat Card limit stops the handover from starting; placeholders are allowed while drafting', async () => {
   const w = await m5World(), a = w.as('a');
   ok(await a('saveRecord', { recordId: 'M5-A', values: { decisions: decisions() } }));
-  ok(await a('saveRecord', { recordId: 'M5-D', values: holder() }));
-  const draft = ok(await a('saveRecord', { recordId: 'M5-C', values: { ...seatCards(), seat_cards: [seatCard(0), seatCard(1, { limit_text: 'Discounts up to [amount] on repeat orders' }), seatCard(2)] } }));
+  const draft = ok(await a('saveRecord', { recordId: 'M5-C', values: { seat_cards: [seatCard(0), seatCard(1, { limit_text: 'Discounts up to [amount] on repeat orders' }), seatCard(2)] } }));
+  ok(await a('saveRecord', { recordId: 'M5-D', values: holders() }));
   assert.equal(draft.rows.seat_cards[1].data.limit_text, 'Discounts up to [amount] on repeat orders', 'drafting with a placeholder is allowed');
   const r = refused(await a('saveRecord', { recordId: 'M5-E', values: handoverRules() }), 'rule', /^L20 /);
   assert.match(r.error, /SC2/);
@@ -470,13 +477,14 @@ test('F17 Mission 5\'s self-check answers carry no penalty: honest answers stop 
   const A = await rec(a, 'M5-A'), B = await rec(a, 'M5-B'), C = await rec(a, 'M5-C');
   ok(await a('editRow', { recordId: 'M5-A', table: 'decisions', rowId: A.rows.decisions[1].rowId, values: { stranger_test: 'No' } }));
   ok(await a('editRow', { recordId: 'M5-B', table: 'step_owners', rowId: B.rows.step_owners[0].rowId, values: { owner_name_hovering: 'Yes', decides_same_as_owner: 'No' } }));
-  ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: C.rows.seat_cards[1].rowId, values: { read_aloud_done: 'No', two_people_test: 'No', approve_but_someone_else_answers: 'Yes', who_answers_today: SEATS[0] } }));
+  ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: C.rows.seat_cards[1].rowId, values: { read_aloud_done: 'No', two_people_test: 'No' } }));
   const sub = ok(await a('submitMission', { missionId: 'M5' })).submission;
   const view = ok(await w.as('asha')('reviewView', { submissionId: sub.id }));
   const self = view.checks.flatMap(c => c.evidence).filter(e => e.selfCheck);
   const mine = SELF_CHECKS.filter(r => r.startsWith('M5-'));
-  assert.deepEqual(mine, ['M5-A.stranger_test', 'M5-B.decides_same_as_owner', 'M5-B.owner_name_hovering', 'M5-C.read_aloud_done', 'M5-C.two_people_test', 'M5-C.approve_but_someone_else_answers']);
-  assert.deepEqual([...new Set(self.map(e => e.ref))].sort(), [...mine].sort());
+  assert.deepEqual(mine, ['M5-A.stranger_test', 'M5-B.decides_same_as_owner', 'M5-B.owner_name_hovering', 'M5-C.read_aloud_done', 'M5-C.two_people_test']);
+  // His ten checks cite every one but decides_same_as_owner, which stays a self-check on its record (HK-75).
+  assert.deepEqual([...new Set(self.map(e => e.ref))].sort(), mine.filter(r => r !== 'M5-B.decides_same_as_owner').sort());
   assert.ok(self.every(e => e.note === COPY.selfCheck));
   assert.ok(self.find(e => e.ref === 'M5-B.owner_name_hovering').values.some(v => v.value === true), 'the honest answer (Yes), beside the evidence');
 });
@@ -513,7 +521,7 @@ test('F12 F15 HK-60 every flag word the client lists for M5-A to M5-G warns on i
     assert.ok(!first.some(f => f.field === 'limit_text' && f.key === 'money_figure'), 'HK-60');
   }
   // M5-F and M5-G: verdict words in what I did and the result.
-  ok(await a('saveRecord', { recordId: 'M5-D', values: holder() }));
+  ok(await a('saveRecord', { recordId: 'M5-D', values: holders() }));
   ok(await a('saveRecord', { recordId: 'M5-E', values: handoverRules() }));
   const F = ok(await addOverride(a, '2026-12-16', { what_i_did: 'I stepped in because the seat was careless' }));
   const G = ok(await addObs(a, '2026-12-16', { result_as_fact: 'The seat was lazy about the date' }));
@@ -529,10 +537,10 @@ test('V16 V20 Mission 5\'s group patterns are counts only: no name, figure or pr
   ok(await a('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: C.rows.seat_cards[1].rowId, values: { limit_text: 'Discounts up to ₹5,000 on repeat orders, as Suresh agreed' } }));
   const sub = ok(await a('submitMission', { missionId: 'M5' })).submission;
   refused(await a('saveCoachRecord', { submissionId: sub.id, checks: {} }), 'role');
-  await review(w, 'M5', { status: 'Needs resubmission', checks: { limits_measurable: 'fix' }, coachFeedback: 'The ₹5,000 limit on SC2 names Suresh. Write the seat.' });
+  await review(w, 'M5', { status: 'Needs resubmission', checks: { limits_clear_and_measurable: 'fix' }, coachFeedback: 'The ₹5,000 limit on SC2 names Suresh. Write the seat.' });
   for (const who of ['asha', 'admin']) {
     const p = ok(await w.as(who)('patterns', { cohortId: 'coh_1', missionId: 'M5' }));
-    assert.deepEqual(p.checks.filter(c => c.fix || c.flag).map(c => [c.name, c.fix, c.flag]), [['limits_measurable', 1, 0]]);
+    assert.deepEqual(p.checks.filter(c => c.fix || c.flag).map(c => [c.name, c.fix, c.flag]), [['limits_clear_and_measurable', 1, 0]]);
     const text = JSON.stringify(p);
     for (const secret of ['5,000', '₹', 'Suresh', 'Lakshmi', 'own_a', 'u_a', 'SC2', 'Discounts', 'Write the seat', 'Dispatch Coordinator'])
       assert.ok(!text.includes(secret), `patterns must not contain ${secret}`);
@@ -547,7 +555,7 @@ test('V18 V19 nothing from Mission 5 goes to the Community or to AI: no function
   await review(w, 'M5');
   assert.deepEqual(w.B.functions().filter(n => /community|post|share|publish|suggest|openai|llm|^ai[A-Z]/i.test(n)), []);
   const mail = JSON.stringify(await w.store.find('hk_outbox', {}));
-  for (const owned of [seatCards().foundation_statement, seatCard(0).limit_text, SEATS[0], decisions()[0].decision_text, 'Amplifier'])
+  for (const owned of [seatCard(0).decision_owned, seatCard(0).limit_text, SEATS[0], decisions()[0].decision_text, 'Amplifier'])
     assert.ok(!mail.includes(owned), owned);
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(pkg.dependencies || {}).filter(d => d !== '@diamond/core'), [], 'no AI client, nor any other package');
@@ -558,11 +566,11 @@ test('R8 Mission 5 keeps R1 to R7: one resubmission within 7 days of the feedbac
   await through(w, 'M4');
   await doM5(a, { decide: 'Withdrawn' });
   ok(await a('submitMission', { missionId: 'M5' }));
-  await review(w, 'M5', { status: 'Needs resubmission', checks: { four_questions_answered: 'fix' }, coachFeedback: 'Answer question 2 against the Day 1 count of 6.' });
+  await review(w, 'M5', { status: 'Needs resubmission', checks: { result_matches_log: 'fix' }, coachFeedback: 'Answer question 2 against the Day 1 count of 6.' });
   assert.equal((await w.store.one('hk_missions', { ownerId: 'own_a', missionId: 'M5' })).resubmissionDueOn, '2026-12-11', '7 days after the feedback');
   ok(await a('saveRecord', { recordId: 'M5-H', values: { q2_overrides_count: 'One override against six on Day 1: five fewer' } }));
   ok(await a('resubmitMission', { missionId: 'M5' }));
-  await review(w, 'M5', { status: 'Needs resubmission', checks: { four_questions_answered: 'fix' }, coachFeedback: 'Question 3 still names no reason.' });
+  await review(w, 'M5', { status: 'Needs resubmission', checks: { result_matches_log: 'fix' }, coachFeedback: 'Question 3 still names no reason.' });
   refused(await a('resubmitMission', { missionId: 'M5' }), 'rule', /^R4 /);
   const records = (await w.store.find('hk_coach_records', { missionId: 'M5' })).sort((x, y) => x.resubmissionCount - y.resubmissionCount);
   assert.deepEqual(records.map(r => [r.recordCode, r.status, r.resubmissionCount]), [['M5-I', 'Needs resubmission', 0], ['M5-I', 'Needs resubmission', 1]]);

@@ -38,9 +38,12 @@ export const missionOf = id => MISSIONS.find(m => m.id === id) || refuse('input'
 const name = id => `Mission ${missionOf(id).no}`;
 // A mission as the Rod shows it: its number, name and step, and the checkpoint that closes it, if any.
 export const stationOf = id => { const m = missionOf(id); return { missionId: m.id, no: m.no, name: m.name, step: m.step, checkpoint: m.checkpoint ?? null, inApp: IN_SCOPE.includes(m.id) }; };
-// Checks the client retired: Mission 1's "Say, feel and do are all present" left with the layers (HK-56).
+// Checks the client retired: Mission 1's "Say, feel and do are all present" left with the layers (HK-56). K15: an
+// inactive check (M9-N award_check_reviewed) is not shown to the coach and is not needed to save the record. Missions
+// 6 to 9's coach records are imported (HK-62) and used from each mission's session, when it is in scope.
 const RETIRED_CHECKS = ['three_layers_present'];
-const COACH_DEFS = COACH_RECORDS.map(d => ({ ...d, checks: d.checks.filter(c => !RETIRED_CHECKS.includes(c.name)) }));
+const COACH_DEFS = COACH_RECORDS.filter(d => IN_SCOPE.includes(d.mission))
+  .map(d => ({ ...d, checks: d.checks.filter(c => !RETIRED_CHECKS.includes(c.name) && c.active !== false) }));
 export const coachDef = missionId => COACH_DEFS.find(r => r.mission === missionId) || null;
 
 /* ---------------- reading ---------------- */
@@ -156,22 +159,23 @@ async function gateM4(ctx, owner) {
   if (!(await D.bottleneck(ctx, owner.id)).named)
     refuse('rule', 'P10 No test can start until your Bottleneck Note is Named, with at least two incidents. Work with the sample set in the session, and finish your catch-up tracing first.');
 }
-// DR1: no test start date and no log rows until the handover Seat Card is complete (a measurable form, empty chair Yes,
-// name crossed out Yes), M5-D names one willing person, and the seat holder has been told out loud. L20: and no limit on
+// DR1 (on his fields since HK-71): no test start date and no log rows until the Seat Card handed over is complete (a
+// measurable form, the owner's name crossed out), has its seat holder, with one willing person, and the seat holder
+// has been told out loud. His card has no empty-chair question, so the draft's empty chair is gone. L20: and no limit on
 // any Seat Card still holds a [placeholder], which is fine while drafting. (P16, M4-H Confirmed, holds already: nothing
 // in Mission 5 is written before it opens, P15.)
 async function gateM5(ctx, owner, rules) {
-  const { holder, card } = await D.handoverCard(ctx, owner.id), missing = [];
-  if (!card) missing.push('a Seat Card for the decision you hand over first (Seat Holder and People Role Map)');
+  const { cards, holders } = await D.handoverCard(ctx, owner.id), missing = [], code = rules?.data.handover_card_id ?? null;
+  const card = code ? (cards?.rows.seat_cards || []).find(r => !r.withdrawn && r.code === code) : null;
+  const holder = code ? (holders?.rows.holders || []).find(r => !r.withdrawn && r.data.card_id === code) : null;
+  if (!card) missing.push('the Seat Card you hand over first (Handover Rules)');
   else {
-    if (!['uses_amount', 'uses_category', 'uses_count_or_frequency', 'uses_condition'].some(k => isYes(card.data[k]))) missing.push(`a measurable form for the limit on ${card.code}`);
-    if (!isYes(card.data.empty_chair)) missing.push(`the empty-chair test answered Yes on ${card.code}`);
-    if (!isYes(card.data.name_crossed_out)) missing.push(`your name crossed out on ${card.code}`);
+    if (!(card.data.limit_forms || []).length) missing.push(`a measurable form for the limit on ${card.code}`);
+    if (!isYes(card.data.owner_name_crossed_out)) missing.push(`your name crossed out on ${card.code}`);
   }
-  if (holder?.data.one_willing_person !== true || !filled(holder?.data.seat_holder_ref)) missing.push('one willing person named as the seat holder');
+  if (rules?.data.one_willing_person !== true || !filled(holder?.data.person_ref)) missing.push('one willing person named as the seat holder');
   if (rules?.data.announced_out_loud !== true) missing.push('the seat holder told out loud');
   if (missing.length) refuse('rule', `DR1 The handover test cannot start yet. Still needed: ${missing.join('; ')}.`);
-  const cards = await find(ctx, owner.id, 'M5-C', null);
   const held = (cards?.rows.seat_cards || []).filter(r => !r.withdrawn && /\[[^\]]*\]/.test(r.data.limit_text ?? '')).map(r => r.code);
   if (held.length) refuse('rule', `L20 The handover test cannot start while a limit holds a [placeholder]. Write the real number or condition on ${held.join(', ')}.`);
 }

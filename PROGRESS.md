@@ -411,6 +411,26 @@ On `main`, from `prompts/hackathon/09a-bonus4-6-worksheets.md`. The fifteen work
 - **Default added:** HK-74. HK-49 now covers Bonus 4 to 6's hints.
 - **Not on a screen yet:** there is no worksheet screen in the app. The guidance blocks, flags and calculations reach owners with the Mission 6 to 9 records (`10a` to `10d`), whose screens show each block where it sits. The lazily loaded flags chunk grows to 124 KB (38 KB gzipped).
 
+### Phase 8b: his field dictionary and coach records; Mission 5 in line with them (16 December 2026)
+
+On `main`, from `prompts/hackathon/09b-client-records-m5-m9.md`. The client's `mission_records_field_dictionary_M5-M9.json` and `coach_confirmation_records_M5-M9.json` are imported, and Mission 5 follows them (HK-71).
+
+- **Import.** `import-spec.mjs` reads both files and hashes them in `SPEC_HASH`. It now produces 77 records, 38 of them for Missions 6 to 9, and 9 coach records. His data types give the field kinds, and his `required_when` phrases become conditions on the field they name. His private money and name fields are private. A phrase that needs a mission's own logic (12, all in Missions 6 to 9) is listed in the import report for that mission's session. Every evidence field of every check resolves: the report shows no missing targets.
+- **HK-69, at import.** One list in the script, citing the decision, drops what his 12 December answers took out: record M6-B, M7-F's `unsealed_timestamp` (its `expected_npr` is typed, not calculated), the checks `expected_figure_sealed` and both `scorecard_confirmed`, coach rules K12 and K14, the scorecard review entries, and four sentences about Checkpoints 2 and 3 in his notes. The report lists all 14. His files are never edited.
+- **Mission 5 on his records.** `spec/hackathon/derived/M5/crosswalk_M5.json` ties his fields to the Bonus 3 worksheets, so they keep the worksheets' words, checks and flags. It also gives words to the fields no worksheet holds and lists the app's own read-only fields beside his. The draft's crosswalk and coach record stay in `drafts/M5` as history; its rules still give DR1 to DR4.
+  - Decisions are numbered 1 to 10.
+  - The card handed over is `handover_card_id`, and its seat holder is that card's row in M5-D (one to three rows, the role calculated).
+  - DR1 reads his limit forms and his crossed-out name.
+  - His words for who decided feed B3L5's calculation of the seat result.
+  - The Day 1 count sits on the result.
+  - DR2 is retired: his result has no stepping-in answer. An override logged is a step-in, and a step-in with none logged is a prompt to the coach (HK-75).
+  - The table of differences is in `MISSION-5-READINESS.md`.
+- **His ten M5-I checks** replace our twelve, each with his evidence fields; the coach's prompts sit beside the check whose evidence they name. K15: his inactive check is kept but never shown. The coach records for Missions 6 to 9 are imported but not offered until each mission is in the app.
+- **Missions 6 to 9** stay locked and "not built yet". The rule matrix now lists his K13 and K16 as not built yet, and DR2 as a client decision.
+- **Tests:** the Mission 5 tests run on his fields: a whole Mission 5 through the one door, his ten checks, and every check showing its evidence fields. New import tests cover HK-69, his coach records, and the `required_when` readings. Diamond's 30 and the Hackathon's 432 pass on both stores. The walk passed: 364 page visits and every flow, the Mission 5 flow on his fields.
+- **Demo cohort:** built from the new helpers whenever the dev server or the demo build starts, so it follows his fields. Nothing was written to the production database.
+- **Default added:** HK-75. HK-73 updated.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -426,6 +446,8 @@ On `main`, from `prompts/hackathon/09a-bonus4-6-worksheets.md`. The fifteen work
 - The worksheets' "press Calculate again" checks are gone for good. The app always recalculates (WS_CALC), so a stored count can't go stale.
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
-- **Mission 5's records and coach record** still come from the approved draft; his field dictionary and coach record M5-I replace them in `09b` (HK-71).
+- **Mission 5 rows saved on the draft's fields** (any test owner who reached Mission 5 before Phase 8b) stay as they were: nothing is deleted, but his fields start empty for them. Check production for Mission 5 records before this phase is deployed, and decide with the client whether those owners re-enter them.
+- **Missions 6 to 9's fields have no words yet** (HK-35 covers the missions in the app). Each mission's session gives them words and readings for its pending `required_when` phrases.
+- **The DR1 and DR4 texts** in the rule matrix are the draft's (empty chair, D1 to D10); HK-75 records what the app does now.
 - **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
 - Next: `09b-client-records-m5-m9.md`, then Missions 6 to 9 (`10a` to `10d`).

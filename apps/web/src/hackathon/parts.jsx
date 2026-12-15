@@ -85,7 +85,7 @@ function HandoverBody({ h, ownerId }) {
       <p>{when}</p>
       {c && <div className="panel" style={{ margin: '12px 0' }}>
         <p className="f">Seat Card {h.card.code}{h.card.versionNo ? `, version ${h.card.versionNo}` : ''}{h.card.pinned ? ', pinned for the test' : ''}</p>
-        <KV rows={[['Seat', c.seat_role], ['Decision it owns', c.decision_owned], ['Limit', c.limit_text], ['Escalation', `${c.escalation_condition ?? '–'}, to ${c.escalates_to ?? '–'}`]]} />
+        <KV rows={[['Seat', c.seat_role], ['Decision it owns', c.decision_owned], ['Limit', c.limit_text], ['Escalation', `${c.escalation_condition ?? '–'}, to ${c.escalates_to_seat ?? '–'}`]]} />
       </div>}
       <div className="g2">
         <div><p className="f">Observed Decisions ({h.observed.length})</p>{log(h.observed, 'obs_date', d => `${d.decision}: ${d.decided_by}`)}
@@ -94,7 +94,7 @@ function HandoverBody({ h, ownerId }) {
           <p><a className="btn sm alt" href={recordHref('M5-F', null, ownerId)}>Open the Founder Override Log</a></p></div>
       </div>
       <p className="f" style={{ marginTop: 12 }}>Result</p>
-      <KV rows={[['Seat result', r.seat_result ?? 'Worked out once both logs and the answer to stepping in are complete'], ['Decisions observed', r.decisions_observed ?? '–'],
+      <KV rows={[['Seat result', r.seat_result ?? 'Worked out once your Observed Decisions are complete'], ['Decisions observed', r.decisions_observed ?? '–'],
         ['Decisions the seat made without the owner', r.decided_without_owner ?? '–'], ['Overrides logged', r.overrides_logged ?? '–'], ['Foundation overrides', h.day1Overrides ?? '–'],
         ['The reason that came up most', r.most_common_reason ?? '–']]} />
     </section>
