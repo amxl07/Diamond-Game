@@ -2,7 +2,7 @@
  "spec_version": "derived-1",
  "generated_at": "2026-12-12",
  "generated_from": "Bonus 4 - Profit Truth Formula, Bonus 5 - Operating Rhythm Blueprint and Bonus 6 - Governed Growth Launchpad: fifteen HTML worksheets the client added to the Hackathon Drive folder between 5 and 7 December 2026.",
- "derived_by": "Not the client's file. Read mechanically from each worksheet's own FIELDS data and JavaScript by the same reader as Bonus 3 (html2spec.py), which now also keeps the engine's new 'info' blocks (guidance text) under info_blocks. Calculation formulas are null: Phase 8a writes them from custom_logic_source. Replace this file with the client's own Deliverable 1 update when it arrives.",
+ "derived_by": "Not the client's file. Read mechanically from each worksheet's own FIELDS data and JavaScript by the same reader as Bonus 3 (html2spec.py), which now also keeps the engine's new 'info' blocks (guidance text) under info_blocks. Calculation formulas, inputs and outputs were written by hand from custom_logic_source (Phase 8a), and so were the row ID columns' wording; two calculations (B4L1 paper_date, B6_D3V3 locked_on) are the dates the code stamps when a box is ticked. Replace this file with the client's own Deliverable 1 update when it arrives.",
  "scope": "15 worksheets. Mission scope follows the Master Worksheet List and the client's app_rules_M5-M9.json (8 December 2026). B4_D3V1, B5_D3V2 and B6_D3V3 export as D3V1, D3V2 and D3V3, the same IDs as the flagship Day 3 worksheets in Deliverable 1: tell them apart by level, as with B3_D2V4.",
  "worksheets": [
   {
@@ -81,7 +81,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "F{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -309,7 +309,23 @@
      "flags": []
     }
    ],
-   "calculations": [],
+   "calculations": [
+    {
+     "spec_id": "B4L1",
+     "id": "paper_date",
+     "inputs": [
+      "expected_on_paper"
+     ],
+     "outputs": [
+      "expected_written_date"
+     ],
+     "trigger": "on change, as the worksheet stamps it",
+     "formula": "expected_written_date = today's date while expected_on_paper is ticked; otherwise empty",
+     "guards": null,
+     "stale_check": null,
+     "note": "Not a button in the worksheet: its code stamps the date when the box is ticked."
+    }
+   ],
    "custom_flags": [
     {
      "key": "broad",
@@ -362,7 +378,8 @@
     {
      "section": "3. What I quietly expect (kept on paper)",
      "label": "Before you look at any evidence",
-     "text": "Write down the Net Profit Ratio you quietly expect for this flow, and why. You recorded a reported figure on Day 1. This is your gut figure for this one flow. This sheet cannot seal a number, so write the figure on paper, fold it, and put it away. Do not type it here. You will bring it to Lesson 5, where three figures are set side by side: the reported one, this one, and the one built from evidence. The gap between them is a finding in its own right. It is not an embarrassment."
+     "text": "Write down the Net Profit Ratio you quietly expect for this flow, and why. You recorded a reported figure on Day 1. This is your gut figure for this one flow. This sheet cannot seal a number, so write the figure on paper, fold it, and put it away. Do not type it here. You will bring it to Lesson 5, where three figures are set side by side: the reported one, this one, and the one built from evidence. The gap between them is a finding in its own right. It is not an embarrassment.",
+     "after": null
     }
    ],
    "source_sha256": "91f07f59cc22a99a416870cc2e0fa1c30d6b8d2f0620e29091e9ca0ac9773c8b"
@@ -654,7 +671,8 @@
      "names_source": false,
      "flags": [
       "money_figure",
-      "private_name"
+      "private_name",
+      "custom:dateguess"
      ]
     },
     {
@@ -674,7 +692,8 @@
      "names_source": false,
      "flags": [
       "money_figure",
-      "private_name"
+      "private_name",
+      "custom:dateguess"
      ]
     },
     {
@@ -694,7 +713,8 @@
      "names_source": false,
      "flags": [
       "money_figure",
-      "private_name"
+      "private_name",
+      "custom:dateguess"
      ]
     },
     {
@@ -714,7 +734,8 @@
      "names_source": false,
      "flags": [
       "money_figure",
-      "private_name"
+      "private_name",
+      "custom:dateguess"
      ]
     },
     {
@@ -734,7 +755,8 @@
      "names_source": false,
      "flags": [
       "money_figure",
-      "private_name"
+      "private_name",
+      "custom:dateguess"
      ]
     },
     {
@@ -765,7 +787,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "Order comes in, Invoice goes out, Payment lands, Work is delivered, Recorded in my books, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -987,19 +1009,42 @@
     {
      "spec_id": "B4_D3V1",
      "id": "revgap",
+     "inputs": [
+      "chosen_moment",
+      "order_date",
+      "invoice_date",
+      "payment_date",
+      "delivery_date",
+      "books_date",
+      "proofs[].date_proven"
+     ],
      "outputs": [
       "recorded_before_earned",
       "gap_days"
      ],
      "trigger": "button: Calculate recorded versus earned",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.revgap)."
+     "formula": "The earned date is the date of the chosen moment (order, invoice, payment or delivery); the books date is books_date. 'Cannot compute' (gap empty) when either date is empty or 'not proven', when the proof row of the chosen moment or of the books (row 5) is not date_proven Yes, or when a date cannot be read (d/m/yyyy, yyyy-mm-dd, or '12 March 2026'). Otherwise gap_days = earned date minus books date in whole days; recorded_before_earned = 'Yes' if gap_days > 0, else 'No'.",
+     "guards": "chosen_moment answered (else nothing is calculated)",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
-   "custom_flags": [],
+   "custom_flags": [
+    {
+     "key": "dateguess",
+     "categories": [],
+     "messages": [
+      "That sounds like a guess. Write the real date from your records, or “not proven”."
+     ],
+     "attached_to": [
+      "order_date",
+      "invoice_date",
+      "payment_date",
+      "delivery_date",
+      "books_date"
+     ]
+    }
+   ],
    "blocking_rules": {
     "required_fields": [
      "flow_name",
@@ -1044,7 +1089,8 @@
     {
      "section": "3. Revenue timeline for one real, recent instance of this flow",
      "label": "Prove it",
-     "text": "Ask one question at each point: prove it. “Pretty sure” does not survive. Memory shifts, not because people lie, but because it quietly reshapes itself once money and reputation are involved. A dated document does not. Ask your business partner or a trusted person to ask you the question, or ask it of yourself. If a paper is missing, mark it, and write “to be found” in the note. That is a valid result."
+     "text": "Ask one question at each point: prove it. “Pretty sure” does not survive. Memory shifts, not because people lie, but because it quietly reshapes itself once money and reputation are involved. A dated document does not. Ask your business partner or a trusted person to ask you the question, or ask it of yourself. If a paper is missing, mark it, and write “to be found” in the note. That is a valid result.",
+     "after": "books_date"
     }
    ],
    "source_sha256": "3293fb980e535fb4d8c6ebed3cf5370cbe0f5212492fb28199b975e0848724db"
@@ -1125,7 +1171,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "H{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -1496,7 +1542,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "A{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -1580,7 +1626,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (audit)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -1593,7 +1639,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (audit)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -1666,7 +1712,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (audit)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -1768,7 +1814,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "CD{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -1957,40 +2003,43 @@
     {
      "spec_id": "B4L3",
      "id": "hidden",
+     "inputs": [
+      "hidden_costs[]"
+     ],
      "outputs": [
       "hidden_cost_count",
       "hidden_hours_total",
       "hidden_hours_estimate",
       "hidden_rupees_total",
       "hidden_rupees_estimate",
-      "hidden_not_in_accounts",
-      "audit_alert_count"
+      "hidden_not_in_accounts"
      ],
      "trigger": "button: Calculate my hidden cost summary",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.hidden)."
+     "formula": "Over hidden cost rows with every required box: hidden_cost_count = rows; hours and rupees summed, and summed again over rows with is_estimate Yes; hidden_not_in_accounts = rows with where_in_accounts 'Nowhere'. Totals are written rounded to two decimals with no trailing zeros. In the app rupees are whole paise (HK-74).",
+     "guards": "every row complete; every row has hours, rupees or both; nothing negative; at least five rows",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     },
     {
      "spec_id": "B4L3",
      "id": "audit",
+     "inputs": [
+      "energy_audit[].mental",
+      "energy_audit[].operational",
+      "energy_audit[].emotional",
+      "energy_audit[].rf_*"
+     ],
      "outputs": [
-      "hidden_cost_count",
-      "hidden_hours_total",
-      "hidden_hours_estimate",
-      "hidden_rupees_total",
-      "hidden_rupees_estimate",
-      "hidden_not_in_accounts",
-      "audit_alert_count"
+      "audit_alert_count",
+      "energy_audit[].total",
+      "energy_audit[].fatigue_alert",
+      "energy_audit[].rf_count"
      ],
      "trigger": "button: Calculate my audit totals",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.audit)."
+     "formula": "Per activity: total = mental + operational + emotional; fatigue_alert = 'Yes' when total >= 9, else 'No'; rf_count = the Red Flag answers that are Yes, only when the activity is an alert and all four are answered (else empty). audit_alert_count = activities with an alert.",
+     "guards": "all three zones scored for all three activities",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -2104,7 +2153,8 @@
     {
      "section": "3. Business Energy Audit",
      "label": "The cost no ledger has a column for",
-     "text": "Score each recurring activity for how much it drains you: mentally (the load of deciding without clarity), operationally (the strain of manual fixes and bottlenecks) and emotionally (the weight of work that feels off, or leaves you drained afterwards). Score from 0 to 5 in each zone. Add the three. A total of 9 or above is a Fatigue Alert. Score what you feel, not what you think you should feel."
+     "text": "Score each recurring activity for how much it drains you: mentally (the load of deciding without clarity), operationally (the strain of manual fixes and bottlenecks) and emotionally (the weight of work that feels off, or leaves you drained afterwards). Score from 0 to 5 in each zone. Add the three. A total of 9 or above is a Fatigue Alert. Score what you feel, not what you think you should feel.",
+     "after": null
     }
    ],
    "source_sha256": "9048c84329136505692dcc9739be28e82182cb750f4b3d5db50f4168838fa637"
@@ -2224,7 +2274,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "VD{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -2396,7 +2446,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "LP{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -2476,7 +2526,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (leaks)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -2564,7 +2614,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (leaks)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -2577,7 +2627,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (leaks)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -2731,16 +2781,22 @@
     {
      "spec_id": "B4L4",
      "id": "leaks",
+     "inputs": [
+      "instances_looked_at",
+      "leaks[]"
+     ],
      "outputs": [
       "leak_pattern_count",
-      "leak_incident_count"
+      "leak_incident_count",
+      "leaks[].incident_or_pattern",
+      "leaks[].impact_score",
+      "leaks[].frequency_rank"
      ],
      "trigger": "button: Calculate patterns and impact",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.leaks)."
+     "formula": "A leak is a 'Pattern' when instances_affected >= 2, else 'Incident (not ranked)'. impact_score = the five Impact Trace answers that are Yes (patterns only); frequency_rank = 1 + the patterns with a higher leak_count (ties share a rank; patterns only). leak_pattern_count and leak_incident_count count them.",
+     "guards": "instances_looked_at a whole number from 1 to 5; every leak complete; counts and instances whole numbers of 1 or more; instances no more than instances_looked_at; leak_count no lower than instances_affected; all five Impact Trace questions answered for every pattern",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -2805,12 +2861,14 @@
     {
      "section": "2. Visibility Distortion Record",
      "label": "Two stories",
-     "text": "Every business tells two stories. The first is what actually happened during execution: the follow-up calls, the delays, the extra hour someone quietly put in. The second is what your reports, spreadsheets and invoices say. A report simplifies reality. That is what a report is for. A Visibility Distortion is not an accounting error. It is the gap between what happened and what your reporting made visible. Ganesh (illustrative, not a client) had an accountant whose reports were not wrong. They simply could not see his fourteen-hour days, or the calls he made to smooth over a late shipment."
+     "text": "Every business tells two stories. The first is what actually happened during execution: the follow-up calls, the delays, the extra hour someone quietly put in. The second is what your reports, spreadsheets and invoices say. A report simplifies reality. That is what a report is for. A Visibility Distortion is not an accounting error. It is the gap between what happened and what your reporting made visible. Ganesh (illustrative, not a client) had an accountant whose reports were not wrong. They simply could not see his fourteen-hour days, or the calls he made to smooth over a late shipment.",
+     "after": null
     },
     {
      "section": "3. Leakage Record and Impact Trace",
      "label": "From one incident to a pattern",
-     "text": "A discount on one project is a decision. A discount on almost every project is a habit your business built without ever deciding to. One incident deserves attention. Repeated incidents deserve redesign. Do not record a leak because it feels familiar. “This always happens” is a feeling. A count is not. Then rank your patterns, not by how often each occurs, but by how much each threatens stability. Frequency tells you where to look. Impact tells you what matters. An incident that appears in only one instance is listed but not ranked."
+     "text": "A discount on one project is a decision. A discount on almost every project is a habit your business built without ever deciding to. One incident deserves attention. Repeated incidents deserve redesign. Do not record a leak because it feels familiar. “This always happens” is a feeling. A count is not. Then rank your patterns, not by how often each occurs, but by how much each threatens stability. Frequency tells you where to look. Impact tells you what matters. An incident that appears in only one instance is listed but not ranked.",
+     "after": null
     }
    ],
    "source_sha256": "0ba90cc2f129c5947974a20830b3f40991b347c34649b785a7e4e8fbe64ce416"
@@ -2948,7 +3006,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "I{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -3075,7 +3133,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (npr)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -3623,7 +3681,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "Revenue Timeline (Lesson 2), Hidden Cost Record (Lesson 3), Commercial Decision Record (Lesson 3), Visibility Distortion Record (Lesson 4), Leakage Record (Lesson 4), Impact Trace (Lesson 4), in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -4055,6 +4113,11 @@
     {
      "spec_id": "B4L5",
      "id": "npr",
+     "inputs": [
+      "instances[]",
+      "hidden_costs_priced_total",
+      "hidden_costs_estimate_part"
+     ],
      "outputs": [
       "included_instances",
       "total_revenue_earned",
@@ -4063,90 +4126,69 @@
       "npr_percent",
       "estimate_share_percent",
       "excluded_note",
-      "verified_npr",
-      "gap_reported_verified",
-      "gap_expected_verified",
-      "stack_all_pass",
-      "freeze_timestamp"
+      "instances[].included"
      ],
      "trigger": "button: Calculate my Net Profit Ratio",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.npr)."
+     "formula": "An instance is included when completed is Yes and chosen_moment_proven is Yes; one not proven is excluded with its reason. net_kept = revenue earned - direct costs - hidden costs; npr_percent = net_kept / revenue earned x 100, one decimal, may be negative (L31); estimate_share_percent = estimate part / (direct costs + hidden costs) x 100, one decimal, '0.0' when that is 0; excluded_note = 'Left outside for now: ref (reason); ...' or 'None excluded'. Rounding as the worksheet: half up (Math.round); in the app in whole paise and integers (HK-74).",
+     "guards": "every instance complete and completed Yes; an included one has revenue and direct cost (0 or more), its cost papers and cost_complete; an excluded one its reason; hidden figures 0 or more, the estimate part no more than the total; at least one instance included; revenue above 0",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     },
     {
      "spec_id": "B4L5",
      "id": "gap",
-     "outputs": [
-      "included_instances",
-      "total_revenue_earned",
-      "total_direct_costs",
-      "net_kept",
+     "inputs": [
       "npr_percent",
-      "estimate_share_percent",
-      "excluded_note",
+      "reported_npr",
+      "expected_npr"
+     ],
+     "outputs": [
       "verified_npr",
       "gap_reported_verified",
-      "gap_expected_verified",
-      "stack_all_pass",
-      "freeze_timestamp"
+      "gap_expected_verified"
      ],
      "trigger": "button: Calculate the three figures",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.gap)."
+     "formula": "verified_npr = npr_percent; gap_reported_verified = reported_npr - verified_npr; gap_expected_verified = expected_npr - verified_npr; one decimal, half up.",
+     "guards": "npr calculated; both figures typed",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     },
     {
      "spec_id": "B4L5",
      "id": "stack",
+     "inputs": [
+      "stack_review[]"
+     ],
      "outputs": [
-      "included_instances",
-      "total_revenue_earned",
-      "total_direct_costs",
-      "net_kept",
-      "npr_percent",
-      "estimate_share_percent",
-      "excluded_note",
-      "verified_npr",
-      "gap_reported_verified",
-      "gap_expected_verified",
-      "stack_all_pass",
-      "freeze_timestamp"
+      "stack_all_pass"
      ],
      "trigger": "button: Check my evidence stack",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.stack)."
+     "formula": "stack_all_pass = 'Yes' when all three answers of all six records are Yes, else 'No'.",
+     "guards": "every answer given",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     },
     {
      "spec_id": "B4L5",
      "id": "freeze",
-     "outputs": [
-      "included_instances",
-      "total_revenue_earned",
-      "total_direct_costs",
-      "net_kept",
+     "inputs": [
       "npr_percent",
-      "estimate_share_percent",
-      "excluded_note",
       "verified_npr",
-      "gap_reported_verified",
-      "gap_expected_verified",
       "stack_all_pass",
+      "set_rule_confirmed",
+      "set_size_reason",
+      "arithmetic_checked",
+      "expected_on_paper",
+      "freeze_declaration"
+     ],
+     "outputs": [
       "freeze_timestamp"
      ],
      "trigger": "button: Freeze my baseline",
-     "inputs": [],
-     "formula": null,
+     "formula": "freeze_timestamp = today's date when the number and the three figures are calculated, the stack passes, the set rule is confirmed, a set of fewer than five has its reason, the arithmetic is checked, the expected figure is on paper and the declaration is ticked; otherwise empty.",
      "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.freeze)."
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": "The worksheet also locks the page; in the app the freeze of Mission 7 does that (L33, L34)."
     }
    ],
    "custom_flags": [],
@@ -4250,27 +4292,32 @@
     {
      "section": "1. My baseline set",
      "label": "One flow, several instances",
-     "text": "Your number needs more than one instance behind it. The rule protects you from yourself: take the last completed instances of your flow, up to five, in order, and skip none. Completed means payment received. For each instance, record your proof references. If the date of the moment you chose as earned is not proven, that instance is excluded for now: write “not proven”, not a guess. When the paper is found, it comes in, and the number is recalculated before the freeze. Never leave an order out because it looks poor."
+     "text": "Your number needs more than one instance behind it. The rule protects you from yourself: take the last completed instances of your flow, up to five, in order, and skip none. Completed means payment received. For each instance, record your proof references. If the date of the moment you chose as earned is not proven, that instance is excluded for now: write “not proven”, not a guess. When the paper is found, it comes in, and the number is recalculated before the freeze. Never leave an order out because it looks poor.",
+     "after": null
     },
     {
      "section": "3. The calculation",
      "label": "The number in plain terms",
-     "text": "Net Profit Ratio = (revenue earned − evidenced direct costs − evidenced hidden costs) ÷ revenue earned × 100. It is what the flow kept, after the costs you can evidence, including the hidden ones you found, as a share of the revenue it genuinely earned. Four rules. Revenue counts only for instances where your chosen moment is proven. Costs count only when you can evidence them. Estimates are allowed, but they are marked and shown separately. Your own hours are recorded in hours, not priced. Rough, honest and evidence-backed beats polished and invented."
+     "text": "Net Profit Ratio = (revenue earned − evidenced direct costs − evidenced hidden costs) ÷ revenue earned × 100. It is what the flow kept, after the costs you can evidence, including the hidden ones you found, as a share of the revenue it genuinely earned. Four rules. Revenue counts only for instances where your chosen moment is proven. Costs count only when you can evidence them. Estimates are allowed, but they are marked and shown separately. Your own hours are recorded in hours, not priced. Rough, honest and evidence-backed beats polished and invented.",
+     "after": null
     },
     {
      "section": "4. Three figures side by side",
      "label": "The reveal",
-     "text": "Now set three figures side by side: the one you reported on Day 1, the one you wrote on paper in Lesson 1, and the one you have just built from evidence. The gap between reported and verified is itself a finding. It is not an embarrassment. If your number is lower than you expected, it will sting. That is normal. But you will know why it is what it is, and that is worth more than a flattering number you cannot explain. If it is negative, it is still a number: a measurement, not a verdict. If it is higher than you expected, check your evidence twice before you enjoy it."
+     "text": "Now set three figures side by side: the one you reported on Day 1, the one you wrote on paper in Lesson 1, and the one you have just built from evidence. The gap between reported and verified is itself a finding. It is not an embarrassment. If your number is lower than you expected, it will sting. That is normal. But you will know why it is what it is, and that is worth more than a flattering number you cannot explain. If it is negative, it is still a number: a measurement, not a verdict. If it is higher than you expected, check your evidence twice before you enjoy it.",
+     "after": null
     },
     {
      "section": "5. Evidence stack review",
      "label": "Evidence, not perfection",
-     "text": "What matters is not that your number is perfect. It is that it is properly supported. Review your six records. For each: is it complete, is it dated, and is it consistent with the others? If one fails, fix it now, or leave the freeze for later. A freeze on a weak stack means nothing."
+     "text": "What matters is not that your number is perfect. It is that it is properly supported. Review your six records. For each: is it complete, is it dated, and is it consistent with the others? If one fails, fix it now, or leave the freeze for later. A freeze on a weak stack means nothing.",
+     "after": null
     },
     {
      "section": "6. Freeze",
      "label": "Why we freeze it",
-     "text": "The baseline is not where you want to be. It is where you honestly are today. Before any serious fitness programme, a trainer measures your current condition. That reading is neither success nor failure. It is where you start from. Six months from now you may think, “I do not think that number was quite right, let me adjust it.” Resist that completely. If the starting point keeps moving, improvement can never be measured honestly. There is no target field on this sheet. If you make the number a target, you create the temptation to soften the evidence so the number looks better."
+     "text": "The baseline is not where you want to be. It is where you honestly are today. Before any serious fitness programme, a trainer measures your current condition. That reading is neither success nor failure. It is where you start from. Six months from now you may think, “I do not think that number was quite right, let me adjust it.” Resist that completely. If the starting point keeps moving, improvement can never be measured honestly. There is no target field on this sheet. If you make the number a target, you create the temptation to soften the evidence so the number looks better.",
+     "after": null
     }
    ],
    "source_sha256": "ba7b1887c28acb2a9a2bd268c4761150ae0da82dba4d5ce9167fa0e37c7d07be"
@@ -4351,7 +4398,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "A{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -4412,7 +4459,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (loops)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -4593,17 +4640,20 @@
     {
      "spec_id": "B5L1",
      "id": "loops",
+     "inputs": [
+      "activities[]"
+     ],
      "outputs": [
       "kept_count",
       "cut_count",
-      "chosen_count"
+      "chosen_count",
+      "activities[].earns_loop"
      ],
      "trigger": "button: Calculate my ten",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.loops)."
+     "formula": "earns_loop = 'Leave it alone' when moves is 'None of these', else 'Earns a loop'; kept_count and cut_count count them; chosen_count = rows with selected Yes.",
+     "guards": "every activity has its text, repeats, moves and selected",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -4655,22 +4705,26 @@
     {
      "section": "1. Why a rhythm",
      "label": "Richard’s Friday (illustrative, not a client)",
-     "text": "Richard owns a packaging business with eighty-five people. His teams are small, three or four people each, too small to justify another manager layer, so he runs operations, sales and approvals himself. A reasonable decision. But by Friday evening he is exhausted, deliveries are still late, and his staff say decisions pile up on his desk. He is running faster just to stay where he is."
+     "text": "Richard owns a packaging business with eighty-five people. His teams are small, three or four people each, too small to justify another manager layer, so he runs operations, sales and approvals himself. A reasonable decision. But by Friday evening he is exhausted, deliveries are still late, and his staff say decisions pile up on his desk. He is running faster just to stay where he is.",
+     "after": null
     },
     {
      "section": "1. Why a rhythm",
      "label": "The vital few and the trivial many",
-     "text": "Most of an owner’s week is the trivial many: calls, messages, small fires. It looks like work, and it rarely moves your Net Profit Ratio. The vital few are the small number of activities that actually create revenue or structural stability. A rhythm protects those, every day, not just during a diagnostic."
+     "text": "Most of an owner’s week is the trivial many: calls, messages, small fires. It looks like work, and it rarely moves your Net Profit Ratio. The vital few are the small number of activities that actually create revenue or structural stability. A rhythm protects those, every day, not just during a diagnostic.",
+     "after": null
     },
     {
      "section": "1. Why a rhythm",
      "label": "The Operating Loop",
-     "text": "An Operating Loop is a business activity that repeats and must happen the same way every time: enquiry handling, purchase approval, site inspection, invoice collection, material receiving, complaint resolution. You already have a dozen running, mostly undocumented, depending on who happens to handle them that day. Not everything earns a loop. An activity earns one only if it genuinely moves one of four things: customer satisfaction, delivery reliability, profit or operational stability. If it touches none of those, leave it alone."
+     "text": "An Operating Loop is a business activity that repeats and must happen the same way every time: enquiry handling, purchase approval, site inspection, invoice collection, material receiving, complaint resolution. You already have a dozen running, mostly undocumented, depending on who happens to handle them that day. Not everything earns a loop. An activity earns one only if it genuinely moves one of four things: customer satisfaction, delivery reliability, profit or operational stability. If it touches none of those, leave it alone.",
+     "after": null
     },
     {
      "section": "1. Why a rhythm",
      "label": "Vague versus measurable",
-     "text": "“Deliver products on time” sounds sensible and means nothing, because nobody can look at one order and say whether it broke the rule. “Delivery delayed by more than one working day” can be checked by a brand-new employee, without asking you. A business becomes consistent when its rules stop being opinions and become something anyone can check."
+     "text": "“Deliver products on time” sounds sensible and means nothing, because nobody can look at one order and say whether it broke the rule. “Delivery delayed by more than one working day” can be checked by a brand-new employee, without asking you. A business becomes consistent when its rules stop being opinions and become something anyone can check.",
+     "after": null
     }
    ],
    "source_sha256": "9b19d7ece08a968472e1f62fdd47bd05da579b6551f78c8d5c065e060f799fac"
@@ -4751,7 +4805,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "L{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -5231,17 +5285,20 @@
     {
      "section": "1. The six parts of a Loop Control Record",
      "label": "One page, six questions",
-     "text": "A Loop Control Record is a single page that answers six questions before a single problem has happened. Leave one vague and the whole page quietly falls back to “ask the owner”, which is exactly the pattern you are ending. The six parts: Activity (what is being controlled), Deviation (what exactly counts as a problem), Owner (one seat), Correction (how fast, and in what order), Escalation (a number and a condition) and Evidence (how anyone will know it was properly closed). Illustrations use Richard (illustrative, not a client) and his deliveries."
+     "text": "A Loop Control Record is a single page that answers six questions before a single problem has happened. Leave one vague and the whole page quietly falls back to “ask the owner”, which is exactly the pattern you are ending. The six parts: Activity (what is being controlled), Deviation (what exactly counts as a problem), Owner (one seat), Correction (how fast, and in what order), Escalation (a number and a condition) and Evidence (how anyone will know it was properly closed). Illustrations use Richard (illustrative, not a client) and his deliveries.",
+     "after": null
     },
     {
      "section": "1. The six parts of a Loop Control Record",
      "label": "A number instead of “promptly”",
-     "text": "The most common failure in these records is one word: “promptly”. What does it mean to a new employee? What does it mean to you at nine at night? Everyone supplies their own meaning, and when the meanings differ, you are called in to settle it. Replace it with a number: “within one working day”. Watch for its cousins: soon, as needed, appropriate, regularly. Every vague word in a record is a doorway through which you will be pulled back in."
+     "text": "The most common failure in these records is one word: “promptly”. What does it mean to a new employee? What does it mean to you at nine at night? Everyone supplies their own meaning, and when the meanings differ, you are called in to settle it. Replace it with a number: “within one working day”. Watch for its cousins: soon, as needed, appropriate, regularly. Every vague word in a record is a doorway through which you will be pulled back in.",
+     "after": null
     },
     {
      "section": "1. The six parts of a Loop Control Record",
      "label": "An illustration (Richard, not a client)",
-     "text": "Activity: customer deliveries made on the committed date. Deviation: a delivery later than the committed date, which anyone can see, so it is not a matter of opinion. Owner: the Operations Coordinator, a seat, not a favourite person. Correction, in order: 1. Contact the customer. 2. Confirm a revised date. 3. Identify what caused the delay. 4. Complete the corrective action. 5. Update the delivery record. Escalation: when the delay exceeds one working day, or when it affects a contractual commitment. Evidence: an updated delivery record, a customer acknowledgement and an internal completion confirmation. A new employee could follow that list in their first week and respond exactly as Richard would. None of it needs Richard in the room, on the phone or in the country."
+     "text": "Activity: customer deliveries made on the committed date. Deviation: a delivery later than the committed date, which anyone can see, so it is not a matter of opinion. Owner: the Operations Coordinator, a seat, not a favourite person. Correction, in order: 1. Contact the customer. 2. Confirm a revised date. 3. Identify what caused the delay. 4. Complete the corrective action. 5. Update the delivery record. Escalation: when the delay exceeds one working day, or when it affects a contractual commitment. Evidence: an updated delivery record, a customer acknowledgement and an internal completion confirmation. A new employee could follow that list in their first week and respond exactly as Richard would. None of it needs Richard in the room, on the phone or in the country.",
+     "after": null
     }
    ],
    "source_sha256": "947f1a10bb728a2d32fa28f5fe1a55dd9610021fc9ee3cfa2edb80d304853bee"
@@ -5552,7 +5609,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "DV{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -5732,7 +5789,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (log)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -5875,7 +5932,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (log)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -6098,6 +6155,10 @@
     {
      "spec_id": "B5L3",
      "id": "log",
+     "inputs": [
+      "any_deviation",
+      "deviation_log[]"
+     ],
      "outputs": [
       "deviations_logged",
       "deviations_by_loop",
@@ -6106,14 +6167,15 @@
       "noticed_first_loop_owner_count",
       "noticed_first_owner_count",
       "owner_involved_count",
-      "owner_outside_condition_count"
+      "owner_outside_condition_count",
+      "deviation_log[].within_agreed_time",
+      "deviation_log[].closed"
      ],
      "trigger": "button: Calculate my log",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.log)."
+     "formula": "Only when any_deviation is Yes. Per entry: within_agreed_time = 'No' when time taken > agreed time, else 'Yes'; closed = 'Yes' when within time and evidence_refs is given. deviations_by_loop = 'Loop 1: n; Loop 2: n; Loop 3: n'; closed_on_time_rate = closed / logged x 100, toFixed(1) + '%', or 'n/a'; noticed first by the loop owner and by the owner; owner involved, and of those, with owner_reason other than 'Condition met'.",
+     "guards": "any_deviation answered; No with no entries, Yes with at least one; every entry complete, both times numbers above 0, a reason when the owner was involved",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -6232,32 +6294,38 @@
     {
      "section": "1. How a clean record gets built",
      "label": "A clean record, step by step (Richard, illustrative, not a client)",
-     "text": "You have written the agreement. Now life tests it. Richard’s loop is material receiving. A raw-material shipment arrives without the inspection documentation that must accompany every delivery. First, recognise it: was the agreed standard broken? Yes or no. Because the standard was defined precisely, it is a deviation, not an opinion. Second, record only what actually happened: “Shipment arrived. Documentation absent. Receiving standard not met.” No guessing why the supplier forgot, and no assumptions about intent. Third, record the correction in the order it happened: inspection placed on hold; supplier contacted; missing documents received; inspection completed. Fourth, ask five questions: Was the deviation recognised correctly? Was the agreed correction followed? Was it completed within the agreed time? Was escalation required? Did the correction actually solve the problem? Fifth, confirm the evidence: the inspection report, the supplier documents, the receiving confirmation, the checklist. In Richard’s case no escalation was needed, because the receiving team resolved it within its own authority. That is a good outcome, not a missed chance to involve the owner."
+     "text": "You have written the agreement. Now life tests it. Richard’s loop is material receiving. A raw-material shipment arrives without the inspection documentation that must accompany every delivery. First, recognise it: was the agreed standard broken? Yes or no. Because the standard was defined precisely, it is a deviation, not an opinion. Second, record only what actually happened: “Shipment arrived. Documentation absent. Receiving standard not met.” No guessing why the supplier forgot, and no assumptions about intent. Third, record the correction in the order it happened: inspection placed on hold; supplier contacted; missing documents received; inspection completed. Fourth, ask five questions: Was the deviation recognised correctly? Was the agreed correction followed? Was it completed within the agreed time? Was escalation required? Did the correction actually solve the problem? Fifth, confirm the evidence: the inspection report, the supplier documents, the receiving confirmation, the checklist. In Richard’s case no escalation was needed, because the receiving team resolved it within its own authority. That is a good outcome, not a missed chance to involve the owner.",
+     "after": null
     },
     {
      "section": "1. How a clean record gets built",
      "label": "What “closed” means",
-     "text": "A correction is closed only when it was finished within the agreed time and the evidence is attached. A deviation that was finished late, or has no evidence attached, is still a true entry. It is simply not closed on time. Log it honestly."
+     "text": "A correction is closed only when it was finished within the agreed time and the evidence is attached. A deviation that was finished late, or has no evidence attached, is still a true entry. It is simply not closed on time. Log it honestly.",
+     "after": null
     },
     {
      "section": "1. How a clean record gets built",
      "label": "Six qualities of a good entry",
-     "text": "A good entry is factual, timely, complete, evidence-based, linked to its Loop Control Record, and free of emotional language. One test: if you read this in six months, having half-forgotten the day, would you understand exactly what happened? Poor: “Customer unhappy.” Better: “Customer reported delivery arrived two days after the agreed date.” Poor: “Team handled it.” Better: “Operations Coordinator contacted the customer within two hours, revised the schedule and confirmed acceptance.” The better version always answers who, what and when."
+     "text": "A good entry is factual, timely, complete, evidence-based, linked to its Loop Control Record, and free of emotional language. One test: if you read this in six months, having half-forgotten the day, would you understand exactly what happened? Poor: “Customer unhappy.” Better: “Customer reported delivery arrived two days after the agreed date.” Poor: “Team handled it.” Better: “Operations Coordinator contacted the customer within two hours, revised the schedule and confirmed acceptance.” The better version always answers who, what and when.",
+     "after": null
     },
     {
      "section": "1. How a clean record gets built",
      "label": "Recording is not analysing",
-     "text": "Resist the urge to explain. The job here is accurate inputs, not interpretation. Reading patterns comes in the next lesson. The point of the log is to strengthen your operating system, not to defend your reputation. A business that logs fifteen deviations is not worse than one that logs three. It may simply be paying closer attention."
+     "text": "Resist the urge to explain. The job here is accurate inputs, not interpretation. Reading patterns comes in the next lesson. The point of the log is to strengthen your operating system, not to defend your reputation. A business that logs fifteen deviations is not worse than one that logs three. It may simply be paying closer attention.",
+     "after": null
     },
     {
      "section": "2. My observation rules",
      "label": "What counts as owner involvement",
-     "text": "Owner involvement is any time you step into a loop outside the agreed escalation: you approve, fix, chase or decide without being asked through the escalation condition. If someone escalates because the stated condition was met, that is not involvement. That is the system working. If you step in because you had a feeling, that is involvement."
+     "text": "Owner involvement is any time you step into a loop outside the agreed escalation: you approve, fix, chase or decide without being asked through the escalation condition. If someone escalates because the stated condition was met, that is not involvement. That is the system working. If you step in because you had a feeling, that is involvement.",
+     "after": "rules_confirmed"
     },
     {
      "section": "2. My observation rules",
      "label": "If a record needs to change during the window",
-     "text": "You may revise a Loop Control Record during the window, but only deliberately: a new version, with a dated reason, in the Lesson 2 sheet. Each log entry keeps the version it was logged against. A vague word you spot on Wednesday gets fixed that day, noted, and does not restart anything."
+     "text": "You may revise a Loop Control Record during the window, but only deliberately: a new version, with a dated reason, in the Lesson 2 sheet. Each log entry keeps the version it was logged against. A vague word you spot on Wednesday gets fixed that day, noted, and does not restart anything.",
+     "after": "spot_check_note"
     }
    ],
    "source_sha256": "f31c29a56c44c267bcb88d071087a136cd602929e4c7b6e96c3f3c675c2916fd"
@@ -6338,7 +6406,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "Loop {n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -6428,7 +6496,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (cycle)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -7068,6 +7136,11 @@
     {
      "spec_id": "B5L4",
      "id": "cycle",
+     "inputs": [
+      "loops[]",
+      "day1_override_count",
+      "bonus3_override_count"
+     ],
      "outputs": [
       "deviations_total",
       "closed_on_time_total",
@@ -7078,14 +7151,14 @@
       "owner_outside_total",
       "loops_with_repeats",
       "quiet_loops",
-      "compared_with_baseline"
+      "compared_with_baseline",
+      "loops[].quiet"
      ],
      "trigger": "button: Calculate my cycle",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.cycle)."
+     "formula": "Totals of the seven counts over the three loops; closed_on_time_rate = closed / deviations x 100, toFixed(1) + '%', or 'n/a'; loops_with_repeats = loops with 2 or more deviations ('Loop 1 and Loop 3', or 'None'); quiet = 'Yes, quiet: check it' (no deviations, runs > 0), 'Did not run' (both 0) or 'No'; quiet_loops lists the quiet loops or 'None', then '. Did not run: ...'; compared_with_baseline = 'Outside the escalation condition in this window: n. Bonus 3 test: b (lower than/higher than/the same as the Bonus 3 test). Day 1: d (... Day 1).'",
+     "guards": "every count a whole number; deviations <= runs; closed <= deviations; the two noticed-first counts together <= deviations; involved <= deviations; outside <= involved; Day 1 and Bonus 3 counts whole numbers",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -7191,27 +7264,32 @@
     {
      "section": "1. Reading records honestly",
      "label": "Richard’s three months (illustrative, not a client)",
-     "text": "One record is an event. Many records are a rhythm. Take three months of Richard’s records. First, delivery deviations keep appearing, month after month. Coincidence or pattern? One month could be anything. Three months, same loop, same kind of deviation, is data. Second, corrections consistently run longer than the agreed time. Maybe the time was never realistic, or the person owning the loop carries too much. The question is not “the team is slow”. It is “what does this pattern say about the system they work inside?” Third, Richard personally approves many escalations. Maybe the triggers were set too low. Maybe the seats below him are not yet trusted to hold the line. The question is whether “available” has quietly become “necessary”. Fourth, one loop has no deviations in three months. Good news? Maybe. There are three honest explanations: it is stable, nobody is watching closely, or the deviation was never defined precisely enough to catch anything. You cannot tell which from silence. You have to go and check."
+     "text": "One record is an event. Many records are a rhythm. Take three months of Richard’s records. First, delivery deviations keep appearing, month after month. Coincidence or pattern? One month could be anything. Three months, same loop, same kind of deviation, is data. Second, corrections consistently run longer than the agreed time. Maybe the time was never realistic, or the person owning the loop carries too much. The question is not “the team is slow”. It is “what does this pattern say about the system they work inside?” Third, Richard personally approves many escalations. Maybe the triggers were set too low. Maybe the seats below him are not yet trusted to hold the line. The question is whether “available” has quietly become “necessary”. Fourth, one loop has no deviations in three months. Good news? Maybe. There are three honest explanations: it is stable, nobody is watching closely, or the deviation was never defined precisely enough to catch anything. You cannot tell which from silence. You have to go and check.",
+     "after": null
     },
     {
      "section": "1. Reading records honestly",
      "label": "The discipline underneath",
-     "text": "Each observation stayed a question, backed by evidence, until it earned an answer. Every conclusion needs more than one record behind it. And an absence of problems deserves the same scrutiny as a presence of them."
+     "text": "Each observation stayed a question, backed by evidence, until it earned an answer. Every conclusion needs more than one record behind it. And an absence of problems deserves the same scrutiny as a presence of them.",
+     "after": null
     },
     {
      "section": "1. Reading records honestly",
      "label": "The five steps",
-     "text": "One: group your records by loop, not by date or by person. Scattered across a calendar they look unrelated. Grouped by loop, they talk. Two: identify what recurs. Richard’s showed delivery delays decreasing, purchase approvals stable, and complaints unchanged. Only one is a success story, and the other two are simply honest descriptions. Resist forcing everything into good or bad. Three: review escalation behaviour. Did authority stay where it was meant to sit, or did decisions climb out of habit or hesitation? Four: review your own involvement as its own question. Is it rising or falling? A rising trend, even a small one, is usually the earliest sign that authority is slipping back to you. Five: write the summary: a few short, checkable statements, each tied to a count. “Delivery-related deviations reduced from X to Y.” “My involvement in escalations reduced from X to Y instances.” Not a page of prose."
+     "text": "One: group your records by loop, not by date or by person. Scattered across a calendar they look unrelated. Grouped by loop, they talk. Two: identify what recurs. Richard’s showed delivery delays decreasing, purchase approvals stable, and complaints unchanged. Only one is a success story, and the other two are simply honest descriptions. Resist forcing everything into good or bad. Three: review escalation behaviour. Did authority stay where it was meant to sit, or did decisions climb out of habit or hesitation? Four: review your own involvement as its own question. Is it rising or falling? A rising trend, even a small one, is usually the earliest sign that authority is slipping back to you. Five: write the summary: a few short, checkable statements, each tied to a count. “Delivery-related deviations reduced from X to Y.” “My involvement in escalations reduced from X to Y instances.” Not a page of prose.",
+     "after": null
     },
     {
      "section": "1. Reading records honestly",
      "label": "An honest note about the window",
-     "text": "With one window of records you will not see quarter-sized trends. Run the same five steps on your window and you learn the method. The trends appear when you repeat the cycle. Today you are learning to read, not to conclude."
+     "text": "With one window of records you will not see quarter-sized trends. Run the same five steps on your window and you learn the method. The trends appear when you repeat the cycle. Today you are learning to read, not to conclude.",
+     "after": null
     },
     {
      "section": "5. Presenting to my team (optional)",
      "label": "A record your team has seen and corrected is stronger than one only you have read",
-     "text": "If you choose to present, do it with the summary, in facts, with process before person. Invite them to correct anything that is wrong. End with one sentence: “Tell me what is wrong or unclear.” You may skip this section. Answer No and carry on."
+     "text": "If you choose to present, do it with the summary, in facts, with process before person. Invite them to correct anything that is wrong. End with one sentence: “Tell me what is wrong or unclear.” You may skip this section. Answer No and carry on.",
+     "after": null
     }
    ],
    "source_sha256": "08cbb54ac611df588e6870dd8003f4986071fe20ff4b09dc9562f26669dfb2dc"
@@ -7352,7 +7430,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "T{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -7523,7 +7601,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (profile)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -7623,7 +7701,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (profile)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -8067,6 +8145,10 @@
     {
      "spec_id": "B5L5",
      "id": "profile",
+     "inputs": [
+      "touchpoints[]",
+      "seat_loads[]"
+     ],
      "outputs": [
       "touchpoints_total",
       "count_strategic",
@@ -8078,14 +8160,15 @@
       "work_waited_count",
       "manager_bypassed_count",
       "decision_delayed_count",
-      "highest_load_seat"
+      "highest_load_seat",
+      "touchpoints[].recurs",
+      "seat_loads[].total_load"
      ],
      "trigger": "button: Calculate my profile",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.profile)."
+     "formula": "Counts by work_class; operational_share = operational / total x 100, toFixed(1) + '%'. Operational categories match ignoring case and punctuation; recurs = 'Yes, n times' (2 or more), 'Once so far' or 'Not operational'; top_recurring_category = the most frequent category (2 or more) with its count, ties joined with ' and ', or 'None recurs yet'; recurring_categories = every category seen twice or more, most first, 'label (n)' joined with '; ', or 'None'. The three cost answers count Yes over operational touchpoints. total_load = reviews + approvals + escalation triggers, with ' (highest)' on the highest; highest_load_seat = the highest seat(s) with the load, or 'None'.",
+     "guards": "at least one touchpoint, every one complete (an operational one also with category, seat and the three cost answers); at least two seats, counts whole numbers",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -8231,27 +8314,32 @@
     {
      "section": "1. Review overload and my own dependence",
      "label": "Review overload",
-     "text": "A rhythm can fail in a quiet way: when too much of the reviewing and approving lands on too few people. And very often, one of them is you. Map it. List every review responsibility, role by role. Then list every approval, separately, because reviewing and approving are not always the same job. Then count how many different situations are set to escalate up to each role. A role at the top of six or seven escalation triggers carries something very different from one at the top of one or two. Richard expected to find himself at the top. He was surprised to find that, across several roles, it was an operations manager he had unconsciously started treating as a second version of himself: the review point, the approval point and the escalation point for nearly everything. (Richard is illustrative, not a client.)"
+     "text": "A rhythm can fail in a quiet way: when too much of the reviewing and approving lands on too few people. And very often, one of them is you. Map it. List every review responsibility, role by role. Then list every approval, separately, because reviewing and approving are not always the same job. Then count how many different situations are set to escalate up to each role. A role at the top of six or seven escalation triggers carries something very different from one at the top of one or two. Richard expected to find himself at the top. He was surprised to find that, across several roles, it was an operations manager he had unconsciously started treating as a second version of himself: the review point, the approval point and the escalation point for nearly everything. (Richard is illustrative, not a client.)",
+     "after": null
     },
     {
      "section": "1. Review overload and my own dependence",
      "label": "What overload costs",
-     "text": "It costs delayed approvals, because one person can only move through so many a day. Interruptions to you, because when that manager is away, you become the fallback. Meeting congestion. And inconsistent speed: fast when that person is free, slow when they are not. Overloaded people are usually a symptom of an overloaded system. Nobody failed at their job. The system routed too much through one point."
+     "text": "It costs delayed approvals, because one person can only move through so many a day. Interruptions to you, because when that manager is away, you become the fallback. Meeting congestion. And inconsistent speed: fast when that person is free, slow when they are not. Overloaded people are usually a symptom of an overloaded system. Nobody failed at their job. The system routed too much through one point.",
+     "after": null
     },
     {
      "section": "1. Review overload and my own dependence",
      "label": "Richard’s eighty percent (illustrative)",
-     "text": "When Richard counted a month of his own data, he approved eighty percent of operational decisions, received nearly every escalation, and attended every review meeting. On paper, three other roles had real authority. In practice, little of it was used without him. The honest statement is not “Richard is too controlling”. It is “Richard approved eighty percent of operational decisions this month”. One is a verdict. The other is evidence, and it carries no verdict about him as a person."
+     "text": "When Richard counted a month of his own data, he approved eighty percent of operational decisions, received nearly every escalation, and attended every review meeting. On paper, three other roles had real authority. In practice, little of it was used without him. The honest statement is not “Richard is too controlling”. It is “Richard approved eighty percent of operational decisions this month”. One is a verdict. The other is evidence, and it carries no verdict about him as a person.",
+     "after": null
     },
     {
      "section": "1. Review overload and my own dependence",
      "label": "Three kinds of work",
-     "text": "Michael Gerber describes three people wearing the owner’s one shirt: the Entrepreneur, the Manager and the Technician. Sort every owner touchpoint into three kinds of work. Strategic work is the Entrepreneur’s: negotiating a major supplier contract only you can. Governance work is the Manager’s: reviewing monthly outcomes, watching the system rather than working inside it. Operational work is the Technician’s: approving a routine purchase order that a manager could sign. Same person, same month, three kinds of involvement. Only one of them is the concern."
+     "text": "Michael Gerber describes three people wearing the owner’s one shirt: the Entrepreneur, the Manager and the Technician. Sort every owner touchpoint into three kinds of work. Strategic work is the Entrepreneur’s: negotiating a major supplier contract only you can. Governance work is the Manager’s: reviewing monthly outcomes, watching the system rather than working inside it. Operational work is the Technician’s: approving a routine purchase order that a manager could sign. Same person, same month, three kinds of involvement. Only one of them is the concern.",
+     "after": null
     },
     {
      "section": "1. Review overload and my own dependence",
      "label": "Five steps to your profile",
-     "text": "One: list every owner operational touchpoint from the period, including the small ones: approvals, escalations, supplier calls, meetings. Two: classify each as Strategic, Governance or Operational. Three: look at the Operational ones and find what recurs. One purchase order is an event. The same category of decision, month after month, landing on the same desk, is a dependency. Four: assess what it costs. Does work wait for you? Are the managers who hold the authority being bypassed anyway? Are decisions delayed in practice? In one composite business, purchase orders sat for a day or two waiting for the founder’s signature, even though an operations manager existed with exactly that authority. Five: document one structural improvement, and make sure your evidence supports it. In that case: raise the manager’s approval limit for routine purchases, and keep the founder’s signature for values above it. It follows directly from the evidence. It is not a guess. Reducing dependence does not only strengthen the business. It gives the Manager and the Entrepreneur in you some room."
+     "text": "One: list every owner operational touchpoint from the period, including the small ones: approvals, escalations, supplier calls, meetings. Two: classify each as Strategic, Governance or Operational. Three: look at the Operational ones and find what recurs. One purchase order is an event. The same category of decision, month after month, landing on the same desk, is a dependency. Four: assess what it costs. Does work wait for you? Are the managers who hold the authority being bypassed anyway? Are decisions delayed in practice? In one composite business, purchase orders sat for a day or two waiting for the founder’s signature, even though an operations manager existed with exactly that authority. Five: document one structural improvement, and make sure your evidence supports it. In that case: raise the manager’s approval limit for routine purchases, and keep the founder’s signature for values above it. It follows directly from the evidence. It is not a guess. Reducing dependence does not only strengthen the business. It gives the Manager and the Entrepreneur in you some room.",
+     "after": null
     }
    ],
    "source_sha256": "2229935ab0ce311a929f7fe0b14cebaa04c8f72dce0c5af8ebd41e8cf3edd2dc"
@@ -8412,7 +8500,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "I{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -8568,22 +8656,26 @@
     {
      "section": "1. The trap after clarity",
      "label": "Rajesh (illustrative, not a client)",
-     "text": "Before Rajesh built his habit of three numbers, his desk carried twenty-seven reports a week. That was not a data problem. It was a discipline problem: plenty of information and no way to tell which number mattered. You have already solved that version of the problem. But there is a trap on the other side of clarity, and it catches good owners more often than bad ones. The moment you see your business clearly, the instinct is to do something with it. Several things, immediately. Clarity feels like permission to move fast."
+     "text": "Before Rajesh built his habit of three numbers, his desk carried twenty-seven reports a week. That was not a data problem. It was a discipline problem: plenty of information and no way to tell which number mattered. You have already solved that version of the problem. But there is a trap on the other side of clarity, and it catches good owners more often than bad ones. The moment you see your business clearly, the instinct is to do something with it. Several things, immediately. Clarity feels like permission to move fast.",
+     "after": null
     },
     {
      "section": "1. The trap after clarity",
      "label": "What the gap tells you",
-     "text": "You do not fail to improve because you run out of ideas. You fail because you introduce too many at once, with too much urgency and too little discipline, and they cancel each other out. Change five things together and, even if profit improves, you will not know which one did it, or which one quietly hurt you. So swap the question. The usual one is “how can we grow faster?” The one we ask is “how can we improve profit without destabilising the business?” One chases speed. The other protects what you built while still moving forward. That restraint is what you are training."
+     "text": "You do not fail to improve because you run out of ideas. You fail because you introduce too many at once, with too much urgency and too little discipline, and they cancel each other out. Change five things together and, even if profit improves, you will not know which one did it, or which one quietly hurt you. So swap the question. The usual one is “how can we grow faster?” The one we ask is “how can we improve profit without destabilising the business?” One chases speed. The other protects what you built while still moving forward. That restraint is what you are training.",
+     "after": null
     },
     {
      "section": "1. The trap after clarity",
      "label": "Operating system and upgrades",
-     "text": "Think of Steps 1 to 5 as your operating system: stable, predictable, dependable. Step 6 teaches you to install upgrades on top of it, one at a time, without crashing the machine. You earn the right to upgrade by having a stable base underneath."
+     "text": "Think of Steps 1 to 5 as your operating system: stable, predictable, dependable. Step 6 teaches you to install upgrades on top of it, one at a time, without crashing the machine. You earn the right to upgrade by having a stable base underneath.",
+     "after": null
     },
     {
      "section": "1. The trap after clarity",
      "label": "The three principles",
-     "text": "One improvement at a time, because a business can only tell you the truth about one change at a time. Capacity before growth: a bridge holds more weight, until suddenly it does not, and businesses fail the same way, by adding load onto a team that is already stretched. Evidence beats opinion: whenever you believe something is working, ask what evidence proves it. Not confidence, and not how busy everyone felt."
+     "text": "One improvement at a time, because a business can only tell you the truth about one change at a time. Capacity before growth: a bridge holds more weight, until suddenly it does not, and businesses fail the same way, by adding load onto a team that is already stretched. Evidence beats opinion: whenever you believe something is working, ask what evidence proves it. Not confidence, and not how busy everyone felt.",
+     "after": null
     }
    ],
    "source_sha256": "b57e6050f5862b6facc9661cfcb5ec25b7a1b86c72666b1e090a667c5f6fc44b"
@@ -9137,27 +9229,32 @@
     {
      "section": "1. Problem, initiative and the gate",
      "label": "Problem versus initiative",
-     "text": "A problem describes something undesirable: “customers complain”, “margins are falling”, “dispatch keeps running late”. It tells you where to look. An initiative is a specific, deliberate change you will build: “standardise quotation approval”, “introduce preventive maintenance scheduling”, “build a Promised-versus-Delivered dispatch tracker”. Problems are observations. Initiatives are deliberate actions. Plenty of plans fail before they begin because someone wrote “collections are slipping” and called it an initiative."
+     "text": "A problem describes something undesirable: “customers complain”, “margins are falling”, “dispatch keeps running late”. It tells you where to look. An initiative is a specific, deliberate change you will build: “standardise quotation approval”, “introduce preventive maintenance scheduling”, “build a Promised-versus-Delivered dispatch tracker”. Problems are observations. Initiatives are deliberate actions. Plenty of plans fail before they begin because someone wrote “collections are slipping” and called it an initiative.",
+     "after": null
     },
     {
      "section": "1. Problem, initiative and the gate",
      "label": "One driver, one initiative",
-     "text": "“Improve customer trust, reduce delays and tighten collections” is three initiatives wearing one sentence. Compare Rajesh’s (illustrative, not a client): “build a Promised-versus-Delivered tracker, to improve on-time collections.” One change, one driver, something you can watch. If you cannot get yours under one driver, you have two ideas hiding in one."
+     "text": "“Improve customer trust, reduce delays and tighten collections” is three initiatives wearing one sentence. Compare Rajesh’s (illustrative, not a client): “build a Promised-versus-Delivered tracker, to improve on-time collections.” One change, one driver, something you can watch. If you cannot get yours under one driver, you have two ideas hiding in one.",
+     "after": null
     },
     {
      "section": "1. Problem, initiative and the gate",
      "label": "The gate",
-     "text": "The proper order is idea, readiness, the gate, then execution. Most businesses go straight from idea to execution, not out of recklessness, but because nobody ever built a pause. Urgency feels like leadership. In practice, unmanaged urgency is one of the biggest sources of instability. The gate asks a single question, and notice which one. Not “is this a good idea?” but “should we introduce this change now?” Plenty of excellent ideas fail only because they arrived at the wrong moment."
+     "text": "The proper order is idea, readiness, the gate, then execution. Most businesses go straight from idea to execution, not out of recklessness, but because nobody ever built a pause. Urgency feels like leadership. In practice, unmanaged urgency is one of the biggest sources of instability. The gate asks a single question, and notice which one. Not “is this a good idea?” but “should we introduce this change now?” Plenty of excellent ideas fail only because they arrived at the wrong moment.",
+     "after": null
     },
     {
      "section": "1. Problem, initiative and the gate",
      "label": "Rajesh’s tracker at the gate (illustrative, not a client)",
-     "text": "Absorbable: one tracker, not a system overhaul. A clear reason: his own numbers showed dispatch, not sales, was the leak. Reversible: trivially, it is a sheet. Emotional: no, it came from evidence, not a bad Monday. Another major issue: no. Five clean answers. That is what a well-chosen initiative looks like at the gate."
+     "text": "Absorbable: one tracker, not a system overhaul. A clear reason: his own numbers showed dispatch, not sales, was the leak. Reversible: trivially, it is a sheet. Emotional: no, it came from evidence, not a bad Monday. Another major issue: no. Five clean answers. That is what a well-chosen initiative looks like at the gate.",
+     "after": null
     },
     {
      "section": "4. My gate decision",
      "label": "If the gate says Not yet",
-     "text": "When one answer does not come back clean, the gate says “Not yet”. That is not a rejected idea. It is the gate catching a timing problem before it costs you anything. Your sheet waits. It is not rewritten to squeeze through. A well-chosen Not yet is a result, and a sign of discipline, not indecision."
+     "text": "When one answer does not come back clean, the gate says “Not yet”. That is not a rejected idea. It is the gate catching a timing problem before it costs you anything. Your sheet waits. It is not rewritten to squeeze through. A well-chosen Not yet is a result, and a sign of discipline, not indecision.",
+     "after": null
     }
    ],
    "source_sha256": "84f34a6cb60fb01827a963e98b687335776a5d86044d3ec3720e8c5743ecdb87"
@@ -9247,7 +9344,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:change"
      ]
     },
     {
@@ -9268,7 +9366,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:onedriver"
      ]
     },
     {
@@ -9310,7 +9409,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:dup_perf"
      ]
     },
     {
@@ -9351,7 +9451,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:source"
      ]
     },
     {
@@ -9413,7 +9514,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:dup_health"
      ]
     },
     {
@@ -9454,7 +9556,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:source"
      ]
     },
     {
@@ -9516,7 +9619,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:dup_learn"
      ]
     },
     {
@@ -9557,7 +9661,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:source"
      ]
     },
     {
@@ -9679,7 +9784,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:feeling"
      ]
     },
     {
@@ -9720,7 +9826,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:oneseat"
      ]
     },
     {
@@ -9741,7 +9848,8 @@
      "flags": [
       "money_figure",
       "private_name",
-      "verdict_word"
+      "verdict_word",
+      "custom:oneseat"
      ]
     },
     {
@@ -9991,8 +10099,109 @@
      "flags": []
     }
    ],
-   "calculations": [],
-   "custom_flags": [],
+   "calculations": [
+    {
+     "spec_id": "B6_D3V3",
+     "id": "locked_on",
+     "inputs": [
+      "locked"
+     ],
+     "outputs": [
+      "locked_on"
+     ],
+     "trigger": "on change, as the worksheet stamps it",
+     "formula": "locked_on = today's date while locked is ticked; otherwise empty",
+     "guards": null,
+     "stale_check": null,
+     "note": "Not a button in the worksheet: its code stamps the date when the box is ticked."
+    }
+   ],
+   "custom_flags": [
+    {
+     "key": "change",
+     "categories": [],
+     "messages": [
+      "That reads like a goal, not a change. What is the specific change you will build?"
+     ],
+     "attached_to": [
+      "initiative_text"
+     ]
+    },
+    {
+     "key": "onedriver",
+     "categories": [],
+     "messages": [
+      "One driver per initiative. If you need two, you have two ideas."
+     ],
+     "attached_to": [
+      "profit_driver"
+     ]
+    },
+    {
+     "key": "source",
+     "categories": [],
+     "messages": [
+      "That sounds like memory. Name a record or a log."
+     ],
+     "attached_to": [
+      "perf_source",
+      "health_source",
+      "learn_source"
+     ]
+    },
+    {
+     "key": "feeling",
+     "categories": [],
+     "messages": [
+      "That reads like a feeling. Use a number or a repeated pattern from your records.",
+      "Count in observations (days, runs or entries), not weeks."
+     ],
+     "attached_to": [
+      "rollback_condition"
+     ]
+    },
+    {
+     "key": "dup_perf",
+     "categories": [],
+     "messages": [
+      "The three numbers should be different from each other."
+     ],
+     "attached_to": [
+      "perf_name"
+     ]
+    },
+    {
+     "key": "dup_health",
+     "categories": [],
+     "messages": [
+      "The three numbers should be different from each other."
+     ],
+     "attached_to": [
+      "health_name"
+     ]
+    },
+    {
+     "key": "dup_learn",
+     "categories": [],
+     "messages": [
+      "The three numbers should be different from each other."
+     ],
+     "attached_to": [
+      "learn_name"
+     ]
+    },
+    {
+     "key": "oneseat",
+     "categories": [],
+     "messages": [
+      "One seat only, not two."
+     ],
+     "attached_to": [
+      "rollback_decider_seat",
+      "rollback_told_by_seat"
+     ]
+    }
+   ],
    "blocking_rules": {
     "required_fields": [
      "gate_decision",
@@ -10097,22 +10306,26 @@
     {
      "section": "1. Why lock your numbers",
      "label": "Why lock anything",
-     "text": "Have you ever finished a project and found, months later, that everyone remembered it differently? What was supposed to happen, what caused the result, even whose idea it was? Memory changes, opinions change, and the stories we tell change, almost always towards making us look wiser than we were. Evidence should not. The only way to guarantee it is to write down what you expect before you know how things turn out."
+     "text": "Have you ever finished a project and found, months later, that everyone remembered it differently? What was supposed to happen, what caused the result, even whose idea it was? Memory changes, opinions change, and the stories we tell change, almost always towards making us look wiser than we were. Evidence should not. The only way to guarantee it is to write down what you expect before you know how things turn out.",
+     "after": null
     },
     {
      "section": "1. Why lock your numbers",
      "label": "The three numbers",
-     "text": "Every initiative gets three numbers, decided in advance. Your Performance number is the profit driver the initiative should move: your prediction. Your Health number is the sign that the business underneath is holding steady, not quietly straining to make the result look good. Ask where the strain would show first, and choose a number there. Your Learning number is the earliest, smallest sign that reality is starting to agree with you, long before the Performance number moves. For each one, write its name, its starting value from your own records, the direction you expect, and the day you will first look."
+     "text": "Every initiative gets three numbers, decided in advance. Your Performance number is the profit driver the initiative should move: your prediction. Your Health number is the sign that the business underneath is holding steady, not quietly straining to make the result look good. Ask where the strain would show first, and choose a number there. Your Learning number is the earliest, smallest sign that reality is starting to agree with you, long before the Performance number moves. For each one, write its name, its starting value from your own records, the direction you expect, and the day you will first look.",
+     "after": null
     },
     {
      "section": "1. Why lock your numbers",
      "label": "An illustration (Rajesh and a dispatch tracker, illustrative, not a client)",
-     "text": "Rajesh’s Health number was collections within the credit period. For a dispatch tracker, the Performance number might be on-time delivery, and the Learning number might be the days it takes to log a delivery exception. In a window of 7 to 10 days your Performance number often will not move. That is why the Learning number matters, and why a short result is often interim."
+     "text": "Rajesh’s Health number was collections within the credit period. For a dispatch tracker, the Performance number might be on-time delivery, and the Learning number might be the days it takes to log a delivery exception. In a window of 7 to 10 days your Performance number often will not move. That is why the Learning number matters, and why a short result is often interim.",
+     "after": null
     },
     {
      "section": "1. Why lock your numbers",
      "label": "Prediction versus evidence",
-     "text": "A prediction is what you expect: a guess made honestly before the evidence exists. Evidence is what actually happened, recorded and checkable. A miss, honestly recorded, tells you something real. The only real mistake is going back afterwards and quietly changing what you said you expected so it matches what happened. Once locked, your numbers belong to history. If you later realise a number was badly chosen, write a dated note beside it. Do not change it."
+     "text": "A prediction is what you expect: a guess made honestly before the evidence exists. Evidence is what actually happened, recorded and checkable. A miss, honestly recorded, tells you something real. The only real mistake is going back afterwards and quietly changing what you said you expected so it matches what happened. Once locked, your numbers belong to history. If you later realise a number was badly chosen, write a dated note beside it. Do not change it.",
+     "after": null
     }
    ],
    "source_sha256": "1f364cae423ef3845389cd8470b9ca68ccdd7e001d9891ccd4a37ef2ceb1c58d"
@@ -10303,7 +10516,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "P{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -10475,7 +10688,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "S{n}, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -10554,7 +10767,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (logs)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -10567,7 +10780,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (logs)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -10762,19 +10975,25 @@
     {
      "spec_id": "B6L4",
      "id": "logs",
+     "inputs": [
+      "progress_log[]",
+      "any_strain",
+      "strain_log[]"
+     ],
      "outputs": [
       "progress_entries",
       "progress_by_number",
       "strain_entries",
       "strain_by_category",
-      "strain_patterns"
+      "strain_patterns",
+      "strain_log[].occurrence_count",
+      "strain_log[].once_or_pattern"
      ],
      "trigger": "button: Calculate my logs",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.logs)."
+     "formula": "progress_by_number = 'Performance: n; Health: n; Learning: n; None of the three: n'. Strain counts only when any_strain is Yes: occurrence_count = the running count of the entry's category; once_or_pattern = 'Pattern' from the third, else 'Once'; strain_by_category lists the categories logged ('category: n', or 'None logged'); strain_patterns = the categories with 3 or more ('category (n)', or 'None').",
+     "guards": "any_strain answered; at least one progress entry; No with no strain entries, Yes with at least one; every entry complete",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -10877,32 +11096,38 @@
     {
      "section": "1. Observe first, explain later",
      "label": "You are now an observer",
-     "text": "Your initiative is now moving from plan to reality, and your job changes completely. For your window, you are not an advocate. You are an observer. When something unexpected happens during a change, what is your first instinct? Explain it, defend it, fix it, blame someone, or celebrate too early? None of those is the first step. The first step is three words: observe, record, preserve the evidence. The rest comes later, and comes better, once the facts are down."
+     "text": "Your initiative is now moving from plan to reality, and your job changes completely. For your window, you are not an advocate. You are an observer. When something unexpected happens during a change, what is your first instinct? Explain it, defend it, fix it, blame someone, or celebrate too early? None of those is the first step. The first step is three words: observe, record, preserve the evidence. The rest comes later, and comes better, once the facts are down.",
+     "after": null
     },
     {
      "section": "1. Observe first, explain later",
      "label": "Facts, opinions, assumptions",
-     "text": "Three different things happen in your head. Facts: what actually happened. Opinions: what you believe happened. Assumptions: why you think it happened. Most owners skip straight from fact to assumption and write the assumption down as if it were the fact. Then your learning becomes unreliable, conversations turn emotional, and nothing can be repeated, because you never knew what caused what."
+     "text": "Three different things happen in your head. Facts: what actually happened. Opinions: what you believe happened. Assumptions: why you think it happened. Most owners skip straight from fact to assumption and write the assumption down as if it were the fact. Then your learning becomes unreliable, conversations turn emotional, and nothing can be repeated, because you never knew what caused what.",
+     "after": null
     },
     {
      "section": "1. Observe first, explain later",
      "label": "The Progress Log",
-     "text": "A good entry answers three questions only: what changed, when, and what you actually saw. It does not answer why, who caused it, or whether it is good. Your Progress Log has one job: “Is reality beginning to match what I locked?” Not “do I think this is working”, which is an opinion question. Test your wording. “The new tracker dramatically improved performance” sounds factual and is loaded with opinion. “Average delivery variance dropped from four days late to two days late over the first four days” has a number, a timeframe and a measure. Facts survive scrutiny. If someone who disagreed with you would have nothing to push back on, you have written a fact."
+     "text": "A good entry answers three questions only: what changed, when, and what you actually saw. It does not answer why, who caused it, or whether it is good. Your Progress Log has one job: “Is reality beginning to match what I locked?” Not “do I think this is working”, which is an opinion question. Test your wording. “The new tracker dramatically improved performance” sounds factual and is loaded with opinion. “Average delivery variance dropped from four days late to two days late over the first four days” has a number, a timeframe and a measure. Facts survive scrutiny. If someone who disagreed with you would have nothing to push back on, you have written a fact.",
+     "after": null
     },
     {
      "section": "1. Observe first, explain later",
      "label": "Early movement is not proof",
-     "text": "Suppose your Learning number moves the way you hoped. Did the initiative work? Maybe. One early movement does not prove cause. It could be seasonal, or it could be something else happening in the business. So record it as evidence, nothing more, and save the explanation for when you have enough to support one."
+     "text": "Suppose your Learning number moves the way you hoped. Did the initiative work? Maybe. One early movement does not prove cause. It could be seasonal, or it could be something else happening in the business. So record it as evidence, nothing more, and save the explanation for when you have enough to support one.",
+     "after": null
     },
     {
      "section": "1. Observe first, explain later",
      "label": "The Strain Log, and borrowed profit",
-     "text": "Now the second question, which your Performance number will never answer: what is this initiative doing to my business? Profit can improve while people exhaust themselves, decisions slow down and you get pulled back in. That is borrowed profit, and the bill arrives later. Watch six things. Increasing workload: extra meetings, overtime, people doing the same task twice. Slower decisions: approvals that took a day now take three. Rework: tasks repeated because the new way is not working as designed. Responsibility confusion: duplicated decisions, conflicting instructions. Owner stepping back in: not involvement, but bypassing the system you built because you no longer trust it. Scope creep: the one focused change quietly becoming three."
+     "text": "Now the second question, which your Performance number will never answer: what is this initiative doing to my business? Profit can improve while people exhaust themselves, decisions slow down and you get pulled back in. That is borrowed profit, and the bill arrives later. Watch six things. Increasing workload: extra meetings, overtime, people doing the same task twice. Slower decisions: approvals that took a day now take three. Rework: tasks repeated because the new way is not working as designed. Responsibility confusion: duplicated decisions, conflicting instructions. Owner stepping back in: not involvement, but bypassing the system you built because you no longer trust it. Scope creep: the one focused change quietly becoming three.",
+     "after": null
     },
     {
      "section": "1. Observe first, explain later",
      "label": "Once, or becoming how we do things?",
-     "text": "An isolated event is information, nothing more. One late approval happens in any healthy business. The same approval running late three entries in a row is telling you something real. For every entry, ask: is this happening once, or is it becoming how we now do things? Isolated events get logged and watched. Patterns get raised and acted on."
+     "text": "An isolated event is information, nothing more. One late approval happens in any healthy business. The same approval running late three entries in a row is telling you something real. For every entry, ask: is this happening once, or is it becoming how we now do things? Isolated events get logged and watched. Patterns get raised and acted on.",
+     "after": null
     }
    ],
    "source_sha256": "bf358244642c602e3ca34861d319be11c16945fa958f3f58f0251cb12dc9c597"
@@ -11147,7 +11372,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "Performance, Health, Learning, in row order",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -11198,7 +11423,7 @@
        "kind": "short_text",
        "required": false,
        "read_only": true,
-       "auto_fill": "a row ID, filled in by the worksheet",
+       "auto_fill": "calculated (result)",
        "aux_id_column": true,
        "scan_for_flags": false,
        "skip_verdict": false,
@@ -11513,18 +11738,21 @@
     {
      "spec_id": "B6L5",
      "id": "result",
+     "inputs": [
+      "results[]"
+     ],
      "outputs": [
       "reads_as_expected",
       "reads_not_as_expected",
       "reads_too_early",
-      "observed_directions"
+      "observed_directions",
+      "results[].observed_direction"
      ],
      "trigger": "button: Calculate my result",
-     "inputs": [],
-     "formula": null,
-     "guards": null,
-     "stale_check": null,
-     "note": "Derived from the worksheet HTML: formula, inputs and guards are in custom_logic_source (CALC.result)."
+     "formula": "observed_direction = 'Up', 'Down' or 'Same' (observed value against the locked start); the three reads counted; observed_directions = 'Performance: d; Health: d; Learning: d'.",
+     "guards": "every box in all three rows; both values numbers",
+     "stale_check": "Not used: the app always recalculates (WS_CALC).",
+     "note": null
     }
    ],
    "custom_flags": [
@@ -11607,32 +11835,38 @@
     {
      "section": "1. Results are not capacity",
      "label": "Results and capacity",
-     "text": "Results tell you what your business is achieving. Capacity tells you what it is enduring to get there. Some owners hit every number while their key people are exhausted, decisions are slower than ever, and the owner has worked seventy-hour weeks to deliver it. The result said success. The capacity said otherwise. Ask both questions together: what did I achieve, and what did it cost to achieve it? Capacity is not time, headcount or cash. Those are resources. Capacity is your organisation’s ability to absorb additional change while still keeping execution stable. It is made of your own attention, your people’s ability to decide quickly, your operating rhythm, and plain organisational energy."
+     "text": "Results tell you what your business is achieving. Capacity tells you what it is enduring to get there. Some owners hit every number while their key people are exhausted, decisions are slower than ever, and the owner has worked seventy-hour weeks to deliver it. The result said success. The capacity said otherwise. Ask both questions together: what did I achieve, and what did it cost to achieve it? Capacity is not time, headcount or cash. Those are resources. Capacity is your organisation’s ability to absorb additional change while still keeping execution stable. It is made of your own attention, your people’s ability to decide quickly, your operating rhythm, and plain organisational energy.",
+     "after": null
     },
     {
      "section": "1. Results are not capacity",
      "label": "The asymmetry rule: protect fast, grow slow",
-     "text": "When strain appears, slow down immediately. When strain disappears, speed up gradually. They are not mirror images, deliberately. A business can be overloaded within one bad week. Recovery does not work that way: trust and rhythm rebuild slowly. Someone running on empty for two months does not reset because the workload dropped last Tuesday."
+     "text": "When strain appears, slow down immediately. When strain disappears, speed up gradually. They are not mirror images, deliberately. A business can be overloaded within one bad week. Recovery does not work that way: trust and rhythm rebuild slowly. Someone running on empty for two months does not reset because the workload dropped last Tuesday.",
+     "after": null
     },
     {
      "section": "1. Results are not capacity",
      "label": "The danger of optimism",
-     "text": "It is not pessimism that gets owners into trouble. It is optimism. One initiative goes well, your Learning number moves, you feel energised, and you launch two more while the momentum is there. Meetings double, people already stretched become overloaded, priorities conflict, and quality falls on all three. The idea was never wrong. The timing was. Success felt like permission, and it was not."
+     "text": "It is not pessimism that gets owners into trouble. It is optimism. One initiative goes well, your Learning number moves, you feel energised, and you launch two more while the momentum is there. Meetings double, people already stretched become overloaded, priorities conflict, and quality falls on all three. The idea was never wrong. The timing was. Success felt like permission, and it was not.",
+     "after": null
     },
     {
      "section": "1. Results are not capacity",
      "label": "Rolling back is not failure",
-     "text": "The rollback trigger you agreed in advance is a condition that pauses or reverses the initiative when your Health number strains. Why agree it before you start? Because in the middle of the work, with energy invested and pride involved, nobody wants to stop. Owners resist for understandable reasons: fear of looking unsuccessful, sunk cost, pressure to keep momentum. None of those is about what the evidence says. Rolling back is evidence that governance is working. The strongest owners act early enough to prevent a larger failure later."
+     "text": "The rollback trigger you agreed in advance is a condition that pauses or reverses the initiative when your Health number strains. Why agree it before you start? Because in the middle of the work, with energy invested and pride involved, nobody wants to stop. Owners resist for understandable reasons: fear of looking unsuccessful, sunk cost, pressure to keep momentum. None of those is about what the evidence says. Rolling back is evidence that governance is working. The strongest owners act early enough to prevent a larger failure later.",
+     "after": null
     },
     {
      "section": "1. Results are not capacity",
      "label": "Closing the record: three honest outcomes, and an interim",
-     "text": "At the end of your window, return to the sheet you locked. Compare what you expected with what actually happened, using your logs. The goal is not to prove yourself right. It is to learn. Confirmed: the evidence closely matches, and you gain confidence in what drives your profit. Partially confirmed: some assumptions held and some did not, often the richest learning of the three. Not confirmed: the evidence differs significantly. That is not failure. It closes off a wrong assumption for good, precisely because you locked the prediction honestly. If the full result needs longer than your window, record an interim result and say when you will look again, as a later review with no fixed date. Do not move the goalposts."
+     "text": "At the end of your window, return to the sheet you locked. Compare what you expected with what actually happened, using your logs. The goal is not to prove yourself right. It is to learn. Confirmed: the evidence closely matches, and you gain confidence in what drives your profit. Partially confirmed: some assumptions held and some did not, often the richest learning of the three. Not confirmed: the evidence differs significantly. That is not failure. It closes off a wrong assumption for good, precisely because you locked the prediction honestly. If the full result needs longer than your window, record an interim result and say when you will look again, as a later review with no fixed date. Do not move the goalposts.",
+     "after": null
     },
     {
      "section": "1. Results are not capacity",
      "label": "An illustration (not a real business)",
-     "text": "The Learning number moved as locked. The Health number held inside the trigger, with a dip on one day. The Performance number needs longer than the window, so it is too early to read. The outcome is interim, with a later review. Unexpected learning, recorded separately: a customer asked for the discount line to be hidden on their copy."
+     "text": "The Learning number moved as locked. The Health number held inside the trigger, with a dip on one day. The Performance number needs longer than the window, so it is too early to read. The outcome is interim, with a later review. Unexpected learning, recorded separately: a customer asked for the discount line to be hidden on their copy.",
+     "after": null
     }
    ],
    "source_sha256": "469e8f54f6f1c884442d1fa9b6a9d866a94eeaaf53101612fbd5f1018cced1fe"

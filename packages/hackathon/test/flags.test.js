@@ -5,7 +5,7 @@ import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { scan } from '../src/engine/flags.js';
 import { check } from '../src/engine/blocking.js';
 import { CUSTOM } from '../src/engine/flags-custom/index.js';
-import { fixture, M14, B3 } from './fixtures.js';
+import { fixture, M14, B3, B46 } from './fixtures.js';
 
 const fireWith = (text, names) => {
   const v = fixture('B1L1');
@@ -13,8 +13,8 @@ const fireWith = (text, names) => {
   return scan(WORKSHEETS.B1L1, v, { privateNames: names }).filter(f => f.row === 0 && f.field === 'what_happened').map(f => f.key);
 };
 
-test('F2 every flag a Mission 1 to 4 or Bonus 3 field lists has a scanner', () => {
-  for (const id of [...M14, ...B3]) for (const f of WORKSHEETS[id].fields) for (const field of f.kind === 'row_table' ? f.columns : [f])
+test('F2 every flag a Mission 1 to 4 or Bonus 3 to 6 field lists has a scanner', () => {
+  for (const id of [...M14, ...B3, ...B46]) for (const f of WORKSHEETS[id].fields) for (const field of f.kind === 'row_table' ? f.columns : [f])
     for (const key of field.flags) if (key.startsWith('custom:')) assert.ok(CUSTOM[id].flags[key.slice(7)], `${id}.${field.name} ${key}`);
 });
 

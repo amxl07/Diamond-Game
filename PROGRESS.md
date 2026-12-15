@@ -392,6 +392,25 @@ On `main`, from `prompts/hackathon/09-client-rules-m5-m9.md`. The client's `app_
 - Tests: Diamond's 30 and the Hackathon's 336 pass on both stores. Rule matrix: 197 rules, 47 not built yet or by decision; 67 blocking rules built, all with a test. The web app and the demo build. The walk gained three steps (no notice before the new owner's home; the note on `/hackathon`, not on Diamond's sign-in) and passed: 364 page visits at 390 and 1280 px with no problems, and every flow step, Mission 5 to Confirmed included (fewer visits than before: no Checkpoint 2 or 3 pages).
 - **Default added:** HK-73.
 
+### Phase 8a: the Bonus 4 to 6 worksheets in the engine (15 December 2026)
+
+On `main`, from `prompts/hackathon/09a-bonus4-6-worksheets.md`. The fifteen worksheets of Bonus 4 (Profit Truth Formula), 5 (Operating Rhythm Blueprint) and 6 (Governed Growth Launchpad) run in the engine as Bonus 1 to 3 do. No mission records or screens yet: they come with `10a` to `10d`.
+
+- **Formulas first.** `build_bonus4_6.py` now carries each calculation written from the worksheet's own code: B4_D3V1 `revgap`, B4L3 `hidden` and `audit`, B4L4 `leaks`, B4L5 `npr`, `gap`, `stack` and `freeze`, B5L1 `loops`, B5L3 `log`, B5L4 `cycle`, B5L5 `profile`, B6L4 `logs` and B6L5 `result`. Two more are the dates the code stamps when a box is ticked (B4L1 `paper_date`, B6_D3V3 `locked_on`). The outputs the reader guessed are corrected; a row's calculated column reads `table[].column`. The row ID columns' wording is in too.
+- **The reader** had missed nine custom flags (B4_D3V1's date guess, eight of B6_D3V3's), defined through `XF0` or a helper call. It reads them now. Guidance blocks say which field they follow. The build scripts now run on Windows and hash with LF, so both derived specs rebuild byte for byte; Bonus 3's is unchanged.
+- **Import.** 45 worksheets (20 derived), 29 calculations, 110 custom flags. B4_D3V1, B5_D3V2 and B6_D3V3 keep their spec IDs and stay apart from the flagship D3V1 to D3V3 (HK-61). `info_blocks` come through as guidance text, never fields, each with its section and the field it follows.
+- **Engine.**
+  - `engine/calcs-bonus4-6.js` holds every calculation, keyed `"<spec_id>.<id>"`, because B6L5's `result` is not B3L5's. It also holds the stats the flags modules share.
+  - Money is whole paise (`parseRupees`), written back as the worksheets write it.
+  - Every percentage is worked out in integers and rounded half up to one decimal, as the worksheets round, and may be negative (L31, HK-74).
+  - `engine/flags-custom/B4L1.js` to `B6L5.js` hold each worksheet's flags, its row hints and its blocking checks, word for word. The warnings in a result message are hints (HK-49).
+  - A custom flag now also receives the values, for B6L2's quick No and B6_D3V3's three numbers.
+  - `optional()` may name fields as well as tables, for B6_D3V3's Not yet.
+- **Checked against the client's own code.** A scratch harness (not in the repo; Playwright is not a dependency) loaded each worksheet's HTML in Chrome, gave it the same values, pressed every Calculate button and compared each output. It ran on the fixtures and 136 variations reaching every branch: 151 runs, every calculated output the same. The worksheets' own blocking checks gave nothing the engine misses. The one difference is by design: "press Freeze my baseline" becomes what still stops the freeze.
+- **Tests:** `bonus4-6.test.js` (34). The P14, flag and calculation loops in `blocking.test.js`, `flags.test.js` and `calcs.test.js` now cover all fifteen. The number-range loop also tests ranges with no minimum or with decimals. Diamond's 30 and the Hackathon's 430 pass on both stores. Bonus 1 to 3 unchanged.
+- **Default added:** HK-74. HK-49 now covers Bonus 4 to 6's hints.
+- **Not on a screen yet:** there is no worksheet screen in the app. The guidance blocks, flags and calculations reach owners with the Mission 6 to 9 records (`10a` to `10d`), whose screens show each block where it sits. The lazily loaded flags chunk grows to 124 KB (38 KB gzipped).
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -409,4 +428,4 @@ On `main`, from `prompts/hackathon/09-client-rules-m5-m9.md`. The client's `app_
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5's records and coach record** still come from the approved draft; his field dictionary and coach record M5-I replace them in `09b` (HK-71).
 - **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
-- Next: `09a-bonus4-6-worksheets.md`, then `09b-client-records-m5-m9.md`, then Missions 6 to 9 (`10a` to `10d`).
+- Next: `09b-client-records-m5-m9.md`, then Missions 6 to 9 (`10a` to `10d`).

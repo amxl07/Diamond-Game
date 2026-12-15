@@ -2,6 +2,8 @@
 // the flags its own `flags` list names: the shared verdict_word, money_figure and private_name, and the
 // worksheet's custom:<key> flags. verdict_word never runs on a skip_verdict field (F3). A worksheet may also have
 // hints: what its code shows beside a row or a field from several answers at once (Bonus 3). They warn like flags.
+// A custom flag gets the text and, for the few that compare it with another answer (B6_D3V3's three numbers, B6L2's
+// quick No), the worksheet's values.
 //
 //   scan(def, values, { privateNames }) -> [{ field, key, message, table?, row? }]
 //
@@ -54,7 +56,7 @@ export function scan(def, values, { privateNames = [] } = {}) {
       else if (key.startsWith('custom:')) {
         const fn = custom[key.slice(7)];
         if (!fn) throw new Error(`No custom flag ${key} for ${def.spec_id}`);
-        message = fn(text);
+        message = fn(text, values);
       } else throw new Error('Unknown flag ' + key);
       if (message) out.push({ ...at, key, message });
     }

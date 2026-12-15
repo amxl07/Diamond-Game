@@ -14,17 +14,17 @@ import { SHARED_FLAGS, CUSTOM_FLAGS, CUSTOM_LOGIC_SOURCE } from '../src/config/g
 const fresh = build();
 const fields = RECORDS.flatMap(r => r.fields.map(f => ({ record: r.record, ...f })));
 
-test('Generated config counts: 39 records, 167 rules (82 for Missions 1 to 4, the client\'s 81 for Missions 5 to 9, DR1 to DR4 from the Mission 5 draft), 5 coach records, 25 worksheets and 5 derived (Bonus 3)', () => {
+test('Generated config counts: 39 records, 167 rules (82 for Missions 1 to 4, the client\'s 81 for Missions 5 to 9, DR1 to DR4 from the Mission 5 draft), 5 coach records, 45 worksheets of which 20 are derived (Bonus 3 to 6)', () => {
   assert.equal(RECORDS.length, 39);
   assert.equal(RULES.length, 167);
   assert.equal(COACH_RECORDS.length, 5);
-  assert.equal(Object.keys(WORKSHEETS).length, 30);
-  assert.equal(Object.values(WORKSHEETS).filter(w => w.derived).length, 5);
+  assert.equal(Object.keys(WORKSHEETS).length, 45);
+  assert.equal(Object.values(WORKSHEETS).filter(w => w.derived).length, 20);
   assert.equal(fields.length, 414);
-  assert.equal(CALCS.length, 13);
+  assert.equal(CALCS.length, 29);
   assert.equal(SHARED_FLAGS.length, 3);
-  assert.equal(Object.values(CUSTOM_FLAGS).flat().length, 60);
-  assert.equal(Object.keys(CUSTOM_LOGIC_SOURCE).length, 26);
+  assert.equal(Object.values(CUSTOM_FLAGS).flat().length, 110);
+  assert.equal(Object.keys(CUSTOM_LOGIC_SOURCE).length, 41);
 });
 
 test('Generated config matches a fresh import of spec/hackathon/source and the derived Bonus 3 spec', () => {

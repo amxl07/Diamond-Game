@@ -1,8 +1,10 @@
-// One pure function per calculation in the Mission 1 to 4 and Bonus 3 worksheets (ids from config/generated/calcs.js), plus
+// One pure function per calculation in the Mission 1 to 4 and Bonus 3 worksheets (ids from config/generated/calcs.js), the
+// Bonus 4 to 6 ones from calcs-bonus4-6.js (keyed "<spec_id>.<id>": B6L5's result is not B3L5's), plus
 // the values the app derives where the Mission records hold no worksheet field. Calculated fields are never typed
 // by the owner: blocking.js runs calculate() before it checks anything.
 import { dataRows, declared, filled, isNo, isYes } from './fields.js';
 import { lockNotReady } from './flags-custom/B1_D2V2.js';
+import { CALC46 } from './calcs-bonus4-6.js';
 
 export const MIN_RUNS = 3; // DEC-2 and the handover: at least 3 real runs before a test can say Held
 const up = s => String(s ?? '').trim().toUpperCase();
@@ -109,6 +111,10 @@ export const CALC = {
     ({ official_timestamp: String(v.card_status ?? '').startsWith('Official') && declared(v.official_declaration) && v.seat_result === SEAT_DECIDED ? today : null }),
 };
 
+Object.assign(CALC, CALC46);
+// A worksheet's calculation: its own "<spec_id>.<id>" first, then the shared id.
+export const calcOf = (def, id) => CALC[`${def.spec_id}.${id}`] || CALC[id];
+
 // B3L5's words, from the worksheet.
 export const SEAT_DECIDED = 'Seat decided without me';
 export const OVERRIDE_REASONS = ['Boundary unclear', 'Low confidence in the person', 'Habit', 'Genuine exception'];
@@ -119,7 +125,7 @@ const MIN_DECISIONS = 3;
 export function calculate(def, values, opts = {}) {
   const out = {};
   for (const c of def.calculations || []) {
-    const fn = CALC[c.id];
+    const fn = calcOf(def, c.id);
     if (!fn) throw new Error(`No calculation ${c.id} (${def.spec_id})`);
     Object.assign(out, fn({ ...values, ...out }, def, opts));
   }

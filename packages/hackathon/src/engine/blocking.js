@@ -1,6 +1,7 @@
 // Completeness and consistency: the only rules that block (P14, F1). A worksheet definition carries its own
 // blocking_rules (required fields, row tables, number ranges); the worksheet's custom rule is in flags-custom, which
-// may also name tables an answer makes optional (B3L5: no override log when the owner did not step in).
+// may also name tables or fields an answer makes optional (B3L5: no override log when the owner did not step in;
+// B6_D3V3: no lock when the gate says Not yet).
 //
 //   check(def, values, { today }) -> { ok, missing: [{ field, message, row?, rule? }], notes: [string] }
 //
@@ -16,6 +17,7 @@ export function check(def, values, opts = {}) {
   const optional = custom?.optional?.(v) || [];
 
   for (const n of rules.required_fields || []) {
+    if (optional.includes(n)) continue;
     const f = field(n);
     if (f.kind === 'checkbox' ? v[n] !== true : !filled(v[n])) missing.push({ field: n, message: `Required: ${f.label}.` });
   }

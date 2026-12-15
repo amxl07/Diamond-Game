@@ -1,11 +1,11 @@
 # Rebuilds spec/hackathon/derived/bonus3_worksheet_spec.derived.json from the client's Bonus 3 HTML files.
 #   python3 spec/hackathon/derived/tools/build_bonus3.py
 # Run it again whenever the client sends a revised Bonus 3 worksheet, then run npm run hk:import.
-import json, re, sys, hashlib
-sys.path.insert(0, __file__.rsplit('/', 1)[0])
+import json, os, re, sys, hashlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import html2spec
 from html2spec import convert
-HERE = __file__.rsplit('/', 1)[0]
+HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = HERE + '/../../source/bonus3/'
 OUT = HERE + '/../bonus3_worksheet_spec.derived.json'
 SRC = {
@@ -40,7 +40,7 @@ for sid, (orig, local, scope) in SRC.items():
     html2spec.AUX_IDS.clear(); html2spec.AUX_IDS.update(AUX.get(sid, {}))
     e = convert(SRC_DIR + orig, None, sid, orig, scope)
     if sid in CALCS: e['calculations'] = CALCS[sid]
-    e['source_sha256'] = hashlib.sha256(open(SRC_DIR + orig, 'rb').read()).hexdigest()
+    e['source_sha256'] = hashlib.sha256(open(SRC_DIR + orig, 'rb').read().replace(b'\r\n', b'\n')).hexdigest()  # LF, as git stores it
     out.append(e)
 doc = {
   'spec_version': 'derived-1',

@@ -24,8 +24,8 @@ const FILES = {
 };
 // Not the client's files: read from his worksheets until he sends his own spec (spec/hackathon/derived/README.md).
 // Their worksheets carry derived: true. They join WORKSHEETS by spec_id, so B3_D2V4 (exported as D2V4) stays
-// apart from the flagship D2V4.
-const DERIVED = { bonus3: 'bonus3_worksheet_spec.derived.json' };
+// apart from the flagship D2V4, and B4_D3V1, B5_D3V2 and B6_D3V3 from the flagship D3V1 to D3V3 (HK-61).
+const DERIVED = { bonus3: 'bonus3_worksheet_spec.derived.json', bonus46: 'bonus4_6_worksheet_spec.derived.json' };
 // Mission 5: the approved draft of 5 December 2026 (spec/hackathon/drafts/M5/README.md), read beside the client's
 // files until his own Mission 5 file arrives and replaces it (M5-Q1). Its records and rules carry approvedDraft.
 const DRAFTS_DIR = ROOT + 'spec/hackathon/drafts/M5/';
@@ -210,9 +210,9 @@ export function build() {
 
   const files = {
     'records.js': js('crosswalk, worksheets, Deliverables 3 and 4, and the approved Mission 5 draft', { RECORDS: records }),
-    'worksheets.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3); custom_logic_source is in flags.js', { WORKSHEET_SPEC: meta, WORKSHEETS: sheets }),
-    'flags.js': js('Deliverables 1 and 3, and spec/hackathon/derived (Bonus 3)', { SHARED_FLAGS: W.shared_flags, CUSTOM_FLAGS: customFlags, CUSTOM_LOGIC_SOURCE: logic }),
-    'calcs.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3); metadata only, the functions are in engine/calcs.js', { CALCS: calcs }),
+    'worksheets.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3 to 6); custom_logic_source is in flags.js', { WORKSHEET_SPEC: meta, WORKSHEETS: sheets }),
+    'flags.js': js('Deliverables 1 and 3, and spec/hackathon/derived (Bonus 3 to 6)', { SHARED_FLAGS: W.shared_flags, CUSTOM_FLAGS: customFlags, CUSTOM_LOGIC_SOURCE: logic }),
+    'calcs.js': js('Deliverable 1 and spec/hackathon/derived (Bonus 3 to 6); metadata only, the functions are in engine/calcs.js', { CALCS: calcs }),
     'rules.js': js('Deliverable 5, the client\'s rules for Missions 5 to 9 and the approved Mission 5 draft\'s DR rules', { RULES: rules, MISSION_STATES: D5.mission_states, PREREQUISITES: D5.prerequisite_matrix, PRIVACY: D5.privacy_matrix,
       // His tables for Missions 5 to 9, as data for the mission phases (09-client-rules-m5-m9.md).
       PREREQUISITES_M5_M9: M59.prerequisite_matrix, MISSION_SUBSTATES: M59.mission_substates, MONEY_FIELDS: M59.money_fields, FLAG_WORDS: M59.flag_words }),

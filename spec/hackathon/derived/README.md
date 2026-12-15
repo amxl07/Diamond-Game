@@ -33,7 +33,17 @@ npm run hk:import
 
 ## `bonus4_6_worksheet_spec.derived.json`
 
-The fifteen Bonus 4, 5 and 6 worksheets in `spec/hackathon/source/bonus4/` to `bonus6/`, read the same way by `tools/build_bonus4_6.py`. Its calculation formulas are left empty for Phase 8a to write from the worksheets' code.
+The fifteen Bonus 4, 5 and 6 worksheets in `spec/hackathon/source/bonus4/` to `bonus6/`, read the same way by `tools/build_bonus4_6.py`. B4_D3V1, B5_D3V2 and B6_D3V3 export as D3V1 to D3V3 and stay apart from the flagship ones by `spec_id` (HK-61).
+
+**Written by hand in Phase 8a (15 December 2026),** from each worksheet's own code, as for Bonus 3: the formula, inputs, outputs and guards of its fourteen calculations (the reader had guessed some outputs, such as the same seven for `hidden` and `audit`; a row's calculated column is written `table[].column`), the two dates the code stamps when a box is ticked (B4L1 `paper_date`, B6_D3V3 `locked_on`), and the wording of the row ID columns and calculated columns.
+
+**Reader fixes in Phase 8a:**
+
+- Custom flags defined as `var XF0={...}` and merged by `window.XFLAG=Object.assign({},XF0,{...})`, or given by a helper call such as `dup("perf")`, were missed, so B4_D3V1's date guess and eight B6_D3V3 flags would never have run. They are read now; Bonus 3 rebuilds unchanged.
+- Each guidance block (`info_blocks`) says which field it follows (`after`; null for the top of its section), so a screen can show it where it sits.
+- The scripts find their own folder with `os.path` and hash the HTML with LF line endings, as git stores it, so they give the same file on Windows.
+
+**How it was checked.** The engine's calculations, and its blocking checks, were run against the worksheets' own HTML and code in Chrome on the same values: the test fixtures and 136 variations that reach every branch. Every calculated output was the same. The only blocking difference is by design: where a worksheet says "press Freeze my baseline", the app names what still stops the freeze (HK-49).
 
 ## Coach records for Missions 5 to 9 (removed)
 

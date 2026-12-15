@@ -8,6 +8,7 @@ export const SPEC_HASH = {
   "app_rules_M1-M4.json": "14115c0210bab9580d587fbc006f2dc5dcfc7b4fc01cc3df323fe780eca530d8",
   "app_rules_M5-M9.json": "de2d4230a11d6d8f2a2f9c64b02af1470801441b6288156afc852935541ca954",
   "bonus3_worksheet_spec.derived.json": "8a3ca12e606f4e95b019ecf0471976d0293123e0cbef5b8cf3911862d65969d3",
+  "bonus4_6_worksheet_spec.derived.json": "c41c32a2e3cb2341272ef776d66ba2ed42142fce87dfd6d7c7923aaa4e2319a2",
   "mission_worksheet_crosswalk_M5.draft.json": "ad5dd06d1377dec59695f0964442aa9de00bf54f1dc65da16531a6c2386548ae",
   "coach_confirmation_record_M5.draft.json": "e084784f41ccd2d37b7f91bd7bd0ecb115d153c449c3939fab443ce95d156b9d",
   "app_rules_M5.draft.json": "cfafb5dab8d006196e700801d3bfb06ad1fee9b69540bd054a876947121a4c41"

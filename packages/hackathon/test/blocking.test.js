@@ -1,10 +1,10 @@
 // P14: the worksheets' completeness and consistency rules, the only rules that block. Each Mission 1 to 4 and
-// Bonus 3 worksheet passes with a complete fixture and fails once for every blocking rule it declares.
+// Bonus 3 to 6 worksheet passes with a complete fixture and fails once for every blocking rule it declares.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
 import { check } from '../src/engine/blocking.js';
-import { fixture, M14, B3 } from './fixtures.js';
+import { fixture, M14, B3, B46 } from './fixtures.js';
 
 const TODAY = '2026-12-03';
 const run = (id, v) => check(WORKSHEETS[id], v, { today: TODAY });
@@ -14,7 +14,7 @@ const rule = (r, label) => has(r, m => m.rule === label, `expected rule "${label
 const says = (r, text) => has(r, m => m.message.includes(text), `expected a message with "${text}"`);
 const edit = (id, f) => { const v = fixture(id); f(v); return run(id, v); };
 
-for (const id of [...M14, ...B3]) {
+for (const id of [...M14, ...B3, ...B46]) {
   const def = WORKSHEETS[id], rules = def.blocking_rules;
 
   test(`P14 ${id} passes when complete`, () => {
@@ -46,9 +46,10 @@ for (const id of [...M14, ...B3]) {
 
   test(`P14 ${id} number ranges`, () => {
     for (const nr of rules.number_ranges.filter(nr => !outputs(id).has(nr.name))) {
-      for (const bad of [nr.max == null ? -1 : nr.max + 1, nr.min - 1, nr.min + 0.5]) {
+      const bads = ['abc', ...(nr.max != null ? [nr.max + 1] : []), ...(nr.min != null ? [nr.min - 1] : []), ...(nr.integer ? [(nr.min ?? 0) + 0.5] : [])];
+      for (const bad of bads) {
         const r = edit(id, v => { v[nr.name] = bad; });
-        has(r, m => m.field === nr.name && /A whole number/.test(m.message), `${id}.${nr.name} = ${bad}`);
+        has(r, m => m.field === nr.name && (nr.integer ? /A whole number/ : /A number/).test(m.message), `${id}.${nr.name} = ${bad}`);
       }
     }
   });

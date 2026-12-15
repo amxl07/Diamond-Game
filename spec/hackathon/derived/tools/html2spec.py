@@ -117,19 +117,39 @@ def js_strings(code):
     return [json.loads('"' + s + '"') for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code)]
 
 
-def custom_flags(code, fields):
-    m = re.search(r'window\.XFLAG=\{', code)
-    if not m:
-        return []
-    block, _ = js_block(code, m.end() - 1)
+def flag_blocks(code):
+    """The objects that define the worksheet's custom flags: window.XFLAG={...}, or (Bonus 4 to 6) a var XF0={...}
+    merged in by window.XFLAG=Object.assign({},XF0,{...}). Later definitions of a key extend the earlier ones."""
     out = []
-    # keys at top level of the object: "key:function(" or "key:t=>"
-    for km in re.finditer(r'(?:^|[{,\n])\s*([A-Za-z_]\w*)\s*:\s*function', block):
-        key = km.group(1)
-        start = km.end()
-        nxt = re.search(r'(?:^|[,\n])\s*[A-Za-z_]\w*\s*:\s*function', block[start:])
-        body = block[start: start + nxt.start()] if nxt else block[start:]
-        msgs = [s for s in js_strings(body) if len(s) > 12 and ' ' in s]
+    for pat in (r'var XF0=\{', r'window\.XFLAG=\{', r'window\.XFLAG=Object\.assign\(\{\},XF0,\{'):
+        for m in re.finditer(pat, code):
+            out.append(js_block(code, m.end() - 1)[0])
+    return out
+
+
+def custom_flags(code, fields):
+    msgs_of, order = {}, []
+    KEY = r'(?:^|[{,\n])\s*([A-Za-z_]\w*)\s*:\s*(function|[A-Za-z_]\w*\()'
+    for block in flag_blocks(code):
+        # keys at top level of the object: "key:function(", or "key:helper(...)" (B6_D3V3's dup("perf"))
+        for km in re.finditer(KEY, block):
+            key = km.group(1)
+            start = km.end()
+            nxt = re.search(KEY, block[start:])
+            body = block[start: start + nxt.start()] if nxt else block[start:]
+            if km.group(2) != 'function':  # a call: the messages are in the helper it calls
+                h = re.search(r'function ' + re.escape(km.group(2)[:-1]) + r'\(', code)
+                if h:
+                    body += js_block(code, code.index('{', h.end()))[0]
+            if key not in msgs_of:
+                msgs_of[key] = []
+                order.append(key)
+            for s in js_strings(body):
+                if len(s) > 12 and ' ' in s and s not in msgs_of[key]:
+                    msgs_of[key].append(s)
+    out = []
+    for key in order:
+        msgs = msgs_of[key]
         attached = []
         for f in fields:
             if f.get('xf') == key and f.get('pub'):
@@ -196,14 +216,16 @@ def convert(path, engine, spec_id, source_file, mission_scope):
     meta, fields = o['META'], o['FIELDS']
     code = custom_code(o['script'], engine)
     XKEYS.clear(); XKEYS.update(f['key'] for f in custom_flags(code, fields))
-    entries, order, section, infos = [], 0, None, []
+    entries, order, section, infos, last = [], 0, None, [], None
     for f in fields:
         if f.get('t') == 'sec':
             section = f['l']
             continue
         if f.get('t') == 'info':  # guidance text, not an answer (new in the Bonus 4 to 6 engine)
-            infos.append({'section': section, 'label': f.get('l'), 'text': f.get('v')})
+            # 'after': the field it follows (null: the top of its section), so a screen shows it where it sits
+            infos.append({'section': section, 'label': f.get('l'), 'text': f.get('v'), 'after': last if last and entries[-1]['section'] == section else None})
             continue
+        last = f['n']
         order += 1
         entries.append(field_entry(f, order, section))
     out = {

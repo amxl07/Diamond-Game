@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORKSHEETS } from '../src/config/generated/worksheets.js';
-import { CALC, calculate, contradictionResult, distinctPeopleCount, chainRowComplete } from '../src/engine/calcs.js';
-import { fixture, M14, B3 } from './fixtures.js';
+import { CALC, calcOf, calculate, contradictionResult, distinctPeopleCount, chainRowComplete } from '../src/engine/calcs.js';
+import { fixture, M14, B3, B46 } from './fixtures.js';
 
 const TODAY = '2026-12-03';
 const result = runs => {
@@ -13,8 +13,9 @@ const result = runs => {
 };
 const clean = {};
 
-test('Every calculation in the Mission 1 to 4 and Bonus 3 worksheets has a function', () => {
-  for (const id of [...M14, ...B3]) for (const c of WORKSHEETS[id].calculations) assert.ok(CALC[c.id], c.id);
+test('Every calculation in the Mission 1 to 4 and Bonus 3 to 6 worksheets has a function', () => {
+  for (const id of [...M14, ...B3, ...B46]) for (const c of WORKSHEETS[id].calculations) assert.ok(calcOf(WORKSHEETS[id], c.id), `${id} ${c.id}`);
+  assert.notEqual(calcOf(WORKSHEETS.B6L5, 'result'), calcOf(WORKSHEETS.B3L5, 'result'), 'B6L5\'s result is its own, not B3L5\'s');
 });
 
 test('DEC-2 three clean runs give Held', () => {
