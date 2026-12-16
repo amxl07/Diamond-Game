@@ -90,6 +90,7 @@ export async function setStandby(ctx, m, standby) {
 
 const lockedMessage = missionId => {
   const m = missionOf(missionId), prev = MISSIONS[m.no - 2];
+  if (missionId === 'M7') return `P20 ${name(missionId)} opens when your coach confirms ${name(prev.id)} and both your Revenue Timeline instances are on file.`;
   return `${OPENS[missionId] || 'P13'} ${name(missionId)} opens when your coach confirms ${name(prev.id)}.`;
 };
 const reviewMessage = missionId => `L15 ${name(missionId)} is with your coach for review. What you submitted stays as it is until the review is done.`;
@@ -308,11 +309,21 @@ export async function decided(ctx, owner, sub, status) {
   if (status === 'Confirmed') { // P13: the next mission opens
     const done = await move(ctx, m, 'Confirmed', { confirmedAt: at, resubmissionDueOn: null });
     const next = MISSIONS[missionOf(sub.missionId).no];
-    if (next) { const n = await missionRow(ctx, owner, next.id); if (n.state === 'Locked') await move(ctx, n, 'Open', { openedAt: at }); }
+    if (next && (sub.missionId !== 'M6' || (await D.instancesOnFile(ctx, owner.id)) >= 2)) { // P20: Mission 7 waits for the second instance
+      const n = await missionRow(ctx, owner, next.id); if (n.state === 'Locked') await move(ctx, n, 'Open', { openedAt: at });
+    }
     return done;
   }
   const final = sub.submissionNo >= allowed(m); // R4, D4-2: after the one resubmission the next mission stays locked
   return move(ctx, m, 'Needs resubmission', { final, feedbackAt: at, resubmissionDueOn: final ? null : addDays(istDate(ctx.now()), setting('resubmission.windowDays')) });
+}
+
+// P20: a second Revenue Timeline instance saved after Mission 6 is Confirmed opens Mission 7 then.
+export async function timelineSaved(ctx, owner) {
+  const m6 = await missionRow(ctx, owner, 'M6');
+  if (m6.state !== 'Confirmed' || (await D.instancesOnFile(ctx, owner.id)) < 2) return;
+  const m7 = await missionRow(ctx, owner, 'M7');
+  if (m7.state === 'Locked') await move(ctx, m7, 'Open', { openedAt: nowIso(ctx) });
 }
 
 /* ---------------- locks that need the coach ---------------- */

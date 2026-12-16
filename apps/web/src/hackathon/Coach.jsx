@@ -4,10 +4,10 @@
 import { useRef, useState } from 'react';
 import { useHk, useHkAct, useToast } from '../lib/hooks.js';
 import { hkCall } from '../lib/api.js';
-import { plural, fmtWhen } from '../lib/format.js';
+import { plural, fmtWhen, fmtRupees } from '../lib/format.js';
 import { Head, Load, Pill, Empty, KV, Field, Choices, Confirm, useBusy } from '../components/ui.jsx';
 import { NextStep } from '../components/steady.jsx';
-import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest } from './parts.jsx';
+import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest, RevenueTimeline } from './parts.jsx';
 import { shown } from './Record.jsx';
 import { RodCard } from './Owner.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
@@ -123,6 +123,7 @@ function Review({ d, reload }) {
       {d.standby && <p className="note" style={{ marginBottom: 12 }}><span>A standby week was used, until <On d={d.standby.until} />: “{d.standby.note}” {d.standby.notice}</span></p>}
       {d.prompts.length > 0 && <div className="box" style={{ marginBottom: 16 }}><h3>System prompts</h3><Flags list={d.prompts} /></div>}
       {d.handover?.length > 0 && <ByDay days={d.handover} />}
+      {d.hiddenCosts && <HiddenCosts h={d.hiddenCosts} />}
       <div className="split">
         <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} linked={d.linked} />)}</div>
         <aside className="stack" id="checks" tabIndex={-1} aria-label="The checks">
@@ -192,6 +193,26 @@ function ByDay({ days }) {
   );
 }
 
+// Mission 6: the hidden costs beside the owner's step-in hours (A12). The step-ins are hours, never priced.
+function HiddenCosts({ h }) {
+  return (
+    <section className="box" style={{ marginBottom: 16 }}>
+      <h3>Hidden costs beside the step-in hours</h3>
+      <p className="small mute">The owner stepped in {plural(h.stepIns.count, 'time')} in Missions 3 to 5{h.stepIns.hours != null ? `, about ${h.stepIns.hours} hours by their own estimate` : ''}. Those are hours, never priced.</p>
+      <div className="scroll"><table className="stack-t">
+        <thead><tr><th>Cost</th><th>Date</th><th>Kind</th><th>Hours</th><th>Rupees</th><th>Estimate</th><th>In the accounts</th></tr></thead>
+        <tbody>{h.costs.map(c => (
+          <tr key={c.code}>
+            <td data-l="Cost"><b>{c.code}</b></td><td data-l="Date"><On d={c.date} /></td><td data-l="Kind">{c.type}</td><td data-l="Hours">{c.hours ?? '–'}</td>
+            <td data-l="Rupees">{c.rupees != null ? fmtRupees(c.rupees) : '–'}</td><td data-l="Estimate">{c.estimate ? 'Yes' : 'No'}</td><td data-l="In the accounts">{c.where ?? '–'}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+      <p className="small">{plural(h.costs.length, 'hidden cost')}: {h.hours} hours and {fmtRupees(h.rupees)}; {h.notInAccounts} show up nowhere in the accounts.</p>
+    </section>
+  );
+}
+
 /* ---------------- owners ---------------- */
 export function OwnersPage({ viewer }) {
   const q = useHk('owners', {});
@@ -252,6 +273,7 @@ function OwnerFile({ f, viewer }) {
             </ul>
           </section>
           {f.missions.some(m => m.missionId === 'M5' && m.state !== 'Locked') && <HandoverTest ownerId={f.owner.id} />}
+          {f.missions.some(m => m.missionId === 'M6' && m.state !== 'Locked') && <RevenueTimeline ownerId={f.owner.id} />}
           <OwnerRecords ownerId={f.owner.id} missions={f.missions.filter(m => m.inApp && m.state !== 'Locked')} />
         </div>
         <aside><RodCard missions={f.missions} codes /></aside>

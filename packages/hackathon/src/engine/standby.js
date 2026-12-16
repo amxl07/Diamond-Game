@@ -1,4 +1,5 @@
-// Standby weeks (S1 to S11, D5-1): one extra 7-day practice period, once per mission, in Missions 3, 4 and 5 only,
+// Standby weeks (S1 to S11, D5-1): one extra 7-day practice period, once per mission, in Missions 3 to 6 only (Mission 6's
+// when no flow candidate passes its three tests, S10),
 // asked for by the owner with a note to the coach. In Missions 4 and 5 it moves the end of the test window out by
 // 7 days: the test does not restart, the pinned versions stay pinned and test_length_days is not touched (S4, S7, S10).
 // It never lowers the minimum of 3 real runs (S5), the coach sees it and it is never a penalty (S6), and it does not
@@ -15,6 +16,7 @@ import { RECORDS } from '../config/programme.js';
 import { Refusal } from '@diamond/core/lib/util.js';
 import { find, write, privateNames } from './records.js';
 import { missionRow, missionOf, setStandby } from './missions.js';
+import * as D from './derived.js';
 
 // The test window of Mission 4 (Test Rules) or Mission 5 (Handover Rules): the start date and length the owner set
 // (7 to 10 days, S7, S12), plus the standby week if one was used (S4, S10). Null until the rules give a start date
@@ -36,6 +38,8 @@ export async function requestStandby(ctx, owner, { missionId, note }) {
   if (!['Open', 'Needs resubmission'].includes(m.state) || m.final) refuse('rule', `S1 A standby week is for a mission you are still working on. Mission ${missionId.slice(1)} is ${m.state.toLowerCase()}.`);
   const used = (await ctx.store.find('hk_standby', { ownerId: owner.id, missionId })).length;
   if (used >= setting('standby.perMission')) refuse('rule', `S3 You have used the standby week for Mission ${missionId.slice(1)}. It is one extra ${setting('standby.days')}-day period, once per mission.`);
+  if (missionId === 'M6' && (await D.candidatePasses(ctx, owner.id)))
+    refuse('rule', 'S10 In Mission 6 a standby week is for when none of your flow candidates passes its three tests. One of yours passes them.');
   if (!filled(note) || typeof note !== 'string') refuse('input', 'S2 Write a short note to your coach saying why you need the standby week. Orders and runs must be real: never invent them.');
   const days = setting('standby.days'), today = istDate(ctx.now());
   const window = RULES[missionId] ? await practiceWindow(ctx, owner, missionId) : null;

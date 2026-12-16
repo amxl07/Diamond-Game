@@ -1,5 +1,5 @@
 // Reads the client's JSON files in spec/hackathon/source (his rules, field dictionary and coach records for Missions
-// 5 to 9 among them), the derived Bonus 3 to 6 worksheet specs and Mission 5's crosswalk in spec/hackathon/derived, and
+// 5 to 9 among them), the derived Bonus 3 to 6 worksheet specs and the missions' crosswalks in spec/hackathon/derived, and
 // the approved Mission 5 draft's rules in spec/hackathon/drafts/M5, and writes the Hackathon's generated config to
 // packages/hackathon/src/config/generated.
 // Deterministic: the same sources always give the same files.
@@ -25,9 +25,21 @@ const FILES = {
   dictionary: 'mission_records_field_dictionary_M5-M9.json', // his records and fields for Missions 5 to 9 (HK-57, HK-71)
   coachM5M9: 'coach_confirmation_records_M5-M9.json', // his coach records for Missions 5 to 9 (HK-62)
 };
-// Mission 5's crosswalk: his fields to the Bonus 3 worksheet fields, words for fields no worksheet holds, and the app's
-// own fields beside his (HK-71, HK-75). Not the client's file.
-const CROSSWALK_M5 = 'M5/crosswalk_M5.json';
+// Each mission's crosswalk: his fields to the worksheet fields, words for fields no worksheet holds, and the app's own
+// fields beside his (HK-71, HK-75; Missions 6 to 9 one per session, 10-method-missions-6-9.md). Not the client's files.
+// Mission 5's is a flat map; Mission 6's on is in the shape of his Missions 1 to 4 crosswalk.
+const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json' };
+function crosswalkOf(x) { // { fields: {key: target}, labels, words (that win over the worksheet's), private, app_fields }
+  if (!x.records) return { fields: x.fields, labels: x.labels, words: {}, private: {}, app_fields: x.app_fields };
+  const out = { fields: {}, labels: {}, words: {}, private: {}, app_fields: x.app_fields || [] };
+  for (const r of x.records) for (const f of r.fields) {
+    const key = `${r.record}.${f.mission_field}`;
+    if (f.worksheet_targets[0]) out.fields[key] = f.worksheet_targets[0];
+    if (f.label) out.words[key] = f.label;
+    if (f.private) out.private[key] = true;
+  }
+  return out;
+}
 // Not the client's files: read from his worksheets until he sends his own spec (spec/hackathon/derived/README.md).
 // Their worksheets carry derived: true. They join WORKSHEETS by spec_id, so B3_D2V4 (exported as D2V4) stays
 // apart from the flagship D2V4, and B4_D3V1, B5_D3V2 and B6_D3V3 from the flagship D3V1 to D3V3 (HK-61).
@@ -147,10 +159,12 @@ export const WHEN_M59 = {
   'If locked': { never: true }, // the lock writes it (as M2-F)
   'If triggered': yes('rollback_triggered'),
   'If interim': { field: 'outcome', starts: 'Interim' },
+  'M6-A.stabilised_evidence_note': { field: 'stabilised_basis', in: ['Other evidence'] },
+  'One of two': { never: true }, // M6-F hours or rupees: at least one, checked as a pair (complete.js)
 };
 const DKIND = { string: 'short_text', integer: 'number', decimal: 'number', boolean: 'yes_no', enum: 'select', multi_enum: 'multi_select',
   date: 'date', datetime: 'datetime', list: 'link_list', ordered_list: 'link_list' };
-const TICKS = ['M5-E.five_points_covered']; // a boolean that is a statement to tick, as the worksheets' declarations
+const TICKS = ['M5-E.five_points_covered', 'M6-C.real_instance', 'M6-H.judged_note_check']; // a statement to tick, as the worksheets' declarations
 function dictKind(record, f, src) {
   if (f.data_type === 'boolean') return src ? (src.kind === 'checkbox' ? 'checkbox' : 'yes_no') : TICKS.includes(`${record}.${f.name}`) ? 'checkbox' : 'yes_no';
   if (f.data_type === 'string' && ['short_text', 'long_text'].includes(src?.kind)) return src.kind;
@@ -164,7 +178,7 @@ export function build() {
   for (const [k, f] of Object.entries(FILES)) { raw[k] = lf(readFileSync(SOURCE_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
   for (const [k, f] of Object.entries(DERIVED)) { raw[k] = lf(readFileSync(DERIVED_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
   for (const [k, f] of Object.entries(DRAFTS)) { raw[k] = lf(readFileSync(DRAFTS_DIR + f, 'utf8')); src[k] = JSON.parse(raw[k]); }
-  raw.crosswalkM5 = lf(readFileSync(DERIVED_DIR + CROSSWALK_M5, 'utf8')); src.crosswalkM5 = JSON.parse(raw.crosswalkM5);
+  for (const [m, f] of Object.entries(CROSSWALKS)) { raw['crosswalk' + m] = lf(readFileSync(DERIVED_DIR + f, 'utf8')); src['crosswalk' + m] = crosswalkOf(JSON.parse(raw['crosswalk' + m])); }
   const draft = x => ({ ...x, approvedDraft: APPROVED_DRAFT });
   const { worksheet: W, newRecords: D3 } = src;
   const X = { records: src.crosswalk.records };
@@ -263,8 +277,10 @@ export function build() {
       ...(r.approvedDraft ? { approvedDraft: r.approvedDraft } : {}), fields };
   });
 
-  // His field dictionary (Missions 5 to 9), with Mission 5's crosswalk for words, rule text and flags (HK-71).
-  const XM5 = src.crosswalkM5, hk69 = [], pending = [];
+  // His field dictionary (Missions 5 to 9), with each built mission's crosswalk for words, rule text and flags (HK-71).
+  const XL = Object.keys(CROSSWALKS).map(m => src['crosswalk' + m]).reduce((a, x) => ({ fields: { ...a.fields, ...x.fields }, labels: { ...a.labels, ...x.labels },
+    words: { ...a.words, ...x.words }, private: { ...a.private, ...x.private }, app_fields: [...a.app_fields, ...x.app_fields] }));
+  const hk69 = [], pending = [];
   for (const r of src.dictionary.records) {
     if (HK69.records.includes(r.record)) { hk69.push(`record ${r.record} ${r.title}`); continue; }
     const fields = [];
@@ -272,7 +288,7 @@ export function build() {
       const key = `${r.record}.${df.name}`;
       if (df.status === 'dropped') continue; // his own drops (DEC-3 extended: no signature fields)
       if (HK69.fields.includes(key)) { hk69.push(`field ${key}`); continue; }
-      const t = XM5.fields[key] || null, hit = t ? target(t) : null;
+      const t = XL.fields[key] || null, hit = t ? target(t) : null;
       if (t && !hit) missing.push(`${key} -> ${t}`);
       const s = hit?.field || null, typed = HK69.typed.includes(key);
       if (typed) hk69.push(`field ${key} typed by the owner, not calculated`);
@@ -282,7 +298,7 @@ export function build() {
       const range = /(\d+) to (\d+)/.exec(df.mission_type || '');
       const f = {
         name: df.name,
-        label: s?.label ?? XM5.labels[key] ?? null,
+        label: XL.words[key] ?? s?.label ?? XL.labels[key] ?? null,
         kind,
         data_type: df.data_type,
         required: !!df.required && !auto && !df.required_when,
@@ -293,14 +309,14 @@ export function build() {
         min: s?.min ?? (range ? +range[1] : null),
         max: s?.max ?? (range ? +range[2] : null),
         read_only: auto,
-        private: !!(df.private_money || df.private_names || s?.private),
+        private: !!(df.private_money || df.private_names || s?.private || XL.private[key]),
         money: !!df.private_money, // V14
         names_source: !!df.private_names,
         scan_for_flags: !!s?.scan_for_flags,
         skip_verdict: !!s?.skip_verdict,
         flags: s?.flags || [],
         flag_rule: df.flag_rule || null, // his flag words (F12), for each mission's session
-        rule_text: s?.rule_text || df.rule_text || null,
+        rule_text: (XL.words[key] ? df.rule_text || s?.rule_text : s?.rule_text || df.rule_text) || null, // his, where the worksheet's words do not fit
         role: null,
         status: 'DICTIONARY',
         decision_ref: null,
@@ -314,9 +330,9 @@ export function build() {
       if (!f.label) unlabelled.push(key);
       fields.push(f);
     }
-    for (const a of XM5.app_fields.filter(a => a.record === r.record)) // the app's own fields beside his (HK-75)
+    for (const a of XL.app_fields.filter(a => a.record === r.record)) // the app's own fields beside his (HK-75, HK-76)
       fields.push({ name: a.name, label: a.label, kind: a.kind, data_type: a.data_type, required: false, required_when: null, when: null, choices: null,
-        choices_from: null, min: null, max: null, read_only: true, private: false, money: false, names_source: false, scan_for_flags: false, skip_verdict: false,
+        choices_from: null, min: a.kind === 'number' && a.read_only === false ? 0 : null, max: null, read_only: a.read_only !== false, private: false, money: false, names_source: false, scan_for_flags: false, skip_verdict: false,
         flags: [], flag_rule: null, rule_text: a.reason, role: null, status: 'APP', decision_ref: a.rule, table: a.table === 'row' ? TABLE_OF[r.record] : null,
         targets: [], not_proven: false, hidden: false, note: null });
     const worksheets = [...new Set(fields.flatMap(f => f.targets.map(t => t.split(':')[0])))];
@@ -361,7 +377,8 @@ export function build() {
   const sheets = Object.fromEntries(all.map(({ custom_logic_source, ...w }) => [w.spec_id, w]));
   const meta = { spec_version: W.spec_version, generated_at: W.generated_at, scope: W.scope, terms: W.terms, behaviour: W.behaviour, privacy: W.privacy, open_issues: W.open_issues };
 
-  const hashes = Object.fromEntries(Object.entries({ ...FILES, ...DERIVED, ...DRAFTS, crosswalkM5: CROSSWALK_M5 }).map(([k, f]) => [f, createHash('sha256').update(raw[k]).digest('hex')]));
+  const crosswalks = Object.fromEntries(Object.entries(CROSSWALKS).map(([m, f]) => ['crosswalk' + m, f]));
+  const hashes = Object.fromEntries(Object.entries({ ...FILES, ...DERIVED, ...DRAFTS, ...crosswalks }).map(([k, f]) => [f, createHash('sha256').update(raw[k]).digest('hex')]));
 
   const js = (what, exports) => `// Generated by scripts/hackathon/import-spec.mjs from spec/hackathon/source (${what}). Do not edit: run npm run hk:import.\n` +
     Object.entries(exports).map(([k, v]) => `\nexport const ${k} = ${JSON.stringify(v, null, 2)};\n`).join('');

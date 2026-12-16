@@ -3,6 +3,7 @@
 // records.js (yes_no, multi_select, date, datetime, link, link_list).
 //
 // Text in any language is accepted (V12). Nothing here rewrites what the owner typed.
+import { parseRupees } from '@diamond/core/lib/util.js';
 
 // G15: the worksheets ask Yes/No (or similar) where the Mission holds a boolean. The mapping goes by the words,
 // never by position: "No" is the passing answer for the six Anchor mistakes and touches_costs_or_margins, and
@@ -75,6 +76,10 @@ export function normalise(field, raw) {
       if (raw === true || raw === false) return ok(raw);
       return raw in YES_NO && (!field.choices || field.choices.includes(raw)) ? ok(YES_NO[raw]) : bad('Choose one of the listed answers.');
     case 'number': {
+      if (field.money) { // V14: money is whole paise; the owner types rupees, up to two decimals (parseRupees)
+        const p = parseRupees(raw);
+        return p != null && p >= 0 ? ok(p) : bad('A figure in rupees, up to two decimals.');
+      }
       const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
       const integer = field.integer || field.data_type === 'integer';
       const min = field.min ?? null, max = field.max ?? null;

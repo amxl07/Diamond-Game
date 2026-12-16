@@ -22,7 +22,7 @@ test('Generated config counts: 77 records (38 for Missions 6 to 9), 167 rules (8
   assert.equal(COACH_RECORDS.length, 9);
   assert.equal(Object.keys(WORKSHEETS).length, 45);
   assert.equal(Object.values(WORKSHEETS).filter(w => w.derived).length, 20);
-  assert.equal(fields.length, 847);
+  assert.equal(fields.length, 849); // with Mission 6's step-in count and hours beside his fields (A12)
   assert.equal(CALCS.length, 29);
   assert.equal(SHARED_FLAGS.length, 3);
   assert.equal(Object.values(CUSTOM_FLAGS).flat().length, 110);

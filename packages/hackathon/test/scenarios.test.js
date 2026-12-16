@@ -220,21 +220,21 @@ test('Scenario H: the coach patterns view counts fix and flag per check across t
   const [coach1] = d.ids.coaches, owner3 = d.ids.owners[2];
   await coachReview((fn, args) => d.B.call(fn, coach1, args), owner3.ownerId, 'M1', { status: 'Needs resubmission', checks: { notes_verbatim: 'fix', rules_kept: 'flag' }, coachFeedback: 'Suresh is named in scan 2.' });
   const p = ok(await d.B.call('patterns', coach1, { cohortId: d.ids.cohortId, missionId: 'M1' }));
-  assert.equal(p.reviews, 6);
+  assert.equal(p.reviews, 7); // owners 4 to 9 confirmed, and owner 3's resubmission asked for
   assert.deepEqual(p.checks.filter(c => c.fix || c.flag).map(c => [c.name, c.fix, c.flag]), [['notes_verbatim', 1, 0], ['rules_kept', 0, 1]]);
   const text = JSON.stringify(p);
   for (const secret of ['Suresh', 'illustrative', ...d.ids.owners.flatMap(o => [o.ownerId, o.userId])]) assert.ok(!text.includes(secret), secret);
 });
 
-test('The demo cohort builds through the one door in under 5 seconds: eight owners at different points of Missions 1 to 5 (U3)', async () => {
+test('The demo cohort builds through the one door in under 5 seconds: nine owners at different points of Missions 1 to 6 (U3)', async () => {
   const store = await emptyStore(), t = Date.now();
   const d = await buildDemoCohort({ store });
   const ms = Date.now() - t;
   if (!process.env.DIAMOND_TEST_STORE) assert.ok(ms < 5000, `built in ${ms} ms`);
   const as = i => (fn, args) => d.B.call(fn, d.ids.owners[i].userId, args);
-  const home = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async i => ok(await as(i)('home'))));
+  const home = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8].map(async i => ok(await as(i)('home'))));
   assert.ok(home.every(h => h.business.endsWith('(illustrative)')));
-  assert.deepEqual(home.map(h => [h.current.missionId, h.current.state]), [['M1', 'Open'], ['M1', 'Open'], ['M1', 'Submitted'], ['M2', 'Submitted'], ['M3', 'Submitted'], ['M4', 'Open'], ['M5', 'Open'], ['M6', 'Open']]);
+  assert.deepEqual(home.map(h => [h.current.missionId, h.current.state]), [['M1', 'Open'], ['M1', 'Open'], ['M1', 'Submitted'], ['M2', 'Submitted'], ['M3', 'Submitted'], ['M4', 'Open'], ['M5', 'Open'], ['M7', 'Locked'], ['M6', 'Open']]);
   assert.deepEqual(home[0].day1.missing, [], '1: Day 1 imported');
   const slot2 = ok(await as(1)('getRecord', { recordId: 'M1-E', instance: 2 }));
   assert.deepEqual([slot2.data.attempt_no, slot2.attempts.length], [2, 1], '2: a decline');
@@ -251,4 +251,7 @@ test('The demo cohort builds through the one door in under 5 seconds: eight owne
   const m5h = ok(await as(7)('getRecord', { recordId: 'M5-H' }));
   assert.match(m5h.data.card_status, /^Adjusted/);
   assert.equal(m5h.data.adjusted_version_no, ok(await as(7)('getRecord', { recordId: 'M5-C' })).versionNo, '8: the Adjusted card is the newer version, not yet tested');
+  assert.equal(home[7].missions.find(m => m.missionId === 'M6').state, 'Confirmed', '8: Mission 6 confirmed');
+  assert.equal(ok(await as(7)('timelineView', {})).onFile, 1, '8: Mission 7 waits for the second timeline instance (P20)');
+  assert.deepEqual([...new Set(home[8].current.missing.map(g => g.recordId))], ['M6-F', 'M6-G', 'M6-H'], '9: part way through Mission 6');
 });

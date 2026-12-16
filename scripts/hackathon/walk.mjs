@@ -66,22 +66,24 @@ async function visit(page, route, who, width) {
 const hkOwners = accounts.filter(a => a.hkRole === 'owner'), hkCoaches = accounts.filter(a => a.hkRole === 'coach'), hkAdmin = person(a => a.hkRole === 'admin', 'Hackathon admin');
 const george = person(a => /Mathew Auto Parts/.test(a.hkLabel || ''), 'owner on Mission 4'), benny = person(a => a.hkRole === 'coach' && /Benny/.test(a.name), 'second coach');
 const nisha = person(a => /Thomas Printers/.test(a.hkLabel || ''), 'owner mid-way through the handover test');
-const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Mission 5 confirmed');
+const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Missions 5 and 6 confirmed');
+const divya = person(a => /Krishnan Textiles/.test(a.hkLabel || ''), 'owner part way through Mission 6');
 const bennyToken = await tokenFor(benny.id);
 const queue = await hk(bennyToken, 'queue');
 const ownersOfBenny = await hk(bennyToken, 'owners');
 const rahulFile = await hk(bennyToken, 'ownerFile', { ownerId: ownersOfBenny.find(o => o.business.startsWith('Nambiar')).ownerId });
-const m5Review = rahulFile.reviews.find(r => r.missionId === 'M5').submissionId;
+const m5Review = rahulFile.reviews.find(r => r.missionId === 'M5').submissionId, m6Review = rahulFile.reviews.find(r => r.missionId === 'M6').submissionId;
 const hkRoutes = {
   owner: ['hk', 'hk/mission', 'hk/mission/M1', 'hk/mission/M2', 'hk/mission/M3', 'hk/mission/M4', 'hk/record/M1-A', 'hk/record/M1-C', 'hk/record/M1-E/2', 'hk/record/M1-D2/1',
     'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G',
-    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
-  coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
+    'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id),
+    'hk/mission/M6', ...['M6-A', 'M6-C/1', 'M6-D/1', 'M6-E', 'M6-F', 'M6-G', 'M6-H'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
+  coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/review/' + m6Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
 const diamondRoutes = { member: ['', 'steps', 'npr', 'board', 'profile'], coach: ['', 'readiness', 'reports', 'board'], partner: ['', 'witness'], admin: ['', 'people', 'holding', 'integrity', 'settings', 'audit', 'reports', 'board'] };
 const walkers = [
-  ...[george, hkOwners[0], hkOwners[1], nisha, rahul].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
+  ...[george, hkOwners[0], hkOwners[1], nisha, rahul, divya].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
   ['Hackathon coach ' + benny.name, benny.id, hkRoutes.coach], ['Hackathon coach ' + hkCoaches[0].name, hkCoaches[0].id, ['hk', 'hk/owners', 'hk/patterns']],
   ['Hackathon admin', hkAdmin.id, hkRoutes.admin],
   ...Object.entries(diamondRoutes).map(([role, routes]) => ['Diamond ' + role, person(a => a.role === role, 'Diamond ' + role).id, routes]),
@@ -286,9 +288,44 @@ if (flows) {
   await open(ni.page, 'hk');
   step('Mission 5 is Confirmed on the Rod and Mission 6 opens (P18)', (await ni.page.locator('.roddots .done').count()) === 5 && /Mission 6/.test(await ni.page.locator('main').innerText()));
 
+  // 7. Mission 6, from part way to Confirmed: the owner adds a hidden cost in the browser (its rupees kept as whole
+  // paise, V14), the rest through the API the screens use, and submits; the coach confirms in the browser. One timeline
+  // instance is on file, so Mission 7 waits for the second (P20).
+  const dv = await session(divya.id, WIDTHS[0]), dOwner = call(await tokenFor(divya.id));
+  await open(dv.page, 'hk/mission/M6');
+  const m6text = await dv.page.locator('main').innerText();
+  step('The mission shows the Revenue Timeline, each point proven or not (L27)', /Revenue Timeline[\s\S]*Order confirmed[\s\S]*Proven/.test(m6text));
+  step('The expected figure stays on paper, in the worksheet\'s words (HK-59)', /fold it, and put it away/.test(m6text));
+  await open(dv.page, 'hk/record/M6-F');
+  if (!(await dv.page.locator('form.formcard').count())) await dv.page.getByRole('button', { name: /^Add hidden cost/ }).click();
+  const cost = dv.page.locator('form.formcard');
+  await cost.getByLabel('Real date (day/month/year)').fill(today);
+  await cost.getByLabel('What kind of hidden cost').selectOption('Rework');
+  await cost.getByLabel(/^What happened/).fill('The labels were printed again because the carton size changed after printing');
+  await cost.getByLabel(/^The seat involved/).fill('The Dispatch Coordinator');
+  await cost.getByLabel(/^Hours lost/).fill('3');
+  await cost.getByLabel(/^Rupees/).fill('1,500');
+  for (const [q, a] of [['Is the figure an estimate?', 'Yes'], ['Where does it show up in my accounts?', 'Nowhere']])
+    await cost.getByRole('radiogroup', { name: q }).getByLabel(a, { exact: true }).check();
+  await saved(dv.page, 'addRow', () => cost.getByRole('button', { name: /^Add/ }).click());
+  step('The owner adds a hidden cost in the browser; its rupees are kept as whole paise (V14)', (await dOwner('getRecord', { recordId: 'M6-F' })).data.rows.hidden_costs[0].data.rupees === 150000);
+  for (const i of [1, 2, 3, 4]) S.ok(await dOwner('addRow', { recordId: 'M6-F', table: 'hidden_costs', values: S.hiddenCost(i) }));
+  S.ok(await dOwner('saveRecord', { recordId: 'M6-G', values: { energy_audit: S.audit() } }));
+  S.ok(await dOwner('saveRecord', { recordId: 'M6-H', values: { commercial_decisions: [S.commercialDecision()] } }));
+  await open(dv.page, 'hk/mission/M6');
+  await dv.page.getByRole('button', { name: 'Submit Mission 6' }).click();
+  step('The owner submits Mission 6 in the browser (P19)', /Submitted Mission 6/.test(await toast(dv.page, /Submitted Mission 6/)));
+  const sub7 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Krishnan Textiles') && q.missionId === 'M6');
+  await open(c.page, 'hk/review/' + sub7.submissionId);
+  step('The review shows the hidden costs beside the step-in hours (A12)', /Hidden costs beside the step-in hours/.test(await c.page.locator('main').innerText()));
+  step('The coach confirms Mission 6 in the browser (his nine checks, M6-J)', /Confirmed Mission 6/.test(await decide(c.page, sub7.submissionId)));
+  const dHome = (await dOwner('home', {})).data;
+  step('Mission 6 is Confirmed and Mission 7 waits for the second timeline instance (P20)',
+    dHome.missions.find(m => m.missionId === 'M6').state === 'Confirmed' && dHome.missions.find(m => m.missionId === 'M7').state === 'Locked');
+
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.
-  for (const x of [w, c, s, n, bennyPage, g, f, ni]) {
+  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv]) {
     const errors = x.page.errors.filter(e => !/status of (401|409)/.test(e));
     if (errors.length) problems.push('Console errors in a flow: ' + errors.join(' | '));
     await x.context.close();

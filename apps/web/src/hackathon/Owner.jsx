@@ -8,7 +8,8 @@ import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui
 import { icons } from '../components/icons.jsx';
 import { NextStep, Rod, RodDots, DoNow } from '../components/steady.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
-import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, GROUPS, monthOf, gapText } from './parts.jsx';
+import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, RevenueTimeline, GROUPS, monthOf, gapText } from './parts.jsx';
+import { COPY } from '@diamond/hackathon/config/copy.js';
 
 /* ---------------- home (Steady: docs/design/STEADY.md, the Hackathon owner home) ---------------- */
 export function OwnerHome() {
@@ -217,8 +218,12 @@ function MissionBody({ m, current, reload }) {
         {records.map(r => <RecordCard key={r.recordId} r={r} gaps={gaps.filter(g => g.recordId === r.recordId)} locked={locked} view={review} />)}
       </div>
       {m.missionId === 'M5' && m.state !== 'Locked' && <HandoverTest />}
+      {m.missionId === 'M6' && m.state !== 'Locked' && <>
+        <RevenueTimeline />
+        <section className="box sect"><h2>What I quietly expect, kept on paper</h2><p>{COPY.expectedOnPaper}</p></section>
+      </>}
       {['Open', 'Needs resubmission'].includes(m.state) && current && <SubmitBox m={m} current={current} reload={reload} />}
-      {setting('standby.missions').includes(m.missionId) && ['Open', 'Needs resubmission'].includes(m.state) && <StandbyBox m={m} reload={reload} />}
+      {setting('standby.missions').includes(m.missionId) && m.standbyOffered !== false && ['Open', 'Needs resubmission'].includes(m.state) && <StandbyBox m={m} reload={reload} />}
     </>
   );
 }

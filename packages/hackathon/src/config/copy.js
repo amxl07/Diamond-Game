@@ -14,6 +14,13 @@ export const COPY = {
   // F14, B3L5's own words: the coach's prompts on the handover logs.
   cleanOverrideLog: 'A log with no overrides should make you ask whether every step-in was logged.',
   conditionNotMet: 'The condition was not met, so this was an escalation outside the rule. Is the condition clear to the seat?',
+  // Mission 6 (F14, L27): the coach decides an instance not paid for yet and a flow stable on other evidence (his
+  // dictionary); a date no document backs is the worksheet's honest result (B4_D3V1).
+  notCompleted: 'payment has not been received for it yet. You decide whether it counts as a completed instance.',
+  notProven: 'The honest next step is to find the paper. That is a valid result.',
+  otherEvidence: 'Read what the owner gave, and decide whether it shows the flow holds up under real work, without the owner rescuing it.',
+  // HK-59, HK-69: the expected figure stays on paper. B4L1 section 3's own guidance, with Mission 7 for its "Lesson 5".
+  expectedOnPaper: 'Write down the Net Profit Ratio you quietly expect for this flow, and why. You recorded a reported figure on Day 1. This is your gut figure for this one flow. The app does not keep this number, so write the figure on paper, fold it, and put it away. Do not type it here. You will bring it to Mission 7, where three figures are set side by side: the reported one, this one, and the one built from evidence. The gap between them is a finding in its own right. It is not an embarrassment.',
   // E9, Deliverable 3: shown when a person declines a Pain Scan.
   declined: SCAN_PLAN.behaviours.find(b => b.id === 'E9').text,
   // S6, Mission 3 Block 7: a standby week is never a penalty.

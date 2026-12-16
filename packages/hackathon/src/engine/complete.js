@@ -68,6 +68,16 @@ const CONSISTENCY = {
   // B3_D2V4, on his fields: the owner's name crossed out on each card (his limit_forms, required, is the measurable form).
   'M5-C': rec => activeRows(rec, 'seat_cards').filter(r => isNo(r.data.owner_name_crossed_out))
     .map(r => ({ field: 'seat_cards', rowId: r.rowId, message: `Seat Card ${r.code}: write your own name against the decision, and cross it out, then answer Yes.` })),
+  // Mission 6: each of the five timeline points once (his M6-D); a hidden cost gives its hours or its rupees, or both
+  // (his "One of two").
+  'M6-D': rec => {
+    const seen = activeRows(rec, 'points').map(r => r.data.point).filter(Boolean);
+    const twice = [...new Set(seen.filter((p, i) => seen.indexOf(p) !== i))], missing = D.POINTS.filter(p => !seen.includes(p));
+    return [...twice.map(p => ({ field: 'points', message: `“${p}” appears twice. One row for each point.` })),
+      ...(seen.length >= D.POINTS.length && missing.length ? [{ field: 'points', message: `Add the point ${missing.join(' and ')}.` }] : [])];
+  },
+  'M6-F': rec => activeRows(rec, 'hidden_costs').filter(r => !filled(r.data.hours) && !filled(r.data.rupees))
+    .map(r => ({ field: 'hidden_costs', rowId: r.rowId, message: `Hidden cost ${r.code}: give the hours lost or the rupees, or both.` })),
 };
 // A worksheet's own consistency rule run on a Mission record's rows; "Seat Card 2" reads as the card's code, SC2.
 function onRows(rec, table, extra, specId) {
@@ -99,6 +109,7 @@ export function recordGaps(def, rec) {
 function instancesNeeded(def, have, orders) {
   if (!def.instance) return [null];
   if (def.instance.kind === 'slot' || def.instance.kind === 'scan') return [1, 2, 3];
+  if (def.instance.kind === 'instance') return [1]; // Mission 6: one timeline instance; the second is optional (P19, P20)
   return def.record === 'M3-D' ? have.map(r => r.instance) : orders;
 }
 
@@ -118,7 +129,7 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
     for (const n of instancesNeeded(def, have, orders)) {
       const rec = have.find(r => r.instance === n);
       if (rec) gaps.push(...recordGaps(def, rec));
-      else gap(missionId === 'M5' ? 'P17' : 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
+      else gap({ M5: 'P17', M6: 'P19' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
     }
   }
   const noted = filled(ownerNote);
@@ -156,7 +167,28 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   }
 
   if (missionId === 'M5') gaps.push(...await chairGaps(ctx, owner, one, { noted, standbyUsed }));
+  if (missionId === 'M6') gaps.push(...await truthGaps(ctx, owner, one));
   return gaps;
+}
+
+// P19: what a Mission 6 submission needs beyond each record being complete (P27), without the sealed figure and without
+// a scorecard (HK-59, HK-65): exactly one flow kept, with its three tests (L26), and a real instance (F13).
+async function truthGaps(ctx, owner, one) {
+  const out = [], gap = (rule, recordId, message, extra = {}) => out.push({ rule, recordId, instance: null, ...extra, message });
+  const candidates = one('M6-A');
+  if (candidates) {
+    const rows = activeRows(candidates, 'candidates'), kept = rows.filter(r => isYes(r.data.kept));
+    if (kept.length !== 1) gap('L26', 'M6-A', `Flow Candidates: keep exactly one flow. You have kept ${kept.length}.`);
+    for (const r of kept.filter(r => !D.passes(r.data))) gap('L26', 'M6-A', `Candidate ${r.code}: only a flow whose three tests are all Yes can be kept.`, { rowId: r.rowId });
+    for (const r of rows.filter(r => isYes(r.data.stabilised) && r.data.stabilised_basis === 'Not stabilised'))
+      gap('L26', 'M6-A', `Candidate ${r.code}: you answered that it is stable, with the basis “Not stabilised”. Choose what shows it is stable, or answer No.`, { rowId: r.rowId });
+    if ((await D.m4Flow(ctx, owner.id)).result === 'Did not hold')
+      for (const r of rows.filter(r => r.data.m4_flow_ref && isYes(r.data.stabilised) && r.data.stabilised_basis !== 'Other evidence'))
+        gap('L26', 'M6-A', `Candidate ${r.code} is the flow your Mission 4 test ran, and that test did not hold: it counts as not stabilised. Answer No, or give other evidence for your coach to decide.`, { rowId: r.rowId });
+  }
+  const head = one('M6-C');
+  if (head && head.data.real_instance !== true) gap('F13', 'M6-C', 'Revenue Timeline Header: the instance must be a real, recent, completed one. Choose one that is, and tick it.', { instance: head.instance });
+  return out;
 }
 
 // P17: what a Mission 5 submission needs beyond each record being complete (P27).

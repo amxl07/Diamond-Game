@@ -1,0 +1,955 @@
+{
+ "version": "derived-1",
+ "written_on": "2026-12-16",
+ "scope": "Mission 6 (Truth): his records M6-A and M6-C to M6-H, mapped to the Bonus 4 worksheets B4L1, B4_D3V1 and B4L3.",
+ "about": "Not the client's file. His field dictionary (mission_records_field_dictionary_M5-M9.json, 14 December 2026) is the source for Mission 6's records and fields; he had no Bonus worksheets, so he made no crosswalk (his gap G-k). This file is in the shape of his Missions 1 to 4 crosswalk. Each field names the worksheet field it maps to, for its words, rule text and flags, or none, with his status words. label gives the app's words where the worksheet's do not fit his field or there is no worksheet field. His dictionary wins for what the app stores. See README.md.",
+ "source_spec": [
+  "mission_records_field_dictionary_M5-M9.json",
+  "bonus4_6_worksheet_spec.derived.json"
+ ],
+ "status_codes": {
+  "MATCH": "Same meaning and same name in the worksheet. No work beyond storing it.",
+  "RENAMED": "Same meaning, different name. Map the name; no behaviour change.",
+  "TYPE_DIFF": "Same meaning, different data type or format (e.g. boolean vs Yes/No choice, date vs text, typed text vs tick box). Developer maps it.",
+  "CHOICES_DIFF": "Same meaning, different choice list. A decision may be needed on which list the app uses.",
+  "GRANULARITY_DIFF": "Same meaning, held at a different level (e.g. one tick for the worksheet vs one per row).",
+  "WS_CALC": "The worksheet calculates and shows this value. The app recomputes it from the stored rows.",
+  "APP_DERIVED": "No worksheet field. The app derives it from other records or fields (links, counts, system flags).",
+  "GAP": "Neither a worksheet field nor derivable. The app must add the field or rule.",
+  "DIAMOND_ONLY": "Diamond only. Stays empty in Silver. No worksheet field.",
+  "NEW_RECORD": "New record. Specified in Deliverable 3 (M1-E, M3-G) or 4 (coach confirmations).",
+  "DROPPED": "Mission field removed by a decision from Manoj. Not built."
+ },
+ "status_counts": {
+  "TYPE_DIFF": 11,
+  "MATCH": 20,
+  "GRANULARITY_DIFF": 8,
+  "RENAMED": 13,
+  "GAP": 4,
+  "APP_DERIVED": 5,
+  "CHOICES_DIFF": 6,
+  "WS_CALC": 6
+ },
+ "records": [
+  {
+   "record": "M6-A",
+   "mission": "M6",
+   "title": "Flow Candidates",
+   "cardinality": "3 rows",
+   "worksheets": [
+    "B4L1"
+   ],
+   "fields": [
+    {
+     "mission_field": "candidate_no",
+     "mission_type": "integer 1 to 3",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L1:candidates.candidate_no"
+     ],
+     "note": "The worksheet numbers the rows as text; the app numbers candidates 1 to 3 in the order they are added (a row code).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "flow_name",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L1:candidates.flow_name"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "start_event",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4L1:boundary_start"
+     ],
+     "note": "The worksheet asks where the kept flow starts, once; his dictionary asks it of each candidate. His wins.",
+     "action": "dev",
+     "label": "Where it starts (an event I can date)"
+    },
+    {
+     "mission_field": "end_event",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4L1:boundary_end"
+     ],
+     "note": "As start_event: per candidate.",
+     "action": "dev",
+     "label": "Where it ends (an event I can date)"
+    },
+    {
+     "mission_field": "clearly_defined",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L1:candidates.test_defined"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "stabilised",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L1:candidates.test_stable"
+     ],
+     "note": "Yes or No in both. L26: if the Mission 4 test did not hold, that flow counts as not stabilised.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "stabilised_basis",
+     "mission_type": "enum",
+     "mission_required": "If yes",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet. His choices. Needed when stabilised is Yes (L26: no stabilised without a basis).",
+     "action": "dev",
+     "label": "If stable: what shows it?"
+    },
+    {
+     "mission_field": "stabilised_evidence_note",
+     "mission_type": "text",
+     "mission_required": "If other",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet. Needed when the basis is Other evidence; the coach decides (a coach prompt, F14).",
+     "action": "dev",
+     "label": "If other evidence: what it is (your coach decides)"
+    },
+    {
+     "mission_field": "evidence_gatherable",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L1:candidates.test_evidence"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "kept",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L1:candidates.kept"
+     ],
+     "note": "L26: exactly one kept, and only with all three tests Yes.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "why_cut",
+     "mission_type": "text",
+     "mission_required": "If cut",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L1:candidates.why_cut"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "m4_flow_ref",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "A link to the Mission 3 Flow Choice when the candidate is the flow Mission 4 tested (same name). HK-76.",
+     "action": "dev",
+     "label": "My Mission 3 and 4 flow"
+    }
+   ],
+   "note": "If the Mission 4 result = did not hold, that flow's stabilised defaults to false."
+  },
+  {
+   "record": "M6-B",
+   "mission": "M6",
+   "title": "Expected Figure",
+   "cardinality": "1 record, sealed",
+   "worksheets": [],
+   "fields": [],
+   "status": "DROPPED",
+   "note": "Not built (HK-59, HK-69). The expected figure is written on paper, as B4L1 section 3 says, and brought to Mission 7."
+  },
+  {
+   "record": "M6-C",
+   "mission": "M6",
+   "title": "Revenue Timeline Header",
+   "cardinality": "1 record, optional second",
+   "worksheets": [
+    "B4_D3V1"
+   ],
+   "fields": [
+    {
+     "mission_field": "instance_no",
+     "mission_type": "integer 1 to 2",
+     "mission_required": "Y",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The record instance: 1, or 2 for the optional second (P20).",
+     "action": "dev",
+     "label": "Instance"
+    },
+    {
+     "mission_field": "flow_ref",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4_D3V1:flow_name"
+     ],
+     "note": "The worksheet has the flow typed again; his is a link to the candidate kept in M6-A (A11).",
+     "action": "dev",
+     "label": "The flow I kept (from my Flow Candidates)"
+    },
+    {
+     "mission_field": "instance_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4_D3V1:instance_ref"
+     ],
+     "note": "An order code; no customer name.",
+     "action": "none"
+    },
+    {
+     "mission_field": "real_instance",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet. F13: must be true.",
+     "action": "dev",
+     "label": "This is a real, recent, completed instance"
+    },
+    {
+     "mission_field": "completed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet. If No, the coach is asked to decide (F14).",
+     "action": "dev",
+     "label": "Payment has been received for it"
+    },
+    {
+     "mission_field": "prove_it_asked",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4_D3V1:prove_it_asked"
+     ],
+     "note": "The worksheet: My business partner, A trusted person, Only myself. His choices win: Trusted person, Coach, Self only.",
+     "action": "decision"
+    }
+   ],
+   "note": "Mission 7 needs both instances on file (D6-1)."
+  },
+  {
+   "record": "M6-D",
+   "mission": "M6",
+   "title": "Timeline Points",
+   "cardinality": "5 rows per instance",
+   "worksheets": [
+    "B4_D3V1"
+   ],
+   "fields": [
+    {
+     "mission_field": "instance_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The record instance, as M6-C.",
+     "action": "dev",
+     "label": "Instance"
+    },
+    {
+     "mission_field": "point",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4_D3V1:proofs.point"
+     ],
+     "note": "The worksheet fixes its five rows (Order comes in, Invoice goes out, Payment lands, Work is delivered, Recorded in my books). His five names win; each point once.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "real_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet has one date field per point (order_date to books_date), as free text that may say \"not proven\". His is a date on each point row, and date_proven says whether a document backs it.",
+     "action": "dev",
+     "label": "Real date"
+    },
+    {
+     "mission_field": "date_proven",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4_D3V1:proofs.date_proven"
+     ],
+     "note": "L27: a date with no document is saved as not proven.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "proof_type",
+     "mission_type": "enum",
+     "mission_required": "If proven",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4_D3V1:proofs.proof_type"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "proof_reference",
+     "mission_type": "text",
+     "mission_required": "If proven",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4_D3V1:proofs.proof_reference"
+     ],
+     "note": "No names, no amounts.",
+     "action": "none"
+    },
+    {
+     "mission_field": "missing_paper",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4_D3V1:proofs.paper_missing"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4_D3V1:proofs.proof_note"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ],
+   "note": "A date with no document is stored as 'not proven'. Back-dating a proof date after the session is flagged."
+  },
+  {
+   "record": "M6-E",
+   "mission": "M6",
+   "title": "Revenue Moment Decision",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B4_D3V1"
+   ],
+   "fields": [
+    {
+     "mission_field": "chosen_moment",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4_D3V1:chosen_moment"
+     ],
+     "note": "The worksheet: The order comes in, The invoice goes out, The payment lands, The work is delivered. His one-word choices win.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "reason",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4_D3V1:moment_reason"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "applied_consistently",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4_D3V1:applied_consistently"
+     ],
+     "note": "A tick in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "earned_date",
+     "mission_type": "date auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [],
+     "note": "The date of the chosen point in instance 1, if proven (L28).",
+     "action": "dev",
+     "label": "Earned on (the date of the moment I chose)"
+    },
+    {
+     "mission_field": "books_date",
+     "mission_type": "date auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The worksheet has the books date typed; his comes from the timeline (M6-D, instance 1).",
+     "action": "dev",
+     "label": "Recorded in my books on"
+    },
+    {
+     "mission_field": "recorded_before_earned",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4_D3V1:recorded_before_earned"
+     ],
+     "note": "Recomputed from instance 1 as the worksheet does (A10, L28).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "gap_days",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4_D3V1:gap_days"
+     ],
+     "note": "Only when both dates are proven (L28).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "private_line",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4_D3V1:recorded_note"
+     ],
+     "note": "The worksheet asks Yes, No or Not proven yet, then where. His is one private line. Owner and coach only.",
+     "action": "dev",
+     "label": "Has anything here shown revenue recorded before the work was truly finished?",
+     "private": true
+    },
+    {
+     "mission_field": "documenting_not_judging",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4_D3V1:fact_check"
+     ],
+     "note": "The worksheet's own statement: documenting reality, not judging.",
+     "action": "none"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M6-F",
+   "mission": "M6",
+   "title": "Hidden Cost Records",
+   "cardinality": "5 or more rows",
+   "worksheets": [
+    "B4L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "cost_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.cost_id"
+     ],
+     "note": "H1, H2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "cost_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.cost_date"
+     ],
+     "note": "The worksheet takes text; his is a date.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "type",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.cost_type"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_happened",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.what_happened"
+     ],
+     "note": "Verdict and solution words are flagged.",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_involved",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.seat_involved"
+     ],
+     "note": "A role; a private name is flagged.",
+     "action": "none"
+    },
+    {
+     "mission_field": "hours",
+     "mission_type": "decimal",
+     "mission_required": "If One of two",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.hours"
+     ],
+     "note": "Hours or rupees, at least one (his \"One of two\").",
+     "action": "dev"
+    },
+    {
+     "mission_field": "rupees",
+     "mission_type": "decimal",
+     "mission_required": "If One of two",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.rupees"
+     ],
+     "note": "Private (V14). Whole paise.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "is_estimate",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.is_estimate"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "where_in_accounts",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.where_in_accounts"
+     ],
+     "note": "The worksheet says \"I don't know\"; his \"Don't know\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "evidence_ref",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:hidden_costs.evidence_ref"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "linked_event_id",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet has one free-text source; his are three links (A11): a Mission 3 event.",
+     "action": "dev",
+     "label": "From my Mission 3 events (optional)"
+    },
+    {
+     "mission_field": "linked_run_id",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "A Mission 4 test run.",
+     "action": "dev",
+     "label": "From my Mission 4 Test Log (optional)"
+    },
+    {
+     "mission_field": "linked_override_id",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "A Mission 5 override.",
+     "action": "dev",
+     "label": "From my Founder Override Log (optional)"
+    },
+    {
+     "mission_field": "fix_proposed",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "True when what_happened carries solution words (the worksheet's solution flag). This mission records only.",
+     "action": "dev",
+     "label": "A fix is proposed (solution words)"
+    }
+   ],
+   "note": "owner_stepped_in_count and estimated owner hours are shown from M3-F, M4-E and M5-F."
+  },
+  {
+   "record": "M6-G",
+   "mission": "M6",
+   "title": "Business Energy Audit",
+   "cardinality": "3 rows",
+   "worksheets": [
+    "B4L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "activity_no",
+     "mission_type": "integer 1 to 3",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:energy_audit.activity_no"
+     ],
+     "note": "1 to 3: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "activity",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:energy_audit.activity"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "mental",
+     "mission_type": "integer 0 to 5",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:energy_audit.mental"
+     ],
+     "note": "The worksheet offers 0 to 5 as a choice; his is a whole number 0 to 5.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "operational",
+     "mission_type": "integer 0 to 5",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:energy_audit.operational"
+     ],
+     "note": "As mental.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "emotional",
+     "mission_type": "integer 0 to 5",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:energy_audit.emotional"
+     ],
+     "note": "As mental.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "total",
+     "mission_type": "integer",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L3:energy_audit.total"
+     ],
+     "note": "Recomputed (A10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "fatigue_alert",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L3:energy_audit.fatigue_alert"
+     ],
+     "note": "Total 9 or above.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "rf_needs_owner_every_time",
+     "mission_type": "boolean",
+     "mission_required": "If alert",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L3:energy_audit.rf_needs_me"
+     ],
+     "note": "If an alert.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rf_complex_customisation",
+     "mission_type": "boolean",
+     "mission_required": "If alert",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L3:energy_audit.rf_complex"
+     ],
+     "note": "If an alert.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rf_high_complaints_refunds",
+     "mission_type": "boolean",
+     "mission_required": "If alert",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L3:energy_audit.rf_complaints"
+     ],
+     "note": "If an alert.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rf_drained_after_delivery",
+     "mission_type": "boolean",
+     "mission_required": "If alert",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L3:energy_audit.rf_drained"
+     ],
+     "note": "If an alert.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rf_count",
+     "mission_type": "integer",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L3:energy_audit.rf_count"
+     ],
+     "note": "Once all four are answered.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "trusted_person_challenge",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L3:energy_audit.trusted_challenge"
+     ],
+     "note": "Optional.",
+     "action": "none"
+    },
+    {
+     "mission_field": "question_beside_score",
+     "mission_type": "text",
+     "mission_required": "If alert",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:energy_audit.question_beside_score"
+     ],
+     "note": "If an alert. Written, not acted on.",
+     "action": "none"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "record": "M6-H",
+   "mission": "M6",
+   "title": "Commercial Decision Record",
+   "cardinality": "1 or more rows",
+   "worksheets": [
+    "B4L3"
+   ],
+   "fields": [
+    {
+     "mission_field": "decision_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.decision_id"
+     ],
+     "note": "CD1, CD2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "decision_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.decision_date"
+     ],
+     "note": "The worksheet takes text; his is a date.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "decision_type",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.decision_type"
+     ],
+     "note": "The worksheet says \"without revising the price\"; his \"without revising price\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "decision_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.decision_text"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "effect_on_flow",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.effect_on_flow"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_with_authority",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.seat_with_authority"
+     ],
+     "note": "A role.",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_card_ref",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.seat_card_ref"
+     ],
+     "note": "Free text in the worksheet; a link to a Mission 5 Seat Card in the app (A11).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "inside_seat_limit",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.inside_seat_limit"
+     ],
+     "note": "The worksheet says \"No Seat Card existed\"; his \"No card existed\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "recorded_anywhere",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L3:commercial_decisions.recorded_anywhere"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "judged_note_check",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet has one closing statement for the sheet (fact_check); his is a tick on each decision.",
+     "action": "dev",
+     "label": "No blame is written in this decision"
+    }
+   ],
+   "note": ""
+  }
+ ],
+ "app_fields": [
+  {
+   "record": "M6-F",
+   "name": "owner_stepin_count",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "label": "Times I stepped in, counted from my earlier records",
+   "rule": "A12",
+   "reason": "Owner step-ins summed from the Bottleneck Note's rescues (M3-F), the Test Log's rescues (M4-E) and the Founder Override Log (M5-F). Shown, never priced."
+  },
+  {
+   "record": "M6-F",
+   "name": "owner_stepin_hours",
+   "table": null,
+   "kind": "number",
+   "data_type": "decimal",
+   "label": "Estimated hours those step-ins took",
+   "rule": "A12",
+   "read_only": false,
+   "reason": "The owner's estimate, in hours, as B4L3 asks: the earlier records hold no hours. Never priced (HK-76)."
+  }
+ ],
+ "worksheet_only_fields": [
+  "B4L1 kept_gap_note, fact_check: not in his records.",
+  "B4L1 expected_on_paper, expected_written_date, expected_reason: the expected figure stays on paper (HK-59, HK-69); the mission shows B4L1 section 3's guidance.",
+  "B4_D3V1 flow_name, flow_start, flow_end and the three tests: held once, in M6-A, and linked (A11).",
+  "B4_D3V1 order_date to books_date: one real_date per M6-D point row.",
+  "B4_D3V1 recorded_early: his private_line replaces it.",
+  "B4L3 hidden totals (hidden_cost_count and the rest) and audit_alert_count: worked out on the coach's review, not stored.",
+  "B4L3 owner_stepin_count and owner_stepin_hours: the app fields above (A12). owner_stepin_source: not kept.",
+  "B4L3 parked_leak_note and private_staff_names: not in his records."
+ ]
+}

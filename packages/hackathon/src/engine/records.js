@@ -278,6 +278,25 @@ async function derive(ctx, rec, def) {
     rec.data = merge(rec.data, { ...Object.fromEntries(RESULT_M5.map(k => [k, h[k] ?? null])), adjusted_version_no: adjusted,
       day1_override_baseline: Number.isInteger(day1) ? day1 : null });
   }
+  if (id === 'M6-A') { // A11, HK-76: the candidate named as the Mission 3 flow is the flow Mission 4 tested; L26: if that
+    // test did not hold, the flow starts as not stabilised
+    const f = await D.m4Flow(ctx, ownerId);
+    for (const r of activeRows(rec, 'candidates')) {
+      const mine = !!f.name && D.norm(r.data.flow_name) === f.name;
+      r.data = merge(r.data, { m4_flow_ref: mine ? f.flow.id : null });
+      if (mine && f.result === 'Did not hold' && !filled(r.data.stabilised)) r.data.stabilised = false;
+    }
+  }
+  if (id === 'M6-C') { // A11: the timeline is for the one candidate kept
+    const kept = activeRows(await find(ctx, ownerId, 'M6-A', null), 'candidates').filter(r => isYes(r.data.kept));
+    rec.data.flow_ref = kept.length === 1 ? kept[0].code : null;
+  }
+  if (id === 'M6-E') rec.data = merge(rec.data, D.momentFrom(rec.data.chosen_moment, activeRows(await find(ctx, ownerId, 'M6-D', 1), 'points'))); // L28, A10
+  if (id === 'M6-F') { // the worksheet's solution words (this mission records only); A12: the owner's step-ins, counted
+    for (const r of activeRows(rec, 'hidden_costs')) r.data = merge(r.data, { fix_proposed: !!CUSTOM.B4L3.flags.solution(String(r.data.what_happened ?? '')) });
+    rec.data.owner_stepin_count = (await D.stepIns(ctx, ownerId)).total;
+  }
+  if (id === 'M6-G') for (const r of activeRows(rec, 'energy_audit')) r.data = merge(r.data, D.auditRow(r.data)); // A10
 }
 const RESULT_M5 = ['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
   'overrides_logged', 'overrides_by_reason', 'seat_result'];
@@ -337,10 +356,35 @@ function scanDef(def) { // the record in the shape flags.scan reads, keeping onl
 export async function privateNames(ctx, ownerId) { // F8: the names in the Person Register's private field
   return (await findAll(ctx, ownerId, 'M1-C')).flatMap(r => (r.rows.register || []).map(x => x.data.name_private)).filter(Boolean);
 }
+// HK-71: his records (Missions 5 to 9) keep their worksheet's hints. The hints read the rows in the worksheet's own names
+// and words (Yes and No, numbers as typed), and each hint is put back on his field. Not where his record holds the
+// worksheet's values in another shape: B4_D3V1 keeps one date field per point, his timeline one date per point row.
+const OWN_SHAPE = ['M6-C', 'M6-D', 'M6-E'];
+function worksheetHints(def, values) {
+  const spec = def.worksheets[0], hints = CUSTOM[spec]?.hints, to = [], back = {};
+  if (!hints || OWN_SHAPE.includes(def.record)) return [];
+  for (const f of def.fields) for (const t of f.targets || []) {
+    const [ws, path] = t.split(':'), [a, b] = path.split('.');
+    if (ws !== spec || (!!f.table !== !!b)) continue;
+    to.push({ f, wsTable: b ? a : null, wsField: b || a });
+    back[b ? `${a}.${b}` : a] = { table: f.table || null, field: f.name };
+  }
+  const word = v => (v === true ? 'Yes' : v === false ? 'No' : typeof v === 'number' ? String(v) : v);
+  const ws = {};
+  for (const { f, wsTable, wsField } of to) {
+    if (!wsTable) { ws[wsField] = word(values[f.name]); continue; }
+    (values[f.table] || []).forEach((row, i) => { ((ws[wsTable] ||= [])[i] ||= {})[wsField] = word(row[f.name]); });
+  }
+  return hints(ws, WORKSHEETS[spec]).map(h => {
+    const m = back[h.table ? `${h.table}.${h.field}` : h.field];
+    return m && { ...h, table: m.table, field: m.field };
+  }).filter(Boolean);
+}
 async function flagsFor(ctx, rec, def) {
   const active = Object.fromEntries(Object.keys(def.tables).map(t => [t, rec.rows[t].filter(r => !r.withdrawn)]));
   const values = { ...rec.data, ...Object.fromEntries(Object.entries(active).map(([t, rows]) => [t, rows.map(r => r.data)])) };
-  const out = scan(scanDef(def), values, { privateNames: await privateNames(ctx, rec.ownerId) })
+  const his = def.fields.some(f => f.status === 'DICTIONARY');
+  const out = [...scan(scanDef(def), values, { privateNames: await privateNames(ctx, rec.ownerId), withHints: !his }), ...(his ? worksheetHints(def, values) : [])]
     .map(({ row, ...f }) => (f.table ? { ...f, rowId: active[f.table][row].rowId } : f));
   if (def.record === 'M1-E') out.push(...await planFlags(ctx, rec));
   if (def.record === 'M4-A') { // L8: a warning to the coach, never a block
@@ -384,6 +428,7 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
     if (opts.decision) await V.logDecision(ctx, rec, version, opts.reason); // before the save, so the lock and the change log keep it
     if (found) await ctx.store.update('hk_records', rec.id, rec); else await ctx.store.insert('hk_records', rec);
     await refresh(ctx, owner, def, opts.depth || 0);
+    if (def.record === 'M6-C' || def.record === 'M6-D') await M.timelineSaved(ctx, owner); // P20
   }
   return { rec, out, restartsTest };
 }
@@ -404,8 +449,9 @@ async function testEnded(ctx, owner, def) {
 // record its mission state or a lock keeps as it is stays as it was: the refusal only means "leave it".
 const DEPENDENTS = {
   'M1-C': ['M1-E', 'M2-A'], 'M1-D1': ['M2-A', 'M2-B'], 'M1-D2': ['M2-C'], 'M1-E': ['M1-E'],
-  'M2-A': ['M2-B', 'M2-C'], 'M2-B': ['M2-C'], 'M2-C': ['M2-B'], 'M3-D': ['M3-E', 'M3-F'], 'M3-E': ['M3-F'], 'M4-E': ['M4-F'],
-  'M4-A': ['M5-B'], 'M4-G': ['M5-B'], 'M5-C': ['M5-E', 'M5-H'], 'M5-E': ['M5-H'], 'M5-F': ['M5-E', 'M5-H'], 'M5-G': ['M5-E', 'M5-H'],
+  'M2-A': ['M2-B', 'M2-C'], 'M2-B': ['M2-C'], 'M2-C': ['M2-B'], 'M3-D': ['M3-E', 'M3-F'], 'M3-E': ['M3-F'], 'M4-E': ['M4-F', 'M6-A', 'M6-F'],
+  'M4-A': ['M5-B'], 'M4-G': ['M5-B'], 'M5-C': ['M5-E', 'M5-H'], 'M5-E': ['M5-H'], 'M5-F': ['M5-E', 'M5-H', 'M6-F'], 'M5-G': ['M5-E', 'M5-H'],
+  'M3-A': ['M6-A'], 'M3-F': ['M6-F'], 'M6-A': ['M6-C'], 'M6-D': ['M6-E'],
 };
 async function refresh(ctx, owner, def, depth) {
   if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
@@ -487,7 +533,7 @@ export async function view(ctx, rec, def) {
 
 // The record's definition as the screens need it to build the form (generated from the config, never hand-written).
 const DEF_KEYS = ['name', 'label', 'kind', 'choices', 'required', 'required_when', 'rule_text', 'table', 'system', 'private', 'min', 'max',
-  'not_proven', 'scan_for_flags', 'skip_verdict', 'flags'];
+  'not_proven', 'scan_for_flags', 'skip_verdict', 'flags', 'money'];
 // The spec's notes sometimes name fields as the app stores them ("when consent_status = Agreed"); a person reads them
 // by their labels ("when “Consent” is Agreed"). Used for the help under a field and for the coach's hints.
 const FIELD_LABELS = Object.fromEntries(Object.values(RECORDS).flatMap(r => r.fields.map(f => [f.name, f.label])));
@@ -500,7 +546,7 @@ export const publicDef = def => ({
   instance: def.instance && { kind: def.instance.kind, count: def.instance.count }, versioned: def.versioned,
   // Every field carries its label: the client's, or for the fields the app works out (APP_DERIVED, GAP) the label in
   // config/copy.js (HK-35).
-  fields: def.fields.filter(f => !f.hidden).map(f => Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null).map(k => [k, k === 'rule_text' ? readable(f[k]) : f[k]]))),
+  fields: def.fields.filter(f => !f.hidden).map(f => Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null && (k !== 'money' || f.money)).map(k => [k, k === 'rule_text' ? readable(f[k]) : f[k]]))),
   tables: Object.values(def.tables).map(t => ({ name: t.name, label: t.label, itemLabel: t.itemLabel, min: t.min, max: t.max, code: t.code?.field || null })),
   links: Object.fromEntries(Object.entries(def.links).map(([k, x]) => [k, x.derived ? 'derived' : x.newGroup ? 'newGroup' : x.group ? 'group' : x.version ? 'version' : x.record ? 'record' : 'row'])),
 });
@@ -557,6 +603,7 @@ export async function mission(ctx, owner, missionId) {
   return {
     missionId, name: m.name, step: m.step, state: row.state, final: !!row.final, standbyUntil: row.standbyUntil,
     ...(missionId === 'M1' ? { day1: await day1Items(ctx, owner) } : {}), // P2: shown, never a block
+    ...(missionId === 'M6' ? { standbyOffered: !(await D.candidatePasses(ctx, owner.id)) } : {}), // S10: when no flow candidate passes
     records: missionRecords(missionId).map(def => ({
       recordId: def.record, title: def.title, cardinality: def.cardinality, store: def.store,
       instance: def.instance ? { kind: def.instance.kind, count: def.instance.count } : null,

@@ -12491,13 +12491,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Flow Candidates",
     "cardinality": "3 rows",
-    "worksheets": [],
+    "worksheets": [
+      "B4L1"
+    ],
     "source": "dictionary",
     "note": "If the Mission 4 result = did not hold, that flow's stabilised defaults to false.",
     "fields": [
       {
         "name": "candidate_no",
-        "label": null,
+        "label": "No.",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -12520,15 +12522,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.candidate_no"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "flow_name",
-        "label": null,
-        "kind": "short_text",
+        "label": "The flow",
+        "kind": "long_text",
         "data_type": "string",
         "required": true,
         "required_when": null,
@@ -12541,23 +12545,29 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "custom:broad"
+        ],
         "flag_rule": null,
         "rule_text": null,
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.flow_name"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "start_event",
-        "label": null,
+        "label": "Where it starts (an event I can date)",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -12571,23 +12581,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "A dateable start",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:boundary_start"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "end_event",
-        "label": null,
+        "label": "Where it ends (an event I can date)",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -12601,23 +12616,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "A dateable end",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:boundary_end"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "clearly_defined",
-        "label": null,
+        "label": "Test 1: is it clearly defined, with a start and an end I can date?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -12643,14 +12663,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.test_defined"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "stabilised",
-        "label": null,
+        "label": "Test 2: is it already stable? (It holds up under real work, without me rescuing it. The flow you worked on in the Minimum Workflow Formula course is a natural candidate.)",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -12676,14 +12698,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.test_stable"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "stabilised_basis",
-        "label": null,
+        "label": "If stable: what shows it?",
         "kind": "select",
         "data_type": "enum",
         "required": false,
@@ -12720,12 +12744,17 @@ export const RECORDS = [
       },
       {
         "name": "stabilised_evidence_note",
-        "label": null,
+        "label": "If other evidence: what it is (your coach decides)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
         "required_when": "If other",
-        "when": null,
+        "when": {
+          "field": "stabilised_basis",
+          "in": [
+            "Other evidence"
+          ]
+        },
         "choices": null,
         "choices_from": null,
         "min": null,
@@ -12750,7 +12779,7 @@ export const RECORDS = [
       },
       {
         "name": "evidence_gatherable",
-        "label": null,
+        "label": "Test 3: can I actually gather evidence for it (invoices, bank entries, delivery proof)?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -12776,14 +12805,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.test_evidence"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "kept",
-        "label": null,
+        "label": "Do I keep this one?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -12809,15 +12840,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.kept"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "why_cut",
-        "label": null,
-        "kind": "short_text",
+        "label": "If cut: why, in one line",
+        "kind": "long_text",
         "data_type": "string",
         "required": false,
         "required_when": "If cut",
@@ -12833,23 +12866,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "One line",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "candidates",
-        "targets": [],
+        "targets": [
+          "B4L1:candidates.why_cut"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "m4_flow_ref",
-        "label": null,
+        "label": "My Mission 3 and 4 flow",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -12884,13 +12922,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Revenue Timeline Header",
     "cardinality": "1 record, optional second",
-    "worksheets": [],
+    "worksheets": [
+      "B4_D3V1"
+    ],
     "source": "dictionary",
     "note": "Mission 7 needs both instances on file (D6-1).",
     "fields": [
       {
         "name": "instance_no",
-        "label": null,
+        "label": "Instance",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -12920,7 +12960,7 @@ export const RECORDS = [
       },
       {
         "name": "flow_ref",
-        "label": null,
+        "label": "The flow I kept (from my Flow Candidates)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -12934,23 +12974,29 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
+        "scan_for_flags": true,
         "skip_verdict": false,
-        "flags": [],
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word"
+        ],
         "flag_rule": null,
         "rule_text": "From M6-A",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
+        "targets": [
+          "B4_D3V1:flow_name"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "instance_ref",
-        "label": null,
+        "label": "A short label for the instance",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -12964,32 +13010,35 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
+        "scan_for_flags": true,
         "skip_verdict": false,
-        "flags": [],
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word"
+        ],
         "flag_rule": null,
-        "rule_text": "An order code. No customer name in public views",
+        "rule_text": "Required. An order code, not a customer name. Do not enter any amounts.",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
+        "targets": [
+          "B4_D3V1:instance_ref"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "real_instance",
-        "label": null,
-        "kind": "yes_no",
+        "label": "This is a real, recent, completed instance",
+        "kind": "checkbox",
         "data_type": "boolean",
         "required": true,
         "required_when": null,
         "when": null,
-        "choices": [
-          "Yes",
-          "No"
-        ],
+        "choices": null,
         "choices_from": null,
         "min": null,
         "max": null,
@@ -13013,7 +13062,7 @@ export const RECORDS = [
       },
       {
         "name": "completed",
-        "label": null,
+        "label": "Payment has been received for it",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -13046,7 +13095,7 @@ export const RECORDS = [
       },
       {
         "name": "prove_it_asked",
-        "label": null,
+        "label": "Who asked me “prove it”",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -13068,12 +13117,14 @@ export const RECORDS = [
         "skip_verdict": false,
         "flags": [],
         "flag_rule": null,
-        "rule_text": "Trusted person, coach, self only",
+        "rule_text": "Required. An honest answer, with no penalty. Someone else asking is better than only yourself.",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
+        "targets": [
+          "B4_D3V1:prove_it_asked"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
@@ -13085,13 +13136,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Timeline Points",
     "cardinality": "5 rows per instance",
-    "worksheets": [],
+    "worksheets": [
+      "B4_D3V1"
+    ],
     "source": "dictionary",
     "note": "A date with no document is stored as 'not proven'. Back-dating a proof date after the session is flagged.",
     "fields": [
       {
         "name": "instance_no",
-        "label": null,
+        "label": "Instance",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -13121,7 +13174,7 @@ export const RECORDS = [
       },
       {
         "name": "point",
-        "label": null,
+        "label": "Point",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -13150,14 +13203,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "points",
-        "targets": [],
+        "targets": [
+          "B4_D3V1:proofs.point"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "real_date",
-        "label": null,
+        "label": "Real date",
         "kind": "date",
         "data_type": "date",
         "required": true,
@@ -13187,7 +13242,7 @@ export const RECORDS = [
       },
       {
         "name": "date_proven",
-        "label": null,
+        "label": "Does a document back this date?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -13213,14 +13268,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "points",
-        "targets": [],
+        "targets": [
+          "B4_D3V1:proofs.date_proven"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "proof_type",
-        "label": null,
+        "label": "If yes: the kind of document",
         "kind": "select",
         "data_type": "enum",
         "required": false,
@@ -13252,14 +13309,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "points",
-        "targets": [],
+        "targets": [
+          "B4_D3V1:proofs.proof_type"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "proof_reference",
-        "label": null,
+        "label": "If yes: the document number (no names, no amounts)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -13276,23 +13335,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "Document number. No names, no amounts",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "points",
-        "targets": [],
+        "targets": [
+          "B4_D3V1:proofs.proof_reference"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "missing_paper",
-        "label": null,
+        "label": "Is the paper missing and still to be found?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -13318,15 +13382,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "points",
-        "targets": [],
+        "targets": [
+          "B4_D3V1:proofs.paper_missing"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "note",
-        "label": null,
-        "kind": "short_text",
+        "label": "Note (optional, plain fact)",
+        "kind": "long_text",
         "data_type": "string",
         "required": false,
         "required_when": null,
@@ -13339,16 +13405,21 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "Plain fact",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "points",
-        "targets": [],
+        "targets": [
+          "B4_D3V1:proofs.proof_note"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
@@ -13360,13 +13431,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Revenue Moment Decision",
     "cardinality": "1 record",
-    "worksheets": [],
+    "worksheets": [
+      "B4_D3V1"
+    ],
     "source": "dictionary",
     "note": null,
     "fields": [
       {
         "name": "chosen_moment",
-        "label": null,
+        "label": "Which of the four moments I count as earned for this flow",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -13389,21 +13462,59 @@ export const RECORDS = [
         "skip_verdict": false,
         "flags": [],
         "flag_rule": null,
-        "rule_text": "Order, invoice, payment, delivery",
+        "rule_text": "Required. There is no right answer for everyone. There is a right answer for your flow, with a reason, applied the same way every time.",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
+        "targets": [
+          "B4_D3V1:chosen_moment"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "reason",
-        "label": null,
-        "kind": "short_text",
+        "label": "Why",
+        "kind": "long_text",
         "data_type": "string",
+        "required": true,
+        "required_when": null,
+        "when": null,
+        "choices": null,
+        "choices_from": null,
+        "min": null,
+        "max": null,
+        "read_only": false,
+        "private": false,
+        "money": false,
+        "names_source": false,
+        "scan_for_flags": true,
+        "skip_verdict": false,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word"
+        ],
+        "flag_rule": null,
+        "rule_text": "Required. One or two sentences.",
+        "role": null,
+        "status": "DICTIONARY",
+        "decision_ref": null,
+        "table": null,
+        "targets": [
+          "B4_D3V1:moment_reason"
+        ],
+        "not_proven": false,
+        "hidden": false,
+        "note": null
+      },
+      {
+        "name": "applied_consistently",
+        "label": "I will count the same moment every time for this flow",
+        "kind": "checkbox",
+        "data_type": "boolean",
         "required": true,
         "required_when": null,
         "when": null,
@@ -13419,52 +13530,21 @@ export const RECORDS = [
         "skip_verdict": false,
         "flags": [],
         "flag_rule": null,
-        "rule_text": null,
+        "rule_text": "Required.",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
-        "not_proven": false,
-        "hidden": false,
-        "note": null
-      },
-      {
-        "name": "applied_consistently",
-        "label": null,
-        "kind": "yes_no",
-        "data_type": "boolean",
-        "required": true,
-        "required_when": null,
-        "when": null,
-        "choices": [
-          "Yes",
-          "No"
+        "targets": [
+          "B4_D3V1:applied_consistently"
         ],
-        "choices_from": null,
-        "min": null,
-        "max": null,
-        "read_only": false,
-        "private": false,
-        "money": false,
-        "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
-        "flag_rule": null,
-        "rule_text": "Owner confirms the same moment is used every time",
-        "role": null,
-        "status": "DICTIONARY",
-        "decision_ref": null,
-        "table": null,
-        "targets": [],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "earned_date",
-        "label": null,
+        "label": "Earned on (the date of the moment I chose)",
         "kind": "date",
         "data_type": "date",
         "required": false,
@@ -13494,7 +13574,7 @@ export const RECORDS = [
       },
       {
         "name": "books_date",
-        "label": null,
+        "label": "Recorded in my books on",
         "kind": "date",
         "data_type": "date",
         "required": false,
@@ -13524,7 +13604,7 @@ export const RECORDS = [
       },
       {
         "name": "recorded_before_earned",
-        "label": null,
+        "label": "Recorded before it was earned?",
         "kind": "select",
         "data_type": "enum",
         "required": false,
@@ -13546,19 +13626,21 @@ export const RECORDS = [
         "skip_verdict": false,
         "flags": [],
         "flag_rule": null,
-        "rule_text": "Yes, no, cannot compute",
+        "rule_text": "Calculated only. Yes, No, or Cannot compute (when a date is not proven, a date cannot be read, or a document is missing).",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
+        "targets": [
+          "B4_D3V1:recorded_before_earned"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "gap_days",
-        "label": null,
+        "label": "Gap in days (earned date minus books date)",
         "kind": "number",
         "data_type": "integer",
         "required": false,
@@ -13576,21 +13658,59 @@ export const RECORDS = [
         "skip_verdict": false,
         "flags": [],
         "flag_rule": null,
-        "rule_text": "Only if both dates are proven",
+        "rule_text": "Calculated only, and only when both dates are proven. A positive number means the books recorded the revenue that many days before it was earned.",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
+        "targets": [
+          "B4_D3V1:gap_days"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "private_line",
-        "label": null,
-        "kind": "short_text",
+        "label": "Has anything here shown revenue recorded before the work was truly finished?",
+        "kind": "long_text",
         "data_type": "string",
+        "required": true,
+        "required_when": null,
+        "when": null,
+        "choices": null,
+        "choices_from": null,
+        "min": null,
+        "max": null,
+        "read_only": false,
+        "private": true,
+        "money": false,
+        "names_source": false,
+        "scan_for_flags": true,
+        "skip_verdict": false,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word"
+        ],
+        "flag_rule": null,
+        "rule_text": "Has anything here shown revenue recorded before the work was truly finished? Owner and coach only",
+        "role": null,
+        "status": "DICTIONARY",
+        "decision_ref": null,
+        "table": null,
+        "targets": [
+          "B4_D3V1:recorded_note"
+        ],
+        "not_proven": false,
+        "hidden": false,
+        "note": null
+      },
+      {
+        "name": "documenting_not_judging",
+        "label": "I built this from my records, not my memory. I am documenting reality, not judging decisions",
+        "kind": "checkbox",
+        "data_type": "boolean",
         "required": true,
         "required_when": null,
         "when": null,
@@ -13606,45 +13726,14 @@ export const RECORDS = [
         "skip_verdict": false,
         "flags": [],
         "flag_rule": null,
-        "rule_text": "Has anything here shown revenue recorded before the work was truly finished? Owner and coach only",
+        "rule_text": "Required. A dated invoice does not change. Memory does.",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": null,
-        "targets": [],
-        "not_proven": false,
-        "hidden": false,
-        "note": null
-      },
-      {
-        "name": "documenting_not_judging",
-        "label": null,
-        "kind": "yes_no",
-        "data_type": "boolean",
-        "required": true,
-        "required_when": null,
-        "when": null,
-        "choices": [
-          "Yes",
-          "No"
+        "targets": [
+          "B4_D3V1:fact_check"
         ],
-        "choices_from": null,
-        "min": null,
-        "max": null,
-        "read_only": false,
-        "private": false,
-        "money": false,
-        "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
-        "flag_rule": null,
-        "rule_text": "Owner confirms no blame was written",
-        "role": null,
-        "status": "DICTIONARY",
-        "decision_ref": null,
-        "table": null,
-        "targets": [],
         "not_proven": false,
         "hidden": false,
         "note": null
@@ -13656,13 +13745,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Hidden Cost Records",
     "cardinality": "5 or more rows",
-    "worksheets": [],
+    "worksheets": [
+      "B4L3"
+    ],
     "source": "dictionary",
     "note": "owner_stepped_in_count and estimated owner hours are shown from M3-F, M4-E and M5-F.",
     "fields": [
       {
         "name": "cost_id",
-        "label": null,
+        "label": "No.",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -13685,14 +13776,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.cost_id"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "cost_date",
-        "label": null,
+        "label": "Real date (day/month/year)",
         "kind": "date",
         "data_type": "date",
         "required": true,
@@ -13706,23 +13799,29 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "custom:datefact"
+        ],
         "flag_rule": null,
         "rule_text": "A real date",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.cost_date"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "type",
-        "label": null,
+        "label": "What kind of hidden cost",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -13753,15 +13852,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.cost_type"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "what_happened",
-        "label": null,
-        "kind": "short_text",
+        "label": "What happened, as a plain fact",
+        "kind": "long_text",
         "data_type": "string",
         "required": true,
         "required_when": null,
@@ -13774,23 +13875,30 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
+        "scan_for_flags": true,
         "skip_verdict": false,
-        "flags": [],
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word",
+          "custom:solution"
+        ],
         "flag_rule": "Flags verdict words",
         "rule_text": "Plain fact. Flags verdict words",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.what_happened"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "seat_involved",
-        "label": null,
+        "label": "The seat involved (a role, never a name)",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -13804,28 +13912,36 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "custom:seat"
+        ],
         "flag_rule": "Flags a private name",
         "rule_text": "A role. Flags a private name",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.seat_involved"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "hours",
-        "label": null,
+        "label": "Hours lost (a number)",
         "kind": "number",
         "data_type": "decimal",
         "required": false,
         "required_when": "One of two",
-        "when": null,
+        "when": {
+          "never": true
+        },
         "choices": null,
         "choices_from": null,
         "min": null,
@@ -13843,19 +13959,23 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.hours"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "rupees",
-        "label": null,
+        "label": "Rupees (private, a number)",
         "kind": "number",
         "data_type": "decimal",
         "required": false,
         "required_when": "One of two",
-        "when": null,
+        "when": {
+          "never": true
+        },
         "choices": null,
         "choices_from": null,
         "min": null,
@@ -13873,14 +13993,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.rupees"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "is_estimate",
-        "label": null,
+        "label": "Is the figure an estimate?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -13906,14 +14028,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.is_estimate"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "where_in_accounts",
-        "label": null,
+        "label": "Where does it show up in my accounts?",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -13941,14 +14065,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.where_in_accounts"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "evidence_ref",
-        "label": null,
+        "label": "Document or record reference (optional)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -13962,23 +14088,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": null,
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "hidden_costs",
-        "targets": [],
+        "targets": [
+          "B4L3:hidden_costs.evidence_ref"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "linked_event_id",
-        "label": null,
+        "label": "From my Mission 3 events (optional)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -14008,7 +14139,7 @@ export const RECORDS = [
       },
       {
         "name": "linked_run_id",
-        "label": null,
+        "label": "From my Mission 4 Test Log (optional)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -14038,7 +14169,7 @@ export const RECORDS = [
       },
       {
         "name": "linked_override_id",
-        "label": null,
+        "label": "From my Founder Override Log (optional)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -14068,7 +14199,7 @@ export const RECORDS = [
       },
       {
         "name": "fix_proposed",
-        "label": null,
+        "label": "A fix is proposed (solution words)",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14098,6 +14229,66 @@ export const RECORDS = [
         "not_proven": false,
         "hidden": false,
         "note": null
+      },
+      {
+        "name": "owner_stepin_count",
+        "label": "Times I stepped in, counted from my earlier records",
+        "kind": "number",
+        "data_type": "integer",
+        "required": false,
+        "required_when": null,
+        "when": null,
+        "choices": null,
+        "choices_from": null,
+        "min": null,
+        "max": null,
+        "read_only": true,
+        "private": false,
+        "money": false,
+        "names_source": false,
+        "scan_for_flags": false,
+        "skip_verdict": false,
+        "flags": [],
+        "flag_rule": null,
+        "rule_text": "Owner step-ins summed from the Bottleneck Note's rescues (M3-F), the Test Log's rescues (M4-E) and the Founder Override Log (M5-F). Shown, never priced.",
+        "role": null,
+        "status": "APP",
+        "decision_ref": "A12",
+        "table": null,
+        "targets": [],
+        "not_proven": false,
+        "hidden": false,
+        "note": null
+      },
+      {
+        "name": "owner_stepin_hours",
+        "label": "Estimated hours those step-ins took",
+        "kind": "number",
+        "data_type": "decimal",
+        "required": false,
+        "required_when": null,
+        "when": null,
+        "choices": null,
+        "choices_from": null,
+        "min": 0,
+        "max": null,
+        "read_only": false,
+        "private": false,
+        "money": false,
+        "names_source": false,
+        "scan_for_flags": false,
+        "skip_verdict": false,
+        "flags": [],
+        "flag_rule": null,
+        "rule_text": "The owner's estimate, in hours, as B4L3 asks: the earlier records hold no hours. Never priced (HK-76).",
+        "role": null,
+        "status": "APP",
+        "decision_ref": "A12",
+        "table": null,
+        "targets": [],
+        "not_proven": false,
+        "hidden": false,
+        "note": null
       }
     ]
   },
@@ -14106,13 +14297,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Business Energy Audit",
     "cardinality": "3 rows",
-    "worksheets": [],
+    "worksheets": [
+      "B4L3"
+    ],
     "source": "dictionary",
     "note": null,
     "fields": [
       {
         "name": "activity_no",
-        "label": null,
+        "label": "No.",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -14135,15 +14328,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.activity_no"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "activity",
-        "label": null,
-        "kind": "short_text",
+        "label": "The recurring activity",
+        "kind": "long_text",
         "data_type": "string",
         "required": true,
         "required_when": null,
@@ -14156,23 +14351,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "A recurring activity in the kept flow",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.activity"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "mental",
-        "label": null,
+        "label": "Mental load (0 to 5)",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -14195,14 +14395,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.mental"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "operational",
-        "label": null,
+        "label": "Operational strain (0 to 5)",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -14225,14 +14427,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.operational"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "emotional",
-        "label": null,
+        "label": "Emotional misalignment (0 to 5)",
         "kind": "number",
         "data_type": "integer",
         "required": true,
@@ -14255,14 +14459,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.emotional"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "total",
-        "label": null,
+        "label": "Total (calculated)",
         "kind": "number",
         "data_type": "integer",
         "required": false,
@@ -14285,14 +14491,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.total"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "fatigue_alert",
-        "label": null,
+        "label": "Fatigue Alert (calculated)",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14318,14 +14526,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.fatigue_alert"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "rf_needs_owner_every_time",
-        "label": null,
+        "label": "If an alert: does it need me personally every time?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14354,14 +14564,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.rf_needs_me"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "rf_complex_customisation",
-        "label": null,
+        "label": "If an alert: is the customisation genuinely complex?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14390,14 +14602,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.rf_complex"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "rf_high_complaints_refunds",
-        "label": null,
+        "label": "If an alert: are complaints or refunds high?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14426,14 +14640,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.rf_complaints"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "rf_drained_after_delivery",
-        "label": null,
+        "label": "If an alert: am I emotionally drained after delivering it?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14462,14 +14678,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.rf_drained"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "rf_count",
-        "label": null,
+        "label": "Red Flag answers that are Yes (calculated)",
         "kind": "number",
         "data_type": "integer",
         "required": false,
@@ -14492,14 +14710,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.rf_count"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "trusted_person_challenge",
-        "label": null,
+        "label": "Did someone I trust challenge my Red Flag answers? (optional)",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": false,
@@ -14525,15 +14745,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.trusted_challenge"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "question_beside_score",
-        "label": null,
-        "kind": "short_text",
+        "label": "If an alert: why does my business need me to suffer here at all? (written, not acted on)",
+        "kind": "long_text",
         "data_type": "string",
         "required": false,
         "required_when": "If alert",
@@ -14549,16 +14771,21 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "Why does my business need me to suffer here at all? Written, not acted on",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "energy_audit",
-        "targets": [],
+        "targets": [
+          "B4L3:energy_audit.question_beside_score"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
@@ -14570,13 +14797,15 @@ export const RECORDS = [
     "mission": "M6",
     "title": "Commercial Decision Record",
     "cardinality": "1 or more rows",
-    "worksheets": [],
+    "worksheets": [
+      "B4L3"
+    ],
     "source": "dictionary",
     "note": null,
     "fields": [
       {
         "name": "decision_id",
-        "label": null,
+        "label": "No.",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -14599,14 +14828,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.decision_id"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "decision_date",
-        "label": null,
+        "label": "Real date (day/month/year)",
         "kind": "date",
         "data_type": "date",
         "required": true,
@@ -14620,23 +14851,29 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "custom:datefact"
+        ],
         "flag_rule": null,
         "rule_text": null,
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.decision_date"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "decision_type",
-        "label": null,
+        "label": "What kind of decision",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -14665,15 +14902,17 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.decision_type"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "decision_text",
-        "label": null,
-        "kind": "short_text",
+        "label": "What it was, as a plain fact",
+        "kind": "long_text",
         "data_type": "string",
         "required": true,
         "required_when": null,
@@ -14686,24 +14925,30 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
+        "scan_for_flags": true,
         "skip_verdict": false,
-        "flags": [],
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word"
+        ],
         "flag_rule": null,
         "rule_text": "Plain fact",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.decision_text"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "effect_on_flow",
-        "label": null,
-        "kind": "short_text",
+        "label": "Its effect on the flow",
+        "kind": "long_text",
         "data_type": "string",
         "required": true,
         "required_when": null,
@@ -14716,23 +14961,29 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
+        "scan_for_flags": true,
         "skip_verdict": false,
-        "flags": [],
+        "flags": [
+          "money_figure",
+          "private_name",
+          "verdict_word"
+        ],
         "flag_rule": null,
         "rule_text": null,
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.effect_on_flow"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "seat_with_authority",
-        "label": null,
+        "label": "The seat that held the authority (a role)",
         "kind": "short_text",
         "data_type": "string",
         "required": true,
@@ -14746,23 +14997,29 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name",
+          "custom:seatrole"
+        ],
         "flag_rule": null,
         "rule_text": "A role",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.seat_with_authority"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "seat_card_ref",
-        "label": null,
+        "label": "Seat Card, if one exists (optional)",
         "kind": "short_text",
         "data_type": "string",
         "required": false,
@@ -14776,23 +15033,28 @@ export const RECORDS = [
         "private": false,
         "money": false,
         "names_source": false,
-        "scan_for_flags": false,
-        "skip_verdict": false,
-        "flags": [],
+        "scan_for_flags": true,
+        "skip_verdict": true,
+        "flags": [
+          "money_figure",
+          "private_name"
+        ],
         "flag_rule": null,
         "rule_text": "Link to M5-C if a card exists",
         "role": null,
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.seat_card_ref"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "inside_seat_limit",
-        "label": null,
+        "label": "Was it inside that seat’s limit?",
         "kind": "select",
         "data_type": "enum",
         "required": true,
@@ -14819,14 +15081,16 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.inside_seat_limit"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "recorded_anywhere",
-        "label": null,
+        "label": "Was it recorded anywhere?",
         "kind": "yes_no",
         "data_type": "boolean",
         "required": true,
@@ -14852,23 +15116,22 @@ export const RECORDS = [
         "status": "DICTIONARY",
         "decision_ref": null,
         "table": "commercial_decisions",
-        "targets": [],
+        "targets": [
+          "B4L3:commercial_decisions.recorded_anywhere"
+        ],
         "not_proven": false,
         "hidden": false,
         "note": null
       },
       {
         "name": "judged_note_check",
-        "label": null,
-        "kind": "yes_no",
+        "label": "No blame is written in this decision",
+        "kind": "checkbox",
         "data_type": "boolean",
         "required": true,
         "required_when": null,
         "when": null,
-        "choices": [
-          "Yes",
-          "No"
-        ],
+        "choices": null,
         "choices_from": null,
         "min": null,
         "max": null,

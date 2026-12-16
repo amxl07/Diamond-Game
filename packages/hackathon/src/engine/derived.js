@@ -9,7 +9,7 @@ import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { CALC, MIN_RUNS } from './calcs.js';
 import { filled, isYes } from './fields.js';
 import { find, findAll } from './records.js';
-import { diffDays } from '@diamond/core/lib/util.js';
+import { diffDays, istDate } from '@diamond/core/lib/util.js';
 
 const active = (rec, table) => (rec?.rows?.[table] || []).filter(r => !r.withdrawn);
 
@@ -124,6 +124,87 @@ export async function handoverView(ctx, ownerId, today) {
     day1Overrides: (await find(ctx, ownerId, 'M5-H', null))?.data.day1_override_baseline ?? null, // A13: on the result since HK-71
   };
 }
+/* ---------------- Mission 6 ---------------- */
+export const norm = s => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+// HK-76: the candidate whose name is the Mission 3 flow's is the flow Mission 4 tested (A11), with that test's result.
+export async function m4Flow(ctx, ownerId) {
+  const flow = await find(ctx, ownerId, 'M3-A', null);
+  return { flow, name: norm(flow?.data.flow_name), result: flow ? (await testResult(ctx, ownerId)).result : null };
+}
+// L26: a candidate passes when its three tests are Yes; only such a candidate can be kept. S10: the standby week is for
+// when none passes.
+export const passes = d => ['clearly_defined', 'stabilised', 'evidence_gatherable'].every(k => isYes(d[k]));
+export const candidatePasses = async (ctx, ownerId) => active(await find(ctx, ownerId, 'M6-A', null), 'candidates').some(r => passes(r.data));
+// L27: a date is proven only when a document backs it: Yes, with the kind of document and its number. Any other date
+// counts as not proven, whatever was ticked.
+export const proven = d => !!d && isYes(d.date_proven) && filled(d.proof_type) && filled(d.proof_reference) && filled(d.real_date);
+export const POINTS = ['Order confirmed', 'Invoice sent', 'Work delivered', 'Payment received', 'Recorded in books'];
+const MOMENT = { Order: 'Order confirmed', Invoice: 'Invoice sent', Payment: 'Payment received', Delivery: 'Work delivered' };
+// L28, A10: worked out from instance 1's points as B4_D3V1 does: the gap is the earned date minus the books date, in
+// days, and revenue was recorded before it was earned when the gap is above 0. Only when both dates are proven.
+export function momentFrom(moment, points) {
+  const at = p => points.find(r => r.data.point === p)?.data;
+  const e = at(MOMENT[moment]), b = at('Recorded in books');
+  const out = { earned_date: proven(e) ? e.real_date : null, books_date: b?.real_date ?? null, recorded_before_earned: null, gap_days: null };
+  if (!MOMENT[moment]) return out;
+  if (!proven(e) || !proven(b)) return { ...out, recorded_before_earned: 'Cannot compute' };
+  const gap = diffDays(b.real_date, e.real_date);
+  return { ...out, recorded_before_earned: gap > 0 ? 'Yes' : 'No', gap_days: gap };
+}
+// L27, F14: a point whose date or document number changed on a later day than it was first saved (HK-76: "after the
+// session"). A row's history holds each earlier value with the time it was replaced.
+export function changedLater(r) {
+  const first = istDate(Date.parse(r.createdAt));
+  return (r.history || []).some((h, i) => {
+    const after = r.history[i + 1]?.data ?? r.data;
+    return istDate(Date.parse(h.at)) > first && (h.data.real_date !== after.real_date || h.data.proof_reference !== after.proof_reference);
+  });
+}
+// P20: an instance is on file when its header says it is a real instance and its five points are all there.
+export async function instancesOnFile(ctx, ownerId) {
+  const heads = await findAll(ctx, ownerId, 'M6-C'), points = await findAll(ctx, ownerId, 'M6-D');
+  return heads.filter(h => h.data.real_instance === true
+    && new Set(active(points.find(p => p.instance === h.instance), 'points').map(r => r.data.point).filter(Boolean)).size === POINTS.length).length;
+}
+// A12: the owner's step-ins in the earlier records: the Bottleneck Note's rescues (M3-F), the Test Log's rescues (M4-E)
+// and the overrides (M5-F). Counted, shown in hours by the owner's estimate, never priced.
+export async function stepIns(ctx, ownerId) {
+  const m3 = (await find(ctx, ownerId, 'M3-F', null))?.data.owner_rescue_count;
+  const m4 = active(await find(ctx, ownerId, 'M4-E', null), 'test_log').filter(r => isYes(r.data.owner_rescue)).length;
+  const m5 = active(await find(ctx, ownerId, 'M5-F', null), 'override_log').length;
+  const m3n = Number.isInteger(m3) ? m3 : 0;
+  return { m3: m3n, m4, m5, total: m3n + m4 + m5 };
+}
+// A10: B4L3's audit for one activity: the three zones' total, the Fatigue Alert at 9 or more, and how many Red Flag
+// answers are Yes once all four are given.
+const RED_FLAGS = ['rf_needs_owner_every_time', 'rf_complex_customisation', 'rf_high_complaints_refunds', 'rf_drained_after_delivery'];
+export function auditRow(d) {
+  const zones = [d.mental, d.operational, d.emotional];
+  if (!zones.every(Number.isInteger)) return { total: null, fatigue_alert: null, rf_count: null };
+  const total = zones[0] + zones[1] + zones[2], alert = total >= 9, rf = RED_FLAGS.map(k => d[k]);
+  return { total, fatigue_alert: alert, rf_count: alert && rf.every(v => v != null) ? rf.filter(isYes).length : null };
+}
+// The timeline (the owner's mission page and the coach's file): each instance's five points, dated, proven or not. A
+// proof date changed later is the coach's prompt (F14): the owner's view leaves it out (D4-4).
+export async function timelineView(ctx, ownerId, { coach = false } = {}) {
+  const heads = await findAll(ctx, ownerId, 'M6-C'), all = await findAll(ctx, ownerId, 'M6-D');
+  const instances = [1, 2].map(n => {
+    const head = heads.find(x => x.instance === n), rows = active(all.find(x => x.instance === n), 'points');
+    if (!head && !rows.length) return null;
+    return {
+      instance: n, instanceRef: head?.data.instance_ref ?? null, realInstance: head?.data.real_instance === true, completed: head?.data.completed ?? null,
+      points: POINTS.map(point => {
+        const r = rows.find(x => x.data.point === point);
+        return { point, date: r?.data.real_date ?? null, proven: proven(r?.data), proofType: r?.data.proof_type ?? null, missingPaper: isYes(r?.data.missing_paper),
+          ...(coach ? { changedLater: !!r && changedLater(r) } : {}) };
+      }),
+    };
+  }).filter(Boolean);
+  const m = (await find(ctx, ownerId, 'M6-E', null))?.data;
+  return { instances, onFile: await instancesOnFile(ctx, ownerId), needed: 2,
+    moment: m ? { chosen: m.chosen_moment ?? null, earned: m.earned_date ?? null, books: m.books_date ?? null, recordedBeforeEarned: m.recorded_before_earned ?? null, gapDays: m.gap_days ?? null } : null };
+}
+
 // The card's status (Draft, In test, Official, Adjusted, Withdrawn), worked out when it is read: only the card the
 // test hands over leaves Draft, by the test's pin and then by the owner's decision in M5-H.
 export function cardStatus(row, { handoverCode, pinned, decided }) {

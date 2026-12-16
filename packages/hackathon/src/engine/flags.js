@@ -42,7 +42,7 @@ function namesIn(def, values) {
   return out;
 }
 
-export function scan(def, values, { privateNames = [] } = {}) {
+export function scan(def, values, { privateNames = [], withHints = true } = {}) {
   const custom = CUSTOM[def.spec_id]?.flags || {}, hints = CUSTOM[def.spec_id]?.hints;
   const names = nameMatchers(privateNames, namesIn(def, values));
   const out = [];
@@ -65,6 +65,6 @@ export function scan(def, values, { privateNames = [] } = {}) {
     if (f.kind === 'row_table') (values[f.name] || []).forEach((row, i) => { for (const c of f.columns) test(c, row?.[c.name], { field: c.name, table: f.name, row: i }); });
     else test(f, values[f.name], { field: f.name });
   }
-  if (hints) out.push(...hints(values, def));
+  if (hints && withHints) out.push(...hints(values, def));
   return out;
 }

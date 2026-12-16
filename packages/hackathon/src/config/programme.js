@@ -27,6 +27,9 @@ const INSTANCE = {
   'M3-B': { kind: 'order', count: 3, fields: { order_no: n => n } },
   'M3-C': { kind: 'order', count: 3, fields: { order_no: n => n } },
   'M3-D': { kind: 'order', count: 3, fields: { order_no: n => n } },
+  // Mission 6: the Revenue Timeline's instances. One is needed here; a second is optional, and Mission 7 needs both (P20).
+  'M6-C': { kind: 'instance', count: 2, fields: { instance_no: n => n } },
+  'M6-D': { kind: 'instance', count: 2, fields: { instance_no: n => n } },
 };
 
 // Row codes (L3): assigned by the app in the order rows are added, never typed and never reused (HK-11).
@@ -47,6 +50,11 @@ const CODES = {
   'M5-C': { seat_cards: { field: 'card_id', make: n => 'SC' + n } },
   'M5-F': { override_log: { field: 'override_id', make: n => 'O' + n } },
   'M5-G': { observed_decisions: { field: 'obs_id', make: n => 'OD' + n } },
+  // Mission 6: candidates 1 to 3, hidden costs H1, activities 1 to 3, commercial decisions CD1 (his dictionary).
+  'M6-A': { candidates: { field: 'candidate_no', make: n => n } },
+  'M6-F': { hidden_costs: { field: 'cost_id', make: n => 'H' + n } },
+  'M6-G': { energy_audit: { field: 'activity_no', make: n => n } },
+  'M6-H': { commercial_decisions: { field: 'decision_id', make: n => 'CD' + n } },
 };
 
 // Fields the crosswalk lists on the record that belong to each row: confirmation per entry (DEC-4), the fire an
@@ -98,6 +106,14 @@ const LINKS = {
   'M5-E': { handover_card_id: { row: ['M5-C', 'seat_cards'], rule: 'L18' } },
   'M5-F': { 'override_log.card_id': { row: ['M5-C', 'seat_cards'], rule: 'A11' } },
   'M5-G': { 'observed_decisions.card_id': { row: ['M5-C', 'seat_cards'], rule: 'A11' }, 'observed_decisions.linked_override_id': { row: ['M5-F', 'override_log'], rule: 'A11' } },
+  // Mission 6 (A11): the candidate that is the Mission 4 flow links to its Flow Choice; the timeline to the candidate
+  // kept; hidden costs to the Mission 3 event, Mission 4 run or Mission 5 override they came from; a commercial decision
+  // to its Seat Card.
+  'M6-A': { 'candidates.m4_flow_ref': { record: 'M3-A', derived: true } },
+  'M6-C': { flow_ref: { row: ['M6-A', 'candidates'], derived: true } },
+  'M6-F': { 'hidden_costs.linked_event_id': { row: ['M3-D', 'events'], rule: 'A11' }, 'hidden_costs.linked_run_id': { row: ['M4-E', 'test_log'], rule: 'A11' },
+    'hidden_costs.linked_override_id': { row: ['M5-F', 'override_log'], rule: 'A11' } },
+  'M6-H': { 'commercial_decisions.seat_card_ref': { row: ['M5-C', 'seat_cards'], rule: 'A11' } },
 };
 
 export const VERSIONED = ['M2-F', 'M4-A', 'M5-C']; // A2: every edit saves a new version
@@ -128,7 +144,8 @@ export const QUESTIONS = [
   'Does this move only after the Owner intervenes?', 'What do you think leadership believes that doesn’t match reality?',
   'Where is disproportionate effort going?',
 ];
-const FIELD_OVERRIDES = { 'M1-D2.layer': { label: 'Question', choices: QUESTIONS } };
+// F13: M6-C's real instance must be true, a block of its own with its own words (complete.js), not a missing field.
+const FIELD_OVERRIDES = { 'M1-D2.layer': { label: 'Question', choices: QUESTIONS }, 'M6-C.real_instance': { required: false } };
 
 function build(r) {
   const moved = ROW_FIELDS[r.record] || {};
@@ -161,10 +178,10 @@ function build(r) {
   };
 }
 
-// Missions in the app now (HK-6: Mission 5 from its approved draft; Missions 6 to 9 are built from the client's files,
-// HK-57). Each mission after the first opens when the one before it is Confirmed; the rule that says so is cited
+// Missions in the app now (HK-6). Mission 5 follows the client's records (HK-71); Missions 6 to 9 are built from his
+// files, one per session (HK-57): Mission 6 in Phase 9. Each mission after the first opens when the one before it is Confirmed; the rule that says so is cited
 // when it is still locked: his rules from Mission 5 on (HK-58).
-export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4', 'M5'];
+export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
 export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P15', M6: 'P18', M7: 'P20', M8: 'P22', M9: 'P24' }; // Mission 1 opens on enrolment (P1)
 
 // F11, F17: self-check answers. The coach sees them beside the evidence; they carry no penalty. Mission 5's are the
@@ -172,7 +189,8 @@ export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P15', M6: 'P18', M7: '
 // rule, DR1, so it is not here).
 export const SELF_CHECKS = ['M1-D1.why_question_used', 'M1-D1.solution_offered', 'M1-D1.written_up_within_hour', 'M1-D1.silence_used',
   'M1-D1.hardest_rule', 'M3-A.flow_chosen_by_urgency', 'M3-D.defensiveness_test',
-  'M5-A.stranger_test', 'M5-B.decides_same_as_owner', 'M5-B.owner_name_hovering', 'M5-C.read_aloud_done', 'M5-C.two_people_test'];
+  'M5-A.stranger_test', 'M5-B.decides_same_as_owner', 'M5-B.owner_name_hovering', 'M5-C.read_aloud_done', 'M5-C.two_people_test',
+  'M6-C.prove_it_asked', 'M6-G.trusted_person_challenge'];
 
 // The flagship worksheets whose answers come into the app as Day 1 inputs (HK-4; the screens call them Foundation),
 // and the scorecard's stages with the mission each belongs to (Deliverable 3; no baseline since HK-55, and Checkpoint 1

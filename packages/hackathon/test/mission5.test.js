@@ -437,11 +437,11 @@ test('P12 P15 P18 K7 a whole Mission 5 through the one door: from M4-H Confirmed
   refused(await c('saveCoachRecord', { submissionId: sub.id, checks: { seats_are_roles: 'flag' } }), 'input');
   await review(w, 'M5', { checks: { seat_decided_without_owner: 'flag', overrides_logged_as_facts: 'flag' } });
   assert.deepEqual([await state(w, 'M5'), await state(w, 'M6')], ['Confirmed', 'Open'], 'P18: Mission 6 opens on M5-I Confirmed');
-  refused(await a('submitMission', { missionId: 'M6' }), 'rule', /not in the app yet/); // HK-22
+  refused(await a('submitMission', { missionId: 'M6' }), 'rule', /^P19 Mission 6 is not ready to submit/); // Mission 6 is in the app (Phase 9)
   const cr = await w.store.one('hk_coach_records', { submissionId: sub.id });
   assert.deepEqual([cr.recordCode, cr.status, cr.resubmissionCount], ['M5-I', 'Confirmed', 0]);
   const mail = await w.store.find('hk_outbox', { userId: 'u_a' });
-  assert.equal(mail.at(-1).subject, 'Your coach has reviewed Mission 5', 'HK-47: no mission after it is in the app yet');
+  assert.equal(mail.at(-1).subject, 'Mission 6 is open', 'HK-47: the next mission is in the app');
 });
 
 /* ---------------- the client's rules for Missions 5 to 9 (app_rules_M5-M9.json), on Mission 5 ---------------- */

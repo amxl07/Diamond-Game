@@ -101,6 +101,37 @@ function HandoverBody({ h, ownerId }) {
   );
 }
 
+// Mission 6: the Revenue Timeline as five dated points, each proven by a document or not (L27), with the moment chosen
+// (L28). The owner sees it on the mission; the coach on the owner's file, with any date changed after the day it was
+// saved (F14).
+export function RevenueTimeline({ ownerId }) {
+  const q = useHk('timelineView', ownerId ? { ownerId } : {});
+  return <Load q={q} what="the Revenue Timeline">{t => <TimelineBody t={t} ownerId={ownerId} />}</Load>;
+}
+function TimelineBody({ t, ownerId }) {
+  const m = t.moment;
+  return (
+    <section className="box sect">
+      <div className="card-head"><h2>Revenue Timeline</h2><span>{plural(t.onFile, 'instance')} on file; Mission 7 needs {t.needed}</span></div>
+      {!t.instances.length && <p className="small mute">No instance yet. Start with the Revenue Timeline Header and its Timeline Points.</p>}
+      {t.instances.map(i => (
+        <div key={i.instance} style={{ marginTop: 12 }}>
+          <p className="f">Instance {i.instance}{i.instanceRef ? `: ${i.instanceRef}` : ''}</p>
+          <ol className="ruled tight">{i.points.map(p => (
+            <li key={p.point} className="small">
+              <span className="grow">{p.point}</span>{p.date ? <On d={p.date} /> : <span className="mute">No date yet</span>}
+              {p.proven ? <Pill t="good">Proven</Pill> : <Pill t="wait">Not proven</Pill>}{p.changedLater && <Pill t="bad">Changed after the day it was saved</Pill>}
+            </li>
+          ))}</ol>
+          <p><a className="btn sm alt" href={recordHref('M6-D', i.instance, ownerId)}>Open the points of instance {i.instance}</a></p>
+        </div>
+      ))}
+      {m && <KV rows={[['The moment I count as earned', m.chosen ?? '–'], ['Earned on', m.earned ? <On d={m.earned} /> : 'Not proven'], ['Recorded in my books on', m.books ? <On d={m.books} /> : '–'],
+        ['Recorded before it was earned?', m.recordedBeforeEarned ?? '–'], ['Gap in days', m.gapDays ?? '–']]} />}
+    </section>
+  );
+}
+
 // Diamond's Field, with its help tied to the input it describes (D5-6). ui.jsx's Field stays as Diamond has it.
 export const HkField = ({ label, help, id, wide, children }) => (
   <div className={'field' + (wide ? ' wide' : '')}>

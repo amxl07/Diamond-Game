@@ -1,4 +1,4 @@
-// The demo cohort: one admin, two coaches and eight owners at different points of Missions 1 to 5, built only through
+// The demo cohort: one admin, two coaches and nine owners at different points of Missions 1 to 6, built only through
 // the Hackathon's one door on a simulated clock, like Diamond's seed. Every business, person and example here is
 // invented and illustrative (U3). The record values and mission steps are also the tests' journey (test/journey.js).
 //
@@ -226,6 +226,59 @@ export async function doM5(a, { start = '2026-12-15', seen = [16, 17, 18], overr
   if (decide === 'Withdrawn') ok(await a('saveRecord', { recordId: 'M5-H', values: { card_status: CARD_STATUS.Withdrawn } }));
 }
 
+// Mission 6 on his field dictionary: three candidate flows, the first the flow Missions 3 and 4 worked on (HK-76), one
+// timeline instance with its five points proven, the moment, five hidden costs, the audit and a commercial decision.
+export const candidates = () => [
+  { flow_name: 'Urgent orders', start_event: 'The order is confirmed', end_event: 'The payment lands', clearly_defined: 'Yes', stabilised: 'Yes',
+    stabilised_basis: 'Mission 4 held', evidence_gatherable: 'Yes', kept: 'Yes' },
+  { flow_name: 'Repeat orders from existing customers', start_event: 'The repeat order is placed', end_event: 'The payment lands', clearly_defined: 'Yes',
+    stabilised: 'No', evidence_gatherable: 'Yes', kept: 'No', why_cut: 'The price changes with each customer, so it is not stable yet' },
+  { flow_name: 'Custom packaging jobs', start_event: 'The design is agreed', end_event: 'The job is delivered', clearly_defined: 'No',
+    stabilised: 'No', evidence_gatherable: 'No', kept: 'No', why_cut: 'Each job is different, and there is no paper for the design stage' },
+];
+export const timelineHead = (extra = {}) => ({ instance_ref: 'Order 4615', real_instance: true, completed: 'Yes', prove_it_asked: 'Coach', ...extra });
+const PROOFS = [['Order confirmed', 0, 'Order confirmation', 'OC-4615'], ['Invoice sent', 1, 'Invoice', 'INV-2231'], ['Work delivered', 3, 'Delivery proof', 'DC-889'],
+  ['Payment received', 20, 'Bank entry', 'NEFT ref 0042'], ['Recorded in books', 1, 'Ledger entry', 'Sales ledger page 14']];
+// The five points of an instance, from its order date: the books record the sale two days before the work is delivered.
+export const points = (start = '2026-11-02') => PROOFS.map(([point, d, proof_type, proof_reference]) =>
+  ({ point, real_date: addDays(start, d), date_proven: 'Yes', proof_type, proof_reference, missing_paper: 'No' }));
+export const moment = (extra = {}) => ({ chosen_moment: 'Delivery', reason: 'The work is not done until the order is delivered', applied_consistently: true,
+  private_line: 'Each sale goes into the books the day the invoice is raised, before the order is delivered', documenting_not_judging: true, ...extra });
+const COSTS = [['Rework', 'The labels were printed again because the carton size changed after printing', 3, null],
+  ['Unplanned trip or visit', 'A second van trip to the same customer for a missing carton', 2, '1,200'],
+  ['Waiting for approval', 'The dispatch waited a day for the rate to be confirmed', 4, null],
+  ['Overtime', 'The packing line stayed two hours late to make the urgent dispatch', 2, '900'],
+  ['Owner off the books', 'The owner packed and loaded the order on a Sunday', 5, null]];
+export const hiddenCost = (i, start = '2026-11-02', extra = {}) => {
+  const [type, what_happened, hours, rupees] = COSTS[i];
+  return { cost_date: addDays(start, i + 1), type, what_happened, seat_involved: i === 4 ? 'The owner' : 'The Dispatch Coordinator', hours,
+    ...(rupees ? { rupees } : {}), is_estimate: i === 0 ? 'No' : 'Yes', ...(i === 0 ? { evidence_ref: 'Reprint job card 77' } : {}),
+    where_in_accounts: i === 4 ? 'Nowhere' : 'Inside salaries', ...extra };
+};
+export const audit = () => [
+  { activity: 'Confirming dispatch dates for urgent orders', mental: 4, operational: 3, emotional: 3, rf_needs_owner_every_time: 'Yes', rf_complex_customisation: 'No',
+    rf_high_complaints_refunds: 'No', rf_drained_after_delivery: 'Yes', question_beside_score: 'Why does my business need me to suffer here at all?' },
+  { activity: 'Chasing payments from repeat customers', mental: 2, operational: 2, emotional: 3 },
+  { activity: 'Checking the packing before dispatch', mental: 1, operational: 3, emotional: 1 },
+];
+export const commercialDecision = (extra = {}) => ({ decision_date: '2026-11-06', decision_type: 'Discount before closing', decision_text: 'A discount was given on order 4615 before it closed',
+  effect_on_flow: 'The invoice was raised again with the new price', seat_with_authority: 'The Sales Coordinator', seat_card_ref: 'SC2', inside_seat_limit: 'No',
+  recorded_anywhere: 'No', judged_note_check: true, ...extra });
+
+// The whole of Mission 6, for an owner whose Mission 5 is Confirmed. instances: 1 or 2 (P20 needs both for Mission 7).
+export async function doM6(a, { start = '2026-11-02', instances = 1 } = {}) {
+  ok(await a('saveRecord', { recordId: 'M6-A', values: { candidates: candidates() } }));
+  for (let n = 1; n <= instances; n++) {
+    const from = addDays(start, (n - 1) * 7);
+    ok(await a('saveRecord', { recordId: 'M6-C', instance: n, values: timelineHead({ instance_ref: `Order ${4615 + n - 1}` }) }));
+    ok(await a('saveRecord', { recordId: 'M6-D', instance: n, values: { points: points(from) } }));
+  }
+  ok(await a('saveRecord', { recordId: 'M6-E', values: moment() }));
+  ok(await a('saveRecord', { recordId: 'M6-F', values: { hidden_costs: [0, 1, 2, 3, 4].map(i => hiddenCost(i, start)), owner_stepin_hours: 6 } }));
+  ok(await a('saveRecord', { recordId: 'M6-G', values: { energy_audit: audit() } }));
+  ok(await a('saveRecord', { recordId: 'M6-H', values: { commercial_decisions: [commercialDecision()] } }));
+}
+
 /* ---------------- the coach ---------------- */
 export const passAll = missionId => Object.fromEntries(coachDef(missionId).checks.map(c => [c.name, 'pass']));
 // The coach's record for an owner's waiting submission. Passing "scorecard confirmed" on Mission 3 needs the
@@ -278,7 +331,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   const people = [
     ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Biju Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Sreeja Pillai', 'Lakshmi Packaging', 'Kochi', 0],
     ['Anil Menon', 'Menon Steel Traders', 'Palakkad', 1], ['Fathima Rasheed', 'Rasheed Bakes', 'Kozhikode', 1], ['George Mathew', 'Mathew Auto Parts', 'Kottayam', 1],
-    ['Nisha Thomas', 'Thomas Printers', 'Kollam', 0], ['Rahul Nambiar', 'Nambiar Cold Storage', 'Kannur', 1],
+    ['Nisha Thomas', 'Thomas Printers', 'Kollam', 0], ['Rahul Nambiar', 'Nambiar Cold Storage', 'Kannur', 1], ['Divya Krishnan', 'Krishnan Textiles', 'Alappuzha', 0],
   ];
   const owners = [];
   const enrol = async ([name, business, city, coach]) => {
@@ -288,12 +341,12 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
     return { ...o, coach };
   };
   for (const p of people.slice(1)) owners[people.indexOf(p)] = await enrol(p);
-  const [, o2, o3, o4, o5, o6, o7, o8] = owners.map(o => o && as(o.userId));
+  const [, o2, o3, o4, o5, o6, o7, o8, o9] = owners.map(o => o && as(o.userId));
   const c = o => as(coaches[o.coach]);
 
-  // 7 and 8 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owner 8,
-  // Confirmed with an Adjusted card) or is running (owner 7).
-  const fast = [[o7, owners[6]], [o8, owners[7]]];
+  // 7 to 9 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owners 8 and
+  // 9, Confirmed) or is running (owner 7); owner 8 has Mission 6 Confirmed and owner 9 is part way through it.
+  const fast = [[o7, owners[6]], [o8, owners[7]], [o9, owners[8]]];
   const step = async (day, fn) => { at(day); for (const [o, x] of fast) await fn(o, x); };
   await step('2026-11-05', async o => { await doM1(o); ok(await o('submitMission', { missionId: 'M1' })); });
   await step('2026-11-06', (o, x) => review(c(x), x.ownerId, 'M1'));
@@ -305,19 +358,36 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   for (const d of ['2026-11-17', '2026-11-18']) await step(d, async o => ok(await o('addRow', { recordId: 'M4-E', table: 'test_log', values: run(d, { order_ref: 'Order 45' + d.slice(-2) }) })));
   await step('2026-11-19', async o => { ok(await o('saveRecord', { recordId: 'M4-F', values: fourQuestions() })); ok(await o('freezeWorkflow', { declaration: FREEZE })); ok(await o('submitMission', { missionId: 'M4' })); });
   await step('2026-11-20', (o, x) => review(c(x), x.ownerId, 'M4'));
-  // 8. The handover test from 24 November: three dates set by the seat, one override from habit; the cut-off moves
-  // to 3 pm, so the card is Adjusted (L22) and the coach confirms Mission 5.
-  at('2026-11-23'); await setupM5(o8, { start: '2026-11-24' });
+  // 8 and 9. The handover test from 24 November: three dates set by the seat, one override from habit. For owner 8 the
+  // cut-off moves to 3 pm, so the card is Adjusted (L22); owner 9 makes hers Official. The coach confirms Mission 5.
+  at('2026-11-23'); for (const o of [o8, o9]) await setupM5(o, { start: '2026-11-24' });
   for (const [d, kind] of [['2026-11-25', 'obs'], ['2026-11-26', 'obs'], ['2026-11-26', 'override'], ['2026-11-27', 'obs']]) {
     at(d, 17);
-    ok(await o8('addRow', kind === 'obs' ? { recordId: 'M5-G', table: 'observed_decisions', values: observed(d) } : { recordId: 'M5-F', table: 'override_log', values: override(d) }));
+    for (const o of [o8, o9])
+      ok(await o('addRow', kind === 'obs' ? { recordId: 'M5-G', table: 'observed_decisions', values: observed(d) } : { recordId: 'M5-F', table: 'override_log', values: override(d) }));
   }
+  at('2026-11-28');
+  ok(await o9('saveRecord', { recordId: 'M5-H', values: result5() }));
+  ok(await o9('makeCardOfficial', { declaration: OFFICIAL }));
+  ok(await o9('submitMission', { missionId: 'M5' }));
   at('2026-11-30');
   ok(await o8('saveRecord', { recordId: 'M5-H', values: result5({ card_status: CARD_STATUS.Adjusted, status_reason: 'Three dates set inside the limit; two urgent orders missed the 2 pm cut-off by minutes' }) }));
   const sc1 = ok(await o8('getRecord', { recordId: 'M5-C' })).rows.seat_cards[0];
   ok(await o8('editRow', { recordId: 'M5-C', table: 'seat_cards', rowId: sc1.rowId, values: { limit_text: 'Urgent orders confirmed before 3 pm, for dispatch within 2 days' } }));
   ok(await o8('submitMission', { missionId: 'M5', ownerNote: 'Adjusted: the cut-off moves to 3 pm. The new card is not tested yet.' }));
   at('2026-12-01'); await review(c(owners[7]), owners[7].ownerId, 'M5', { checks: { overrides_logged_as_facts: 'flag' } });
+  await review(c(owners[8]), owners[8].ownerId, 'M5');
+  // 8. Mission 6, Confirmed on 8 December with one timeline instance: Mission 7 waits for the second (P20).
+  at('2026-12-03'); await doM6(o8);
+  at('2026-12-07'); ok(await o8('submitMission', { missionId: 'M6' }));
+  at('2026-12-08'); await review(c(owners[7]), owners[7].ownerId, 'M6', { checks: { nothing_calculated_or_fixed: 'flag' } });
+  // 9. Mission 6 part way: the flow kept, the first instance traced and the moment chosen; the hidden costs, the audit
+  // and the commercial decision are still to do.
+  at('2026-12-08');
+  ok(await o9('saveRecord', { recordId: 'M6-A', values: { candidates: candidates() } }));
+  ok(await o9('saveRecord', { recordId: 'M6-C', instance: 1, values: timelineHead() }));
+  ok(await o9('saveRecord', { recordId: 'M6-D', instance: 1, values: { points: points() } }));
+  ok(await o9('saveRecord', { recordId: 'M6-E', values: moment() }));
   // 7. Mid-test: the handover test started on 7 December (L21), with two decisions and an override logged so far.
   at('2026-12-06'); await setupM5(o7, { start: '2026-12-07' });
   ok(await o7('saveRecord', { recordId: 'M5-E', values: { test_length_days: 10 } })); // S12: few urgent orders, so 10 days (and HK-44 keeps it running whatever today is)
@@ -362,7 +432,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await as(owners[0].userId)('importDay1', { file: baselineProfileFile() }));
 
   // Weekly check-ins (HK-1), while they are switched on. Owner 2 has missed the last two weeks, so their coach sees an alert.
-  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
+  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8, o9].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
     if (!(i === 0 && weekStart >= '2026-11-23')) ok(await o('saveCheckin', { weekStart, firesThisWeek: 3, overridesThisWeek: 2, slotDaysKept: 5, needFromCoach: '' }));
 
   // HK-44: move the story to today, in whole weeks, and copy it into the target store.

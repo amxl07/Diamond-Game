@@ -49,6 +49,7 @@ export function register(def) {
   def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L22
   // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A10, L21).
   def('handoverView', READERS, async (ctx, a) => D.handoverView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the handover test' })).id, istDate(ctx.now())));
+  def('timelineView', READERS, async (ctx, a) => D.timelineView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the Revenue Timeline' })).id, { coach: ctx.role !== 'owner' })); // L27, P20
 
   // The scorecard (Deliverable 3): Checkpoints 1 to 3, entered by the coach alone (scoreScorecard, coach.js). Owners
   // do not see it while scorecard.ownerSees is off (HK-55).

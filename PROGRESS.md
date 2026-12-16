@@ -431,6 +431,32 @@ On `main`, from `prompts/hackathon/09b-client-records-m5-m9.md`. The client's `m
 - **Demo cohort:** built from the new helpers whenever the dev server or the demo build starts, so it follows his fields. Nothing was written to the production database.
 - **Default added:** HK-75. HK-73 updated.
 
+### Phase 9: Mission 6, Truth (16 December 2026)
+
+On `main`, from `prompts/hackathon/10a-mission-6.md` and `10-method-missions-6-9.md`. Mission 6 is built from the client's records and his coach record M6-J. Missions 7 to 9 stay locked and "not built yet".
+
+- **Crosswalk.** `spec/hackathon/derived/M6/crosswalk_M6.json` maps his 73 Mission 6 fields to the Bonus 4 worksheets B4L1, B4_D3V1 and B4L3, in the shape and status words of his Missions 1 to 4 crosswalk. `check_crosswalk_M6.py` passes: every field is mapped or marked, every target exists, M6-B is dropped (HK-69) and his money field is private. `README.md` lists each difference; his dictionary wins. The import reads both mission crosswalks through one adapter.
+- **Records.** M6-A to M6-H, without M6-B: the expected figure stays on paper, and the mission shows B4L1 section 3's own guidance (HK-59, HK-69).
+  - The timeline header and its points are kept per instance (1, or an optional 2).
+  - Codes: candidates 1 to 3, hidden costs H1, activities 1 to 3, decisions CD1.
+  - Links, not copies (A11): to the Mission 3 Flow Choice, the candidate kept, Mission 3 events, Mission 4 runs, Mission 5 overrides and Seat Cards.
+- **Rules.**
+  - L26: exactly one candidate kept, and only one whose three tests are Yes. "Stabilised" needs a basis. The Mission 4 flow, whose test did not hold, starts as not stabilised.
+  - L27: a date counts as proven only with its document. A date or document number changed on a later day is a prompt to the coach (F14).
+  - L28, A10: the earned date, the books date, recorded-before-earned and the gap in days, worked out as B4_D3V1 does.
+  - A10: the audit's totals, Fatigue Alerts and Red Flag counts.
+  - F13: a real instance.
+  - P19: every gap with its rule, with no sealed figure and no scorecard.
+  - P20: Mission 7 opens on M6-J Confirmed with both instances on file; a second instance added later opens it then.
+- **Step-ins and money.** A12: the step-ins are counted from M3-F, M4-E and M5-F, and kept in hours by the owner's estimate, never priced. V14: hidden-cost rupees are whole paise (`parseRupees`), private to the owner and the coach. The record editor shows money in rupees.
+- **Flags.** His flag words warn and never block. B4L1's and B4L3's hints now run on his records: the engine reads his rows in the worksheet's names and words, then puts each hint back on his field (Mission 5's records too). B4_D3V1's hints stay off his timeline, which holds one date per point.
+- **Coach.** His nine M6-J checks, each with its evidence fields. Coach-only prompts: a date changed later, a date no document backs, an instance not paid for yet, a flow stable on other evidence. The review shows the hidden costs beside the step-in hours.
+- **Standby (S10):** offered, and allowed, only when no candidate passes its three tests.
+- **Screens.** The Revenue Timeline as five dated points, proven or not, on the mission and the coach's file. The paper guidance on the mission page. The hidden costs table on the review. The Rod's Mission 6 station opens.
+- **Demo cohort:** owner 8 has Mission 6 Confirmed with one instance, so Mission 7 waits (P20). A new owner 9 (Krishnan Textiles, illustrative) is part way through Mission 6. The walk completes her Mission 6 in the browser: a hidden cost added there, then submitted, and the coach confirms.
+- **Tests:** `mission6.test.js` (17), named by his rule IDs and check names, with the whole journey from M5-I Confirmed to M6-J Confirmed. Earlier tests now treat Mission 6 as in the app and count nine demo owners. Diamond's 30 and the Hackathon's 449 pass on both stores (479 on Postgres). The walk passed: 518 page visits and all 36 flow steps.
+- **Default added:** HK-76. D5-1's standby week covers Mission 6.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -447,7 +473,7 @@ On `main`, from `prompts/hackathon/09b-client-records-m5-m9.md`. The client's `m
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5 rows saved on the draft's fields** (any test owner who reached Mission 5 before Phase 8b) stay as they were: nothing is deleted, but his fields start empty for them. Check production for Mission 5 records before this phase is deployed, and decide with the client whether those owners re-enter them.
-- **Missions 6 to 9's fields have no words yet** (HK-35 covers the missions in the app). Each mission's session gives them words and readings for its pending `required_when` phrases.
+- **Missions 7 to 9's fields have no words yet** (HK-35 covers the missions in the app). Each mission's session gives them words and readings for its pending `required_when` phrases (9 left).
 - **The DR1 and DR4 texts** in the rule matrix are the draft's (empty chair, D1 to D10); HK-75 records what the app does now.
 - **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
 - Next: `09b-client-records-m5-m9.md`, then Missions 6 to 9 (`10a` to `10d`).

@@ -204,8 +204,40 @@ function prompts(byRecord) {
     out.push({ key: 'rescue_and_escalation', recordId: 'M4-E', code: r.code, owner: true, fields: ['owner_rescue', 'escalated_by_condition'], message: `${r.code}: ${COPY.rescueAndEscalation}` });
   const broke = r => ['owner_rescue', 'escalated_by_condition', 'extra_effort', 'workaround_seen', 'bottleneck_reappeared'].some(k => isYes(r.data[k]));
   if (runs.length && !runs.some(broke)) out.push({ key: 'clean_log', recordId: 'M4-E', owner: true, fields: ['owner_rescue'], message: COPY.cleanLog });
-  out.push(...chairPrompts(byRecord));
+  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord));
   return out;
+}
+
+// F14: Mission 6's coach-only prompts. A proof date changed after the day the point was first saved (L27); a date no
+// document backs; an instance not paid for yet, and a stable flow on other evidence: the coach decides both.
+function truthPrompts(byRecord) {
+  const out = [];
+  for (const v of byRecord['M6-C'] || []) if (isNo(v.data.completed))
+    out.push({ key: 'not_completed', recordId: 'M6-C', instance: v.instance, fields: ['completed'], message: `Instance ${v.instance}: ${COPY.notCompleted}` });
+  for (const v of byRecord['M6-D'] || []) {
+    const rows = (v.rows.points || []).filter(r => !r.withdrawn);
+    for (const r of rows.filter(D.changedLater))
+      out.push({ key: 'proof_date_changed', recordId: 'M6-D', instance: v.instance, code: r.data.point, fields: ['real_date', 'proof_reference'],
+        message: `Instance ${v.instance}, ${r.data.point}: the date or document number was changed on a later day than the point was first saved.` });
+    const open = rows.filter(r => !D.proven(r.data)).map(r => r.data.point).filter(Boolean);
+    if (open.length) out.push({ key: 'not_proven', recordId: 'M6-D', instance: v.instance, fields: ['date_proven', 'missing_paper'], message: `Instance ${v.instance}: no document backs ${open.join(', ')}. ${COPY.notProven}` });
+  }
+  for (const v of byRecord['M6-A'] || []) for (const r of (v.rows.candidates || []).filter(r => !r.withdrawn && r.data.stabilised_basis === 'Other evidence'))
+    out.push({ key: 'other_evidence', recordId: 'M6-A', code: r.code, fields: ['stabilised_basis'], message: `Candidate ${r.code} is stable on other evidence. ${COPY.otherEvidence}` });
+  return out;
+}
+// On the review, the hidden costs beside the owner's step-in hours (A12): hours, never priced.
+function hiddenBesideStepIns(byRecord) {
+  const f = byRecord['M6-F']?.[0];
+  if (!f) return null;
+  const rows = (f.rows.hidden_costs || []).filter(r => !r.withdrawn);
+  const sum = k => rows.reduce((a, r) => a + (Number.isFinite(r.data[k]) ? r.data[k] : 0), 0);
+  return {
+    costs: rows.map(r => ({ code: r.code, date: r.data.cost_date ?? null, type: r.data.type ?? null, hours: r.data.hours ?? null, rupees: r.data.rupees ?? null,
+      estimate: isYes(r.data.is_estimate), where: r.data.where_in_accounts ?? null, fixProposed: r.data.fix_proposed === true })),
+    hours: Math.round(sum('hours') * 100) / 100, rupees: sum('rupees'), notInAccounts: rows.filter(r => r.data.where_in_accounts === 'Nowhere').length,
+    stepIns: { count: f.data.owner_stepin_count ?? 0, hours: f.data.owner_stepin_hours ?? null },
+  };
 }
 
 // F14: Mission 5's coach-only prompts, from what was submitted (the latest handover test's rows), on his fields (HK-71).
@@ -301,6 +333,7 @@ export async function reviewView(ctx, owner, sub) {
     }),
     prompts: raised,
     handover: sub.missionId === 'M5' ? handoverByDay(byRecord) : null,
+    hiddenCosts: sub.missionId === 'M6' ? hiddenBesideStepIns(byRecord) : null,
     linked: Object.assign({}, ...await Promise.all(versions.map(v => resolve(ctx, RECORDS[v.recordId], v, true)))), // A4: links read as words
     records: versions.map(v => V.present(v, true)),
     defs: Object.fromEntries(Object.keys(byRecord).map(id => [id, publicDef(RECORDS[id])])), // labels for the records, from the config

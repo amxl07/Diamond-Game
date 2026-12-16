@@ -9,7 +9,7 @@ import { COPY } from '@diamond/hackathon/config/copy.js';
 import { ruleIds } from '@diamond/hackathon/config/rule-ids.js';
 import { hkCall, ApiError } from '../lib/api.js';
 import { useHk, useToast } from '../lib/hooks.js';
-import { fmtWhen, fmtDate } from '../lib/format.js';
+import { fmtWhen, fmtDate, fmtRupees, paiseToInput } from '../lib/format.js';
 import { Head, Load, Dialog, Pill, Field, useBusy } from '../components/ui.jsx';
 import { icons } from '../components/icons.jsx';
 import { Flags, hkHref, gapText } from './parts.jsx';
@@ -21,10 +21,13 @@ export function RecordPage({ recordId, instance, ownerId, viewer }) {
 
 /* ---------------- values in and out of inputs ---------------- */
 const yesNoWord = (f, v) => (typeof v === 'boolean' ? (f.choices || []).find(c => YES_NO[c] === v) ?? (v ? 'Yes' : 'No') : v ?? '');
-const toInput = (f, v) => (f.kind === 'checkbox' ? v === true : f.kind === 'multi_select' ? v || [] : f.kind === 'yes_no' ? yesNoWord(f, v) : v == null ? '' : String(v));
+// Money (V14) is whole paise: shown and typed as rupees, sent as typed for the server to read (parseRupees).
+const toInput = (f, v) => (f.kind === 'checkbox' ? v === true : f.kind === 'multi_select' ? v || [] : f.kind === 'yes_no' ? yesNoWord(f, v)
+  : f.money && typeof v === 'number' ? paiseToInput(v) : v == null ? '' : String(v));
 const fromInput = (f, x) => {
   if (f.kind === 'checkbox' || f.kind === 'multi_select') return x;
   if (x === '' || x == null) return null;
+  if (f.money) return x;
   if (f.kind === 'number') return Number.isFinite(Number(x)) ? Number(x) : x;
   return x;
 };
@@ -34,6 +37,7 @@ export function shown(f, v, linked) {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '–';
   if (linked && (f?.kind === 'link' || f?.kind === 'link_list')) return [].concat(v).map(x => linkText(linked, x)).join(', ');
   if (f?.kind === 'yes_no') return yesNoWord(f, v);
+  if (f?.money && typeof v === 'number') return fmtRupees(v);
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Array.isArray(v)) return v.join(', ');
   if (f?.kind === 'datetime') return fmtWhen(v);
@@ -90,7 +94,7 @@ function Input({ f, id, value, set, commit, options, disabled, a11y = {} }) {
     );
   }
   if (f.kind === 'long_text') return <textarea id={id} {...a11y} value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
-  if (f.kind === 'number') return <input id={id} {...a11y} type="number" inputMode="decimal" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />;
+  if (f.kind === 'number') return <input id={id} {...a11y} type={f.money ? 'text' : 'number'} inputMode="decimal" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />;
   return <input id={id} {...a11y} type="text" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
 }
 
