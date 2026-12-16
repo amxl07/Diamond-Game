@@ -55,6 +55,10 @@ const CODES = {
   'M6-F': { hidden_costs: { field: 'cost_id', make: n => 'H' + n } },
   'M6-G': { energy_audit: { field: 'activity_no', make: n => n } },
   'M6-H': { commercial_decisions: { field: 'decision_id', make: n => 'CD' + n } },
+  // Mission 7: the baseline set's instances 1 to 5, distortions VD1, leaks LP1 (his dictionary).
+  'M7-A': { instances: { field: 'instance_no', make: n => n } },
+  'M7-B': { distortions: { field: 'vd_id', make: n => 'VD' + n } },
+  'M7-C': { leaks: { field: 'leak_id', make: n => 'LP' + n } },
 };
 
 // Fields the crosswalk lists on the record that belong to each row: confirmation per entry (DEC-4), the fire an
@@ -66,7 +70,8 @@ const ROW_FIELDS = {
   'M2-C': { scan_id_a: 'chain', scan_id_b: 'chain', chain_complete: 'chain' },
 };
 // HK-26: M3-E's stray is a flag per event (GRANULARITY_DIFF). The app keeps it as the list of stray event codes.
-const KINDS = { 'M3-E.stray': 'link_list' };
+// Mission 7 (HK-77): a leak's dates are B4L4's text, separated by commas; the correction notes are dated notes (L34).
+const KINDS = { 'M3-E.stray': 'link_list', 'M7-C.dates': 'short_text', 'M7-H.correction_notes': 'note_list' };
 
 // Fields only the app writes. Read-only and Diamond-only fields (V6) are system fields too; anything the owner
 // sends for them is ignored. Lock and freeze fields change only through versions.js.
@@ -76,8 +81,13 @@ const SYSTEM = {
   // Mission 5: Official and its declaration come only from makeCardOfficial (L22); the Adjusted card's new version is
   // read from M5-C (L22).
   'M5-C': ['version_no', 'change_log'], 'M5-H': ['official_declaration', 'adjusted_version_no'],
+  // Mission 7: the NPR's version (A9); the freeze, the correction notes and the reissue come only from their own steps
+  // (L33, L34).
+  'M7-A': ['m6_instance_ref'], 'M7-E': ['version_no'], 'M7-H': ['freeze_declaration', 'correction_notes', 'coach_directed_reissue'],
 };
 
+// The earlier records a Mission 7 distortion or leak may come from (his linked_ids: M3-D, M4-E, M5-F, M6-F or M6-H).
+const EARLIER = [['M3-D', 'events'], ['M4-E', 'test_log'], ['M5-F', 'override_log'], ['M6-F', 'hidden_costs'], ['M6-H', 'commercial_decisions']];
 // Links, not copies (A4, G7, DEC-6). A link field holds the target's code (a row), its id (a record or a version)
 // or a Failure Group code. `rule` is the rule a broken link cites; `confirmed` needs an owner-confirmed entry (P5);
 // `contradiction` needs a contradiction whose test result is "Contradiction" (L4).
@@ -114,9 +124,18 @@ const LINKS = {
   'M6-F': { 'hidden_costs.linked_event_id': { row: ['M3-D', 'events'], rule: 'A11' }, 'hidden_costs.linked_run_id': { row: ['M4-E', 'test_log'], rule: 'A11' },
     'hidden_costs.linked_override_id': { row: ['M5-F', 'override_log'], rule: 'A11' } },
   'M6-H': { 'commercial_decisions.seat_card_ref': { row: ['M5-C', 'seat_cards'], rule: 'A11' } },
+  // Mission 7 (A11, HK-77): an instance of the set links to the Mission 6 instance with its order code; a distortion
+  // and a leak to the earlier records they came from, a leak also to the set's instances it appeared in; a pattern's
+  // Impact Trace to its leak; the three figures to the distortions that explain the gap; the stack to its six records.
+  'M7-A': { 'instances.m6_instance_ref': { record: 'M6-C', derived: true } },
+  'M7-B': { 'distortions.linked_ids': { rows: EARLIER, rule: 'A11' } },
+  'M7-C': { 'leaks.linked_ids': { rows: [['M7-A', 'instances'], ...EARLIER], rule: 'A11' } },
+  'M7-D': { 'patterns.leak_id': { row: ['M7-C', 'leaks'], rule: 'A11' } },
+  'M7-F': { visible_reasons: { row: ['M7-B', 'distortions'], rule: 'A11' } },
+  'M7-G': { 'stack_review.record_links': { record: true, derived: true } },
 };
 
-export const VERSIONED = ['M2-F', 'M4-A', 'M5-C']; // A2: every edit saves a new version
+export const VERSIONED = ['M2-F', 'M4-A', 'M5-C', 'M7-E']; // A2, A9: every edit saves a new version (the NPR until the freeze, L31)
 export const WORKFLOW = ['M4-A', 'M4-B', 'M4-C', 'M4-D']; // pinned when the test starts (L9), read-only once frozen (L12)
 export const HANDOVER = ['M5-C', 'M5-E']; // pinned when the handover test starts (L21)
 
@@ -124,7 +143,11 @@ export const HANDOVER = ['M5-C', 'M5-E']; // pinned when the handover test start
 // M3-C up to six rows per order, one per stage; M3-D five or more events overall, so no limit per order.
 // M5-B: each of the six stages once (DEC-1, M5-Q6), so six at most. M5-D: one seat holder per Seat Card, so three at
 // most (his "1 to 3 rows").
-const LIMITS = { 'M3-C.map': { max: 6 }, 'M3-D.events': { max: null }, 'M5-B.step_owners': { max: 6 }, 'M5-D.holders': { max: 3, item_label: 'Seat holder' } };
+// Mission 7: each table's rows in his words; the Impact Trace is a row per pattern (its worksheet columns sit on B4L4's
+// leaks), and each stack row is named by its record.
+const LIMITS = { 'M3-C.map': { max: 6 }, 'M3-D.events': { max: null }, 'M5-B.step_owners': { max: 6 }, 'M5-D.holders': { max: 3, item_label: 'Seat holder' },
+  'M7-A.instances': { item_label: 'Instance' }, 'M7-B.distortions': { item_label: 'Distortion' }, 'M7-C.leaks': { item_label: 'Leak' },
+  'M7-D.patterns': { item_label: 'Pattern', label: 'Impact Trace: one row for each pattern', name_field: 'leak_id' }, 'M7-G.stack_review': { item_label: '', name_field: 'record_type' } };
 // HK-52: the Person Register's eight is Mission 1's count. Once Mission 1 is Confirmed, later missions add people
 // (M5-Q11: "Add a person" beside the seat holder), so the maximum no longer applies.
 export const GROWS = { 'M1-C.register': 'M1' };
@@ -133,7 +156,8 @@ export const GROWS = { 'M1-C.register': 'M1' };
 // checks those two for the whole mission.
 // M5-F: the override log may be empty (an empty log is a prompt for the coach, F14); M5-D: at least the handover card's
 // seat holder.
-const MINIMUMS = { 'M2-A.contradictions': 1, 'M3-D.events': 0, 'M5-F.override_log': 0, 'M5-D.holders': 1 };
+// M7-D: a row per pattern, and there may be none (complete.js checks one per pattern).
+const MINIMUMS = { 'M2-A.contradictions': 1, 'M3-D.events': 0, 'M5-F.override_log': 0, 'M5-D.holders': 1, 'M7-D.patterns': 0 };
 // HK-60 (M5-Q4): a limit needs its amount, so limit fields skip the money flag. The amount stays private (V4, V14).
 const NO_MONEY_FLAG = ['M5-C.limit_text'];
 // HK-56 (client, 11 December 2026): each Pain Scan entry answers one of eight questions, in place of the Say, Feel and
@@ -145,7 +169,15 @@ export const QUESTIONS = [
   'Where is disproportionate effort going?',
 ];
 // F13: M6-C's real instance must be true, a block of its own with its own words (complete.js), not a missing field.
-const FIELD_OVERRIDES = { 'M1-D2.layer': { label: 'Question', choices: QUESTIONS }, 'M6-C.real_instance': { required: false } };
+// Mission 7: the worksheet's words where they do not fit the Hackathon (its "Lesson 1" is Mission 6 here; a field he
+// requires is not optional; the owner chooses incident or pattern), and his flag words on a parked fix (F12).
+const FIELD_OVERRIDES = { 'M1-D2.layer': { label: 'Question', choices: QUESTIONS }, 'M6-C.real_instance': { required: false },
+  'M7-F.expected_npr': { label: 'The expected figure I wrote on paper in Mission 6 (%)',
+    rule_text: 'Type it exactly as you wrote it. A number, which can be negative. Once saved it cannot be changed: a guess only teaches you something if you never edit it.' },
+  'M7-I.questions_asked': { label: 'The questions they asked' },
+  'M7-C.incident_or_pattern': { label: 'Incident or pattern' },
+  'M7-C.fix_parked_note': { flags: ['money_figure', 'private_name', 'custom:parked'] },
+};
 
 function build(r) {
   const moved = ROW_FIELDS[r.record] || {};
@@ -163,8 +195,9 @@ function build(r) {
     const wsTable = ws && WORKSHEETS[ws]?.fields.find(x => x.name === path.split('.')[0]);
     const wsRule = ws && WORKSHEETS[ws]?.blocking_rules?.row_tables?.find(x => x.name === path.split('.')[0]);
     const limits = { ...(wsTable?.row_limits || {}), ...LIMITS[`${r.record}.${t.name}`] };
-    t.label = wsTable?.label || r.title;
-    t.itemLabel = limits.item_label || 'Row';
+    t.label = limits.label || wsTable?.label || r.title;
+    t.itemLabel = limits.item_label ?? 'Row';
+    t.nameField = limits.name_field || null; // a row with no code is named by this field
     t.max = limits.max ?? null;
     t.min = MINIMUMS[`${r.record}.${t.name}`] ?? wsRule?.min_complete_rows ?? 0;
     t.code = CODES[r.record]?.[t.name] || null;
@@ -179,9 +212,9 @@ function build(r) {
 }
 
 // Missions in the app now (HK-6). Mission 5 follows the client's records (HK-71); Missions 6 to 9 are built from his
-// files, one per session (HK-57): Mission 6 in Phase 9. Each mission after the first opens when the one before it is Confirmed; the rule that says so is cited
+// files, one per session (HK-57): Missions 6 and 7 in Phase 9. Each mission after the first opens when the one before it is Confirmed; the rule that says so is cited
 // when it is still locked: his rules from Mission 5 on (HK-58).
-export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+export const IN_SCOPE = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
 export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P15', M6: 'P18', M7: 'P20', M8: 'P22', M9: 'P24' }; // Mission 1 opens on enrolment (P1)
 
 // F11, F17: self-check answers. The coach sees them beside the evidence; they carry no penalty. Mission 5's are the
@@ -190,7 +223,10 @@ export const OPENS = { M2: 'P3', M3: 'P7', M4: 'P9', M5: 'P15', M6: 'P18', M7: '
 export const SELF_CHECKS = ['M1-D1.why_question_used', 'M1-D1.solution_offered', 'M1-D1.written_up_within_hour', 'M1-D1.silence_used',
   'M1-D1.hardest_rule', 'M3-A.flow_chosen_by_urgency', 'M3-D.defensiveness_test',
   'M5-A.stranger_test', 'M5-B.decides_same_as_owner', 'M5-B.owner_name_hovering', 'M5-C.read_aloud_done', 'M5-C.two_people_test',
-  'M6-C.prove_it_asked', 'M6-G.trusted_person_challenge'];
+  'M6-C.prove_it_asked', 'M6-G.trusted_person_challenge',
+  // Mission 7: B4L5's honest answers "with no penalty" (did I find every cost; did they ask how I know), and the
+  // owner's word that a leak is a count, not a feeling.
+  'M7-A.cost_complete', 'M7-C.feeling_check', 'M7-I.asked_how_do_you_know'];
 
 // The flagship worksheets whose answers come into the app as Day 1 inputs (HK-4; the screens call them Foundation),
 // and the scorecard's stages with the mission each belongs to (Deliverable 3; no baseline since HK-55, and Checkpoint 1

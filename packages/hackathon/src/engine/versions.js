@@ -49,6 +49,7 @@ export async function bump(ctx, rec, def, opts) {
 }
 
 export function guardLock(rec, def, opts) {
+  if (rec.lock?.kind === 'baseline') refuse('rule', 'L34 R9 ' + COPY.baselineFrozen); // never edited, not even by a dated decision
   if (opts.decision) { if (!rec.lock) refuse('rule', 'This record is not locked or frozen: save it as usual.'); return; }
   if (!rec.lock) return;
   if (rec.lock.kind === 'freeze') refuse('rule', 'L12 Your workflow is frozen. Once frozen, it is changed only by a deliberate decision with a reason, never by a quiet tweak.');
@@ -154,6 +155,26 @@ export async function makeOfficial(ctx, ownerId, at) {
   return view(ctx, recs.find(r => r.recordId === 'M5-H'), RECORDS['M5-H']);
 }
 
+// L33: freezing the baseline makes the number and the records behind it read-only: Mission 7's records and the
+// Mission 6 records the number reads (the timeline, the moment, the hidden costs, the commercial decisions). Each
+// is taken as a version, and the snapshot lists them. (missions.freezeBaseline checks L32 and L33 first and writes
+// M7-H's freeze fields.)
+export const BASELINE = ['M7-A', 'M7-B', 'M7-C', 'M7-D', 'M7-E', 'M7-F', 'M7-G', 'M7-H', 'M6-C', 'M6-D', 'M6-E', 'M6-F', 'M6-H'];
+export async function freezeBaseline(ctx, ownerId, at) {
+  const recs = (await ctx.store.find('hk_records', { ownerId })).filter(r => BASELINE.includes(r.recordId))
+    .sort((a, b) => BASELINE.indexOf(a.recordId) - BASELINE.indexOf(b.recordId) || (a.instance ?? 0) - (b.instance ?? 0));
+  const snapshot = [];
+  for (const rec of recs) {
+    await take(ctx, rec, { lockedAt: at });
+    snapshot.push({ recordId: rec.recordId, instance: rec.instance, versionNo: rec.versionNo, versionId: (await versionRow(ctx, rec, rec.versionNo)).id });
+    rec.lock = { kind: 'baseline', versionNo: rec.versionNo, at, by: ctx.user.id };
+  }
+  const h = recs.find(r => r.recordId === 'M7-H');
+  h.lock = { ...h.lock, baselineNo: h.data.baseline_version_no, npr: h.data.verified_npr, snapshot };
+  for (const rec of recs) await ctx.store.update('hk_records', rec.id, rec);
+  return view(ctx, h, RECORDS['M7-H']);
+}
+
 // L17, DR3, D5-2: the coach directs a reissue of an unsupported lock, freeze or Official card. The locked version
 // stays as it was; the owner's next save is version n + 1, carrying the coach's reason.
 export async function reissue(ctx, owner, a) {
@@ -161,16 +182,20 @@ export async function reissue(ctx, owner, a) {
   const def = defFor(a.recordId), instance = instanceOf(def, a.instance);
   if (!filled(a.reason)) refuse('input', 'Say why it needs a reissue. The owner sees your reason beside both versions.');
   const rec = await find(ctx, owner.id, def.record, instance);
-  if (!rec?.lock) refuse('rule', 'L17 DR3 Only a locked Anchor, a frozen workflow or an Official Seat Card can be reissued.');
+  if (!rec?.lock) refuse('rule', 'L17 DR3 L34 Only a locked Anchor, a frozen workflow, an Official Seat Card or a frozen baseline can be reissued.');
   const at = nowIso(ctx), reason = String(a.reason).trim();
   const all = rec.lock.kind === 'lock' ? [rec] : (await ctx.store.find('hk_records', { ownerId: owner.id })).filter(r => r.lock?.kind === rec.lock.kind);
   for (const r of all) {
-    r.locks = [...(r.locks || []), r.lock];
+    r.locks = [...(r.locks || []), { ...r.lock, reissuedAt: at, reissueReason: reason }]; // L34: version 1 stays beside version 2, with the reason
     r.lock = null;
     r.reissue = { reason, by: ctx.user.id, at, fromVersionNo: r.versionNo, versionNo: null };
     if (r.recordId === 'M2-F') { const { lock_timestamp, locked_declaration, ...d } = r.data; r.data = { ...d, lock_status: 'Draft' }; }
     if (r.recordId === 'M4-G') { const { status, freeze_timestamp, ...d } = r.data; r.data = d; }
     if (r.recordId === 'M5-H') { const { card_status, official_declaration, official_timestamp, ...d } = r.data; r.data = d; } // the owner decides again
+    if (r.recordId === 'M7-H') { // the owner freezes again: baseline version 2 (L34)
+      const { freeze_declaration, freeze_timestamp, status, verified_npr, evidence_snapshot_id, ...d } = r.data;
+      r.data = { ...d, coach_directed_reissue: true };
+    }
     await ctx.store.update('hk_records', r.id, r);
   }
   return view(ctx, all.find(r => r.id === rec.id), def);

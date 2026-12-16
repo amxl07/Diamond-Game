@@ -254,7 +254,7 @@ test('DR3 L17 the coach directs a reissue of an Official card; version 1 stays b
   await through(w, 'M4');
   await doM5(a, { decide: 'Official' });
   const official = await rec(a, 'M5-C');
-  refused(await w.as('asha')('directReissue', { ownerId: 'own_a', recordId: 'M5-D', reason: 'x' }), 'rule', /^L17 DR3 Only a locked Anchor, a frozen workflow or an Official Seat Card/);
+  refused(await w.as('asha')('directReissue', { ownerId: 'own_a', recordId: 'M5-D', reason: 'x' }), 'rule', /^L17 DR3 L34 Only a locked Anchor, a frozen workflow, an Official Seat Card or a frozen baseline/);
   ok(await w.as('asha')('directReissue', { ownerId: 'own_a', recordId: 'M5-C', reason: 'OD2 and OD3 were set by you, not the seat' }));
   const h = await rec(a, 'M5-H');
   assert.deepEqual([h.lock, h.data.card_status, h.data.official_declaration], [null, undefined, undefined]);

@@ -279,6 +279,69 @@ export async function doM6(a, { start = '2026-11-02', instances = 1 } = {}) {
   ok(await a('saveRecord', { recordId: 'M6-H', values: { commercial_decisions: [commercialDecision()] } }));
 }
 
+// Mission 7 on his field dictionary: the last five completed orders of the flow, both Mission 6 orders among them (4615
+// and 4616). The moment chosen in Mission 6 is delivery, and order 4614's delivery paper is missing, so it is left out
+// for now (L29). Three distortions, three leaks (two patterns, one incident), the Impact Trace of the two patterns, the
+// stack, the freeze and the trusted person. Revenue 1,95,000 less direct costs 1,80,000 less hidden costs 2,100 (the
+// two M6-F rupee figures, both estimates): 12,900 kept, a Net Profit Ratio of 6.6% (illustrative).
+const SET = [['Order 4612', '48,000', '44,000'], ['Order 4613', '52,000', '48,500'], ['Order 4614', '47,000', '43,000'], ['Order 4615', '45,000', '41,500'], ['Order 4616', '50,000', '46,000']];
+export const baselineInstance = (i, extra = {}) => {
+  const [ref, revenue, cost] = SET[i], n = ref.slice(-4), missing = n === '4614';
+  return { instance_ref: ref, completed: 'Yes', order_confirmation_ref: 'OC-' + n, invoice_ref: 'INV-' + (2228 + i), bank_entry_ref: 'NEFT ref 00' + (39 + i),
+    delivery_proof_ref: missing ? 'not proven' : 'DC-' + (880 + i), books_entry_ref: 'Sales ledger page ' + (12 + i),
+    ...(missing ? { exclusion_reason: 'Earned moment not proven' } : { revenue_earned: revenue, direct_cost: cost, cost_evidence_refs: 'Board supplier invoice and freight slip', cost_complete: 'Yes' }), ...extra };
+};
+export const baselineSet = () => ({ selection_rule_confirmed: true, instances: [0, 1, 2, 3, 4].map(i => baselineInstance(i)) });
+const DISTORTIONS = [
+  { what_happened: 'A second van trip for order 4615 was paid in cash', period_or_date: '5 November 2026', count_in_set: 2, should_have_shown_up: 'In the freight cost of the order',
+    what_report_shows: 'The books show one trip for each order', report_source: 'Books', linked_ids: ['H2'], facts_not_causes: 'Yes' },
+  { what_happened: 'The packing line stayed two hours late for an urgent dispatch', period_or_date: '6 November 2026', count_in_set: 1, should_have_shown_up: 'In the labour cost of the order',
+    what_report_shows: 'Salaries show the month, with no order against them', report_source: 'Management report', linked_ids: ['H4'], facts_not_causes: 'Yes' },
+  { what_happened: 'A discount was given on order 4615 before it closed', period_or_date: '6 November 2026', count_in_set: 1, should_have_shown_up: 'As a discount line on the invoice',
+    what_report_shows: 'The invoice shows the lower price and no discount', report_source: 'Invoice', linked_ids: ['CD1'], facts_not_causes: 'Yes' },
+];
+export const distortion = (i, extra = {}) => ({ ...DISTORTIONS[i], ...extra });
+// Leaks tie to the set's instances (codes 1 to 5) and to the hidden costs they came from: LP1 and LP2 appear in two
+// instances (patterns), LP3 in one (an incident, listed but not ranked).
+const LEAKS = [
+  { pattern_text: 'Urgent orders went out on a second van trip', count: 3, dates: '5 November, 12 November, 19 November', linked_ids: ['4', '5', 'H2'], incident_or_pattern: 'Pattern', feeling_check: 'Yes' },
+  { pattern_text: 'The packing line stayed late for an urgent dispatch', count: 2, dates: '6 November, 13 November', linked_ids: ['4', '5', 'H4'], incident_or_pattern: 'Pattern', feeling_check: 'Yes' },
+  { pattern_text: 'The labels were printed again after the carton size changed', count: 1, dates: '3 November', linked_ids: ['4', 'H1'], incident_or_pattern: 'Incident', feeling_check: 'Yes',
+    fix_parked_note: 'Fix the carton size before the labels are printed' },
+];
+export const leak = (i, extra = {}) => ({ ...LEAKS[i], ...extra });
+// LP1 is the more frequent (3 to 2); the owner ranks LP2 the greater threat, and says why.
+export const impact = () => [
+  { leak_id: 'LP1', profit_unpredictable: 'Yes', repeated_delays: 'No', planning_confidence_reduced: 'Yes', keeps_affecting_customers: 'No', triggers_further_decisions: 'No',
+    threat_rank: 2, rank_reason: 'A second trip costs money, but the customer still gets the order on time' },
+  { leak_id: 'LP2', profit_unpredictable: 'Yes', repeated_delays: 'Yes', planning_confidence_reduced: 'Yes', keeps_affecting_customers: 'Yes', triggers_further_decisions: 'No',
+    threat_rank: 1, rank_reason: 'The late packing delays the dispatch of every urgent order' },
+];
+export const npr = (extra = {}) => ({ hidden_cost_coverage: 'Only the Mission 6 instances', arithmetic_checked_by_owner: true, ...extra });
+export const threeFigures = (extra = {}) => ({ expected_npr: 12, visible_reasons: ['VD1', 'VD2'], reflection: 'The books leave out the second trips and the late hours on urgent orders', no_judgement: true, ...extra });
+export const stackAnswers = (extra = {}) => ({ stack_review: [1, 2, 3, 4, 5, 6].map(n => ({ rowId: 'r' + n, complete: 'Yes', dated: 'Yes', consistent_with_others: 'Yes', ...extra })) });
+export const BASELINE = 'This is where my business honestly is today. It is a measurement, not a target.';
+export const trustedPerson = (extra = {}) => ({ person_type: 'Accountant', person_ref: 'My accountant, R.', share_date: '2026-11-25', asked_how_do_you_know: 'Yes',
+  questions_asked: 'How do you know the second trips were for these orders?', shared_in_community: 'No', ...extra });
+// The Day 1 reported figure (D1V3): revenue 42,00,000 less costs 37,80,000, so 10.0% reported (illustrative).
+export const day1Figure = () => ({ worksheetId: 'D1V3', values: { revenue_reported: '4200000', costs_reported: '3780000' } });
+
+// The whole of Mission 7, for an owner whose Mission 6 is Confirmed with both instances on file. freeze: false stops
+// before the freeze (and so before the trusted person); set and leaks replace the baseline set and the leaks.
+export async function doM7(a, { freeze = true, set = baselineSet(), leaks = [0, 1, 2].map(i => leak(i)) } = {}) {
+  ok(await a('saveDay1', day1Figure()));
+  ok(await a('saveRecord', { recordId: 'M7-A', values: set }));
+  ok(await a('saveRecord', { recordId: 'M7-B', values: { distortions: [0, 1, 2].map(i => distortion(i)) } }));
+  ok(await a('saveRecord', { recordId: 'M7-C', values: { leaks } }));
+  ok(await a('saveRecord', { recordId: 'M7-D', values: { patterns: impact() } }));
+  ok(await a('saveRecord', { recordId: 'M7-E', values: npr() }));
+  ok(await a('saveRecord', { recordId: 'M7-F', values: threeFigures() }));
+  ok(await a('saveRecord', { recordId: 'M7-G', values: stackAnswers() }));
+  if (!freeze) return;
+  ok(await a('freezeBaseline', { declaration: BASELINE }));
+  ok(await a('saveRecord', { recordId: 'M7-I', values: trustedPerson() }));
+}
+
 /* ---------------- the coach ---------------- */
 export const passAll = missionId => Object.fromEntries(coachDef(missionId).checks.map(c => [c.name, 'pass']));
 // The coach's record for an owner's waiting submission. Passing "scorecard confirmed" on Mission 3 needs the
@@ -332,6 +395,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
     ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Biju Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Sreeja Pillai', 'Lakshmi Packaging', 'Kochi', 0],
     ['Anil Menon', 'Menon Steel Traders', 'Palakkad', 1], ['Fathima Rasheed', 'Rasheed Bakes', 'Kozhikode', 1], ['George Mathew', 'Mathew Auto Parts', 'Kottayam', 1],
     ['Nisha Thomas', 'Thomas Printers', 'Kollam', 0], ['Rahul Nambiar', 'Nambiar Cold Storage', 'Kannur', 1], ['Divya Krishnan', 'Krishnan Textiles', 'Alappuzha', 0],
+    ['Arjun Pillai', 'Pillai Cartons', 'Kottayam', 0],
   ];
   const owners = [];
   const enrol = async ([name, business, city, coach]) => {
@@ -341,12 +405,13 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
     return { ...o, coach };
   };
   for (const p of people.slice(1)) owners[people.indexOf(p)] = await enrol(p);
-  const [, o2, o3, o4, o5, o6, o7, o8, o9] = owners.map(o => o && as(o.userId));
+  const [, o2, o3, o4, o5, o6, o7, o8, o9, o10] = owners.map(o => o && as(o.userId));
   const c = o => as(coaches[o.coach]);
 
-  // 7 to 9 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owners 8 and
-  // 9, Confirmed) or is running (owner 7); owner 8 has Mission 6 Confirmed and owner 9 is part way through it.
-  const fast = [[o7, owners[6]], [o8, owners[7]], [o9, owners[8]]];
+  // 7 to 10 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owners 8 to
+  // 10, Confirmed) or is running (owner 7). Owner 8 has Missions 6 and 7 Confirmed, owner 9 is part way through Mission 6
+  // and owner 10 part way through Mission 7.
+  const fast = [[o7, owners[6]], [o8, owners[7]], [o9, owners[8]], [o10, owners[9]]];
   const step = async (day, fn) => { at(day); for (const [o, x] of fast) await fn(o, x); };
   await step('2026-11-05', async o => { await doM1(o); ok(await o('submitMission', { missionId: 'M1' })); });
   await step('2026-11-06', (o, x) => review(c(x), x.ownerId, 'M1'));
@@ -360,16 +425,18 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   await step('2026-11-20', (o, x) => review(c(x), x.ownerId, 'M4'));
   // 8 and 9. The handover test from 24 November: three dates set by the seat, one override from habit. For owner 8 the
   // cut-off moves to 3 pm, so the card is Adjusted (L22); owner 9 makes hers Official. The coach confirms Mission 5.
-  at('2026-11-23'); for (const o of [o8, o9]) await setupM5(o, { start: '2026-11-24' });
+  at('2026-11-23'); for (const o of [o8, o9, o10]) await setupM5(o, { start: '2026-11-24' });
   for (const [d, kind] of [['2026-11-25', 'obs'], ['2026-11-26', 'obs'], ['2026-11-26', 'override'], ['2026-11-27', 'obs']]) {
     at(d, 17);
-    for (const o of [o8, o9])
+    for (const o of [o8, o9, o10])
       ok(await o('addRow', kind === 'obs' ? { recordId: 'M5-G', table: 'observed_decisions', values: observed(d) } : { recordId: 'M5-F', table: 'override_log', values: override(d) }));
   }
   at('2026-11-28');
-  ok(await o9('saveRecord', { recordId: 'M5-H', values: result5() }));
-  ok(await o9('makeCardOfficial', { declaration: OFFICIAL }));
-  ok(await o9('submitMission', { missionId: 'M5' }));
+  for (const o of [o9, o10]) {
+    ok(await o('saveRecord', { recordId: 'M5-H', values: result5() }));
+    ok(await o('makeCardOfficial', { declaration: OFFICIAL }));
+    ok(await o('submitMission', { missionId: 'M5' }));
+  }
   at('2026-11-30');
   ok(await o8('saveRecord', { recordId: 'M5-H', values: result5({ card_status: CARD_STATUS.Adjusted, status_reason: 'Three dates set inside the limit; two urgent orders missed the 2 pm cut-off by minutes' }) }));
   const sc1 = ok(await o8('getRecord', { recordId: 'M5-C' })).rows.seat_cards[0];
@@ -377,10 +444,26 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await o8('submitMission', { missionId: 'M5', ownerNote: 'Adjusted: the cut-off moves to 3 pm. The new card is not tested yet.' }));
   at('2026-12-01'); await review(c(owners[7]), owners[7].ownerId, 'M5', { checks: { overrides_logged_as_facts: 'flag' } });
   await review(c(owners[8]), owners[8].ownerId, 'M5');
+  await review(c(owners[9]), owners[9].ownerId, 'M5');
   // 8. Mission 6, Confirmed on 8 December with one timeline instance: Mission 7 waits for the second (P20).
   at('2026-12-03'); await doM6(o8);
   at('2026-12-07'); ok(await o8('submitMission', { missionId: 'M6' }));
   at('2026-12-08'); await review(c(owners[7]), owners[7].ownerId, 'M6', { checks: { nothing_calculated_or_fixed: 'flag' } });
+  // 8. Mission 7: the second timeline instance traced on 8 December opens it (P20); the baseline frozen and Mission 7
+  // Confirmed on 10 December.
+  ok(await o8('saveRecord', { recordId: 'M6-C', instance: 2, values: timelineHead({ instance_ref: 'Order 4616' }) }));
+  ok(await o8('saveRecord', { recordId: 'M6-D', instance: 2, values: { points: points('2026-11-09') } }));
+  at('2026-12-09'); await doM7(o8); ok(await o8('submitMission', { missionId: 'M7' }));
+  at('2026-12-10'); await review(c(owners[7]), owners[7].ownerId, 'M7', { checks: { nothing_fixed_changed_or_targeted: 'flag' } });
+  // 10. Mission 6 Confirmed on 4 December with both instances, and Mission 7 part way: the baseline set and the
+  // distortions written; the leaks, the number, the freeze and the trusted person still to do.
+  at('2026-12-02'); await doM6(o10, { instances: 2 });
+  at('2026-12-03'); ok(await o10('submitMission', { missionId: 'M6' }));
+  at('2026-12-04'); await review(c(owners[9]), owners[9].ownerId, 'M6');
+  at('2026-12-08');
+  ok(await o10('saveDay1', day1Figure()));
+  ok(await o10('saveRecord', { recordId: 'M7-A', values: baselineSet() }));
+  ok(await o10('saveRecord', { recordId: 'M7-B', values: { distortions: [0, 1, 2].map(i => distortion(i)) } }));
   // 9. Mission 6 part way: the flow kept, the first instance traced and the moment chosen; the hidden costs, the audit
   // and the commercial decision are still to do.
   at('2026-12-08');
@@ -432,7 +515,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await as(owners[0].userId)('importDay1', { file: baselineProfileFile() }));
 
   // Weekly check-ins (HK-1), while they are switched on. Owner 2 has missed the last two weeks, so their coach sees an alert.
-  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8, o9].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
+  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8, o9, o10].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
     if (!(i === 0 && weekStart >= '2026-11-23')) ok(await o('saveCheckin', { weekStart, firesThisWeek: 3, overridesThisWeek: 2, slotDaysKept: 5, needFromCoach: '' }));
 
   // HK-44: move the story to today, in whole weeks, and copy it into the target store.

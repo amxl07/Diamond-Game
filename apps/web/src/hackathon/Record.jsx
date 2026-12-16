@@ -22,21 +22,22 @@ export function RecordPage({ recordId, instance, ownerId, viewer }) {
 /* ---------------- values in and out of inputs ---------------- */
 const yesNoWord = (f, v) => (typeof v === 'boolean' ? (f.choices || []).find(c => YES_NO[c] === v) ?? (v ? 'Yes' : 'No') : v ?? '');
 // Money (V14) is whole paise: shown and typed as rupees, sent as typed for the server to read (parseRupees).
-const toInput = (f, v) => (f.kind === 'checkbox' ? v === true : f.kind === 'multi_select' ? v || [] : f.kind === 'yes_no' ? yesNoWord(f, v)
+const toInput = (f, v) => (f.kind === 'checkbox' ? v === true : f.kind === 'multi_select' || f.kind === 'link_list' ? v || [] : f.kind === 'yes_no' ? yesNoWord(f, v)
   : f.money && typeof v === 'number' ? paiseToInput(v) : v == null ? '' : String(v));
 const fromInput = (f, x) => {
-  if (f.kind === 'checkbox' || f.kind === 'multi_select') return x;
+  if (f.kind === 'checkbox' || f.kind === 'multi_select' || f.kind === 'link_list') return x;
   if (x === '' || x == null) return null;
   if (f.money) return x;
   if (f.kind === 'number') return Number.isFinite(Number(x)) ? Number(x) : x;
   return x;
 };
 // A link reads as its target: a version as "Version B, version 2", a record by its title, a row by its code.
-const linkText = (linked, x) => { const l = linked?.[x]; return !l ? x : l.code ?? (l.versionNo != null ? `${l.title}, version ${l.versionNo}` : l.title ?? x); };
+const linkText = (linked, x) => { const l = linked?.[x]; return !l ? x : l.code ?? (l.versionNo != null ? `${l.title}, version ${l.versionNo}` : l.title ? l.title + (l.instance ? ' ' + l.instance : '') : x); };
 export function shown(f, v, linked) {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '–';
   if (linked && (f?.kind === 'link' || f?.kind === 'link_list')) return [].concat(v).map(x => linkText(linked, x)).join(', ');
   if (f?.kind === 'yes_no') return yesNoWord(f, v);
+  if (f?.kind === 'note_list') return v.map(n => `${fmtDate(n.date)}: ${n.genuine_error}`).join('; '); // L34 correction notes
   if (f?.money && typeof v === 'number') return fmtRupees(v);
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Array.isArray(v)) return v.join(', ');
@@ -61,6 +62,12 @@ async function typedFlags(specId, f, text) {
 function Input({ f, id, value, set, commit, options, disabled, a11y = {} }) {
   const choices = options ? options.map(o => [o.value, o.label]) : (f.choices || []).map(c => [c, c]);
   if (f.kind === 'checkbox') return <label className="check"><input id={id} {...a11y} type="checkbox" checked={value} disabled={disabled} onChange={e => { set(e.target.checked); commit(e.target.checked); }} /><span>{f.label}</span></label>;
+  // Several links (M7: the records a distortion or a leak ties to, the distortions behind the gap): one box per choice.
+  if (f.kind === 'link_list' && options) return (
+    <div className="choices" role="group" aria-labelledby={id + '-l'} {...a11y}>
+      {choices.map(([c, l]) => <label key={c}><input type="checkbox" disabled={disabled} checked={value.includes(c)} onChange={e => { const next = e.target.checked ? [...value, c] : value.filter(x => x !== c); set(next); commit(next); }} />{l}</label>)}
+    </div>
+  );
   if (f.kind === 'multi_select') return (
     <div className="choices" role="group" aria-labelledby={id + '-l'} {...a11y}>
       {choices.map(([c, l]) => <label key={c}><input type="checkbox" disabled={disabled} checked={value.includes(c)} onChange={e => { const next = e.target.checked ? [...value, c] : value.filter(x => x !== c); set(next); commit(next); }} />{l}</label>)}
@@ -198,8 +205,10 @@ function Editor({ first, viewer, ownerId }) {
           {def.record === 'M2-F' && mine && !rec.lock && <Declare kind="lock" rec={rec} apply={apply} />}
           {def.record === 'M4-G' && mine && !rec.lock && <Declare kind="freeze" rec={rec} apply={apply} />}
           {def.record === 'M5-H' && mine && !rec.lock && <Declare kind="official" rec={rec} apply={apply} />}
+          {def.record === 'M7-H' && mine && !rec.lock && <Declare kind="baseline" rec={rec} apply={apply} />}
           {def.record === 'M5-D' && mine && !rec.lock && <AddPerson reload={async () => apply(await hkCall('getRecord', where))} />}
-          {rec.lock && mine && <Decision def={def} top={top} rec={rec} save={save} lock={rec.lock} />}
+          {rec.lock && mine && rec.lock.kind !== 'baseline' && <Decision def={def} top={top} rec={rec} save={save} lock={rec.lock} />}
+          {rec.lock?.kind === 'baseline' && <section className="box"><h3>Frozen on {fmtDate(rec.lock.at.slice(0, 10))}</h3><p className="small">{COPY.baselineFrozen} {mine ? <a href={hkHref('mission/M7')}>Add a correction note on Mission 7.</a> : ''}</p></section>}
           {(def.versioned || rec.versionNo != null) && <Versions where={Object.assign({}, where, ownerId ? { ownerId } : {})} def={def} n={rec.versionNo} />}
           {(rec.changeLog || []).length > 0 && <section className="box"><h3>Change log</h3><ul className="ruled tight">{rec.changeLog.map(c => <li key={c.versionNo} className="small"><span className="grow">Version {c.versionNo}: {c.reason}</span><span className="mute">{fmtDate(c.on)}</span></li>)}</ul></section>}
         </aside>
@@ -246,7 +255,7 @@ function Table({ t, def, rec, write, save, flagsFor, draftKey }) {
       {rows.map((r, i) => (
         <article key={r.rowId} className={'item' + (r.withdrawn ? ' superseded' : '')}>
           <div className="top-line">
-            <span className="title">{t.itemLabel} {r.code ?? i + 1}</span>
+            <span className="title">{`${t.itemLabel} ${r.code ?? (t.nameField && r.data[t.nameField]) ?? i + 1}`.trim()}</span>
             <span className="row" style={{ gap: 6 }}>
               {r.testId && <Pill>Test {r.testId}</Pill>}
               {r.backDated && <Pill t="wait">Saved after its log date</Pill>}
@@ -264,7 +273,7 @@ function Table({ t, def, rec, write, save, flagsFor, draftKey }) {
           {write && !r.withdrawn && (
             <div className="row" style={{ marginTop: 8 }}>
               {entries && !r.data.owner_confirmed && <button className="btn sm" onClick={() => save('confirmEntry', { rowId: r.rowId })}>Confirm {r.code}</button>}
-              {t.name !== TEST_LOG && <button className="btn sm quiet" onClick={() => setWithdraw(r)}>Withdraw</button>}
+              {t.name !== TEST_LOG && def.record !== 'M7-G' && <button className="btn sm quiet" onClick={() => setWithdraw(r)}>Withdraw</button>}
             </div>
           )}
         </article>
@@ -325,8 +334,11 @@ const DECLARE = {
     help: 'Only on the result Held, with a complete chain. Once frozen, it changes only by a deliberate decision.' },
   official: { fn: 'makeCardOfficial', sentence: COPY.officialDeclaration, title: 'Make my card Official', done: 'Made your card Official',
     help: `Only on the seat result “Seat decided without me”. ${COPY.officialLocked}` },
+  // L32, L33: once everything before it is complete and the evidence stack passes. No signature (DEC-3).
+  baseline: { fn: 'freezeBaseline', sentence: COPY.baselineDeclaration, title: 'Freeze my baseline', done: 'Froze your baseline',
+    help: 'Only once your records are complete and all six records of your evidence stack pass. The number and the records behind it then become read-only: a genuine error later is a dated correction note, never an edit.' },
 };
-const LOCKED = { lock: 'Locked', freeze: 'Frozen', official: 'Official' };
+const LOCKED = { lock: 'Locked', freeze: 'Frozen', official: 'Official', baseline: 'Frozen' };
 function Declare({ kind, rec, apply }) {
   const d = DECLARE[kind];
   const [typed, setTyped] = useState('');
@@ -345,7 +357,7 @@ function Declare({ kind, rec, apply }) {
       <p className="small">{d.help}</p>
       <Field label={`Type: “${d.sentence}”`} id={'dc-' + kind}><input id={'dc-' + kind} type="text" value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" /></Field>
       <button className="btn" disabled={busy || !typed.trim()}>{busy ? 'Saving…' : d.title}</button>
-      {rec.versionNo && kind !== 'official' && <p className="help" style={{ marginTop: 8 }}>This takes version {rec.versionNo}.</p>}
+      {rec.versionNo && !['official', 'baseline'].includes(kind) && <p className="help" style={{ marginTop: 8 }}>This takes version {rec.versionNo}.</p>}
     </form>
   );
 }

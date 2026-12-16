@@ -115,7 +115,7 @@ export async function guardWrite(ctx, owner, def) {
 // so can the revised Version B the Failure Note names. HK-53: Mission 5's result and card status (M5-H) likewise,
 // and on Adjusted, the Seat Cards it changes (L22).
 async function followsResult(ctx, owner, def) {
-  if (def.record === 'M4-G' || def.record === 'M5-H') return true;
+  if (def.record === 'M4-G' || def.record === 'M5-H' || def.record === 'M7-H') return true; // M7-H: the freeze after a reissue (R9, L34)
   if (def.record === 'M5-C') return String((await find(ctx, owner.id, 'M5-H', null))?.data.card_status ?? '').startsWith('Adjusted');
   return def.record === 'M4-A' && (await D.testResult(ctx, owner.id)).result === 'Did not hold';
 }
@@ -403,6 +403,49 @@ export async function makeCardOfficial(ctx, owner, { declaration }) {
   const at = nowIso(ctx);
   await write(ctx, owner, RECORDS['M5-H'], null, async rec => { rec.data = { ...rec.data, card_status: official, official_declaration: declaration.trim(), official_timestamp: at }; return {}; });
   return V.makeOfficial(ctx, owner.id, at);
+}
+
+// L32, L33: only the owner freezes the baseline, once everything before it is complete and the evidence stack passes,
+// by typing the declaration (no signature, DEC-3). The number is copied from the NPR Calculation and frozen with the
+// records behind it (versions.freezeBaseline). After a coach-directed reissue the next freeze is version 2 (L34).
+export async function freezeBaseline(ctx, owner, { declaration }) {
+  const m = await missionRow(ctx, owner, 'M7');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M7'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M7'));
+  const h = await find(ctx, owner.id, 'M7-H', null);
+  if (h?.lock) refuse('rule', `L34 Your baseline is frozen already. ${COPY.baselineFrozen.replace(/^Your baseline is frozen\. /, '')}`);
+  const gaps = (await missionGaps(ctx, owner, 'M7')).filter(g => !['M7-H', 'M7-I'].includes(g.recordId));
+  if (gaps.length) refuse('rule', `L32 Your baseline cannot be frozen yet. ${gaps.slice(0, 3).map(g => g.message).join(' ')}${gaps.length > 3 ? ` And ${gaps.length - 3} more.` : ''}`, { gaps });
+  if (!sameSentence(declaration, COPY.baselineDeclaration)) refuse('input', `L33 Type the declaration: “${COPY.baselineDeclaration}”`);
+  const npr = (await find(ctx, owner.id, 'M7-E', null)).data.npr_percent, at = nowIso(ctx);
+  const no = (h?.locks || []).filter(l => l.kind === 'baseline').length + 1;
+  await write(ctx, owner, RECORDS['M7-H'], null, async rec => {
+    rec.data = { ...rec.data, baseline_version_no: no, verified_npr: npr, evidence_snapshot_id: `BS${no}-${owner.id}-${at}`, freeze_declaration: declaration.trim(), freeze_timestamp: at, status: 'Frozen' };
+    return {};
+  });
+  return V.freezeBaseline(ctx, owner.id, at);
+}
+
+// L34: after the freeze a genuine error gets a dated correction note beside the number: the error, the evidence and its
+// effect. The number is never edited. It is the one thing that stays open after the freeze, a resubmission included
+// (R9); the server dates it. No names and no amounts: flagged, never blocked.
+const NOTE = { fields: [['genuine_error', ['money_figure', 'private_name', 'verdict_word']], ['evidence', ['money_figure', 'private_name']], ['effect', ['money_figure', 'private_name']]]
+  .map(([name, flags]) => ({ name, scan_for_flags: true, flags })) };
+export async function addCorrectionNote(ctx, owner, a) {
+  const m = await missionRow(ctx, owner, 'M7');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M7'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M7'));
+  const h = await find(ctx, owner.id, 'M7-H', null);
+  if (h?.lock?.kind !== 'baseline') refuse('rule', 'L34 ' + COPY.correctionBeforeFreeze);
+  const note = {};
+  for (const [k, what] of [['genuine_error', 'the genuine error'], ['evidence', 'the evidence'], ['effect', 'its effect on the number']]) {
+    if (typeof a[k] !== 'string' || !a[k].trim()) refuse('input', `L34 Write ${what}.`);
+    note[k] = a[k].trim();
+  }
+  const notes = h.data.correction_notes || [], at = nowIso(ctx);
+  const n = { no: notes.length + 1, date: istDate(ctx.now()), ...note, flags: scan(NOTE, note, { privateNames: await privateNames(ctx, owner.id) }), at, by: ctx.user.id };
+  await ctx.store.update('hk_records', h.id, { data: { ...h.data, correction_notes: [...notes, n] }, updatedAt: at });
+  return n;
 }
 
 /* ---------------- the owner's home ---------------- */

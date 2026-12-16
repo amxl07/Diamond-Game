@@ -204,7 +204,7 @@ function prompts(byRecord) {
     out.push({ key: 'rescue_and_escalation', recordId: 'M4-E', code: r.code, owner: true, fields: ['owner_rescue', 'escalated_by_condition'], message: `${r.code}: ${COPY.rescueAndEscalation}` });
   const broke = r => ['owner_rescue', 'escalated_by_condition', 'extra_effort', 'workaround_seen', 'bottleneck_reappeared'].some(k => isYes(r.data[k]));
   if (runs.length && !runs.some(broke)) out.push({ key: 'clean_log', recordId: 'M4-E', owner: true, fields: ['owner_rescue'], message: COPY.cleanLog });
-  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord));
+  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord), ...freezePrompts(byRecord));
   return out;
 }
 
@@ -226,6 +226,30 @@ function truthPrompts(byRecord) {
     out.push({ key: 'other_evidence', recordId: 'M6-A', code: r.code, fields: ['stabilised_basis'], message: `Candidate ${r.code} is stable on other evidence. ${COPY.otherEvidence}` });
   return out;
 }
+// F14, L30 and his app hints for M7-J: an exclusion for a reason not on the list and a set of fewer than five (L30);
+// each leak's count against the records it ties to; a threat rank that differs from the frequency rank, with its
+// reason; a trusted person of the type "Other" (L36).
+function freezePrompts(byRecord) {
+  const one = id => byRecord[id]?.[0] || null, live = (v, t) => (v?.rows[t] || []).filter(r => !r.withdrawn), out = [];
+  const set = one('M7-A'), rows = live(set, 'instances');
+  for (const r of rows.filter(r => r.data.exclusion_reason === 'Other'))
+    out.push({ key: 'unlisted_exclusion', recordId: 'M7-A', code: r.code, fields: ['exclusion_reason'],
+      message: `Instance ${r.code} (${r.data.instance_ref}) is left out for a reason not on the list. Leaving an order out because it looks poor is cherry-picking, and skipping breaks the baseline set.` });
+  if (rows.length && rows.length < 5)
+    out.push({ key: 'set_under_five', recordId: 'M7-A', fields: ['set_size_reason', 'selection_rule_confirmed'], message: `The set has ${rows.length} instances, fewer than five: “${set.data.set_size_reason ?? ''}”.` });
+  for (const r of live(one('M7-C'), 'leaks')) {
+    const links = r.data.linked_ids || [];
+    out.push({ key: 'leak_links', recordId: 'M7-C', code: r.code, fields: ['count', 'linked_ids'],
+      message: `${r.code}: a count of ${r.data.count ?? '–'}, tied to ${links.length} record${links.length === 1 ? '' : 's'} (${links.join(', ')}), ${r.data.instances_affected ?? 0} of them instances of the set.` });
+  }
+  for (const r of live(one('M7-D'), 'patterns').filter(r => r.data.frequency_rank != null && r.data.threat_rank !== r.data.frequency_rank))
+    out.push({ key: 'rank_differs', recordId: 'M7-D', code: r.data.leak_id, fields: ['threat_rank', 'rank_reason'],
+      message: `${r.data.leak_id}: threat rank ${r.data.threat_rank}, frequency rank ${r.data.frequency_rank}. ${filled(r.data.rank_reason) ? `The reason: “${r.data.rank_reason}”.` : 'No reason given.'}` });
+  if (one('M7-I')?.data.person_type === 'Other')
+    out.push({ key: 'trusted_person', recordId: 'M7-I', fields: ['person_type'], message: 'The trusted person is of the type “Other”: check it is not a member of staff and not the coach (L36).' });
+  return out;
+}
+
 // On the review, the hidden costs beside the owner's step-in hours (A12): hours, never priced.
 function hiddenBesideStepIns(byRecord) {
   const f = byRecord['M6-F']?.[0];
@@ -310,6 +334,12 @@ export async function reviewView(ctx, owner, sub) {
   };
   const flagsOpen = versions.flatMap(v => (v.flagsOpen || []).map(f => ({ recordId: v.recordId, instance: v.instance, ...f })));
   const raised = prompts(byRecord);
+  if (sub.missionId === 'M7') { // calculation_correct: the NPR recalculated from the submitted rows, beside the calculation (K13: never judged)
+    const x = D.nprFrom({ set: one('M7-A'), costs: await find(ctx, owner.id, 'M6-F', null) }), stored = one('M7-E')?.data.npr_percent ?? null;
+    raised.push({ key: 'npr_recalculated', recordId: 'M7-E', fields: ['npr_percent', 'net_kept'], message: x.npr_percent == null
+      ? `It cannot be recalculated from the submitted rows: ${x.error}`
+      : `Recalculated from the submitted rows with the confirmed formula: ${x.npr_percent}%, ${x.npr_percent === stored ? 'the same as the calculation.' : `but the calculation says ${stored ?? 'nothing'}%. Look again.`}` });
+  }
   const cr = await M.coachRecordOf(ctx, sub.id);
   const previousSub = sub.submissionNo > 1 ? await ctx.store.one('hk_submissions', { ownerId: owner.id, missionId: sub.missionId, submissionNo: sub.submissionNo - 1 }) : null;
   const standby = sub.standbyId ? await ctx.store.get('hk_standby', sub.standbyId) : null;
@@ -334,6 +364,7 @@ export async function reviewView(ctx, owner, sub) {
     prompts: raised,
     handover: sub.missionId === 'M5' ? handoverByDay(byRecord) : null,
     hiddenCosts: sub.missionId === 'M6' ? hiddenBesideStepIns(byRecord) : null,
+    baseline: sub.missionId === 'M7' ? await D.baselineView(ctx, owner.id) : null, // the number, its versions and its notes
     linked: Object.assign({}, ...await Promise.all(versions.map(v => resolve(ctx, RECORDS[v.recordId], v, true)))), // A4: links read as words
     records: versions.map(v => V.present(v, true)),
     defs: Object.fromEntries(Object.keys(byRecord).map(id => [id, publicDef(RECORDS[id])])), // labels for the records, from the config

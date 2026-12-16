@@ -47,6 +47,10 @@ function micro(x) {
   const v = BigInt(m[2]) * MICRO + BigInt((m[3] || '').padEnd(6, '0').slice(0, 6) || '0');
   return m[1] ? -v : v;
 }
+// A typed or calculated figure as tenths text, half up ("10" -> "10.0"); and the gap a - b in percentage points, one
+// decimal (B4L5 gap's f1). Null if either is not a plain number. Mission 7's three figures (M7-F) use them.
+export const tenths1 = x => { const m = micro(x); return m == null ? null : tenthsText(roundDiv(m, MICRO / 10n)); };
+export const pointsGap = (a, b) => { const x = micro(a), y = micro(b); return x == null || y == null ? null : tenthsText(roundDiv(x - y, MICRO / 10n)); };
 
 /* ---------------- B4L1: the date the expected figure was written on paper ---------------- */
 const paper_date = (v, def, { today = null } = {}) => ({ expected_written_date: v.expected_on_paper === true ? today : null });
@@ -210,10 +214,9 @@ const npr = (v, def) => {
 export function gapOut(v, def) {
   const n = nprOut(v, def);
   if (n.err) return { err: 'Calculate your Net Profit Ratio first.' };
-  const rp = micro(v.reported_npr), ex = micro(v.expected_npr), vf = micro(n.out.npr_percent);
-  if (rp == null || ex == null) return { err: 'Type your Day 1 reported figure and your expected figure first.' };
-  const gap = x => tenthsText(roundDiv(x - vf, MICRO / 10n)); // f1(rp - v)
-  return { out: { verified_npr: n.out.npr_percent, gap_reported_verified: gap(rp), gap_expected_verified: gap(ex) } };
+  if (micro(v.reported_npr) == null || micro(v.expected_npr) == null) return { err: 'Type your Day 1 reported figure and your expected figure first.' };
+  const vf = n.out.npr_percent; // f1(reported - verified), f1(expected - verified)
+  return { out: { verified_npr: vf, gap_reported_verified: pointsGap(v.reported_npr, vf), gap_expected_verified: pointsGap(v.expected_npr, vf) } };
 }
 const gap = (v, def) => { const g = gapOut(v, def); return g.err ? nulls(['verified_npr', 'gap_reported_verified', 'gap_expected_verified']) : g.out; };
 export function stackOut(v) {

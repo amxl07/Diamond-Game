@@ -4,7 +4,7 @@ Written on 12 December 2026, after reading the client's Drive folder. This repla
 
 > **Update, 14 December 2026.** The client's field dictionary for Missions 5 to 9 arrived (`spec/hackathon/source/mission_records_field_dictionary_M5-M9.json`: 43 records, 463 fields). So did his coach records, `spec/hackathon/source/coach_confirmation_records_M5-M9.json` (61 checks): first as a script, rebuilt without running it, then as his own file, the same byte for byte. His Drive folder "App and Build Rules - M5 to M9" holds the whole current set (HK-72). Missions 6 to 9 are built from his files, not drafts (HK-57, HK-62). What his 12 December answers took out is dropped at import: the sealed figure and the Checkpoint 2 and 3 checks (HK-69). Mission 5 is brought into line with his files (HK-71). In the record map below, the worksheet column is still what each session maps his fields to.
 
-> **Update, 16 December 2026.** Mission 6 is built (Phase 9): his records and coach record M6-J, mapped to B4L1, B4_D3V1 and B4L3 in `spec/hackathon/derived/M6/`, with HK-76 for what his files leave open. Missions 7 to 9 follow, one session each.
+> **Update, 16 December 2026.** Mission 6 is built (Phase 9): his records and coach record M6-J, mapped to B4L1, B4_D3V1 and B4L3 in `spec/hackathon/derived/M6/`, with HK-76 for what his files leave open. Mission 7 followed the same day: his records and M7-J, mapped to B4L4 and B4L5 in `spec/hackathon/derived/M7/`, with HK-77. Missions 8 and 9 follow, one session each.
 
 ## What the client sent
 

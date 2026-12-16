@@ -270,7 +270,7 @@ test('P18 P19 P20 K7 a whole Mission 6 through the one door: from M5-I Confirmed
   ok(await a('saveRecord', { recordId: 'M6-D', instance: 2, values: { points: points('2026-11-09') } }));
   assert.equal(ok(await a('timelineView', {})).onFile, 2);
   assert.equal(await state(w, 'M7'), 'Open', 'P20');
-  refused(await a('submitMission', { missionId: 'M7' }), 'rule', /not in the app yet/);
+  refused(await a('submitMission', { missionId: 'M7' }), 'rule', /^P21 Mission 7 is not ready to submit\./); // Mission 7 is in the app (Phase 9)
 });
 
 test('P20 confirmed with both instances already on file, Mission 7 opens at once', async () => {

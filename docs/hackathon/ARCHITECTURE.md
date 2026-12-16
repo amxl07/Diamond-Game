@@ -22,7 +22,8 @@ packages/hackathon/               "@diamond/hackathon": the Hackathon rules engi
                                   "<spec_id>.<id>" (B6L5's result is not B3L5's), with their stats for the flags modules
   src/engine/blocking.js          required fields, row tables, number ranges, custom completeness rules (P14)
   src/engine/records.js           save, link, entry codes, row history, timestamps (A1, A3, A4, L3, L10)
-  src/engine/versions.js          versioned records (A2), pinning (L9), change log after freeze (L12), reissue (L17)
+  src/engine/versions.js          versioned records (A2), pinning (L9), change log after freeze (L12), reissue (L17), the
+                                  baseline freeze of Mission 7 (L33, L34)
   src/engine/missions.js          the mission state machine, the write guard, submit and resubmit, the Anchor lock and the freeze (P1 to P14, L5, L11, L15, R1 to R7)
   src/engine/complete.js          what stops a submission: record completeness and each mission's requirements (P4, P8, P10, P11, P14, L4)
   src/engine/derived.js           values worked out from the records: confirmed scans, the bottleneck's incidents, the test result

@@ -21,6 +21,14 @@ export const COPY = {
   otherEvidence: 'Read what the owner gave, and decide whether it shows the flow holds up under real work, without the owner rescuing it.',
   // HK-59, HK-69: the expected figure stays on paper. B4L1 section 3's own guidance, with Mission 7 for its "Lesson 5".
   expectedOnPaper: 'Write down the Net Profit Ratio you quietly expect for this flow, and why. You recorded a reported figure on Day 1. This is your gut figure for this one flow. The app does not keep this number, so write the figure on paper, fold it, and put it away. Do not type it here. You will bring it to Mission 7, where three figures are set side by side: the reported one, this one, and the one built from evidence. The gap between them is a finding in its own right. It is not an embarrassment.',
+  // Mission 7. L33, U7: the owner types B4L5's freeze sentence (DEC-3, no signature). L34, R9: after the freeze the
+  // number is never edited; B4L5's words. HK-59: the expected figure is typed once (B4L5). F12: B4L4's instruction on a
+  // parked fix.
+  baselineDeclaration: 'This is where my business honestly is today. It is a measurement, not a target.',
+  baselineFrozen: 'Your baseline is frozen. The number and the records behind it are read-only: a genuine error gets a dated correction note beside it, never an edit. Only your coach can direct a reissue, for a material issue.',
+  expectedTypedOnce: 'Your expected figure is typed once, exactly as you wrote it on paper. A guess only teaches you something if you never edit it.',
+  correctionBeforeFreeze: 'A correction note is for after the freeze. Before it, fix the evidence itself.',
+  parkedFix: 'When you name a gap, you will want to fix it. Park it. This worksheet records. It does not repair. Change no price, discount or cost.',
   // E9, Deliverable 3: shown when a person declines a Pain Scan.
   declined: SCAN_PLAN.behaviours.find(b => b.id === 'E9').text,
   // S6, Mission 3 Block 7: a standby week is never a penalty.

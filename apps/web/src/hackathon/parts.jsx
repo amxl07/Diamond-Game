@@ -1,10 +1,10 @@
 // Small pieces every Hackathon screen shares: state words, flags, gap lists, links to records, and the months.
-import { cloneElement } from 'react';
+import { cloneElement, useState } from 'react';
 import { icons } from '../components/icons.jsx';
 import { fmtDate, plural } from '../lib/format.js';
 import { isOwnerViewer, onHackathonPage } from '../lib/api.js';
-import { useHk } from '../lib/hooks.js';
-import { Load, KV, Pill } from '../components/ui.jsx';
+import { useHk, useHkAct } from '../lib/hooks.js';
+import { Load, KV, Pill, Field, useBusy } from '../components/ui.jsx';
 
 export const hkHref = path => '#/hk' + (path ? '/' + path : '');
 // A record's page: the owner's own, or (for the coach and admin) an owner's.
@@ -129,6 +129,84 @@ function TimelineBody({ t, ownerId }) {
       {m && <KV rows={[['The moment I count as earned', m.chosen ?? '–'], ['Earned on', m.earned ? <On d={m.earned} /> : 'Not proven'], ['Recorded in my books on', m.books ? <On d={m.books} /> : '–'],
         ['Recorded before it was earned?', m.recordedBeforeEarned ?? '–'], ['Gap in days', m.gapDays ?? '–']]} />}
     </section>
+  );
+}
+
+// Mission 7: the baseline. Until the freeze, the Net Profit Ratio with each recalculation kept as a version (L31); the
+// three figures side by side; once frozen, the number read-only, each version of it with the coach's reason for a
+// reissue, and the correction notes beside it (L33, L34). The owner adds a note here. Owner and coach only (V14).
+export function Baseline({ ownerId }) {
+  const q = useHk('baselineView', ownerId ? { ownerId } : {});
+  return <Load q={q} what="the baseline">{b => <BaselineBody b={b} mine={!ownerId} reload={q.reload} ownerId={ownerId} />}</Load>;
+}
+const pct = x => (x == null ? '–' : x + '%');
+const points = x => (x == null ? '–' : x + ' points');
+export function BaselineBody({ b, mine, reload, ownerId }) {
+  const f = b.figures;
+  return (
+    <section className="box sect">
+      <div className="card-head"><h2>My baseline</h2><span>{b.frozen ? <>Frozen <On d={b.frozen.at.slice(0, 10)} /></> : 'Not frozen yet'}</span></div>
+      {b.frozen
+        ? <p><b className="num">{pct(b.frozen.npr)}</b> my verified Net Profit Ratio for this flow, baseline version {b.frozen.no}. It is a measurement, not a target.</p>
+        : <p className="small">{b.npr?.npr != null ? <>The Net Profit Ratio now: <b className="num">{pct(b.npr.npr)}</b>, from {plural(b.npr.included, 'counted instance')}. Every recalculation is kept until you freeze it.</>
+          : 'The Net Profit Ratio is worked out on the NPR Calculation once your baseline set is complete.'}</p>}
+      {b.reissue && <p className="note bad"><span>Your coach directed a reissue: {b.reissue.reason} Fix the evidence, then freeze again. Version {b.baselines.length} stays beside the new one.</span></p>}
+      {f && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(9rem, 1fr))', gap: 12, marginTop: 12 }}>
+          {[['Reported on Day 1', f.reported], ['Expected, from paper', f.expected], ['Verified from evidence', f.verified]].map(([k, v]) => (
+            <div key={k} className="box"><p className="small mute">{k}</p><p className="num"><b>{pct(v)}</b></p></div>
+          ))}
+        </div>
+      )}
+      {f && <KV rows={[['Gap: reported minus verified', points(f.gapReported)], ['Gap: expected minus verified', points(f.gapExpected)]]} />}
+      {b.versions.length > 0 && (
+        <details style={{ marginTop: 12 }} open={!b.frozen}>
+          <summary>Versions of the number ({b.versions.length})</summary>
+          <ul className="ruled tight">{b.versions.map(v => (
+            <li key={v.versionNo} className="small"><span className="grow">Version {v.versionNo}: {pct(v.npr)}{v.included != null ? `, ${plural(v.included, 'instance')} counted` : ''}</span>
+              {v.frozen && <Pill t="good">Frozen</Pill>}<span className="mute">{fmtDate(v.on)}</span></li>
+          ))}</ul>
+        </details>
+      )}
+      {b.baselines.length > 1 && (
+        <><h3 style={{ marginTop: 12 }}>Each frozen version</h3>
+          <ul className="ruled tight">{b.baselines.map(x => (
+            <li key={x.no} className="small"><span className="grow">Baseline version {x.no}: {pct(x.npr)}{x.reissueReason ? `. Reissued by the coach: ${x.reissueReason}` : ''}</span><span className="mute">{fmtDate(x.at.slice(0, 10))}</span></li>
+          ))}</ul></>
+      )}
+      {b.frozen && (
+        <><h3 style={{ marginTop: 12 }}>Correction notes</h3>
+          {b.corrections.length ? <ul className="ruled">{b.corrections.map(n => (
+            <li key={n.no} className="small" style={{ display: 'block' }}>
+              <p><b>Note {n.no}</b>, <On d={n.date} />. {n.genuine_error}</p>
+              <p className="mute">The evidence: {n.evidence}. Its effect: {n.effect}</p>
+              <Flags list={n.flags} />
+            </li>
+          ))}</ul> : <p className="small mute">None. If you find a genuine error, you do not edit the number: you write a dated note beside it.</p>}
+          {mine && <CorrectionNote reload={reload} />}</>
+      )}
+      {mine && !b.frozen && <p style={{ marginTop: 12 }}><a className="btn sm alt" href={recordHref('M7-H', null, ownerId)}>Freeze my baseline</a></p>}
+    </section>
+  );
+}
+// L34: a genuine error found after the freeze: what it is, the evidence and its effect. The server dates it.
+function CorrectionNote({ reload }) {
+  const [open, setOpen] = useState(false);
+  const [v, setV] = useState({ genuine_error: '', evidence: '', effect: '' });
+  const act = useHkAct();
+  const [busy, run] = useBusy();
+  const set = (k, x) => setV(Object.assign({}, v, { [k]: x }));
+  if (!open) return <p><button className="btn sm alt" onClick={() => setOpen(true)}>Add a correction note</button></p>;
+  const add = e => { e.preventDefault(); run(async () => { if (await act('addCorrectionNote', v, { ok: 'Added the correction note', after: reload })) { setOpen(false); setV({ genuine_error: '', evidence: '', effect: '' }); } }); };
+  return (
+    <form className="formcard" onSubmit={add}>
+      <h3>New correction note</h3>
+      <p className="help">No names and no amounts. The number stays as it was frozen, and the note stays beside it.</p>
+      <Field label="The genuine error" id="cn-e"><textarea id="cn-e" value={v.genuine_error} onChange={e => set('genuine_error', e.target.value)} required /></Field>
+      <Field label="The evidence" id="cn-v"><textarea id="cn-v" value={v.evidence} onChange={e => set('evidence', e.target.value)} required /></Field>
+      <Field label="Its effect on the number" id="cn-f"><textarea id="cn-f" value={v.effect} onChange={e => set('effect', e.target.value)} required /></Field>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? 'Adding…' : 'Add the correction note'}</button><button type="button" className="btn quiet" onClick={() => setOpen(false)}>Close</button></div>
+    </form>
   );
 }
 

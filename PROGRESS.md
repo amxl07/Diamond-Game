@@ -457,6 +457,40 @@ On `main`, from `prompts/hackathon/10a-mission-6.md` and `10-method-missions-6-9
 - **Tests:** `mission6.test.js` (17), named by his rule IDs and check names, with the whole journey from M5-I Confirmed to M6-J Confirmed. Earlier tests now treat Mission 6 as in the app and count nine demo owners. Diamond's 30 and the Hackathon's 449 pass on both stores (479 on Postgres). The walk passed: 518 page visits and all 36 flow steps.
 - **Default added:** HK-76. D5-1's standby week covers Mission 6.
 
+### Phase 9: Mission 7, Freeze (16 December 2026)
+
+On `main`, from `prompts/hackathon/10b-mission-7.md` and `10-method-missions-6-9.md`. Mission 7 is built from the client's records M7-A to M7-I and his coach record M7-J. Missions 8 and 9 stay "not built yet".
+
+- **Crosswalk.** `spec/hackathon/derived/M7/crosswalk_M7.json` maps his 93 Mission 7 fields to B4L4 and B4L5. Two are dropped: `unsealed_timestamp` (HK-69) and `freeze_signature` (his own). `check_crosswalk_M7.py` passes. It reads his money line's words ("amounts", "gaps") as the fields they name. A new `percent` mark keeps the NPR, the three figures and their gaps private (V14) without reading them as rupees. `README.md` lists each difference; his dictionary wins.
+- **Records.**
+  - Codes: instances 1 to 5, distortions VD1, leaks LP1.
+  - Links, not copies (A11): each instance to the Mission 6 instance with its order code; distortions and leaks to the earlier records (and leaks to the set's instances); each Impact Trace row to its leak; the three figures to the distortions; the stack's six rows to their records.
+  - The NPR Calculation keeps a version on every recalculation (A9).
+- **Calculations (A10, L31).** On Phase 8a's B4L4 and B4L5 code:
+  - each instance's moment proven by the document for the moment chosen in M6-E, and whether it is included;
+  - each leak's instances in the set, the impact score and the frequency rank;
+  - the Net Profit Ratio from whole paise, one decimal, may be negative, with the estimate share and the left-out instances;
+  - the three figures: Day 1's reported figure, the expected figure typed once from paper (HK-59), the verified figure and both gaps;
+  - whether the stack passes.
+- **Rules.**
+  - L29: completed instances only, and both Mission 6 instances in the set.
+  - L30: an exclusion for "Other" and a set under five go to the coach.
+  - L32: the freeze is refused, listing what fails, until the six stack records pass and the stack's Mission 6 records are complete.
+  - L33: only the owner freezes, by typing the declaration. The number, Mission 7's records and the Mission 6 records it reads become read-only, with a snapshot.
+  - L34: after it, a dated correction note, or the coach's reissue (version 1 beside version 2, with the reason). R9: a resubmission cannot change the number.
+  - L35: no target field. L36 and F13: the trusted person is a type and a private reference, and "shared in the Community" must be No.
+  - P21: every gap with its rule, the freeze last. P22: M7-J Confirmed opens Mission 8. S10: no standby week.
+- **Flags.** F16: "because" and verdict words in a distortion or a leak. F12: his solution words in a parked fix, with B4L4's own instruction as the message. B4L4's and B4L5's hints run on his records. A trusted person's reference naming a staff member or the coach is a warning.
+- **Coach.** His fourteen M7-J checks with their evidence fields. Prompts: unlisted exclusions, a set under five, each leak's count against its links, ranks that differ, and a trusted person of the type "Other". The NPR is recalculated from the submitted rows beside the calculation, never judged (K13). The review shows the baseline.
+- **Screens.** The baseline panel on the mission page, the coach's review and the coach's owner file:
+  - the NPR with its versions;
+  - the three figures side by side with the gaps;
+  - the frozen number, each version of it and the correction notes, with a form to add one.
+  The freeze box on the Baseline Freeze Record. A checkbox picker for fields that link several records. The Rod's Mission 7 station opens.
+- **Demo cohort:** owner 8 traces the second instance, freezes at 6.6% and has Mission 7 Confirmed, so Mission 8 opens. A new owner 10 (Pillai Cartons, illustrative) is part way through Mission 7. The walk completes his Mission 7 in the browser: the freeze typed there, a correction note added, then submitted, and the coach confirms.
+- **Tests:** `mission7.test.js` (16), named by his rule IDs and check names, with the whole journey from M6-J Confirmed to M7-J Confirmed. Earlier tests now treat Mission 7 as in the app and count ten demo owners. Diamond's 30 and the Hackathon's 465 pass on both stores (495 on Postgres). The walk passed: 732 page visits and all 43 flow steps.
+- **Default added:** HK-77.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
@@ -473,7 +507,8 @@ On `main`, from `prompts/hackathon/10a-mission-6.md` and `10-method-missions-6-9
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5 rows saved on the draft's fields** (any test owner who reached Mission 5 before Phase 8b) stay as they were: nothing is deleted, but his fields start empty for them. Check production for Mission 5 records before this phase is deployed, and decide with the client whether those owners re-enter them.
-- **Missions 7 to 9's fields have no words yet** (HK-35 covers the missions in the app). Each mission's session gives them words and readings for its pending `required_when` phrases (9 left).
+- **Missions 8 and 9's fields have no words yet** (HK-35 covers the missions in the app). Each mission's session gives them words and readings for its pending `required_when` phrases (5 left).
+- **L29 both ways:** if the two Mission 6 instances are no longer among the last five completed, the set cannot be both. The app keeps both instances in the set and the coach sees it; ask the client which wins.
 - **The DR1 and DR4 texts** in the rule matrix are the draft's (empty chair, D1 to D10); HK-75 records what the app does now.
 - **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
-- Next: `09b-client-records-m5-m9.md`, then Missions 6 to 9 (`10a` to `10d`).
+- Next: `10c-mission-8.md`, then `10d-mission-9.md`.

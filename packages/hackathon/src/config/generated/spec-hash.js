@@ -13,5 +13,6 @@ export const SPEC_HASH = {
   "bonus4_6_worksheet_spec.derived.json": "c41c32a2e3cb2341272ef776d66ba2ed42142fce87dfd6d7c7923aaa4e2319a2",
   "app_rules_M5.draft.json": "cfafb5dab8d006196e700801d3bfb06ad1fee9b69540bd054a876947121a4c41",
   "M5/crosswalk_M5.json": "17312675b454cb7fefa43d6d815bbe858273e4469260e740d0bac29e0f04a6e2",
-  "M6/crosswalk_M6.json": "6471264d25ea5abdd6b75dd68b65b5377140ce0a1bad3b6039e3fe08342a9f1f"
+  "M6/crosswalk_M6.json": "6471264d25ea5abdd6b75dd68b65b5377140ce0a1bad3b6039e3fe08342a9f1f",
+  "M7/crosswalk_M7.json": "9b9001f4b41f079f1e16ff1ece6b79cc8708099d7384cf1f06621a2b34f08f79"
 };

@@ -4,8 +4,12 @@
 import { dataRows } from '../fields.js';
 import { leakStats, lookedAcross } from '../calcs-bonus4-6.js';
 import { str, isInt, hinter } from './_b46.js';
+import { COPY } from '../../config/copy.js';
 
+// parked: his flag words (F12) on M7-C fix_parked_note, solution words (B4L3's list): nothing is fixed this mission. The
+// message is B4L4's own instruction (COPY.parkedFix). Not in the worksheet's code.
 export const flags = {
+  parked: t => (/\b(improve|fix|fixed|new system|training|discipline|culture)\b/i.test(t) ? COPY.parkedFix : ''),
   cause: t => /\b(because|due to|as a result of|the reason is|caused by)\b/i.test(t) ? 'That is a cause. Describe what happened, not why you think it happened. “The client asked for three rounds of revisions” is a fact. “…because our proposal was unclear” is speculation.' : '',
 };
 

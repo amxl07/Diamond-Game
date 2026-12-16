@@ -66,24 +66,26 @@ async function visit(page, route, who, width) {
 const hkOwners = accounts.filter(a => a.hkRole === 'owner'), hkCoaches = accounts.filter(a => a.hkRole === 'coach'), hkAdmin = person(a => a.hkRole === 'admin', 'Hackathon admin');
 const george = person(a => /Mathew Auto Parts/.test(a.hkLabel || ''), 'owner on Mission 4'), benny = person(a => a.hkRole === 'coach' && /Benny/.test(a.name), 'second coach');
 const nisha = person(a => /Thomas Printers/.test(a.hkLabel || ''), 'owner mid-way through the handover test');
-const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Missions 5 and 6 confirmed');
+const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Missions 5 to 7 confirmed');
 const divya = person(a => /Krishnan Textiles/.test(a.hkLabel || ''), 'owner part way through Mission 6');
+const arjun = person(a => /Pillai Cartons/.test(a.hkLabel || ''), 'owner part way through Mission 7');
 const bennyToken = await tokenFor(benny.id);
 const queue = await hk(bennyToken, 'queue');
 const ownersOfBenny = await hk(bennyToken, 'owners');
 const rahulFile = await hk(bennyToken, 'ownerFile', { ownerId: ownersOfBenny.find(o => o.business.startsWith('Nambiar')).ownerId });
-const m5Review = rahulFile.reviews.find(r => r.missionId === 'M5').submissionId, m6Review = rahulFile.reviews.find(r => r.missionId === 'M6').submissionId;
+const [m5Review, m6Review, m7Review] = ['M5', 'M6', 'M7'].map(id => rahulFile.reviews.find(r => r.missionId === id).submissionId);
 const hkRoutes = {
   owner: ['hk', 'hk/mission', 'hk/mission/M1', 'hk/mission/M2', 'hk/mission/M3', 'hk/mission/M4', 'hk/record/M1-A', 'hk/record/M1-C', 'hk/record/M1-E/2', 'hk/record/M1-D2/1',
     'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G',
     'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id),
-    'hk/mission/M6', ...['M6-A', 'M6-C/1', 'M6-D/1', 'M6-E', 'M6-F', 'M6-G', 'M6-H'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
-  coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/review/' + m6Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
+    'hk/mission/M6', ...['M6-A', 'M6-C/1', 'M6-D/1', 'M6-E', 'M6-F', 'M6-G', 'M6-H'].map(id => 'hk/record/' + id),
+    'hk/mission/M7', ...['M7-A', 'M7-B', 'M7-C', 'M7-D', 'M7-E', 'M7-F', 'M7-G', 'M7-H', 'M7-I'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
+  coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/review/' + m6Review, 'hk/review/' + m7Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
 const diamondRoutes = { member: ['', 'steps', 'npr', 'board', 'profile'], coach: ['', 'readiness', 'reports', 'board'], partner: ['', 'witness'], admin: ['', 'people', 'holding', 'integrity', 'settings', 'audit', 'reports', 'board'] };
 const walkers = [
-  ...[george, hkOwners[0], hkOwners[1], nisha, rahul, divya].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
+  ...[george, hkOwners[0], hkOwners[1], nisha, rahul, divya, arjun].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
   ['Hackathon coach ' + benny.name, benny.id, hkRoutes.coach], ['Hackathon coach ' + hkCoaches[0].name, hkCoaches[0].id, ['hk', 'hk/owners', 'hk/patterns']],
   ['Hackathon admin', hkAdmin.id, hkRoutes.admin],
   ...Object.entries(diamondRoutes).map(([role, routes]) => ['Diamond ' + role, person(a => a.role === role, 'Diamond ' + role).id, routes]),
@@ -323,9 +325,44 @@ if (flows) {
   step('Mission 6 is Confirmed and Mission 7 waits for the second timeline instance (P20)',
     dHome.missions.find(m => m.missionId === 'M6').state === 'Confirmed' && dHome.missions.find(m => m.missionId === 'M7').state === 'Locked');
 
+  // 8. Mission 7, from part way to Confirmed: the leaks, the Impact Trace, the number, the three figures and the stack
+  // through the API the screens use; the freeze typed in the browser (L33), a correction note added there (L34), and the
+  // submission; the coach confirms in the browser on his fourteen checks, and Mission 8 opens (P22).
+  const ar = await session(arjun.id, WIDTHS[0]), aOwner = call(await tokenFor(arjun.id));
+  S.ok(await aOwner('saveRecord', { recordId: 'M7-C', values: { leaks: [0, 1, 2].map(i => S.leak(i)) } }));
+  S.ok(await aOwner('saveRecord', { recordId: 'M7-D', values: { patterns: S.impact() } }));
+  S.ok(await aOwner('saveRecord', { recordId: 'M7-E', values: S.npr() }));
+  S.ok(await aOwner('saveRecord', { recordId: 'M7-F', values: S.threeFigures() }));
+  S.ok(await aOwner('saveRecord', { recordId: 'M7-G', values: S.stackAnswers() }));
+  await open(ar.page, 'hk/mission/M7');
+  step('The mission shows the three figures side by side (M7-F)', /Reported on Day 1[\s\S]*10\.0%[\s\S]*Verified from evidence[\s\S]*6\.6%/.test(await ar.page.locator('main').innerText()));
+  await open(ar.page, 'hk/record/M7-H');
+  await ar.page.getByLabel(/^Type: “This is where my business honestly is today/).fill(S.BASELINE);
+  await ar.page.getByRole('button', { name: 'Freeze my baseline' }).click();
+  step('The owner freezes the baseline in the browser by typing the declaration (L33)', /Froze your baseline/.test(await toast(ar.page, /Froze your baseline/))
+    && (await aOwner('baselineView', {})).data.frozen?.npr === '6.6');
+  S.ok(await aOwner('saveRecord', { recordId: 'M7-I', values: S.trustedPerson() }));
+  await open(ar.page, 'hk/mission/M7');
+  await ar.page.getByRole('button', { name: 'Add a correction note' }).click();
+  await ar.page.getByLabel('The genuine error').fill('The freight slip of order 4613 was counted twice');
+  await ar.page.getByLabel('The evidence').fill('Freight slip 44 is entered on two ledger pages');
+  await ar.page.getByLabel('Its effect on the number').fill('Direct costs are a little high, so the number is a little low');
+  await ar.page.getByRole('button', { name: 'Add the correction note' }).click();
+  step('A correction note sits beside the frozen number; the number is not edited (L34)', /Added the correction note/.test(await toast(ar.page, /Added the correction note/))
+    && (await aOwner('baselineView', {})).data.corrections.length === 1 && (await aOwner('getRecord', { recordId: 'M7-H' })).data.data.verified_npr === '6.6');
+  await open(ar.page, 'hk/mission/M7');
+  await ar.page.getByRole('button', { name: 'Submit Mission 7' }).click();
+  step('The owner submits Mission 7 in the browser (P21)', /Submitted Mission 7/.test(await toast(ar.page, /Submitted Mission 7/)));
+  const sub8 = (await hk(ashaTok, 'queue')).find(q => q.business.startsWith('Pillai Cartons') && q.missionId === 'M7');
+  await open(c.page, 'hk/review/' + sub8.submissionId);
+  step('The review shows the frozen baseline and its correction note', /My baseline[\s\S]*6\.6%[\s\S]*Note 1/.test(await c.page.locator('main').innerText()));
+  step('The coach confirms Mission 7 in the browser (his fourteen checks, M7-J)', /Confirmed Mission 7/.test(await decide(c.page, sub8.submissionId)));
+  const aHome = (await aOwner('home', {})).data;
+  step('Mission 7 is Confirmed and Mission 8 opens (P22)', aHome.missions.find(m => m.missionId === 'M7').state === 'Confirmed' && aHome.missions.find(m => m.missionId === 'M8').state === 'Open');
+
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.
-  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv]) {
+  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv, ar]) {
     const errors = x.page.errors.filter(e => !/status of (401|409)/.test(e));
     if (errors.length) problems.push('Console errors in a flow: ' + errors.join(' | '));
     await x.context.close();

@@ -14,7 +14,7 @@ import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { setting } from '../config/settings.js';
 import { COPY } from '../config/copy.js';
 import { normalise, filled, isYes } from './fields.js';
-import { scan } from './flags.js';
+import { scan, nameMatchers } from './flags.js';
 import { CUSTOM } from './flags-custom/index.js';
 import { PREFILL as HANDOVER_PREFILL } from './flags-custom/B3L5.js';
 import { nextCode, checkGroup, groupNo } from './codes.js';
@@ -59,11 +59,15 @@ export function instanceOf(def, instance) {
 export const find = (ctx, ownerId, recordId, instance) => ctx.store.one('hk_records', { ownerId, recordId, instance: instance ?? null });
 export const findAll = (ctx, ownerId, recordId) => ctx.store.find('hk_records', { ownerId, recordId });
 
+// L32: the Evidence Stack Review starts with its six rows, one per record of the stack (B4L5), so they always have the
+// same rowIds; the owner answers each.
+const SEEDED = { 'M7-G': { stack_review: D.STACK.map(type => ({ record_type: type })) } };
 function blank(ctx, owner, def, instance) {
-  const at = nowIso(ctx);
+  const at = nowIso(ctx), seed = SEEDED[def.record] || {};
+  const rows = Object.fromEntries(Object.keys(def.tables).map(t => [t, (seed[t] || []).map((data, i) => ({ rowId: 'r' + (i + 1), data, history: [], withdrawn: null, createdAt: at, updatedAt: at }))]));
   return {
     id: newId('hk_records'), ownerId: owner.id, cohortId: owner.cohortId, missionId: def.mission, recordId: def.record, instance,
-    context: 'hackathon', data: {}, rows: Object.fromEntries(Object.keys(def.tables).map(t => [t, []])), rowSeq: 0,
+    context: 'hackathon', data: {}, rows, rowSeq: Object.values(rows).reduce((n, list) => n + list.length, 0),
     flagsOpen: [], versionNo: null, lock: null, pinnedBy: null, changeLog: [], reissue: null, createdAt: at, updatedAt: at,
   };
 }
@@ -185,6 +189,7 @@ export function withdrawRowIn(ctx, rec, def, t, rowId, reason) {
   const row = rowAt(rec, t, rowId);
   if (is(def, t, RUNS)) refuse('rule', 'L10 A run stays on the test log, breaks as well as passes. If it was logged wrong, edit it: your coach still sees what it said before.');
   if (logDate(def, t)) refuse('rule', `L24 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
+  if (def.record === 'M7-G') refuse('rule', 'L32 The six records are fixed: answer the three questions for each.');
   if (row.withdrawn) refuse('rule', `${rowWhere(t, row)}this row was withdrawn already.`);
   if (!filled(reason)) refuse('input', 'Say why you are withdrawing it. The row stays, with your reason, for your coach.');
   row.withdrawn = { reason: String(reason).trim(), at: nowIso(ctx), by: ctx.user.id };
@@ -297,7 +302,36 @@ async function derive(ctx, rec, def) {
     rec.data.owner_stepin_count = (await D.stepIns(ctx, ownerId)).total;
   }
   if (id === 'M6-G') for (const r of activeRows(rec, 'energy_audit')) r.data = merge(r.data, D.auditRow(r.data)); // A10
+  if (id === 'M7-A') { // L29, A10, A11 (HK-77): the moment proven by its document, included or not, and the Mission 6 instance
+    // with the same order code
+    const heads = await findAll(ctx, ownerId, 'M6-C'), moment = (await find(ctx, ownerId, 'M6-E', null))?.data.chosen_moment;
+    for (const r of activeRows(rec, 'instances')) {
+      const head = filled(r.data.instance_ref) ? heads.find(h => D.norm(h.data.instance_ref) === D.norm(r.data.instance_ref)) : null;
+      const proven = D.momentProven(moment, r.data);
+      r.data = merge(r.data, { m6_instance_ref: head?.id ?? null, chosen_moment_proven: proven, included: D.includedOf(r.data, proven) });
+    }
+  }
+  if (id === 'M7-C') { // A10, HK-77: the instances of the set each leak links to
+    const codes = new Set(activeRows(await find(ctx, ownerId, 'M7-A', null), 'instances').map(r => String(r.code)));
+    for (const r of activeRows(rec, 'leaks')) {
+      const links = r.data.linked_ids || [];
+      r.data = merge(r.data, { instances_affected: links.length ? new Set(links.map(String).filter(x => codes.has(x))).size : null });
+    }
+  }
+  if (id === 'M7-D') { // A10: the impact score, and the frequency rank from the Leakage Record
+    const leaks = D.leakRanks(await find(ctx, ownerId, 'M7-C', null));
+    for (const r of activeRows(rec, 'patterns')) r.data = merge(r.data, { impact_score: D.impactScore(r.data), frequency_rank: leaks[r.data.leak_id]?.rank ?? null });
+  }
+  if (id === 'M7-E') { const { error, ...x } = D.nprFrom({ set: await find(ctx, ownerId, 'M7-A', null), costs: await find(ctx, ownerId, 'M6-F', null) }); rec.data = merge(rec.data, x); } // L31
+  if (id === 'M7-F') // A10: the three figures; the reported one from Day 1 (D1V3)
+    rec.data = merge(rec.data, D.figuresFrom({ e: await find(ctx, ownerId, 'M7-E', null), f: rec, reported: (await latestDay1(ctx, ownerId, 'D1V3'))?.data.npr_percent }));
+  if (id === 'M7-G') { // A11, L32: each row's records, and whether the whole stack passes
+    const links = await D.stackLinks(ctx, ownerId);
+    for (const r of activeRows(rec, 'stack_review')) r.data = merge(r.data, { record_links: links[r.data.record_type]?.length ? links[r.data.record_type] : null });
+    rec.data = merge(rec.data, { all_pass: D.allPass(activeRows(rec, 'stack_review')) });
+  }
 }
+const NOT_STAFF = 'It cannot be a member of your staff or a coach.'; // B4L5's words (L36)
 const RESULT_M5 = ['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
   'overrides_logged', 'overrides_by_reason', 'seat_result'];
 const MIN_OBSERVED = 3; // S12: at least three observed decisions
@@ -393,6 +427,11 @@ async function flagsFor(ctx, rec, def) {
     if (filled(copied) && filled(rec.data.line1_bottleneck) && rec.data.line1_bottleneck !== copied)
       out.push({ field: 'line1_bottleneck', key: 'L8', coach: true, message: 'Line 1 is not the same as the Bottleneck Note. It is copied from there and changes only to correct a typo.' });
   }
+  if (def.record === 'M7-I' && filled(rec.data.person_ref)) { // L36: a reference that names someone in the Person Register, or the coach
+    const owner = await ctx.store.get('hk_owners', rec.ownerId), coach = owner?.coachId ? await ctx.store.get('users', owner.coachId) : null;
+    if (nameMatchers(await privateNames(ctx, rec.ownerId), coach?.name ?? '').some(re => re.test(rec.data.person_ref)))
+      out.push({ field: 'person_ref', key: 'not_staff', message: NOT_STAFF });
+  }
   if (def.record === 'M5-H') { // HK-49: the warnings in B3L5's result message are hints on the seat result
     const h = await D.handover(ctx, rec.ownerId, rec);
     out.push(...CUSTOM.B3L5.hints(h.values, WORKSHEETS.B3L5).filter(x => !x.table));
@@ -414,6 +453,8 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
   await derive(ctx, rec, def);
   if (def.record === 'M1-E') Object.assign(out, await slotRules(ctx, rec, before));
   M.guardChange(mission, def, before, rec);
+  if (def.record === 'M7-F' && filled(before.data.expected_npr) && !sameValue(before.data.expected_npr, rec.data.expected_npr))
+    refuse('rule', 'HK-59 ' + COPY.expectedTypedOnce); // typed once, from paper
   if (def.record === 'M1-D1') await consent(ctx, rec, found);
   const changed = !sameValue(before, { data: rec.data, rows: rec.rows });
   if (opts.decision && !changed) refuse('input', 'Nothing changed. A decision changes something and says why.');
@@ -451,12 +492,20 @@ const DEPENDENTS = {
   'M1-C': ['M1-E', 'M2-A'], 'M1-D1': ['M2-A', 'M2-B'], 'M1-D2': ['M2-C'], 'M1-E': ['M1-E'],
   'M2-A': ['M2-B', 'M2-C'], 'M2-B': ['M2-C'], 'M2-C': ['M2-B'], 'M3-D': ['M3-E', 'M3-F'], 'M3-E': ['M3-F'], 'M4-E': ['M4-F', 'M6-A', 'M6-F'],
   'M4-A': ['M5-B'], 'M4-G': ['M5-B'], 'M5-C': ['M5-E', 'M5-H'], 'M5-E': ['M5-H'], 'M5-F': ['M5-E', 'M5-H', 'M6-F'], 'M5-G': ['M5-E', 'M5-H'],
-  'M3-A': ['M6-A'], 'M3-F': ['M6-F'], 'M6-A': ['M6-C'], 'M6-D': ['M6-E'],
+  'M3-A': ['M6-A'], 'M3-F': ['M6-F'], 'M6-A': ['M6-C'], 'M6-D': ['M6-E', 'M7-G'],
+  // Mission 7: the set reads the Mission 6 instances and the moment; the NPR the set and the hidden costs; the three
+  // figures the NPR; the ranks the leaks; the stack the records it reviews.
+  'M6-C': ['M7-A', 'M7-G'], 'M6-E': ['M7-A'], 'M6-F': ['M7-E', 'M7-G'], 'M6-H': ['M7-G'],
+  'M7-A': ['M7-C', 'M7-E'], 'M7-B': ['M7-G'], 'M7-C': ['M7-D', 'M7-G'], 'M7-D': ['M7-G'], 'M7-E': ['M7-F'],
 };
 async function refresh(ctx, owner, def, depth) {
   if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
-  for (const id of DEPENDENTS[def.record] || []) for (const rec of await findAll(ctx, owner.id, id)) {
-    try { await write(ctx, owner, RECORDS[id], rec.instance, async () => ({}), { depth: depth + 1 }); }
+  for (const id of DEPENDENTS[def.record] || []) await touch(ctx, owner, id, depth + 1);
+}
+// Writes a record again so its derived values follow what they read (Day 1's reported figure reaches M7-F this way).
+export async function touch(ctx, owner, recordId, depth = 0) {
+  for (const rec of await findAll(ctx, owner.id, recordId)) {
+    try { await write(ctx, owner, RECORDS[recordId], rec.instance, async () => ({}), { depth }); }
     catch (e) { if (!(e instanceof Refusal)) throw e; }
   }
 }
@@ -547,13 +596,14 @@ export const publicDef = def => ({
   // Every field carries its label: the client's, or for the fields the app works out (APP_DERIVED, GAP) the label in
   // config/copy.js (HK-35).
   fields: def.fields.filter(f => !f.hidden).map(f => Object.fromEntries(DEF_KEYS.filter(k => f[k] !== undefined && f[k] !== null && (k !== 'money' || f.money)).map(k => [k, k === 'rule_text' ? readable(f[k]) : f[k]]))),
-  tables: Object.values(def.tables).map(t => ({ name: t.name, label: t.label, itemLabel: t.itemLabel, min: t.min, max: t.max, code: t.code?.field || null })),
+  tables: Object.values(def.tables).map(t => ({ name: t.name, label: t.label, itemLabel: t.itemLabel, min: t.min, max: t.max, code: t.code?.field || null, nameField: t.nameField })),
   links: Object.fromEntries(Object.entries(def.links).map(([k, x]) => [k, x.derived ? 'derived' : x.newGroup ? 'newGroup' : x.group ? 'group' : x.version ? 'version' : x.record ? 'record' : 'row'])),
 });
 
 // The choices for each link field the owner picks (A4): the target's live rows (confirmed entries only for P5,
 // contradictions only for L4), and the Failure Groups so far.
-const SUMMARY = ['function', 'verbatim_text', 'conflict_restated', 'issue_line', 'what_happened', 'answer', 'original_complaint', 'decision_text', 'order_ref'];
+const SUMMARY = ['function', 'verbatim_text', 'conflict_restated', 'issue_line', 'what_happened', 'answer', 'original_complaint', 'decision_text', 'order_ref',
+  'instance_ref', 'pattern_text', 'decision'];
 const short = s => (s.length > 70 ? s.slice(0, 67) + '…' : s);
 async function linkOptions(ctx, rec, def) {
   const out = {};

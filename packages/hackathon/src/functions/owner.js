@@ -46,6 +46,11 @@ export function register(def) {
   def('requestStandby', ['owner'], async (ctx, a) => S.requestStandby(ctx, await own(ctx, a), a)); // S1 to S9
   def('lockAnchor', ['owner'], async (ctx, a) => M.lockAnchor(ctx, await own(ctx, a), a));      // L5 L7
   def('freezeWorkflow', ['owner'], async (ctx, a) => M.freezeWorkflow(ctx, await own(ctx, a), a)); // L11
+  def('freezeBaseline', ['owner'], async (ctx, a) => M.freezeBaseline(ctx, await own(ctx, a), a)); // L32 L33
+  def('addCorrectionNote', ['owner'], async (ctx, a) => M.addCorrectionNote(ctx, await own(ctx, a), a)); // L34
+  // Mission 7's baseline at a glance: the NPR and its versions, the three figures, the frozen number and its notes.
+  // Private figures: the owner and the coach only (V14).
+  def('baselineView', ['owner', 'coach'], async (ctx, a) => D.baselineView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the baseline' })).id));
   def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L22
   // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A10, L21).
   def('handoverView', READERS, async (ctx, a) => D.handoverView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the handover test' })).id, istDate(ctx.now())));

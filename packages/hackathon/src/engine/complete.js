@@ -37,7 +37,8 @@ export const WHEN = {
 // Missions 5 to 9: his required_when phrases come from the import as conditions on the field they name (WHEN_M59 in
 // import-spec.mjs), on the row a column is on, or on the record. A phrase the import left pending (Missions 6 to 9)
 // has no reading until its mission's session; those missions are locked, so nothing asks for one.
-const holds = (c, v) => (c.always ? true : c.never ? false : c.all ? c.all.every(x => holds(x, v))
+const holds = (c, v) => (c.always ? true : c.never ? false : c.all ? c.all.every(x => holds(x, v)) : c.any ? c.any.some(x => holds(x, v))
+  : c.differs ? filled(v[c.differs[0]]) && filled(v[c.differs[1]]) && String(v[c.differs[0]]) !== String(v[c.differs[1]])
   : c.is === 'yes' ? isYes(v[c.field]) : c.is === 'no' ? isNo(v[c.field]) : c.in ? c.in.includes(v[c.field])
   : c.starts ? String(v[c.field] ?? '').startsWith(c.starts) : c.gt != null ? Number(v[c.field]) > c.gt : false);
 export const whenOf = (def, f) => (f.when ? ({ data, row }) => holds(f.when, row ?? data)
@@ -78,6 +79,24 @@ const CONSISTENCY = {
   },
   'M6-F': rec => activeRows(rec, 'hidden_costs').filter(r => !filled(r.data.hours) && !filled(r.data.rupees))
     .map(r => ({ field: 'hidden_costs', rowId: r.rowId, message: `Hidden cost ${r.code}: give the hours lost or the rupees, or both.` })),
+  // Mission 7, in B4L5's and B4L4's words. L29: only completed instances belong in the set; fewer than five needs a reason.
+  'M7-A': rec => {
+    const rows = activeRows(rec, 'instances');
+    return [...rows.filter(r => r.data.completed === false).map(r => ({ rule: 'L29', field: 'instances', rowId: r.rowId,
+      message: `Instance ${r.code}: only completed instances (payment received) belong in the set. Remove it, or wait until payment is received.` })),
+    ...(rows.length && rows.length < 5 && !filled(rec.data.set_size_reason) ? [{ field: 'set_size_reason', message: '“If fewer than five instances: why”: Required if you list fewer than five instances.' }] : [])];
+  },
+  'M7-B': rec => activeRows(rec, 'distortions').filter(r => r.data.facts_not_causes === false)
+    .map(r => ({ field: 'distortions', rowId: r.rowId, message: `Distortion ${r.code}: rewrite it as what happened, not why, then answer Yes.` })),
+  // HK-77: a leak ties to the instances it appeared in; its count is no lower, and Incident or Pattern follows from them.
+  'M7-C': rec => activeRows(rec, 'leaks').flatMap(r => {
+    const n = r.data.instances_affected, c = r.data.count, at = { field: 'leaks', rowId: r.rowId };
+    if (n === 0) return [{ ...at, message: `Leak ${r.code}: link the instances of your baseline set it appeared in.` }];
+    if (!Number.isInteger(n)) return [];
+    const kind = n >= 2 ? 'Pattern' : 'Incident';
+    return [...(Number.isInteger(c) && c < n ? [{ ...at, message: `Leak ${r.code}: the count (${c}) cannot be lower than the number of instances (${n}).` }] : []),
+      ...(filled(r.data.incident_or_pattern) && r.data.incident_or_pattern !== kind ? [{ ...at, message: `Leak ${r.code} appears in ${n} instance${n === 1 ? '' : 's'} of your set, so it is ${kind === 'Pattern' ? 'a Pattern' : 'an Incident'}.` }] : [])];
+  }),
 };
 // A worksheet's own consistency rule run on a Mission record's rows; "Seat Card 2" reads as the card's code, SC2.
 function onRows(rec, table, extra, specId) {
@@ -89,18 +108,19 @@ function onRows(rec, table, extra, specId) {
 const COMPLETE = { M1: 'P14', M2: 'P14', M3: 'P14', M4: 'P14' }; // P27 for Missions 5 to 9
 export function recordGaps(def, rec) {
   const gaps = [], where = place(def, rec.instance), rule = COMPLETE[def.mission] || 'P27';
-  const gap = (message, extra = {}) => gaps.push({ rule, recordId: def.record, instance: rec.instance, ...extra, message: `${where}: ${message}` });
+  const gap = (message, extra = {}, r = rule) => gaps.push({ rule: r, recordId: def.record, instance: rec.instance, ...extra, message: `${where}: ${message}` });
   for (const f of def.top) if (needs(def, f, { data: rec.data, rec }) && empty(f, rec.data[f.name])) gap(`${todo(f)} “${label(f)}”.`, { field: f.name });
   for (const t of Object.values(def.tables)) {
     let complete = 0;
     for (const r of activeRows(rec, t.name).filter(r => hasData(t, r.data))) {
       const miss = t.columns.filter(c => needs(def, c, { data: rec.data, row: r.data, rec }) && empty(c, r.data[c.name]));
-      if (miss.length) gap(`${t.itemLabel} ${r.code ?? ''}`.trimEnd() + `: complete ${miss.map(label).join('; ')}.`, { field: t.name, rowId: r.rowId });
+      const id = r.code ?? (t.nameField ? r.data[t.nameField] : null) ?? ''; // a row with no code is named by its field (M7-D's leak, M7-G's record)
+      if (miss.length) gap(`${t.itemLabel} ${id}`.trim() + `: complete ${miss.map(label).join('; ')}.`, { field: t.name, rowId: r.rowId });
       else complete++;
     }
     if (complete < t.min) gap(`${t.label}: ${t.min} complete needed, ${complete} so far.`, { field: t.name });
   }
-  for (const g of CONSISTENCY[def.record]?.(rec) || []) gap(g.message, { field: g.field, ...(g.rowId ? { rowId: g.rowId } : {}) });
+  for (const g of CONSISTENCY[def.record]?.(rec) || []) gap(g.message, { field: g.field, ...(g.rowId ? { rowId: g.rowId } : {}) }, g.rule || rule);
   return gaps;
 }
 
@@ -124,12 +144,12 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
 
   // An empty Founder Override Log is a valid log (F14 prompts the coach), so it need not be started.
   const optional = missionId === 'M5' ? ['M5-F'] : [];
-  for (const def of missionRecords(missionId).filter(d => d.store === 'records' && d.record !== 'M4-G' && !optional.includes(d.record))) { // M4-G: P11
+  for (const def of missionRecords(missionId).filter(d => d.store === 'records' && !['M4-G', 'M7-H'].includes(d.record) && !optional.includes(d.record))) { // M4-G: P11; M7-H: P21
     const have = of(def.record);
     for (const n of instancesNeeded(def, have, orders)) {
       const rec = have.find(r => r.instance === n);
       if (rec) gaps.push(...recordGaps(def, rec));
-      else gap({ M5: 'P17', M6: 'P19' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
+      else gap({ M5: 'P17', M6: 'P19', M7: 'P21' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
     }
   }
   const noted = filled(ownerNote);
@@ -168,7 +188,59 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
 
   if (missionId === 'M5') gaps.push(...await chairGaps(ctx, owner, one, { noted, standbyUsed }));
   if (missionId === 'M6') gaps.push(...await truthGaps(ctx, owner, one));
+  if (missionId === 'M7') gaps.push(...await freezeGaps(ctx, owner, one));
   return gaps;
+}
+
+// P21: what a Mission 7 submission needs beyond each record being complete (P27): the set holds both Mission 6
+// instances (L29); the number can be worked out (L31); distortions and ranks agree with the set and the leaks (B4L4);
+// the Day 1 figure is there; the trusted person is never shared in the Community (F13). Until the freeze, the stack's
+// records from Mission 6 are complete and the owner's review passes (L32), and the freeze itself is still to do (P21).
+async function freezeGaps(ctx, owner, one) {
+  const out = [], gap = (rule, recordId, message, extra = {}) => out.push({ rule, recordId, instance: null, ...extra, message });
+  const set = one('M7-A'), rows = set ? activeRows(set, 'instances') : [];
+  if (set) {
+    const heads = (await ctx.store.find('hk_records', { ownerId: owner.id, recordId: 'M6-C' })).sort((a, b) => a.instance - b.instance);
+    const missing = heads.filter(h => !rows.some(r => r.data.m6_instance_ref === h.id)).map(h => `${h.data.instance_ref} (instance ${h.instance})`);
+    if (missing.length) gap('L29', 'M7-A', `Baseline Set: the set must include both Mission 6 instances. Add ${missing.join(' and ')}, with the same order code.`);
+  }
+  const e = one('M7-E');
+  if (e) { const x = D.nprFrom({ set, costs: await ctx.store.one('hk_records', { ownerId: owner.id, recordId: 'M6-F', instance: null }) });
+    if (x.error && !/^(Instance|Complete)/.test(x.error)) gap('L31', 'M7-E', `NPR Calculation: ${x.error}`); }
+  for (const r of one('M7-B') ? activeRows(one('M7-B'), 'distortions') : [])
+    if (set && Number.isInteger(r.data.count_in_set) && r.data.count_in_set > rows.length)
+      gap('P27', 'M7-B', `Visibility Distortion Record: Distortion ${r.code}: it cannot appear in more instances than the ${rows.length} in your baseline set.`, { rowId: r.rowId });
+  const leaks = D.leakRanks(one('M7-C')), d = one('M7-D');
+  if (one('M7-C') && d) { // one Impact Trace row per pattern, none for an incident; threat ranks 1 to the number of patterns, no ties (B4L4)
+    const ranked = activeRows(d, 'patterns'), patterns = Object.values(leaks).filter(l => l.pattern), seen = {};
+    for (const p of patterns) { const n = ranked.filter(r => r.data.leak_id === p.code).length;
+      if (!n) gap('P27', 'M7-D', `Impact Trace: add a row for the pattern ${p.code}.`);
+      if (n > 1) gap('P27', 'M7-D', `Impact Trace: ${p.code} has ${n} rows. One row for each pattern.`); }
+    for (const r of ranked) {
+      const l = leaks[r.data.leak_id];
+      if (l && !l.pattern) { gap('P27', 'M7-D', `Impact Trace: ${l.code} is an incident. Incidents are listed but not ranked: withdraw its row.`, { rowId: r.rowId }); continue; }
+      const t = r.data.threat_rank;
+      if (!l || !Number.isInteger(t)) continue;
+      if (t < 1 || t > patterns.length) gap('P27', 'M7-D', `Impact Trace: Pattern ${l.code}: rank each pattern from 1 to ${patterns.length} by threat to stability.`, { rowId: r.rowId });
+      else if (seen[t]) gap('P27', 'M7-D', `Impact Trace: two patterns share the threat rank ${t}. Rank them 1 to ${patterns.length} with no ties.`, { rowId: r.rowId });
+      else seen[t] = true;
+    }
+  }
+  const f = one('M7-F');
+  if (f && f.data.reported_npr == null) gap('P27', 'M7-F', 'Three Figures and Gap: your Day 1 reported figure is missing. Add it on the Foundation page (Baseline Profile), and the figures fill in.', { field: 'reported_npr' });
+  const i = one('M7-I');
+  if (i?.data.shared_in_community === true) gap('F13', 'M7-I', 'Trusted Person Share: “Have I shared my number in the Community?” must be No. Nobody can verify an income claim, so it proves nothing.');
+  if (one('M7-H')?.lock?.kind === 'baseline') return out;
+  // L32, before the freeze: the stack's records from Mission 6 are complete, and each of the six passes the owner's review.
+  for (const id of ['M6-C', 'M6-D', 'M6-F', 'M6-H'])
+    for (const rec of (await ctx.store.find('hk_records', { ownerId: owner.id, recordId: id })).sort((a, b) => (a.instance ?? 0) - (b.instance ?? 0)))
+      out.push(...recordGaps(RECORDS[id], rec).map(g => ({ ...g, rule: 'L32' })));
+  for (const r of one('M7-G') ? activeRows(one('M7-G'), 'stack_review') : []) {
+    const no = Object.entries(D.STACK_ASKS).filter(([k]) => isNo(r.data[k])).map(([, w]) => w + ': No');
+    if (no.length) gap('L32', 'M7-G', `Evidence Stack Review: ${r.data.record_type} does not pass (${no.join(', ')}). Fix the weak record first. A freeze on a weak stack means nothing.`, { rowId: r.rowId });
+  }
+  gap('P21', 'M7-H', 'Baseline Freeze Record: freeze your baseline before you submit. Type the declaration once everything above it is complete and your evidence stack passes.');
+  return out;
 }
 
 // P19: what a Mission 6 submission needs beyond each record being complete (P27), without the sealed figure and without

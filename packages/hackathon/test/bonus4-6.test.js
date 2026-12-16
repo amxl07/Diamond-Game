@@ -76,7 +76,7 @@ const TRIGGERS = {
   B4L1: { broad: 'Everything we sell this year', pct: 'I expect 12% because of rework' },
   B4_D3V1: { dateguess: 'About 12/11/2026' },
   B4L3: { datefact: 'last week', solution: 'They need training', seat: 'Me, at the desk', seatrole: 'I had it' },
-  B4L4: { cause: 'It was late because the van broke' },
+  B4L4: { cause: 'It was late because the van broke', parked: 'Fix the carton size with a new system' },
   B5L1: { act: 'He chases the dates', vague: 'Dispatched promptly if it feels urgent' },
   B5_D3V2: { vague: 'Fix it promptly', oneseat: 'Sales and dispatch', evidence: 'From memory', when: 'Soon' },
   B5L3: { datefact: 'yesterday', fact: 'Late because the customer was angry', steps: 'Sorted it out', evidence: 'I am sure it was done' },
@@ -91,7 +91,8 @@ const TRIGGERS = {
 
 test('F12 every Bonus 4 to 6 custom flag fires on its own example, in the client\'s words', () => {
   for (const id of B46) {
-    const spec = WORKSHEETS[id].custom_flags.flatMap(f => f.messages).sort((a, b) => b.length - a.length);
+    // The client's words: the worksheet's flag messages, and its instructions (B4L4's "Park it." for his parked-fix flag, F12).
+    const spec = [...WORKSHEETS[id].custom_flags.flatMap(f => f.messages), ...WORKSHEETS[id].instructions.split('\n')].sort((a, b) => b.length - a.length);
     for (const [key, fn] of Object.entries(CUSTOM[id].flags)) {
       const [text, values] = [].concat(TRIGGERS[id]?.[key] ?? []);
       assert.ok(text, `${id} ${key} needs an example`);

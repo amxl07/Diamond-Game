@@ -28,15 +28,17 @@ const FILES = {
 // Each mission's crosswalk: his fields to the worksheet fields, words for fields no worksheet holds, and the app's own
 // fields beside his (HK-71, HK-75; Missions 6 to 9 one per session, 10-method-missions-6-9.md). Not the client's files.
 // Mission 5's is a flat map; Mission 6's on is in the shape of his Missions 1 to 4 crosswalk.
-const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json' };
-function crosswalkOf(x) { // { fields: {key: target}, labels, words (that win over the worksheet's), private, app_fields }
-  if (!x.records) return { fields: x.fields, labels: x.labels, words: {}, private: {}, app_fields: x.app_fields };
-  const out = { fields: {}, labels: {}, words: {}, private: {}, app_fields: x.app_fields || [] };
+const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json', M7: 'M7/crosswalk_M7.json' };
+// percent: a figure his dictionary keeps private as money (V14) that is a percentage, so not rupees (Mission 7).
+function crosswalkOf(x) { // { fields: {key: target}, labels, words (that win over the worksheet's), private, percent, app_fields }
+  if (!x.records) return { fields: x.fields, labels: x.labels, words: {}, private: {}, percent: {}, app_fields: x.app_fields };
+  const out = { fields: {}, labels: {}, words: {}, private: {}, percent: {}, app_fields: x.app_fields || [] };
   for (const r of x.records) for (const f of r.fields) {
     const key = `${r.record}.${f.mission_field}`;
     if (f.worksheet_targets[0]) out.fields[key] = f.worksheet_targets[0];
     if (f.label) out.words[key] = f.label;
     if (f.private) out.private[key] = true;
+    if (f.percent) out.percent[key] = true;
   }
   return out;
 }
@@ -126,7 +128,7 @@ const TABLE_OF = {
   'M8-A': 'activities', 'M8-B': 'loops', 'M8-C': 'presentations', 'M8-E': 'deviation_log', 'M8-G': { touchpoint: 'touchpoints', overload: 'seat_loads' },
   'M9-D': { number_row: 'numbers' }, 'M9-G': 'progress_log', 'M9-H': 'strain_log', 'M9-I': 'reviews',
 };
-const ON_RECORD = ['M5-B.workflow_version_ref', 'M5-C.version_no']; // a row record's field that belongs to the record
+const ON_RECORD = ['M5-B.workflow_version_ref', 'M5-C.version_no', 'M7-G.all_pass']; // a row record's field that belongs to the record
 const tableOf = (record, f) => {
   const t = TABLE_OF[record];
   if (!t || ON_RECORD.includes(`${record}.${f.name}`)) return null;
@@ -161,10 +163,18 @@ export const WHEN_M59 = {
   'If interim': { field: 'outcome', starts: 'Interim' },
   'M6-A.stabilised_evidence_note': { field: 'stabilised_basis', in: ['Other evidence'] },
   'One of two': { never: true }, // M6-F hours or rupees: at least one, checked as a pair (complete.js)
+  // Mission 7 (HK-77). The link to a Mission 6 instance is the app's; fewer than five instances is checked on the set.
+  'If traced': { never: true },
+  'If under 5': { never: true }, // M7-A set_size_reason: complete.js counts the set's rows
+  'If it differs from frequency': { differs: ['threat_rank', 'frequency_rank'] },
+  'If any fail': { any: [no('complete'), no('dated'), no('consistent_with_others')] },
 };
+// His auto fields the owner answers instead (HK-77): a hidden cost is not tied to an instance of the set, so the app
+// cannot tell how far the hidden costs reach; the owner answers, as in B4L5.
+const TYPED = { 'M7-E.hidden_cost_coverage': 'HK-77' };
 const DKIND = { string: 'short_text', integer: 'number', decimal: 'number', boolean: 'yes_no', enum: 'select', multi_enum: 'multi_select',
   date: 'date', datetime: 'datetime', list: 'link_list', ordered_list: 'link_list' };
-const TICKS = ['M5-E.five_points_covered', 'M6-C.real_instance', 'M6-H.judged_note_check']; // a statement to tick, as the worksheets' declarations
+const TICKS = ['M5-E.five_points_covered', 'M6-C.real_instance', 'M6-H.judged_note_check', 'M7-F.no_judgement']; // a statement to tick, as the worksheets' declarations
 function dictKind(record, f, src) {
   if (f.data_type === 'boolean') return src ? (src.kind === 'checkbox' ? 'checkbox' : 'yes_no') : TICKS.includes(`${record}.${f.name}`) ? 'checkbox' : 'yes_no';
   if (f.data_type === 'string' && ['short_text', 'long_text'].includes(src?.kind)) return src.kind;
@@ -279,7 +289,7 @@ export function build() {
 
   // His field dictionary (Missions 5 to 9), with each built mission's crosswalk for words, rule text and flags (HK-71).
   const XL = Object.keys(CROSSWALKS).map(m => src['crosswalk' + m]).reduce((a, x) => ({ fields: { ...a.fields, ...x.fields }, labels: { ...a.labels, ...x.labels },
-    words: { ...a.words, ...x.words }, private: { ...a.private, ...x.private }, app_fields: [...a.app_fields, ...x.app_fields] }));
+    words: { ...a.words, ...x.words }, private: { ...a.private, ...x.private }, percent: { ...a.percent, ...x.percent }, app_fields: [...a.app_fields, ...x.app_fields] }));
   const hk69 = [], pending = [];
   for (const r of src.dictionary.records) {
     if (HK69.records.includes(r.record)) { hk69.push(`record ${r.record} ${r.title}`); continue; }
@@ -290,8 +300,8 @@ export function build() {
       if (HK69.fields.includes(key)) { hk69.push(`field ${key}`); continue; }
       const t = XL.fields[key] || null, hit = t ? target(t) : null;
       if (t && !hit) missing.push(`${key} -> ${t}`);
-      const s = hit?.field || null, typed = HK69.typed.includes(key);
-      if (typed) hk69.push(`field ${key} typed by the owner, not calculated`);
+      const s = hit?.field || null, typed = HK69.typed.includes(key) || key in TYPED;
+      if (HK69.typed.includes(key)) hk69.push(`field ${key} typed by the owner, not calculated`);
       const when = df.required_when ? WHEN_M59[key] ?? WHEN_M59[df.required_when] ?? null : null;
       if (df.required_when && !when) pending.push(`${key}: "${df.required_when}"`);
       const kind = dictKind(r.record, df, s), auto = df.auto && !typed;
@@ -301,7 +311,7 @@ export function build() {
         label: XL.words[key] ?? s?.label ?? XL.labels[key] ?? null,
         kind,
         data_type: df.data_type,
-        required: !!df.required && !auto && !df.required_when,
+        required: (!!df.required || typed) && !auto && !df.required_when, // a typed one is asked for, as its worksheet does
         required_when: df.required_when || null,
         when,
         choices: kind === 'yes_no' ? ['Yes', 'No'] : df.choices || (['select', 'multi_select'].includes(kind) ? s?.choices?.filter(c => c !== 'Other step') || null : null),
@@ -310,7 +320,8 @@ export function build() {
         max: s?.max ?? (range ? +range[2] : null),
         read_only: auto,
         private: !!(df.private_money || df.private_names || s?.private || XL.private[key]),
-        money: !!df.private_money, // V14
+        money: !!df.private_money && !XL.percent[key], // V14: rupees, kept as whole paise
+        ...(XL.percent[key] ? { percent: true } : {}),
         names_source: !!df.private_names,
         scan_for_flags: !!s?.scan_for_flags,
         skip_verdict: !!s?.skip_verdict,

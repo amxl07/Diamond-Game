@@ -14,7 +14,7 @@ import { setting } from '../config/settings.js';
 import { normalise, filled } from './fields.js';
 import { scan } from './flags.js';
 import { nowIso, seesPrivate } from './access.js';
-import { privateNames } from './records.js';
+import { privateNames, touch } from './records.js';
 
 const SPEC_MAJOR = '1'; // HK-24: the worksheet kit's spec_version is 1.0; files from another major version are refused
 const SKIP = new Set(['readonly_text', 'calculate_button', 'info_block']);
@@ -55,6 +55,7 @@ async function save(ctx, owner, def, data, extra) {
     ownerId: owner.id, cohortId: owner.cohortId, worksheetId: def.spec_id, data: { ...data, ...CALC[def.spec_id]?.(data) },
     savedAt: nowIso(ctx), by: ctx.user.id, ...extra,
   });
+  if (def.spec_id === 'D1V3') await touch(ctx, owner, 'M7-F'); // the reported figure reaches the three figures (A10)
   return present(ctx, row);
 }
 

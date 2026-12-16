@@ -7,7 +7,8 @@
 // review can work them out from exactly what was submitted, and as a loader that reads the owner's current records.
 import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { CALC, MIN_RUNS } from './calcs.js';
-import { filled, isYes } from './fields.js';
+import { nprOut, rupeesText, tenths1, pointsGap } from './calcs-bonus4-6.js';
+import { filled, isYes, isNo } from './fields.js';
 import { find, findAll } from './records.js';
 import { diffDays, istDate } from '@diamond/core/lib/util.js';
 
@@ -203,6 +204,90 @@ export async function timelineView(ctx, ownerId, { coach = false } = {}) {
   const m = (await find(ctx, ownerId, 'M6-E', null))?.data;
   return { instances, onFile: await instancesOnFile(ctx, ownerId), needed: 2,
     moment: m ? { chosen: m.chosen_moment ?? null, earned: m.earned_date ?? null, books: m.books_date ?? null, recordedBeforeEarned: m.recorded_before_earned ?? null, gapDays: m.gap_days ?? null } : null };
+}
+
+/* ---------------- Mission 7 ---------------- */
+// HK-77: the instance's moment is proven when the document for the moment chosen in M6-E is given and is not "not
+// proven". Null while that document is not typed yet. An instance is included only when completed and proven (L29).
+const MOMENT_PROOF = { Order: 'order_confirmation_ref', Invoice: 'invoice_ref', Payment: 'bank_entry_ref', Delivery: 'delivery_proof_ref' };
+export function momentProven(moment, d) {
+  const ref = d?.[MOMENT_PROOF[moment]];
+  if (!MOMENT_PROOF[moment] || !filled(ref)) return null;
+  return !/^not\s+proven$/i.test(String(ref).trim());
+}
+export const includedOf = (d, proven) => (d.completed == null || proven == null ? null : d.completed === true && proven === true);
+// A10, HK-77: a leak is a pattern when it appears in two or more instances of the set; the frequency rank is 1 + the
+// patterns with a higher count, ties sharing a rank (B4L4's leaks).
+export function leakRanks(leaks) {
+  const rows = active(leaks, 'leaks').map(r => ({ code: r.code, count: r.data.count, instances: r.data.instances_affected ?? null, pattern: (r.data.instances_affected ?? 0) >= 2 }));
+  const pats = rows.filter(r => r.pattern);
+  return Object.fromEntries(rows.map(r => [r.code, { ...r, rank: r.pattern ? 1 + pats.filter(p => p.count > r.count).length : null }]));
+}
+const IMPACT = ['profit_unpredictable', 'repeated_delays', 'planning_confidence_reduced', 'keeps_affecting_customers', 'triggers_further_decisions'];
+export const impactScore = d => (IMPACT.every(k => d[k] != null) ? IMPACT.filter(k => isYes(d[k])).length : null);
+// L31, A10: the Net Profit Ratio by B4L5's npr, on the set's rows in the worksheet's names, in whole paise. Hidden costs
+// are M6-F's rupees, estimates included and shown apart (HK-77); the step-in hours are M6-F's (A12), never priced.
+export const FORMULA = 'NPR = (revenue earned - evidenced direct costs - evidenced hidden costs) / revenue earned x 100. One decimal place. May be negative.';
+const yn = v => (v === true ? 'Yes' : v === false ? 'No' : '');
+const TEXT = ['instance_ref', 'order_confirmation_ref', 'invoice_ref', 'bank_entry_ref', 'delivery_proof_ref', 'books_entry_ref', 'exclusion_reason', 'cost_evidence_refs'];
+const NPR_OUT = ['included_instances', 'total_revenue_earned', 'total_direct_costs', 'net_kept', 'npr_percent', 'estimate_share_percent', 'excluded_revenue_note'];
+export function nprFrom({ set, costs }) {
+  const rows = active(set, 'instances'), money = x => (Number.isInteger(x) ? rupeesText(x) : '');
+  const priced = active(costs, 'hidden_costs').filter(r => Number.isInteger(r.data.rupees));
+  const t = priced.reduce((n, r) => n + r.data.rupees, 0), e = priced.filter(r => isYes(r.data.is_estimate)).reduce((n, r) => n + r.data.rupees, 0);
+  const n = nprOut({
+    instances: rows.map(r => ({ ...Object.fromEntries(TEXT.map(k => [k, r.data[k] ?? ''])), completed: yn(r.data.completed), chosen_moment_proven: yn(r.data.chosen_moment_proven),
+      cost_complete: yn(r.data.cost_complete), revenue_earned: money(r.data.revenue_earned), direct_cost: money(r.data.direct_cost) })),
+    hidden_costs_priced_total: rupeesText(t), hidden_costs_estimate_part: rupeesText(e),
+  }, WORKSHEETS.B4L5);
+  const out = { formula_text: FORMULA, hidden_costs_evidenced: t, hidden_costs_estimate_part: e, owner_hours_unpriced: costs?.data.owner_stepin_hours ?? null };
+  if (n.err) return { ...out, ...Object.fromEntries(NPR_OUT.map(k => [k, null])), error: n.err.replace(/^Instance (\d+)/, (m, k) => 'Instance ' + (rows[k - 1]?.code ?? k)) };
+  return { ...out, included_instances: n.s.inc, total_revenue_earned: n.s.rev, total_direct_costs: n.s.dir, net_kept: n.s.rev - n.s.dir - t,
+    npr_percent: n.out.npr_percent, estimate_share_percent: n.out.estimate_share_percent, excluded_revenue_note: n.out.excluded_note, error: null };
+}
+// A10, HK-59: the three figures: reported (Day 1, D1V3), expected (typed from paper) and verified (M7-E), with the two
+// gaps in percentage points, one decimal.
+export function figuresFrom({ e, f, reported }) {
+  const r = tenths1(reported), v = e?.data.npr_percent ?? null, x = f?.data.expected_npr ?? null;
+  return { reported_npr: r, verified_npr: v, gap_reported_verified: r != null && v != null ? pointsGap(r, v) : null,
+    gap_expected_verified: x != null && v != null ? pointsGap(x, v) : null };
+}
+// L32: the six records of the evidence stack (his names), and the records each row reviews (A11).
+export const STACK = ['Revenue Timeline', 'Hidden Cost Record', 'Commercial Decision Record', 'Visibility Distortion Record', 'Leakage Record', 'Impact Trace'];
+export const STACK_RECORDS = { 'Revenue Timeline': ['M6-C', 'M6-D'], 'Hidden Cost Record': ['M6-F'], 'Commercial Decision Record': ['M6-H'],
+  'Visibility Distortion Record': ['M7-B'], 'Leakage Record': ['M7-C'], 'Impact Trace': ['M7-D'] };
+export async function stackLinks(ctx, ownerId) {
+  const out = {};
+  for (const [type, ids] of Object.entries(STACK_RECORDS))
+    out[type] = (await Promise.all(ids.map(id => findAll(ctx, ownerId, id)))).flatMap(list => list.sort((a, b) => (a.instance ?? 0) - (b.instance ?? 0)).map(r => r.id));
+  return out;
+}
+export const STACK_ASKS = { complete: 'complete', dated: 'dated', consistent_with_others: 'consistent' };
+// B4L5 stack: Yes when all three answers of all six records are Yes; No as soon as one is No; empty until answered.
+export function allPass(rows) {
+  const answers = rows.flatMap(r => Object.keys(STACK_ASKS).map(k => r.data[k]));
+  return answers.some(isNo) ? false : rows.length === STACK.length && answers.every(isYes) ? true : null;
+}
+// The baseline at a glance (the owner's mission page and the coach's): the NPR and its versions until the freeze (L31),
+// the three figures side by side, and the frozen number with each version of it and the correction notes (L33, L34).
+// Owner and coach only (V14).
+export async function baselineView(ctx, ownerId) {
+  const [e, f, g, h] = await Promise.all(['M7-E', 'M7-F', 'M7-G', 'M7-H'].map(id => find(ctx, ownerId, id, null)));
+  const versions = e ? (await ctx.store.find('hk_versions', { recordKey: e.id })).sort((a, b) => a.versionNo - b.versionNo) : [];
+  const frozen = h?.lock?.kind === 'baseline' ? h.lock : null;
+  return {
+    npr: e ? { versionNo: e.versionNo, npr: e.data.npr_percent ?? null, included: e.data.included_instances ?? null, excluded: e.data.excluded_revenue_note ?? null,
+      checked: e.data.arithmetic_checked_by_owner === true } : null,
+    versions: versions.map(v => ({ versionNo: v.versionNo, on: v.on, npr: v.data.npr_percent ?? null, included: v.data.included_instances ?? null, frozen: !!v.lockedAt })),
+    figures: f ? { reported: f.data.reported_npr ?? null, expected: tenths1(f.data.expected_npr), verified: f.data.verified_npr ?? null,
+      gapReported: f.data.gap_reported_verified ?? null, gapExpected: f.data.gap_expected_verified ?? null } : null,
+    stackPasses: g ? g.data.all_pass ?? null : null,
+    frozen: frozen && { no: frozen.baselineNo, npr: frozen.npr, at: frozen.at, declaration: h.data.freeze_declaration ?? null, snapshotId: h.data.evidence_snapshot_id ?? null },
+    baselines: [...(h?.locks || []), ...(frozen ? [frozen] : [])].filter(l => l.kind === 'baseline')
+      .map(l => ({ no: l.baselineNo, npr: l.npr, at: l.at, reissueReason: l.reissueReason ?? null })),
+    reissue: h && !h.lock && h.reissue ? { reason: h.reissue.reason, at: h.reissue.at } : null,
+    corrections: h?.data.correction_notes || [],
+  };
 }
 
 // The card's status (Draft, In test, Official, Adjusted, Withdrawn), worked out when it is read: only the card the

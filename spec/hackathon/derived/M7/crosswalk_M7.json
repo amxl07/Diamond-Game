@@ -1,0 +1,1175 @@
+{
+ "version": "derived-1",
+ "written_on": "2026-12-16",
+ "scope": "Mission 7 (Freeze): his records M7-A to M7-I, mapped to the Bonus 4 worksheets B4L4 and B4L5.",
+ "about": "Not the client's file. percent marks a figure his dictionary keeps private as money (V14) that is a percentage, one decimal, and so not rupees. His field dictionary (mission_records_field_dictionary_M5-M9.json, 14 December 2026) is the source for Mission 7's records and fields; he had no Bonus worksheets, so he made no crosswalk (his gap G-k). This file is in the shape of his Missions 1 to 4 crosswalk. Each field names the worksheet field it maps to, for its words, rule text and flags, or none, with his status words. label gives the app's words where the worksheet's do not fit his field or there is no worksheet field. His dictionary wins for what the app stores. See README.md.",
+ "source_spec": [
+  "mission_records_field_dictionary_M5-M9.json",
+  "bonus4_6_worksheet_spec.derived.json"
+ ],
+ "status_codes": {
+  "MATCH": "Same meaning and same name in the worksheet. No work beyond storing it.",
+  "RENAMED": "Same meaning, different name. Map the name; no behaviour change.",
+  "TYPE_DIFF": "Same meaning, different data type or format (e.g. boolean vs Yes/No choice, date vs text, typed text vs tick box). Developer maps it.",
+  "CHOICES_DIFF": "Same meaning, different choice list. A decision may be needed on which list the app uses.",
+  "GRANULARITY_DIFF": "Same meaning, held at a different level (e.g. one tick for the worksheet vs one per row).",
+  "WS_CALC": "The worksheet calculates and shows this value. The app recomputes it from the stored rows.",
+  "APP_DERIVED": "No worksheet field. The app derives it from other records or fields (links, counts, system flags).",
+  "GAP": "Neither a worksheet field nor derivable. The app must add the field or rule.",
+  "DIAMOND_ONLY": "Diamond only. Stays empty in Silver. No worksheet field.",
+  "NEW_RECORD": "New record. Specified in Deliverable 3 (M1-E, M3-G) or 4 (coach confirmations).",
+  "DROPPED": "Mission field removed by a decision from Manoj. Not built."
+ },
+ "status_counts": {
+  "TYPE_DIFF": 10,
+  "MATCH": 30,
+  "APP_DERIVED": 14,
+  "WS_CALC": 15,
+  "CHOICES_DIFF": 6,
+  "RENAMED": 10,
+  "GRANULARITY_DIFF": 5,
+  "DROPPED": 2,
+  "GAP": 1
+ },
+ "records": [
+  {
+   "record": "M7-A",
+   "mission": "M7",
+   "title": "Baseline Set",
+   "cardinality": "up to 5 rows, plus set-level fields",
+   "worksheets": [
+    "B4L5"
+   ],
+   "note": "One record: up to five instance rows and the set-level fields (his G-i). An instance is included only when payment is received and the chosen moment is proven (L29).",
+   "fields": [
+    {
+     "mission_field": "instance_no",
+     "mission_type": "integer 1 to 5",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L5:instances.instance_no"
+     ],
+     "note": "The worksheet numbers the rows as text; the app numbers instances 1 to 5 in the order they are added (a row code).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "instance_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.instance_ref"
+     ],
+     "note": "An order code; no customer name.",
+     "action": "none"
+    },
+    {
+     "mission_field": "m6_instance_ref",
+     "mission_type": "text",
+     "mission_required": "If traced",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "A link to the Mission 6 Revenue Timeline instance with the same order code, ignoring case and spacing (A11, HK-77). L29: both Mission 6 instances must be in the set.",
+     "action": "dev",
+     "label": "My Mission 6 instance (when it is one)"
+    },
+    {
+     "mission_field": "completed",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.completed"
+     ],
+     "note": "Yes or No in both. L29: only a completed instance (payment received) belongs in the set.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "order_confirmation_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.order_confirmation_ref"
+     ],
+     "note": "A document number, or \"not proven\".",
+     "action": "none"
+    },
+    {
+     "mission_field": "invoice_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.invoice_ref"
+     ],
+     "note": "As order_confirmation_ref.",
+     "action": "none"
+    },
+    {
+     "mission_field": "bank_entry_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.bank_entry_ref"
+     ],
+     "note": "As order_confirmation_ref.",
+     "action": "none"
+    },
+    {
+     "mission_field": "delivery_proof_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.delivery_proof_ref"
+     ],
+     "note": "As order_confirmation_ref.",
+     "action": "none"
+    },
+    {
+     "mission_field": "books_entry_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.books_entry_ref"
+     ],
+     "note": "As order_confirmation_ref.",
+     "action": "none"
+    },
+    {
+     "mission_field": "chosen_moment_proven",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B4L5:instances.chosen_moment_proven"
+     ],
+     "note": "The worksheet asks the owner; his is worked out \"from the proofs and M6-E\": the document for the moment chosen in M6-E (Order: the order confirmation; Invoice: the invoice; Payment: the bank entry; Delivery: the delivery proof) is given and is not \"not proven\" (HK-77).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "included",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:instances.included"
+     ],
+     "note": "Worked out as B4L5 npr does: completed and the moment proven (L29, A10). A boolean in his; the worksheet writes Yes or \"No: excluded for now\".",
+     "action": "dev"
+    },
+    {
+     "mission_field": "exclusion_reason",
+     "mission_type": "enum",
+     "mission_required": "If excluded",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L5:instances.exclusion_reason"
+     ],
+     "note": "The worksheet says \"Outside the boundary of my flow\"; his \"Outside the Engagement Boundary\" wins. L30: \"Other\" is flagged to the coach.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "revenue_earned",
+     "mission_type": "decimal",
+     "mission_required": "If included",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.revenue_earned"
+     ],
+     "note": "Private (V14). Whole paise.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "direct_cost",
+     "mission_type": "decimal",
+     "mission_required": "If included",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.direct_cost"
+     ],
+     "note": "Private (V14). Whole paise.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "cost_evidence_refs",
+     "mission_type": "text",
+     "mission_required": "If included",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.cost_evidence_refs"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "cost_complete",
+     "mission_type": "boolean",
+     "mission_required": "If included",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:instances.cost_complete"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "selection_rule_confirmed",
+     "mission_type": "boolean",
+     "mission_required": "set level",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L5:set_rule_confirmed"
+     ],
+     "note": "A tick in both, required (L29).",
+     "action": "none"
+    },
+    {
+     "mission_field": "set_size_reason",
+     "mission_type": "text",
+     "mission_required": "If under 5",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:set_size_reason"
+     ],
+     "note": "Required with fewer than five instances (B4L5).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4L5:instances.instance_note"
+     ],
+     "note": "The worksheet has a note on each instance; his is one note for the set.",
+     "action": "dev",
+     "label": "Note on the set (optional, plain fact)"
+    }
+   ]
+  },
+  {
+   "record": "M7-B",
+   "mission": "M7",
+   "title": "Visibility Distortion Record",
+   "cardinality": "3 or more rows",
+   "worksheets": [
+    "B4L4"
+   ],
+   "note": "",
+   "fields": [
+    {
+     "mission_field": "vd_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L4:distortions.vd_id"
+     ],
+     "note": "VD1, VD2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "what_happened",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.what_happened"
+     ],
+     "note": "F16: \"because\" and verdict words are flagged (the worksheet's cause flag and the shared verdict flag).",
+     "action": "none"
+    },
+    {
+     "mission_field": "period_or_date",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.period_or_date"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "count_in_set",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.count_in_set"
+     ],
+     "note": "No more than the instances in the baseline set (B4L4).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "should_have_shown_up",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.should_have_shown_up"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_report_shows",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.what_report_shows"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "report_source",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.report_source"
+     ],
+     "note": "The same five choices.",
+     "action": "none"
+    },
+    {
+     "mission_field": "linked_ids",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4L4:distortions.linked_source"
+     ],
+     "note": "The worksheet has one optional free-text source; his is a list of links to rows of M3-D, M4-E, M5-F, M6-F or M6-H (A11), one at least.",
+     "action": "dev",
+     "label": "The earlier records it came from"
+    },
+    {
+     "mission_field": "facts_not_causes",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:distortions.facts_not_causes"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M7-C",
+   "mission": "M7",
+   "title": "Leakage Record",
+   "cardinality": "as many as needed",
+   "worksheets": [
+    "B4L4"
+   ],
+   "note": "",
+   "fields": [
+    {
+     "mission_field": "leak_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L4:leaks.leak_id"
+     ],
+     "note": "LP1, LP2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "pattern_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:leaks.pattern_text"
+     ],
+     "note": "The cause and verdict flags, as M7-B (F16).",
+     "action": "none"
+    },
+    {
+     "mission_field": "count",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.leak_count"
+     ],
+     "note": "No lower than the instances it appeared in (B4L4). \"Backed by linked records\" is the coach's check (leak_counts_backed).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "dates",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L4:leaks.leak_dates"
+     ],
+     "note": "His list; the app keeps the worksheet's dates separated by commas, so B4L4's hint can count them against the count.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "instances_affected",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B4L4:leaks.instances_affected"
+     ],
+     "note": "The worksheet has it typed; his is worked out \"out of the set\": the baseline-set instances (M7-A) the leak links to (HK-77).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "linked_ids",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4L4:leaks.leak_linked_source"
+     ],
+     "note": "The worksheet has one optional free-text source; his is a list of links (A11): to the baseline-set instances it appeared in (M7-A), and to rows of M3-D, M4-E, M5-F, M6-F or M6-H.",
+     "action": "dev",
+     "label": "The instances and earlier records it ties to"
+    },
+    {
+     "mission_field": "incident_or_pattern",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L4:leaks.incident_or_pattern"
+     ],
+     "note": "The worksheet works it out (\"Pattern\" or \"Incident (not ranked)\"); his is chosen, Incident or Pattern, and must agree with the instances it links: Incident for one, Pattern for more (HK-77).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "feeling_check",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:leaks.feeling_check"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "fix_parked_note",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.parked_fix_note"
+     ],
+     "note": "His flag words (F12): solution words are flagged, nothing is fixed this mission. The message is B4L4's own instruction.",
+     "action": "dev"
+    }
+   ]
+  },
+  {
+   "record": "M7-D",
+   "mission": "M7",
+   "title": "Impact Trace",
+   "cardinality": "one row per pattern",
+   "worksheets": [
+    "B4L4"
+   ],
+   "note": "One row per pattern; incidents are listed in M7-C but not ranked.",
+   "fields": [
+    {
+     "mission_field": "leak_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "A link to the pattern's row in the Leakage Record (A11). The worksheet answers the Impact Trace on each leak's own row; his is a row per pattern.",
+     "action": "dev",
+     "label": "The leak pattern"
+    },
+    {
+     "mission_field": "profit_unpredictable",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.it_profit_unpredictable"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "repeated_delays",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.it_repeated_delays"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "planning_confidence_reduced",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.it_planning_confidence"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "keeps_affecting_customers",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.it_keeps_affecting_customers"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "triggers_further_decisions",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L4:leaks.it_triggers_decisions"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "impact_score",
+     "mission_type": "integer 0 to 5",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L4:leaks.impact_score"
+     ],
+     "note": "The Yes answers out of five (A10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "frequency_rank",
+     "mission_type": "integer",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L4:leaks.frequency_rank"
+     ],
+     "note": "1 + the patterns with a higher count in M7-C; ties share a rank (A10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "threat_rank",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:leaks.threat_rank"
+     ],
+     "note": "1 to the number of patterns, no ties (B4L4).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "rank_reason",
+     "mission_type": "text",
+     "mission_required": "If it differs from frequency",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L4:leaks.rank_reason"
+     ],
+     "note": "Needed when the threat rank differs from the frequency rank.",
+     "action": "dev"
+    }
+   ]
+  },
+  {
+   "record": "M7-E",
+   "mission": "M7",
+   "title": "NPR Calculation",
+   "cardinality": "versions allowed until freeze",
+   "worksheets": [
+    "B4L5"
+   ],
+   "note": "Versions until the freeze (A9, L31).",
+   "fields": [
+    {
+     "mission_field": "version_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The version the app keeps on each recalculation (A9).",
+     "action": "dev",
+     "label": "Version"
+    },
+    {
+     "mission_field": "formula_text",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "His confirmed formula (G-e), shown beside the number.",
+     "action": "dev",
+     "label": "The formula"
+    },
+    {
+     "mission_field": "included_instances",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:included_instances"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "total_revenue_earned",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:total_revenue_earned"
+     ],
+     "note": "Whole paise, private (V14).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "total_direct_costs",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:total_direct_costs"
+     ],
+     "note": "Whole paise, private (V14).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "hidden_costs_evidenced",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B4L5:hidden_costs_priced_total"
+     ],
+     "note": "The worksheet has it typed from the Lesson 3 record; his is summed from M6-F's rupees, rows added in Mission 7 included. As B4L5, it includes the estimates, which are shown separately (HK-77).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "hidden_costs_estimate_part",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B4L5:hidden_costs_estimate_part"
+     ],
+     "note": "Summed from M6-F's rupees marked as an estimate.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "hidden_cost_coverage",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L5:hidden_cost_coverage"
+     ],
+     "note": "His choices win. His is marked auto, but a hidden cost (M6-F) is not tied to an instance of the set, so the app cannot tell; the owner answers, as in B4L5 (HK-77).",
+     "action": "decision"
+    },
+    {
+     "mission_field": "owner_hours_unpriced",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B4L5:owner_hours_unpriced"
+     ],
+     "note": "The step-in hours on M6-F (A12): the step-ins counted from M3-F, M4-E and M5-F, in hours by the owner's estimate, never priced.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "net_kept",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:net_kept"
+     ],
+     "note": "Whole paise, private (V14).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "npr_percent",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:npr_percent"
+     ],
+     "note": "One decimal, may be negative (L31, HK-74). Private; a percentage, not rupees.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "estimate_share_percent",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:estimate_share_percent"
+     ],
+     "note": "Estimates as a share of all costs, one decimal.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "excluded_revenue_note",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:excluded_note"
+     ],
+     "note": "The instances left out, with their reasons.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "arithmetic_checked_by_owner",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L5:arithmetic_checked"
+     ],
+     "note": "A tick in both.",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M7-F",
+   "mission": "M7",
+   "title": "Three Figures and Gap",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B4L5"
+   ],
+   "note": "",
+   "fields": [
+    {
+     "mission_field": "reported_npr",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L5:reported_npr"
+     ],
+     "note": "The worksheet has it typed; his is read from Day 1 (D1V3 npr_percent), read-only.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "expected_npr",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L5:expected_npr"
+     ],
+     "note": "HK-59, HK-69: typed by the owner from the paper written in Mission 6, as B4L5, never unsealed. Once saved it cannot be changed.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "unsealed_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "N",
+     "status": "DROPPED",
+     "worksheet_targets": [],
+     "note": "HK-69: there is no sealed figure in the Hackathon.",
+     "action": "none"
+    },
+    {
+     "mission_field": "verified_npr",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:verified_npr"
+     ],
+     "note": "From M7-E.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "gap_reported_verified",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:gap_reported_verified"
+     ],
+     "note": "Reported minus verified, in percentage points, one decimal.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "gap_expected_verified",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:gap_expected_verified"
+     ],
+     "note": "Expected minus verified, as above.",
+     "action": "dev",
+     "percent": true
+    },
+    {
+     "mission_field": "visible_reasons",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L5:visible_reasons"
+     ],
+     "note": "The worksheet takes text; his is a list of links to rows of M7-B (A11).",
+     "action": "dev",
+     "label": "The Visibility Distortions that explain part of the gap"
+    },
+    {
+     "mission_field": "reflection",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:reflection"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "no_judgement",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet as a field; it is B4L5's instruction beside the reflection. A tick.",
+     "action": "dev",
+     "label": "I have not judged myself, and I have not judged my accountant"
+    }
+   ]
+  },
+  {
+   "record": "M7-G",
+   "mission": "M7",
+   "title": "Evidence Stack Review",
+   "cardinality": "6 rows",
+   "worksheets": [
+    "B4L5"
+   ],
+   "note": "Six rows, filled in by the app.",
+   "fields": [
+    {
+     "mission_field": "record_type",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L5:stack_review.record_type"
+     ],
+     "note": "The worksheet names each record with its lesson; his six names win. The app writes the six rows.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "record_links",
+     "mission_type": "list auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Links to the records each row reviews (A11).",
+     "action": "dev",
+     "label": "The records"
+    },
+    {
+     "mission_field": "complete",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:stack_review.complete"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "dated",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:stack_review.dated"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "consistent_with_others",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:stack_review.consistent_with_others"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "issue_note",
+     "mission_type": "text",
+     "mission_required": "If any fail",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:stack_review.issue_note"
+     ],
+     "note": "Needed when any answer is No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "all_pass",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:stack_all_pass"
+     ],
+     "note": "On the record, not a row. L32: the freeze needs Yes.",
+     "action": "dev"
+    }
+   ]
+  },
+  {
+   "record": "M7-H",
+   "mission": "M7",
+   "title": "Baseline Freeze Record",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B4L5"
+   ],
+   "note": "There is no target field (L35).",
+   "fields": [
+    {
+     "mission_field": "baseline_version_no",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "1, then 2 after a coach-directed reissue (L34).",
+     "action": "dev",
+     "label": "Baseline version"
+    },
+    {
+     "mission_field": "verified_npr",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Copied from M7-E at the freeze.",
+     "action": "dev",
+     "label": "The number frozen: my verified Net Profit Ratio (%)",
+     "percent": true
+    },
+    {
+     "mission_field": "evidence_snapshot_id",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The snapshot of the records the freeze made read-only (L33).",
+     "action": "dev",
+     "label": "Evidence snapshot"
+    },
+    {
+     "mission_field": "freeze_declaration",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L5:freeze_declaration"
+     ],
+     "note": "The worksheet ticks the sentence; his has the owner type it (DEC-3, L33).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "freeze_signature",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "DROPPED",
+     "worksheet_targets": [],
+     "note": "His own drop: no signature fields (DEC-3 extended, his G-b).",
+     "action": "none"
+    },
+    {
+     "mission_field": "freeze_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B4L5:freeze_timestamp"
+     ],
+     "note": "The server's time of the freeze.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Frozen, written by the freeze.",
+     "action": "dev",
+     "label": "Status"
+    },
+    {
+     "mission_field": "correction_notes",
+     "mission_type": "list",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B4L5:corrections"
+     ],
+     "note": "The worksheet's corrections table; his one list. Each note is dated by the server and is added only after the freeze (L34).",
+     "action": "dev",
+     "label": "Correction notes"
+    },
+    {
+     "mission_field": "coach_directed_reissue",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Set when the coach directs a reissue (L34).",
+     "action": "dev",
+     "label": "Reissue directed by my coach"
+    }
+   ]
+  },
+  {
+   "record": "M7-I",
+   "mission": "M7",
+   "title": "Trusted Person Share",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B4L5"
+   ],
+   "note": "",
+   "fields": [
+    {
+     "mission_field": "person_type",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L5:trusted_person_type"
+     ],
+     "note": "The worksheet says \"Other (not staff, not a coach)\"; his \"Other\" wins. Neither list holds staff or a coach (L36).",
+     "action": "decision"
+    },
+    {
+     "mission_field": "person_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B4L5:trusted_person_name_private"
+     ],
+     "note": "A private reference (V17), required in his.",
+     "action": "dev",
+     "private": true
+    },
+    {
+     "mission_field": "share_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B4L5:share_date"
+     ],
+     "note": "The worksheet takes text; his is a date.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "asked_how_do_you_know",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B4L5:asked_how_do_you_know"
+     ],
+     "note": "The worksheet adds \"Not shared yet\"; his is Yes or No.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "questions_asked",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:questions_asked"
+     ],
+     "note": "Optional in the worksheet, required in his.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "evidence_gaps_found",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B4L5:evidence_gaps_found"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "shared_in_community",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet ticks \"I have not posted my number\"; his asks whether it was shared in the Community, and it must be No (F13, L36). Not mapped: the answers run the other way. His Mission file name is shared_in_hub (U5).",
+     "action": "dev",
+     "label": "Have I shared my number in the Community?"
+    }
+   ]
+  }
+ ],
+ "app_fields": [],
+ "worksheet_only_fields": [
+  "B4L4 instances_looked_at: the baseline set (M7-A) gives the number of instances.",
+  "B4L4 day1_left_out, private_staff_names and fact_check: not in his records.",
+  "B4L4 leak_pattern_count and leak_incident_count: worked out on the coach's review, not stored.",
+  "B4L5 chosen_moment: chosen once, in Mission 6 (M6-E), and read from there.",
+  "B4L5 hidden_cost_basis, share_status, any_correction and fact_check: not in his records.",
+  "B4L5 expected_on_paper: his records hold the expected figure typed once (HK-59, HK-69), with no tick of its own.",
+  "B4L5 not_posted: his shared_in_community asks it the other way round (F13)."
+ ]
+}
