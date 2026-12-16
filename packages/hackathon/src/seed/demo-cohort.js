@@ -422,6 +422,62 @@ export async function doM8(a, { start = '2026-12-04', log = true } = {}) {
   ok(await a('saveRecord', { recordId: 'M8-G', values: profileSummary() }));
 }
 
+// Mission 9 on his field dictionary: the ideas count, one initiative from the Founder Dependence Profile (the Sales
+// Coordinator confirms freight rates within a limit), the gate (go), the sheet's three numbers and the rollback card,
+// locked; the window, two progress entries and one strain entry, a pace review and the result (illustrative).
+export const ideas = () => ({ ideas_alive: 7, ideas_moved_frozen_number: 1, principle_most_likely_broken: 'One at a time',
+  what_it_would_look_like: 'A second change starts before the freight rate change has run for a week' });
+export const initiative = (extra = {}) => ({ initiative_text: 'Let the Sales Coordinator confirm freight rates up to 10 percent above the last rate for the route',
+  profit_driver: 'Direct costs', source_record: 'Founder Dependence Profile (M8-G)', source_ref: 'The structural improvement in my profile, from T1 and T2',
+  problem_not_initiative_check: 'Yes', one_driver_check: 'Yes', ...extra });
+export const gate = (extra = {}) => ({ q1_absorb: 'Yes', q1_evidence: 'The Sales Coordinator closed 2 of 2 rate deviations on time in the loop window',
+  q2_structural_reason: 'Yes', q2_evidence: 'Freight rate is 2 of my 2 operational touchpoints in the profile', q3_reversible: 'Yes',
+  q3_way_back: 'I take the rate decision back the same day', q4_emotional_push: 'No', q4_note: 'The idea came from my profile counts, not from a wish to step back',
+  q5_other_major_issue: 'No', q5_evidence: 'The loop window logged 3 deviations, and none is open', decision: 'Go', ...extra });
+const NUMBERS = { Performance: ['Freight cost per urgent order', 1200, 'Freight slips in the order file, the baseline set', 'Down', 3],
+  Health: ['Rates I confirm myself in a week', 6, 'My Founder Dependence Profile, T1 and T2', 'Down', 2],
+  Learning: ['Rates the Sales Coordinator confirms without asking', 0, 'The order file', 'Up', 2] };
+export const sheet = (extra = {}) => ({ seat_ref: 'SC2',
+  numbers: Object.entries(NUMBERS).map(([kind, [name, starting_value, starting_value_source, expected_direction, first_review]], i) =>
+    ({ rowId: 'r' + (i + 1), name, starting_value, starting_value_source, expected_direction, first_review, ...extra[kind] })) });
+export const card = (extra = {}) => ({ condition_text: 'The Sales Coordinator asks me about 3 rates in a row that are inside the limit', condition_number: 3,
+  condition_unit: 'Entries', tied_to_health_number: 'Yes', decider_seat: 'The Operations Manager', told_by_seat: 'The Sales Coordinator',
+  rollback_means: 'I confirm every rate again, as before the change', next_step_after: 'Add nothing new, and confirm the old way holds for 3 days before trying again', ...extra });
+export const LOCK = 'These numbers and this trigger are locked before I begin. I will not rewrite them.';
+export const windowRules = (start = '2026-12-04', extra = {}) => ({ window_start: start, log_as_it_happens: true, no_midweek_changes: true, ...extra });
+const when = (day, time) => `${day}T${time}:00+05:30`;
+export const progress = (i, day = '2026-12-04', extra = {}) => ({ ...[
+  { entry_datetime: when(day, '10:00'), what_changed: 'The Sales Coordinator confirmed the rate for order 4640', when: 'Day 1, 10 am',
+    what_i_saw: 'Confirmed in 40 minutes, inside the 3 working hours', linked_number: 'Learning', neutral_language_test: 'Yes', early_movement_not_proof: 'Yes' },
+  { entry_datetime: when(day, '11:00'), what_changed: 'The freight cost for order 4642 was recorded', when: 'Day 1, 11 am',
+    what_i_saw: 'The freight cost was 1,150 for the order', linked_number: 'Performance', neutral_language_test: 'Yes', early_movement_not_proof: 'Yes' },
+][i], ...extra });
+export const strain = (day = '2026-12-04', extra = {}) => ({ entry_datetime: when(day, '11:30'), category: 'Rework', what_happened: 'One rate was entered twice in the order file',
+  appeared_before: 'No', ...extra });
+export const paceReview = (extra = {}) => ({ q1_strain_increased: 'One strain entry, a rework, in the window', q2_temporary_or_recurring: 'Temporary',
+  q3_adding_new_piece_increases_instability: 'No', q4_pace_decision: 'Maintain', evidence_refs: ['SL1', 'PL2'], rollback_triggered: 'No', ...extra });
+export const result9 = (extra = {}) => ({ results: [['r1', 1150], ['r2', 2], ['r3', 4]].map(([rowId, observed_value]) => ({ rowId, observed_value })),
+  outcome: 'Confirmed', learning_hidden_in_outcome_check: 'Yes', next_gate_decision: 'A second idea goes through the gate again, after one more window',
+  reflection: 'The rate decision held with the Sales Coordinator for the whole window', ...extra });
+
+// The whole of Mission 9, for an owner whose Mission 8 is Confirmed. lock: false stops before the lock; window: false
+// stops after it.
+export async function doM9(a, { start = '2026-12-04', lock = true, window = true } = {}) {
+  ok(await a('saveRecord', { recordId: 'M9-A', values: ideas() }));
+  ok(await a('saveRecord', { recordId: 'M9-B', values: initiative() }));
+  ok(await a('saveRecord', { recordId: 'M9-C', values: gate() }));
+  ok(await a('saveRecord', { recordId: 'M9-D', values: sheet() }));
+  ok(await a('saveRecord', { recordId: 'M9-E', values: card() }));
+  if (!lock) return;
+  ok(await a('lockInitiative', { declaration: LOCK }));
+  if (!window) return;
+  ok(await a('saveRecord', { recordId: 'M9-F', values: windowRules(start) }));
+  ok(await a('saveRecord', { recordId: 'M9-G', values: { progress_log: [progress(0, start), progress(1, start)] } }));
+  ok(await a('saveRecord', { recordId: 'M9-H', values: { strain_log: [strain(start)] } }));
+  ok(await a('saveRecord', { recordId: 'M9-I', values: { reviews: [paceReview()] } }));
+  ok(await a('saveRecord', { recordId: 'M9-J', values: result9() }));
+}
+
 /* ---------------- the coach ---------------- */
 export const passAll = missionId => Object.fromEntries(coachDef(missionId).checks.map(c => [c.name, 'pass']));
 // The coach's record for an owner's waiting submission. Passing "scorecard confirmed" on Mission 3 needs the
@@ -490,7 +546,8 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
 
   // 7 to 11 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owners 8 to
   // 11, Confirmed) or is running (owner 7). Owner 8 has Missions 6 and 7 Confirmed and has begun Mission 8, owner 9 is
-  // part way through Mission 6, owner 10 part way through Mission 7, and owner 11 has Mission 8 Confirmed.
+  // part way through Mission 6, owner 10 part way through Mission 7, and owner 11 has Mission 8 Confirmed and has begun
+  // Mission 9.
   const fast = [[o7, owners[6]], [o8, owners[7]], [o9, owners[8]], [o10, owners[9]], [o11, owners[10]]];
   const step = async (day, fn) => { at(day); for (const [o, x] of fast) await fn(o, x); };
   await step('2026-11-05', async o => { await doM1(o); ok(await o('submitMission', { missionId: 'M1' })); });
@@ -541,6 +598,12 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await o11('saveRecord', { recordId: 'M8-G', values: profileSummary() }));
   ok(await o11('submitMission', { missionId: 'M8' }));
   at('2026-12-10'); await review(c(owners[10]), owners[10].ownerId, 'M8', { checks: { nothing_changed_beyond_loops: 'flag' } });
+  // 11. Mission 9 begun the same day: the gate said go, the sheet and card locked at noon, and the window started, with
+  // its first progress entry. Still to come: the rest of the window, the pace review and the result.
+  at('2026-12-10', 12); await doM9(o11, { window: false });
+  at('2026-12-10', 16);
+  ok(await o11('saveRecord', { recordId: 'M9-F', values: windowRules('2026-12-10') }));
+  ok(await o11('saveRecord', { recordId: 'M9-G', values: { progress_log: [progress(0, '2026-12-10', { entry_datetime: '2026-12-10T15:00:00+05:30', when: 'Day 1, 3 pm' })] } }));
   // 8. Mission 6, Confirmed on 8 December with one timeline instance: Mission 7 waits for the second (P20).
   at('2026-12-03'); await doM6(o8);
   at('2026-12-07'); ok(await o8('submitMission', { missionId: 'M6' }));

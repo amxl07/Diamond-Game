@@ -29,6 +29,9 @@ export const COPY = {
   expectedTypedOnce: 'Your expected figure is typed once, exactly as you wrote it on paper. A guess only teaches you something if you never edit it.',
   correctionBeforeFreeze: 'A correction note is for after the freeze. Before it, fix the evidence itself.',
   parkedFix: 'When you name a gap, you will want to fix it. Park it. This worksheet records. It does not repair. Change no price, discount or cost.',
+  // Mission 9. L45: the owner types B6_D3V3's lock sentence (DEC-3, no signature). The end of the programme window.
+  lockDeclaration: 'These numbers and this trigger are locked before I begin. I will not rewrite them.',
+  programmeEnded: 'Mission 9 is confirmed. The programme window has ended.',
   // L41, B5_D3V2's own words: what a loop is for.
   loopsWatch: 'Each loop watches and corrects. None of them changes a price, a discount or a cost.',
   // E9, Deliverable 3: shown when a person declines a Pain Scan.

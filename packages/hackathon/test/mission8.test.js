@@ -249,7 +249,7 @@ test('P22 P23 P24 K7 a whole Mission 8 through the one door: from M7-J Confirmed
   assert.deepEqual([await state(w, 'M8'), await state(w, 'M9')], ['Confirmed', 'Open'], 'P24');
   const cr = await w.store.one('hk_coach_records', { submissionId: sub.id });
   assert.deepEqual([cr.recordCode, cr.status], ['M8-H', 'Confirmed']);
-  refused(await a('submitMission', { missionId: 'M9' }), 'rule', /not in the app yet/);
+  refused(await a('submitMission', { missionId: 'M9' }), 'rule', /^P26 Mission 9 is not ready to submit\./); // Mission 9 is in the app (Phase 9)
 });
 
 test('R8 Mission 8 keeps R1 to R7: the resubmission fixes what the coach marked, and adds no deviations outside a standby week', async () => {

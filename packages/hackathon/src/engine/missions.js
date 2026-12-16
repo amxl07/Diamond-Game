@@ -120,7 +120,7 @@ async function followsResult(ctx, owner, def) {
   return def.record === 'M4-A' && (await D.testResult(ctx, owner.id)).result === 'Did not hold';
 }
 // The test logs: a resubmission adds no rows to them, except in a standby week (R7, S10).
-const LOG_TABLE = { 'M4-E': 'test_log', 'M5-F': 'override_log', 'M5-G': 'observed_decisions', 'M8-E': 'deviation_log' };
+const LOG_TABLE = { 'M4-E': 'test_log', 'M5-F': 'override_log', 'M5-G': 'observed_decisions', 'M8-E': 'deviation_log', 'M9-G': 'progress_log', 'M9-H': 'strain_log' };
 // After the change (nothing is stored yet): a resubmission adds no runs to the Test Log, except in a standby week (R7).
 export function guardChange(g, def, before, rec) {
   const table = LOG_TABLE[def.record];
@@ -235,6 +235,7 @@ async function file(ctx, owner, m, no, rawNote) {
   if (gaps.length) refuseGaps(m.missionId, gaps);
   const recordRefs = [];
   for (const rec of await ctx.store.find('hk_records', { ownerId: owner.id, missionId: m.missionId })) {
+    if (rec.recordId === 'M9-M') continue; // L53: Diamond Interest is never reviewed
     const v = await V.ensureVersion(ctx, rec);
     recordRefs.push({ recordId: rec.recordId, instance: rec.instance, recordKey: rec.id, versionNo: v.versionNo, versionId: v.id });
   }
@@ -448,11 +449,55 @@ export async function addCorrectionNote(ctx, owner, a) {
   return n;
 }
 
+// P24, L43, L45: only the owner locks the sheet and card together, once the baseline is frozen, the gate says go and
+// both are complete, by typing the declaration (no signature, DEC-3). The statement and the gate lock with them.
+export async function lockInitiative(ctx, owner, { declaration }) {
+  const m = await missionRow(ctx, owner, 'M9');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M9'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M9'));
+  if (D.lockedSheet(await find(ctx, owner.id, 'M9-D', null))) refuse('rule', 'L46 Your sheet and card are locked already. A change is a dated note on the number.');
+  if (!D.frozen(await find(ctx, owner.id, 'M7-H', null))) refuse('rule', 'P24 You can lock your numbers only once your baseline is frozen (Mission 7).');
+  const decision = (await find(ctx, owner.id, 'M9-C', null))?.data.decision;
+  if (decision !== 'Go') refuse('rule', decision === 'Not yet' ? 'L43 The gate said not yet, so the sheet waits: not locked and not rewritten.' : 'L43 Answer the gate first: only “Go” lets you lock.');
+  const gaps = (await missionGaps(ctx, owner, 'M9')).filter(g => V.INITIATIVE.includes(g.recordId) && !g.lockGap);
+  if (gaps.length) refuse('rule', `L45 Your sheet and card are not ready to lock. ${gaps.slice(0, 3).map(g => g.message).join(' ')}${gaps.length > 3 ? ` And ${gaps.length - 3} more.` : ''}`, { gaps });
+  if (!sameSentence(declaration, COPY.lockDeclaration)) refuse('input', `L45 Type the declaration: “${COPY.lockDeclaration}”`);
+  const at = nowIso(ctx);
+  await write(ctx, owner, RECORDS['M9-D'], null, async rec => { rec.data = { ...rec.data, lock_declaration: declaration.trim(), lock_timestamp: at, status: 'Locked' }; return {}; });
+  await write(ctx, owner, RECORDS['M9-E'], null, async rec => { rec.data = { ...rec.data, locked_with_sheet: true }; return {}; });
+  return V.lockInitiative(ctx, owner.id, at);
+}
+
+// L46: after the lock a number changes only by a dated note (what and why), the server's date; the value is never
+// edited. Flagged like any text (no names, no amounts), never blocked.
+const SHEET_NOTE = { fields: [['what', ['money_figure', 'private_name', 'verdict_word']], ['why', ['money_figure', 'private_name', 'verdict_word']]].map(([name, flags]) => ({ name, scan_for_flags: true, flags })) };
+export async function addSheetNote(ctx, owner, a) {
+  const m = await missionRow(ctx, owner, 'M9');
+  if (m.state === 'Locked') refuse('rule', lockedMessage('M9'));
+  if (UNDER_REVIEW.includes(m.state)) refuse('rule', reviewMessage('M9'));
+  const d = await find(ctx, owner.id, 'M9-D', null);
+  if (!D.lockedSheet(d)) refuse('rule', 'L46 A dated note is for after the lock. Before it, change the sheet itself.');
+  const row = (d.rows.numbers || []).find(r => !r.withdrawn && r.data.kind === a.kind);
+  if (!row) refuse('input', `Which number? ${D.KINDS.join(', ')}.`);
+  const note = {};
+  for (const [k, what] of [['what', 'what the note says'], ['why', 'why']]) {
+    if (typeof a[k] !== 'string' || !a[k].trim()) refuse('input', `L46 Write ${what}.`);
+    note[k] = a[k].trim();
+  }
+  const at = nowIso(ctx), notes = row.data.dated_notes || [];
+  const n = { no: notes.length + 1, kind: a.kind, date: istDate(ctx.now()), ...note, flags: scan(SHEET_NOTE, note, { privateNames: await privateNames(ctx, owner.id) }), at, by: ctx.user.id };
+  row.data = { ...row.data, dated_notes: [...notes, n] };
+  await ctx.store.update('hk_records', d.id, { rows: d.rows, updatedAt: at });
+  return n;
+}
+
 /* ---------------- the owner's home ---------------- */
 // The mission the owner is working on: the first in scope that is not Confirmed.
 export async function home(ctx, owner) {
   const all = await missionsOf(ctx, owner);
   const current = all.find(m => IN_SCOPE.includes(m.missionId) && m.state !== 'Confirmed') || all.find(m => !IN_SCOPE.includes(m.missionId));
+  if (!current) return { missionId: 'M9', name: missionOf('M9').name, state: 'Confirmed', final: false, nextAction: COPY.programmeEnded, missing: [], resubmissionDueOn: null, // the end:
+    marked: [], standbyUntil: null, canSubmit: false, canResubmit: false }; // M9-N Confirmed ends the programme window, and nothing opens after it
   const out = { missionId: current.missionId, name: missionOf(current.missionId).name, state: current.state, final: !!current.final };
   const today = istDate(ctx.now());
   if (!IN_SCOPE.includes(current.missionId)) return { ...out, nextAction: `${name(current.missionId)} is not in the app yet.`, missing: [] };

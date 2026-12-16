@@ -12,7 +12,8 @@ export { fires, boundary, slot, scanRecord, doM1, confirmEntries, contradiction,
   decisions, stepOwners, seatCard, seatCards, holder, holders, handoverRules, override, observed, result5, CARD_STATUS, setupM5, doM5, OFFICIAL, SEATS,
   candidates, timelineHead, points, moment, hiddenCost, audit, commercialDecision, doM6,
   baselineInstance, baselineSet, distortion, leak, impact, npr, threeFigures, stackAnswers, BASELINE, trustedPerson, day1Figure, doM7,
-  activities, loop, presentation, observationRules, deviation, cycleSummary, profileValues, profileSummary, doM8 } from '../src/seed/demo-cohort.js';
+  activities, loop, presentation, observationRules, deviation, cycleSummary, profileValues, profileSummary, doM8,
+  ideas, initiative, gate, sheet, card, LOCK, windowRules, progress, strain, paceReview, result9, doM9 } from '../src/seed/demo-cohort.js';
 
 export const doM3 = (w, a, opts) => S.doM3(a, opts);
 
@@ -31,8 +32,8 @@ export const review = (w, missionId, { coach = 'asha', ownerId = 'own_a', ...opt
 export async function through(w, upto) {
   const a = w.as('a');
   const steps = { M1: () => S.doM1(a), M2: () => S.doM2(a), M3: () => S.doM3(a), M4: async () => { await S.doM4(a); ok(await a('freezeWorkflow', { declaration: S.FREEZE })); },
-    M5: () => S.doM5(a), M6: () => S.doM6(a, { instances: upto === 'M6' ? 1 : 2 }), M7: () => S.doM7(a), M8: () => S.doM8(a) };
-  for (const m of ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']) {
+    M5: () => S.doM5(a), M6: () => S.doM6(a, { instances: upto === 'M6' ? 1 : 2 }), M7: () => S.doM7(a), M8: () => S.doM8(a), M9: () => S.doM9(a) };
+  for (const m of ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9']) {
     await steps[m]();
     ok(await a('submitMission', { missionId: m }));
     await review(w, m);

@@ -50,6 +50,7 @@ export async function bump(ctx, rec, def, opts) {
 
 export function guardLock(rec, def, opts) {
   if (rec.lock?.kind === 'baseline') refuse('rule', 'L34 R9 ' + COPY.baselineFrozen); // never edited, not even by a dated decision
+  if (rec.lock?.kind === 'initiative') refuse('rule', 'L46 Your sheet and card are locked. A change is a dated note on the number, never an edit. Your coach sees any attempted edit.'); // the refusal log keeps it (HK-54)
   if (opts.decision) { if (!rec.lock) refuse('rule', 'This record is not locked or frozen: save it as usual.'); return; }
   if (!rec.lock) return;
   if (rec.lock.kind === 'freeze') refuse('rule', 'L12 Your workflow is frozen. Once frozen, it is changed only by a deliberate decision with a reason, never by a quiet tweak.');
@@ -175,6 +176,19 @@ export async function freezeBaseline(ctx, ownerId, at) {
   return view(ctx, h, RECORDS['M7-H']);
 }
 
+// L45: the sheet and card lock together, with the statement and the gate they rest on (missions.lockInitiative checks
+// P24, L43 and L45 first and writes the sheet's lock fields).
+export const INITIATIVE = ['M9-B', 'M9-C', 'M9-D', 'M9-E'];
+export async function lockInitiative(ctx, ownerId, at) {
+  const recs = (await Promise.all(INITIATIVE.map(id => find(ctx, ownerId, id, null)))).filter(Boolean);
+  for (const rec of recs) {
+    await take(ctx, rec, { lockedAt: at });
+    rec.lock = { kind: 'initiative', versionNo: rec.versionNo, at, by: ctx.user.id };
+    await ctx.store.update('hk_records', rec.id, rec);
+  }
+  return view(ctx, recs.find(r => r.recordId === 'M9-D'), RECORDS['M9-D']);
+}
+
 // L17, DR3, D5-2: the coach directs a reissue of an unsupported lock, freeze or Official card. The locked version
 // stays as it was; the owner's next save is version n + 1, carrying the coach's reason.
 export async function reissue(ctx, owner, a) {
@@ -182,6 +196,7 @@ export async function reissue(ctx, owner, a) {
   const def = defFor(a.recordId), instance = instanceOf(def, a.instance);
   if (!filled(a.reason)) refuse('input', 'Say why it needs a reissue. The owner sees your reason beside both versions.');
   const rec = await find(ctx, owner.id, def.record, instance);
+  if (rec?.lock?.kind === 'initiative') refuse('rule', 'R9 The locked sheet and card change only by a dated note.');
   if (!rec?.lock) refuse('rule', 'L17 DR3 L34 Only a locked Anchor, a frozen workflow, an Official Seat Card or a frozen baseline can be reissued.');
   const at = nowIso(ctx), reason = String(a.reason).trim();
   const all = rec.lock.kind === 'lock' ? [rec] : (await ctx.store.find('hk_records', { ownerId: owner.id })).filter(r => r.lock?.kind === rec.lock.kind);

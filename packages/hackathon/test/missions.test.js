@@ -34,7 +34,7 @@ test('P3 P7 P9 P12 P13 each mission opens only when the coach confirms the one b
   refused(await w2.as('a')('submitMission', { missionId: 'M6' }), 'rule', /^P18 Mission 6 opens when your coach confirms Mission 5\./); // Mission 6 is in the app (Phase 9)
   refused(await w2.as('a')('submitMission', { missionId: 'M7' }), 'rule', /^P20 Mission 7 opens when your coach confirms Mission 6/); // Mission 7 is in the app (Phase 9)
   refused(await w2.as('a')('submitMission', { missionId: 'M8' }), 'rule', /^P22 Mission 8 opens when your coach confirms Mission 7\./); // Mission 8 is in the app (Phase 9)
-  refused(await w2.as('a')('submitMission', { missionId: 'M9' }), 'rule', /not in the app yet/); // HK-22: Mission 9 waits for its session
+  refused(await w2.as('a')('submitMission', { missionId: 'M9' }), 'rule', /^P24 Mission 9 opens when your coach confirms Mission 8\./); // every mission is in the app (Phase 9)
 });
 
 test('P13 K6 no sequence of calls reaches Mission 2 Open without Mission 1 Confirmed', async () => {

@@ -212,10 +212,12 @@ function Editor({ first, viewer, ownerId }) {
           {def.record === 'M4-G' && mine && !rec.lock && <Declare kind="freeze" rec={rec} apply={apply} />}
           {def.record === 'M5-H' && mine && !rec.lock && <Declare kind="official" rec={rec} apply={apply} />}
           {def.record === 'M7-H' && mine && !rec.lock && <Declare kind="baseline" rec={rec} apply={apply} />}
+          {def.record === 'M9-D' && mine && !rec.lock && write && <Declare kind="initiative" rec={rec} apply={apply} />}
           {def.record === 'M5-D' && mine && !rec.lock && <AddPerson reload={async () => apply(await hkCall('getRecord', where))} />}
-          {rec.lock && mine && rec.lock.kind !== 'baseline' && <Decision def={def} top={top} rec={rec} save={save} lock={rec.lock} />}
+          {rec.lock && mine && !['baseline', 'initiative'].includes(rec.lock.kind) && <Decision def={def} top={top} rec={rec} save={save} lock={rec.lock} />}
           {rec.inUse && mine && !first.readOnly && <Decision def={def} top={top} rec={rec} save={save} fn="reviseLoops" title="In use: the observation window has started"
             note="A change is a revision: a new version with a dated reason. Each deviation keeps the version it was logged against, and the window does not restart." button="Revise a loop" />}
+          {rec.lock?.kind === 'initiative' && <section className="box"><h3>Locked on {fmtDate(rec.lock.at.slice(0, 10))}</h3><p className="small">Locked before you began, with the sheet and card together. A change is a dated note on the number, never an edit. {mine ? <a href={hkHref('mission/M9')}>Add a dated note on Mission 9.</a> : ''}</p></section>}
           {rec.lock?.kind === 'baseline' && <section className="box"><h3>Frozen on {fmtDate(rec.lock.at.slice(0, 10))}</h3><p className="small">{COPY.baselineFrozen} {mine ? <a href={hkHref('mission/M7')}>Add a correction note on Mission 7.</a> : ''}</p></section>}
           {(def.versioned || rec.versionNo != null) && <Versions where={Object.assign({}, where, ownerId ? { ownerId } : {})} def={def} n={rec.versionNo} />}
           {(rec.changeLog || []).length > 0 && <section className="box"><h3>Change log</h3><ul className="ruled tight">{rec.changeLog.map(c => <li key={c.versionNo} className="small"><span className="grow">Version {c.versionNo}: {c.reason}</span><span className="mute">{fmtDate(c.on)}</span></li>)}</ul></section>}
@@ -345,8 +347,11 @@ const DECLARE = {
   // L32, L33: once everything before it is complete and the evidence stack passes. No signature (DEC-3).
   baseline: { fn: 'freezeBaseline', sentence: COPY.baselineDeclaration, title: 'Freeze my baseline', done: 'Froze your baseline',
     help: 'Only once your records are complete and all six records of your evidence stack pass. The number and the records behind it then become read-only: a genuine error later is a dated correction note, never an edit.' },
+  // L45: the sheet and card together, once the baseline is frozen and the gate says go.
+  initiative: { fn: 'lockInitiative', sentence: COPY.lockDeclaration, title: 'Lock my sheet and card', done: 'Locked your sheet and card',
+    help: 'Only once your baseline is frozen, the gate says go, and your sheet and Rollback Trigger Card are complete. They lock together, with your statement and the gate, before your window starts. After that a change is a dated note, never an edit.' },
 };
-const LOCKED = { lock: 'Locked', freeze: 'Frozen', official: 'Official', baseline: 'Frozen' };
+const LOCKED = { lock: 'Locked', freeze: 'Frozen', official: 'Official', baseline: 'Frozen', initiative: 'Locked' };
 function Declare({ kind, rec, apply }) {
   const d = DECLARE[kind];
   const [typed, setTyped] = useState('');

@@ -519,12 +519,39 @@ On `main`, from `prompts/hackathon/10c-mission-8.md` and `10-method-missions-6-9
 - **Tests:** `mission8.test.js` (16), named by his rule IDs and check names, with the whole journey from M7-J Confirmed to M8-H Confirmed. Earlier tests now treat Mission 8 as in the app and count eleven demo owners. Diamond's 30 and the Hackathon's 481 pass on both stores (511 on Postgres). The walk visited all 848 pages, but the machine ran out of memory during its scripted flows, so the Mission 8 flow has not run yet: run the walk again before relying on the Mission 8 screens.
 - **Default added:** HK-78. D5-1's standby week covers Mission 8.
 
+### Phase 9: Mission 9, Climb (16 December 2026)
+
+On `main`, from `prompts/hackathon/10d-mission-9.md` and `10-method-missions-6-9.md`. Mission 9 is built from the client's records M9-A to M9-J and M9-M and his coach record M9-N. Every mission is now in the app.
+
+- **Crosswalk.** `spec/hackathon/derived/M9/crosswalk_M9.json` maps his 92 Mission 9 fields to B6L1, B6L2, B6_D3V3, B6L4, B6L5 and D3V5. Eight app fields sit beside his, each with its rule. `check_crosswalk_M9.py` passes. `README.md` lists each difference; his dictionary wins.
+- **Records.**
+  - Codes: progress entries PL1, strain entries SL1. The sheet and the result each have a row for each of his three numbers, written by the app.
+  - Links, not copies (A11): the sheet to the statement, the locked Anchor version, the flow kept, a Seat Card and the frozen baseline (cited, never recalculated, L48); a pace review to its log entries.
+- **Rules.**
+  - L44, L47: one initiative, a deliberate change under one driver, from a source record; versioned until the lock (A9).
+  - L43: the gate's five questions with evidence; a quick "No" to question 4 with no note is flagged. "Not yet" names the question that stopped it, the sheet waits, and the mission is complete (P26).
+  - P24, L45: the sheet and card lock together, with the statement and the gate, by the owner's typed sentence, once the baseline is frozen, the gate says go and all four are complete. F13: a starting value from "memory" is refused. A14: the first review is a day of the window, never a date.
+  - L46, R9: after the lock a number changes only by a dated note, never an edit; an attempted edit is refused and kept, and the coach sees it. A coach-directed reissue does not apply.
+  - P25, S14: the window, the logs, the pace review and the result open only after the lock. The window is 7 days until chosen, 7 to 10; the step-in definition is prefilled and added to, never weakened.
+  - L49, F14, A10: log entries are stamped and stay on their log; a later day is back-dated. Strain is counted per category, a pattern from the third, and checked against the rollback card.
+  - L50: each locked number beside what was observed, its direction and whether it went as expected; "nothing rewritten" calculated.
+  - L53: Diamond Interest is never asked for, reviewed or scored; the admin sees only owners who ticked contact consent. S10: a standby week extends the window once it has started.
+  - M9-N Confirmed ends the programme window: the home says so, and nothing opens after it.
+- **Coach.** His eleven active M9-N checks with their evidence fields. Prompts: back-dated entries, any attempted edit of the locked sheet or card, the lock against the window's start, and the strain counts and rollback trigger. The review shows the climb: the sheet, the window, the logs and the result beside the locked numbers.
+- **Screens.**
+  - The initiative panel on the mission and the owner file: the gate, the locked numbers with their dated notes, the rollback trigger, the window's day, both logs and the result.
+  - The lock box on the sheet; after the lock, the dated-note form, and no edit.
+  - The admin's Diamond Interest list (consent only). The owner's home after M9-N: "The programme window has ended."
+- **Demo cohort:** owner 11 (Raman Steel Tubes, illustrative) has begun Mission 9: the gate said go, the sheet and card are locked and the window has started, with its first progress entry. The walk visits the Mission 9 pages and adds a dated note in the browser; it has not finished a run yet (see Open).
+- **Tests:** `mission9.test.js` (13), named by his rule IDs and check names, with the whole journey from M8-H Confirmed to M9-N Confirmed. Earlier tests now treat Mission 9 as in the app. Diamond's 30 and the Hackathon's 494 pass on both stores (524 on Postgres). Rule matrix: 91 blocking rules, each with a test.
+- **Default added:** HK-79. D5-1's standby week covers Mission 9.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
 - **Worksheet warnings on a choice change.** The F9 prompts reach the coach, and the owner sees "which was it?" and the clean-log question on the Test Log. "A scenario that does not match the log" is not ported yet.
 - **`npm run test:pg` is slow** and memory-hungry (every test file runs its own in-process Postgres). On this machine, run it in chunks with `--test-concurrency=2`.
-- **The Mission 8 walk flow has not run** (16 December: the machine ran out of memory part way). Run the walk again with more memory free.
+- **The Mission 8 and Mission 9 walk flows have not run** (16 December: both times the machine ran out of memory part way). The Mission 9 walk visited all 1148 pages, but its problems print only at the end, so the pages are unchecked too. Run the walk again with more memory free.
 - **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
 - **HK-39 goes back to branches and previews**: real test users enrol from 8 December. Set up a Preview environment with its own Supabase project before the next change.
 - **A way to remove a coach** (Part D found none), so test coaches leave every list.
@@ -536,8 +563,8 @@ On `main`, from `prompts/hackathon/10c-mission-8.md` and `10-method-missions-6-9
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5 rows saved on the draft's fields** (any test owner who reached Mission 5 before Phase 8b) stay as they were: nothing is deleted, but his fields start empty for them. Check production for Mission 5 records before this phase is deployed, and decide with the client whether those owners re-enter them.
-- **Mission 9's fields have no words yet** (HK-35 covers the missions in the app). Its session gives them words; no `required_when` phrase is left pending.
+- **Mission 9's step-in definition** is the app's words ("Stepping back into the work this initiative hands to a seat."), prefilled until the client gives his (HK-79).
 - **L29 both ways:** if the two Mission 6 instances are no longer among the last five completed, the set cannot be both. The app keeps both instances in the set and the coach sees it; ask the client which wins.
 - **The DR1 and DR4 texts** in the rule matrix are the draft's (empty chair, D1 to D10); HK-75 records what the app does now.
 - **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
-- Next: `10d-mission-9.md`.
+- Next: every mission is in the app. Run the walk with memory free, then the pilot.

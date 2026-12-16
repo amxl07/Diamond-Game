@@ -390,6 +390,61 @@ export async function deviationsBeside(ctx, loopsRec, log) {
 }
 export const agreedText = l => (Number.isFinite(l?.correction_time_number) && l.correction_time_unit ? `${l.correction_time_number} ${l.correction_time_unit.toLowerCase()}` : null);
 
+/* ---------------- Mission 9 ---------------- */
+export const KINDS = ['Performance', 'Health', 'Learning'];
+export const STEPIN = 'Stepping back into the work this initiative hands to a seat.';
+export const frozen = h => h?.lock?.kind === 'baseline'; // P24: the baseline is frozen (M7-H)
+export const lockedSheet = d => d?.lock?.kind === 'initiative'; // L45: the sheet and card locked together
+// A10: each strain entry's running count by category, a pattern from the third, and, for a trigger counted in entries,
+// whether it meets the rollback card's number (HK-79); for days or runs the pace review answers.
+export function strainRows(rows, cardData) {
+  const seen = {}, byEntries = cardData?.condition_unit === 'Entries' && Number.isFinite(cardData?.condition_number);
+  return rows.map(r => {
+    const n = (seen[r.data.category] = (seen[r.data.category] || 0) + (r.data.category ? 1 : 0));
+    return r.data.category ? { occurrence_count: n, once_or_pattern: n >= 3 ? 'Pattern' : 'Once', rollback_condition_met: byEntries ? n >= cardData.condition_number : null }
+      : { occurrence_count: null, once_or_pattern: null, rollback_condition_met: null };
+  });
+}
+// L50, A10: each locked number beside what was observed: the direction (B6L5's dirOf) and whether it went as locked
+// (Same for Hold); "nothing rewritten" when neither the sheet nor the card has a version after the lock.
+const dirOf = (a, b) => (b > a ? 'Up' : b < a ? 'Down' : 'Same');
+export function resultRow(num, observed) {
+  const start = num?.starting_value ?? null, exp = num?.expected_direction ?? null;
+  const dir = Number.isFinite(start) && Number.isFinite(observed) ? dirOf(start, observed) : null;
+  return { locked_start: start, expected_direction: exp, observed_direction: dir,
+    expected_vs_actual: dir && exp ? ((exp === 'Hold' ? 'Same' : exp) === dir ? 'As expected' : 'Not as expected') : null };
+}
+export const resultLine = (kind, r) => `${kind}: locked ${r.locked_start ?? '–'}, expected ${r.expected_direction ?? '–'}, observed ${r.observed_value ?? '–'} (${r.observed_direction ?? '–'}), ${String(r.expected_vs_actual ?? 'not read yet').toLowerCase()}`;
+export const nothingRewritten = (sheet, card) => (lockedSheet(sheet) ? [sheet, card].every(r => !r || r.versionNo === r.lock?.versionNo) : null);
+// The window (M9-F): its start, length (7 until chosen, S14) and end, moved out by a standby week (S10).
+export async function climbWindow(ctx, ownerId) {
+  const f = (await find(ctx, ownerId, 'M9-F', null))?.data;
+  if (!f?.window_start) return null;
+  const m = await ctx.store.one('hk_missions', { ownerId, missionId: 'M9' }), length = f.window_length_days ?? 7, standby = !!m?.standbyUsedAt;
+  return { start: f.window_start, lengthDays: length, end: addDays(f.window_start, length - 1 + (standby ? 7 : 0)), standby };
+}
+// The climb at a glance (owner and coach; the starting values are private, V14): the gate, the locked sheet and card
+// with their dated notes, the window's days, both logs as they arrive, and the result beside the locked numbers.
+export async function climbView(ctx, ownerId, today) {
+  const [c, d, e, g, h, j] = await Promise.all(['M9-C', 'M9-D', 'M9-E', 'M9-G', 'M9-H', 'M9-J'].map(id => find(ctx, ownerId, id, null)));
+  const w = await climbWindow(ctx, ownerId), nums = active(d, 'numbers');
+  return {
+    gate: c ? { decision: c.data.decision ?? null, stoppedBy: c.data.stopped_by_question ?? null } : null,
+    sheet: d && { status: d.data.status ?? null, lockedAt: d.data.lock_timestamp ?? null,
+      numbers: nums.map(r => ({ kind: r.data.kind, name: r.data.name ?? null, start: r.data.starting_value ?? null, source: r.data.starting_value_source ?? null,
+        direction: r.data.expected_direction ?? null, firstReview: r.data.first_review ?? null, notes: r.data.dated_notes || [] })) },
+    card: e && { condition: e.data.condition_text ?? null, number: e.data.condition_number ?? null, unit: e.data.condition_unit ?? null, decider: e.data.decider_seat ?? null, toldBy: e.data.told_by_seat ?? null },
+    window: w && { start: w.start, end: w.end, lengthDays: w.lengthDays, standby: w.standby, day: today < w.start ? null : Math.min(diffDays(w.start, today) + 1, diffDays(w.start, w.end) + 1),
+      daysLeft: today < w.start ? null : today > w.end ? 0 : diffDays(today, w.end) + 1 },
+    progress: active(g, 'progress_log').map(r => ({ code: r.code, at: r.data.entry_datetime ?? null, what: r.data.what_changed ?? null, saw: r.data.what_i_saw ?? null, number: r.data.linked_number ?? null, backDated: !!r.backDated })),
+    strain: active(h, 'strain_log').map(r => ({ code: r.code, at: r.data.entry_datetime ?? null, category: r.data.category ?? null, count: r.data.occurrence_count ?? null,
+      pattern: r.data.once_or_pattern ?? null, rollbackMet: r.data.rollback_condition_met ?? null, backDated: !!r.backDated })),
+    result: j && { outcome: j.data.outcome ?? null, nothingRewritten: j.data.nothing_rewritten ?? null,
+      rows: active(j, 'results').map(r => ({ kind: r.data.kind, start: r.data.locked_start ?? null, direction: r.data.expected_direction ?? null, observed: r.data.observed_value ?? null,
+        observedDirection: r.data.observed_direction ?? null, asExpected: r.data.expected_vs_actual ?? null })) },
+  };
+}
+
 // The card's status (Draft, In test, Official, Adjusted, Withdrawn), worked out when it is read: only the card the
 // test hands over leaves Draft, by the test's pin and then by the owner's decision in M5-H.
 export function cardStatus(row, { handoverCode, pinned, decided }) {

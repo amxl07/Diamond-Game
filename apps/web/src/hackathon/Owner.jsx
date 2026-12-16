@@ -8,7 +8,7 @@ import { Head, Load, Field, Pill, Tabs, Checks, useBusy } from '../components/ui
 import { icons } from '../components/icons.jsx';
 import { NextStep, Rod, RodDots, DoNow } from '../components/steady.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
-import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, RevenueTimeline, Baseline, Loops, GROUPS, monthOf, gapText } from './parts.jsx';
+import { StatePill, Gaps, recordHref, hkHref, On, HkField, HandoverTest, RevenueTimeline, Baseline, Loops, Climb, GROUPS, monthOf, gapText } from './parts.jsx';
 import { COPY } from '@diamond/hackathon/config/copy.js';
 
 /* ---------------- home (Steady: docs/design/STEADY.md, the Hackathon owner home) ---------------- */
@@ -47,6 +47,7 @@ function MissionCard({ d }) {
   const standby = c.standbyUntil && <>Standby week until <On d={c.standbyUntil} /></>;
   const card = { title: `Mission ${n}. ${c.name}`, badge: <StatePill state={c.state} final={c.final} />, className: 'lift' };
   if (!inApp) return <NextStep {...card} why={c.nextAction} />;
+  if (c.state === 'Confirmed') return <NextStep {...card} why={c.nextAction} second={look} />; // M9-N Confirmed: the programme window has ended
   if (review) return <NextStep {...card} why={c.nextAction} second={look} foot={`Your coach reviews within ${plural(setting('coach.reviewTargetWorkingDays'), 'working day')}.`} />;
   if (again) return (
     <NextStep {...card} why={canResubmit ? null : c.nextAction} main={canResubmit ? go : null} second={canResubmit ? null : look} foot={canResubmit ? <>Resubmit by <On d={c.resubmissionDueOn} />.</> : standby}>
@@ -224,6 +225,7 @@ function MissionBody({ m, current, reload }) {
       </>}
       {m.missionId === 'M7' && m.state !== 'Locked' && <Baseline />}
       {m.missionId === 'M8' && m.state !== 'Locked' && <Loops />}
+      {m.missionId === 'M9' && m.state !== 'Locked' && <Climb />}
       {['Open', 'Needs resubmission'].includes(m.state) && current && <SubmitBox m={m} current={current} reload={reload} />}
       {setting('standby.missions').includes(m.missionId) && m.standbyOffered !== false && ['Open', 'Needs resubmission'].includes(m.state) && <StandbyBox m={m} reload={reload} />}
     </>

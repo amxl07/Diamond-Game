@@ -31,6 +31,8 @@ export function register(def) {
   def('confirmEntry', ['owner'], async (ctx, a) => R.confirmEntry(ctx, await own(ctx, a), a)); // DEC-4
   def('recordChange', ['owner'], async (ctx, a) => R.recordChange(ctx, await own(ctx, a), a)); // L6, L12
   def('reviseLoops', ['owner'], async (ctx, a) => R.reviseLoops(ctx, await own(ctx, a), a)); // L39
+  def('lockInitiative', ['owner'], async (ctx, a) => M.lockInitiative(ctx, await own(ctx, a), a)); // P24 L43 L45
+  def('addSheetNote', ['owner'], async (ctx, a) => M.addSheetNote(ctx, await own(ctx, a), a)); // L46
 
   // Missions (Phase 3). home: every mission's state, the current one's next step and what is missing, and the
   // coach's latest decision as the owner sees it (D4-4).
@@ -54,6 +56,9 @@ export function register(def) {
   // Private figures: the owner and the coach only (V14).
   // Mission 8's loops at a glance: each with its deviations and the days left in the window (L41).
   def('loopsView', READERS, async (ctx, a) => D.loopsView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the loops' })).id, istDate(ctx.now()), COPY.loopsWatch));
+  // Mission 9 at a glance: the gate, the locked sheet and card with their notes, the window, the logs and the result.
+  // The starting values are private: the owner and the coach only (V14).
+  def('climbView', ['owner', 'coach'], async (ctx, a) => D.climbView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the initiative' })).id, istDate(ctx.now())));
   def('baselineView', ['owner', 'coach'], async (ctx, a) => D.baselineView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the baseline' })).id));
   def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L22
   // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A10, L21).

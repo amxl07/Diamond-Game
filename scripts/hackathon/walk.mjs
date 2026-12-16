@@ -69,6 +69,7 @@ const nisha = person(a => /Thomas Printers/.test(a.hkLabel || ''), 'owner mid-wa
 const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Missions 5 to 7 confirmed, part way through Mission 8');
 const divya = person(a => /Krishnan Textiles/.test(a.hkLabel || ''), 'owner part way through Mission 6');
 const arjun = person(a => /Pillai Cartons/.test(a.hkLabel || ''), 'owner part way through Mission 7');
+const kavya = person(a => /Raman Steel Tubes/.test(a.hkLabel || ''), 'owner part way through Mission 9');
 const asha0 = person(a => a.hkRole === 'coach' && /Asha/.test(a.name), 'first coach'), ashaToken0 = await tokenFor(asha0.id);
 const kavyaOwner = (await hk(ashaToken0, 'owners')).find(o => o.business.startsWith('Raman Steel Tubes'));
 const m8Review = (await hk(ashaToken0, 'ownerFile', { ownerId: kavyaOwner.ownerId })).reviews.find(r => r.missionId === 'M8').submissionId; // owner 11, Mission 8 Confirmed
@@ -83,13 +84,14 @@ const hkRoutes = {
     'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id),
     'hk/mission/M6', ...['M6-A', 'M6-C/1', 'M6-D/1', 'M6-E', 'M6-F', 'M6-G', 'M6-H'].map(id => 'hk/record/' + id),
     'hk/mission/M7', ...['M7-A', 'M7-B', 'M7-C', 'M7-D', 'M7-E', 'M7-F', 'M7-G', 'M7-H', 'M7-I'].map(id => 'hk/record/' + id),
-    'hk/mission/M8', ...['M8-A', 'M8-B', 'M8-C', 'M8-D', 'M8-E', 'M8-F', 'M8-G'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
+    'hk/mission/M8', ...['M8-A', 'M8-B', 'M8-C', 'M8-D', 'M8-E', 'M8-F', 'M8-G'].map(id => 'hk/record/' + id),
+    'hk/mission/M9', ...['M9-A', 'M9-B', 'M9-C', 'M9-D', 'M9-E', 'M9-F', 'M9-G', 'M9-H', 'M9-I', 'M9-J', 'M9-M'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
   coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/review/' + m6Review, 'hk/review/' + m7Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
 const diamondRoutes = { member: ['', 'steps', 'npr', 'board', 'profile'], coach: ['', 'readiness', 'reports', 'board'], partner: ['', 'witness'], admin: ['', 'people', 'holding', 'integrity', 'settings', 'audit', 'reports', 'board'] };
 const walkers = [
-  ...[george, hkOwners[0], hkOwners[1], nisha, rahul, divya, arjun].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
+  ...[george, hkOwners[0], hkOwners[1], nisha, rahul, divya, arjun, kavya].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
   ['Hackathon coach ' + benny.name, benny.id, hkRoutes.coach], ['Hackathon coach ' + asha0.name, asha0.id, ['hk', 'hk/owners', 'hk/patterns', 'hk/review/' + m8Review, 'hk/owner/' + kavyaOwner.ownerId]],
   ['Hackathon admin', hkAdmin.id, hkRoutes.admin],
   ...Object.entries(diamondRoutes).map(([role, routes]) => ['Diamond ' + role, person(a => a.role === role, 'Diamond ' + role).id, routes]),
@@ -410,9 +412,24 @@ if (flows) {
   const rHome = (await rOwner('home', {})).data;
   step('Mission 8 is Confirmed and Mission 9 opens (P24)', rHome.missions.find(m => m.missionId === 'M8').state === 'Confirmed' && rHome.missions.find(m => m.missionId === 'M9').state === 'Open');
 
+  // 10. Mission 9, part way (owner 11): the sheet and card locked, the window running, and a dated note added in the
+  // browser beside a locked number, which stays as it was (L45, L46).
+  const k9 = await session(kavya.id, WIDTHS[0]), kOwner = call(await tokenFor(kavya.id));
+  await open(k9.page, 'hk/mission/M9');
+  step('The mission shows the initiative locked and the window\'s day (L45, S14)', /My initiative[\s\S]*(Day \d+ of 7|The window ended)[\s\S]*The sheet is locked/.test(await k9.page.locator('main').innerText()));
+  await k9.page.getByRole('button', { name: 'Add a dated note' }).click();
+  await k9.page.locator('#sn-k').selectOption('Health');
+  await k9.page.locator('#sn-w').fill('The count includes rates for samples');
+  await k9.page.locator('#sn-y').fill('Samples are not orders');
+  await k9.page.getByRole('button', { name: 'Add the dated note' }).click();
+  const health = (await kOwner('climbView', {})).data?.sheet.numbers.find(x => x.kind === 'Health');
+  step('The owner adds a dated note to a locked number in the browser, and the number stays (L46)', /Added the dated note/.test(await toast(k9.page, /Added the dated note/)) && health?.notes.length === 1 && health.start === 6);
+  await open(k9.page, 'hk/record/M9-D');
+  step('The locked sheet offers no edit, only the note (L46)', /Locked before you began/.test(await k9.page.locator('main').innerText()) && !(await k9.page.getByRole('button', { name: 'Record a change' }).count()));
+
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.
-  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv, ar, r8]) {
+  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv, ar, r8, k9]) {
     const errors = x.page.errors.filter(e => !/status of (401|409)/.test(e));
     if (errors.length) problems.push('Console errors in a flow: ' + errors.join(' | '));
     await x.context.close();

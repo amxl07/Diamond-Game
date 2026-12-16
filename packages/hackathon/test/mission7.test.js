@@ -348,7 +348,7 @@ test('R9 R8 a resubmission cannot change the frozen number: the records behind i
 
 test('S10 Mission 7 offers no standby week', async () => {
   const w = await m7World();
-  refused(await w.as('a')('requestStandby', { missionId: 'M7', note: 'The papers are with the accountant' }), 'rule', /^S1 A standby week is for Missions 3, 4, 5, 6 and 8, where/);
+  refused(await w.as('a')('requestStandby', { missionId: 'M7', note: 'The papers are with the accountant' }), 'rule', /^S1 A standby week is for Missions 3, 4, 5, 6, 8 and 9, where/);
 });
 
 test('K16 V16 V20 Mission 7\'s group patterns are counts only: no figure, no name, no order code and no private text', async () => {

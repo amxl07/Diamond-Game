@@ -28,7 +28,7 @@ const FILES = {
 // Each mission's crosswalk: his fields to the worksheet fields, words for fields no worksheet holds, and the app's own
 // fields beside his (HK-71, HK-75; Missions 6 to 9 one per session, 10-method-missions-6-9.md). Not the client's files.
 // Mission 5's is a flat map; Mission 6's on is in the shape of his Missions 1 to 4 crosswalk.
-const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json', M7: 'M7/crosswalk_M7.json', M8: 'M8/crosswalk_M8.json' };
+const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json', M7: 'M7/crosswalk_M7.json', M8: 'M8/crosswalk_M8.json', M9: 'M9/crosswalk_M9.json' };
 // percent: a figure his dictionary keeps private as money (V14) that is a percentage, so not rupees (Mission 7).
 function crosswalkOf(x) { // { fields: {key: target}, labels, words (that win over the worksheet's), private, percent, app_fields }
   if (!x.records) return { fields: x.fields, labels: x.labels, words: {}, private: {}, percent: {}, app_fields: x.app_fields };
@@ -38,7 +38,7 @@ function crosswalkOf(x) { // { fields: {key: target}, labels, words (that win ov
     if (f.worksheet_targets[0]) out.fields[key] = f.worksheet_targets[0];
     if (f.label) out.words[key] = f.label;
     if (f.private) out.private[key] = true;
-    if (f.percent) out.percent[key] = true;
+    if (f.percent || f.not_rupees) out.percent[key] = true; // private, but not rupees (a percentage, or M9-D's starting values)
   }
   return out;
 }
@@ -181,7 +181,7 @@ export const WHEN_M59 = {
 const TYPED = { 'M7-E.hidden_cost_coverage': 'HK-77' };
 const DKIND = { string: 'short_text', integer: 'number', decimal: 'number', boolean: 'yes_no', enum: 'select', multi_enum: 'multi_select',
   date: 'date', datetime: 'datetime', list: 'link_list', ordered_list: 'link_list' };
-const TICKS = ['M5-E.five_points_covered', 'M6-C.real_instance', 'M6-H.judged_note_check', 'M7-F.no_judgement']; // a statement to tick, as the worksheets' declarations
+const TICKS = ['M5-E.five_points_covered', 'M6-C.real_instance', 'M6-H.judged_note_check', 'M7-F.no_judgement', 'M9-M.contact_consent']; // a statement to tick, as the worksheets' declarations
 function dictKind(record, f, src) {
   if (f.data_type === 'boolean') return src ? (src.kind === 'checkbox' ? 'checkbox' : 'yes_no') : TICKS.includes(`${record}.${f.name}`) ? 'checkbox' : 'yes_no';
   if (f.data_type === 'string' && ['short_text', 'long_text'].includes(src?.kind)) return src.kind;
@@ -350,8 +350,8 @@ export function build() {
     }
     for (const a of XL.app_fields.filter(a => a.record === r.record)) // the app's own fields beside his (HK-75, HK-76)
       fields.push({ name: a.name, label: a.label, kind: a.kind, data_type: a.data_type, required: false, required_when: null, when: null, choices: null,
-        choices_from: null, min: a.kind === 'number' && a.read_only === false ? 0 : null, max: null, read_only: a.read_only !== false, private: false, money: false, names_source: false, scan_for_flags: false, skip_verdict: false,
-        flags: [], flag_rule: null, rule_text: a.reason, role: null, status: 'APP', decision_ref: a.rule, table: a.table === 'row' ? TABLE_OF[r.record] : null,
+        choices_from: null, min: a.kind === 'number' && a.read_only === false ? 0 : null, max: null, read_only: a.read_only !== false, private: !!a.private, money: false, names_source: false, scan_for_flags: false, skip_verdict: false,
+        flags: [], flag_rule: null, rule_text: a.reason, role: null, status: 'APP', decision_ref: a.rule, table: a.table === 'row' ? TABLE_OF[r.record] : a.table || null, // a table of the app's own (M9-J results)
         targets: [], not_proven: false, hidden: false, note: null });
     const worksheets = [...new Set(fields.flatMap(f => f.targets.map(t => t.split(':')[0])))];
     records.push({ record: r.record, mission: r.mission, title: r.title, cardinality: r.cardinality, worksheets, source: 'dictionary', note: r.note || null, fields });

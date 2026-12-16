@@ -15,5 +15,6 @@ export const SPEC_HASH = {
   "M5/crosswalk_M5.json": "17312675b454cb7fefa43d6d815bbe858273e4469260e740d0bac29e0f04a6e2",
   "M6/crosswalk_M6.json": "6471264d25ea5abdd6b75dd68b65b5377140ce0a1bad3b6039e3fe08342a9f1f",
   "M7/crosswalk_M7.json": "9b9001f4b41f079f1e16ff1ece6b79cc8708099d7384cf1f06621a2b34f08f79",
-  "M8/crosswalk_M8.json": "751c4d61977a7c0ca792a171192c326b361e381545ccd163d9c7d152d1d154ae"
+  "M8/crosswalk_M8.json": "751c4d61977a7c0ca792a171192c326b361e381545ccd163d9c7d152d1d154ae",
+  "M9/crosswalk_M9.json": "2926d159b7faa38be40fa31ae96d677910793328658a4deb3ef8554ba7f60d50"
 };

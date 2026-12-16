@@ -226,7 +226,7 @@ test('Scenario H: the coach patterns view counts fix and flag per check across t
   for (const secret of ['Suresh', 'illustrative', ...d.ids.owners.flatMap(o => [o.ownerId, o.userId])]) assert.ok(!text.includes(secret), secret);
 });
 
-test('The demo cohort builds through the one door in under 5 seconds: eleven owners at different points of Missions 1 to 8 (U3)', async () => {
+test('The demo cohort builds through the one door in under 5 seconds: eleven owners at different points of Missions 1 to 9 (U3)', async () => {
   const store = await emptyStore(), t = Date.now();
   const d = await buildDemoCohort({ store });
   const ms = Date.now() - t;
@@ -260,4 +260,7 @@ test('The demo cohort builds through the one door in under 5 seconds: eleven own
   assert.deepEqual([...new Set(home[7].current.missing.map(g => g.recordId))], ['M8-C', 'M8-D', 'M8-F', 'M8-G'], '8: part way through Mission 8');
   assert.deepEqual(home[10].missions.filter(m => ['M8', 'M9'].includes(m.missionId)).map(m => m.state), ['Confirmed', 'Open'], '11: Mission 8 confirmed');
   assert.equal(ok(await as(10)('loopsView', {})).loops.flatMap(l => l.deviations).length, 3, '11: three deviations in the window');
+  const climb = ok(await as(10)('climbView', {}));
+  assert.deepEqual([climb.sheet.status, climb.window.day, climb.progress.length], ['Locked', 1, 1], '11: Mission 9 locked, day 1 of the window');
+  assert.deepEqual([...new Set(home[10].current.missing.map(g => g.recordId))], ['M9-I', 'M9-J'], '11: part way through Mission 9');
 });

@@ -46,6 +46,16 @@ export async function setupHackathonAdmin(store, { email: raw, name, now = Date.
 
 export function register(def) {
   def('resubmissionCases', ['admin'], async ctx => C.resubmissionCases(ctx)); // R2, R4, D4-2
+  // L53, HK-63: the owners who ticked contact consent on Diamond Interest, with the next step they chose. Nothing else from
+  // the record, and no one without consent.
+  def('diamondInterest', ['admin'], async ctx => {
+    const out = [];
+    for (const r of (await ctx.store.find('hk_records', { recordId: 'M9-M' })).filter(r => r.data.contact_consent === true)) {
+      const o = await ctx.store.get('hk_owners', r.ownerId);
+      if (o && !o.erasedAt) out.push({ ownerId: o.id, business: o.business, nextStep: r.data.next_step ?? null, at: r.updatedAt });
+    }
+    return out;
+  });
 
   // D4-2: one extra attempt per mission, with a written reason. The owner and the coach are emailed (HK-5); the coach
   // sees the reason on the owner and in the queue.

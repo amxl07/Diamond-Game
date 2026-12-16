@@ -204,7 +204,7 @@ function prompts(byRecord) {
     out.push({ key: 'rescue_and_escalation', recordId: 'M4-E', code: r.code, owner: true, fields: ['owner_rescue', 'escalated_by_condition'], message: `${r.code}: ${COPY.rescueAndEscalation}` });
   const broke = r => ['owner_rescue', 'escalated_by_condition', 'extra_effort', 'workaround_seen', 'bottleneck_reappeared'].some(k => isYes(r.data[k]));
   if (runs.length && !runs.some(broke)) out.push({ key: 'clean_log', recordId: 'M4-E', owner: true, fields: ['owner_rescue'], message: COPY.cleanLog });
-  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord), ...freezePrompts(byRecord), ...cadencePrompts(byRecord));
+  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord), ...freezePrompts(byRecord), ...cadencePrompts(byRecord), ...climbPrompts(byRecord));
   return out;
 }
 
@@ -269,6 +269,26 @@ function cadencePrompts(byRecord) {
   }).join('; ') + '.' });
   if (g?.data.operational_share_percent) out.push({ key: 'operational_share', recordId: 'M8-G', fields: ['work_class', 'category'],
     message: `Operational share: ${g.data.operational_share_percent}. The category that recurs most: ${g.data.top_recurring_operational_category}.` });
+  return out;
+}
+
+// F14 and his app hints for M9-N: back-dated log entries; the lock against the window's start; the strain by category
+// and whether an entry met the rollback trigger. (An attempted edit of the locked sheet is added in reviewView.)
+function climbPrompts(byRecord) {
+  const one = id => byRecord[id]?.[0] || null, live = (v, t) => (v?.rows[t] || []).filter(r => !r.withdrawn), out = [];
+  for (const [recordId, t] of [['M9-G', 'progress_log'], ['M9-H', 'strain_log']]) for (const r of live(one(recordId), t).filter(r => r.backDated))
+    out.push({ key: 'back_dated', recordId, code: r.code, fields: ['entry_datetime'], message: `${r.code} was saved on ${istDate(Date.parse(r.data.entry_timestamp))}, a later day than it happened, ${istDate(Date.parse(r.data.entry_datetime))}.` });
+  const d = one('M9-D'), f = one('M9-F');
+  if (d?.data.lock_timestamp) out.push({ key: 'lock_before_window', recordId: 'M9-D', fields: ['lock_timestamp'],
+    message: `Locked on ${istDate(Date.parse(d.data.lock_timestamp))}; ${f?.data.window_start ? `the window started on ${f.data.window_start}.` : 'the window has not started.'}` });
+  const h = one('M9-H');
+  if (h) {
+    const rows = live(h, 'strain_log'), by = {};
+    for (const r of rows) by[r.data.category] = (by[r.data.category] || 0) + 1;
+    const met = rows.filter(r => r.data.rollback_condition_met === true).map(r => r.code);
+    out.push({ key: 'strain_counts', recordId: 'M9-H', fields: ['category', 'once_or_pattern', 'rollback_condition_met'], message: (rows.length ? `Strain by category: ${Object.entries(by).map(([c, n]) => `${c} ${n}`).join('; ')}.` : 'No strain logged.')
+      + (met.length ? ` ${met.join(', ')} met the rollback trigger.` : ' No entry met the rollback trigger.') });
+  }
   return out;
 }
 
@@ -356,6 +376,12 @@ export async function reviewView(ctx, owner, sub) {
   };
   const flagsOpen = versions.flatMap(v => (v.flagsOpen || []).map(f => ({ recordId: v.recordId, instance: v.instance, ...f })));
   const raised = prompts(byRecord);
+  if (sub.missionId === 'M9') { // L46, F14: an attempted edit of the locked sheet or card, from the refusal log (HK-54)
+    const tries = (await ctx.store.find('hk_refusals', { ownerId: owner.id })).filter(r => ['M9-D', 'M9-E'].includes(r.recordId) && (r.rules || []).includes('L46'));
+    const n = tries.reduce((t, r) => t + (r.count || 1), 0);
+    if (n) raised.push({ key: 'attempted_edit', recordId: 'M9-D', fields: ['status', 'dated_notes'],
+      message: `An edit of the locked sheet or card was attempted ${n} time${n === 1 ? '' : 's'}, last on ${tries.map(r => r.day).sort().at(-1)}. It was refused; nothing was rewritten.` });
+  }
   if (sub.missionId === 'M7') { // calculation_correct: the NPR recalculated from the submitted rows, beside the calculation (K13: never judged)
     const x = D.nprFrom({ set: one('M7-A'), costs: await find(ctx, owner.id, 'M6-F', null) }), stored = one('M7-E')?.data.npr_percent ?? null;
     raised.push({ key: 'npr_recalculated', recordId: 'M7-E', fields: ['npr_percent', 'net_kept'], message: x.npr_percent == null
@@ -387,6 +413,7 @@ export async function reviewView(ctx, owner, sub) {
     handover: sub.missionId === 'M5' ? handoverByDay(byRecord) : null,
     hiddenCosts: sub.missionId === 'M6' ? hiddenBesideStepIns(byRecord) : null,
     baseline: sub.missionId === 'M7' ? await D.baselineView(ctx, owner.id) : null, // the number, its versions and its notes
+    climb: sub.missionId === 'M9' ? await D.climbView(ctx, owner.id, istDate(ctx.now())) : null, // the sheet, the window, the logs, the result
     deviations: sub.missionId === 'M8' ? await D.deviationsBeside(ctx, await find(ctx, owner.id, 'M8-B', null), one('M8-E')) : null, // each beside its loop's version (L39)
     linked: Object.assign({}, ...await Promise.all(versions.map(v => resolve(ctx, RECORDS[v.recordId], v, true)))), // A4: links read as words
     records: versions.map(v => V.present(v, true)),

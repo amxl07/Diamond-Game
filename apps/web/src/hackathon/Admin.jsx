@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { SETTINGS } from '@diamond/hackathon/config/settings.js';
 import { useHk, useHkAct } from '../lib/hooks.js';
-import { fmtWhen, plural } from '../lib/format.js';
+import { fmtDate, fmtWhen, plural } from '../lib/format.js';
 import { Head, Load, Field, Pill, Empty, Dialog, Tabs, Confirm, useBusy } from '../components/ui.jsx';
 import { NextStep } from '../components/steady.jsx';
 import { hkHref, On, HkField } from './parts.jsx';
@@ -25,7 +25,7 @@ function adminStep(erase, cases, mail) {
 
 export function AdminHome() {
   const cohorts = useHk('cohorts', {}), cases = useHk('resubmissionCases', {});
-  const owners = useHk('owners', {}), mail = useHk('outbox', { status: 'failed' }), erase = useHk('erasures', {});
+  const owners = useHk('owners', {}), mail = useHk('outbox', { status: 'failed' }), erase = useHk('erasures', {}), interest = useHk('diamondInterest', {});
   const step = adminStep(erase.data, cases.data, mail.data);
   return (
     <div className="home">
@@ -40,6 +40,13 @@ export function AdminHome() {
             <Pill t="bad">{c.rule === 'R4' ? 'A fix remains after the one resubmission' : 'The resubmission window closed'}</Pill>
             {!c.extraAttempt && <ExtraAttempt c={c} reload={cases.reload} />}</li>)}</ul>
         ) : <Empty>No owner is stuck after a resubmission. An owner shows here when a fix remains after their one resubmission, or its window closes.</Empty>}</Load>
+      </section>
+      <section className="sect">
+        <h2>Diamond Interest</h2>
+        <Load q={interest} what="the requests">{list => list.length ? (
+          <ul className="ruled box">{list.map(x => <li key={x.ownerId}><span className="grow"><a href={hkHref('owner/' + x.ownerId)}>{x.business}</a>{x.nextStep && <div className="tiny mute">{x.nextStep}</div>}</span>
+            <span className="mute small">{fmtDate(x.at.slice(0, 10))}</span></li>)}</ul>
+        ) : <Empty>No requests. An owner shows here once they tick contact consent on Diamond Interest, in Mission 9. It is never reviewed or scored.</Empty>}</Load>
       </section>
       <section className="sect">
         <h2>Cohorts</h2>

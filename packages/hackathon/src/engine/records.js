@@ -31,7 +31,8 @@ const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it i
 const RUNS = ['M4-E', 'test_log'];    // L10: a run stays on the log; it is edited, never withdrawn
 // The logs and the date each row is for. A row is added as it happens and is never withdrawn (L10, L24); the system
 // stamps it (A3, L24, G6, G20) and one saved on a later day than its date is back-dated.
-const LOGS = { 'M4-E.test_log': 'log_date', 'M5-F.override_log': 'override_date', 'M5-G.observed_decisions': 'obs_date', 'M8-E.deviation_log': 'observed_at' };
+const LOGS = { 'M4-E.test_log': 'log_date', 'M5-F.override_log': 'override_date', 'M5-G.observed_decisions': 'obs_date', 'M8-E.deviation_log': 'observed_at',
+  'M9-G.progress_log': 'entry_datetime', 'M9-H.strain_log': 'entry_datetime' };
 // A log's date: a date, or the IST day of a date and time (M8-E observed_at).
 const dayOf = v => (typeof v === 'string' && v.length > 10 ? istDate(Date.parse(v)) : v);
 const logDate = (def, t) => LOGS[`${def.record}.${t.name}`];
@@ -63,7 +64,9 @@ export const findAll = (ctx, ownerId, recordId) => ctx.store.find('hk_records', 
 
 // L32: the Evidence Stack Review starts with its six rows, one per record of the stack (B4L5), so they always have the
 // same rowIds; the owner answers each.
-const SEEDED = { 'M7-G': () => ({ stack_review: D.STACK.map(type => ({ record_type: type })) }) }; // read when used: derived.js may still be loading
+// M9-D and M9-J: a row for each of the three numbers (performance, health, learning), so each is there once.
+const SEEDED = { 'M7-G': () => ({ stack_review: D.STACK.map(type => ({ record_type: type })) }), // read when used: derived.js may still be loading
+  'M9-D': () => ({ numbers: D.KINDS.map(kind => ({ kind })) }), 'M9-J': () => ({ results: D.KINDS.map(kind => ({ kind })) }) };
 function blank(ctx, owner, def, instance) {
   const at = nowIso(ctx), seed = SEEDED[def.record]?.() || {};
   const rows = Object.fromEntries(Object.keys(def.tables).map(t => [t, (seed[t] || []).map((data, i) => ({ rowId: 'r' + (i + 1), data, history: [], withdrawn: null, createdAt: at, updatedAt: at }))]));
@@ -191,6 +194,7 @@ export function withdrawRowIn(ctx, rec, def, t, rowId, reason) {
   const row = rowAt(rec, t, rowId);
   if (is(def, t, RUNS)) refuse('rule', 'L10 A run stays on the test log, breaks as well as passes. If it was logged wrong, edit it: your coach still sees what it said before.');
   if (logDate(def, t)) refuse('rule', def.record === 'M8-E' ? 'S13 A deviation stays on its log. If it was logged wrong, edit it: your coach still sees what it said before. Never invent a deviation.'
+    : def.mission === 'M9' ? 'L49 An entry stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.'
     : `L24 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
   if (def.record === 'M7-G') refuse('rule', 'L32 The six records are fixed: answer the three questions for each.');
   if (row.withdrawn) refuse('rule', `${rowWhere(t, row)}this row was withdrawn already.`);
@@ -333,6 +337,27 @@ async function derive(ctx, rec, def) {
     for (const r of activeRows(rec, 'stack_review')) r.data = merge(r.data, { record_links: links[r.data.record_type]?.length ? links[r.data.record_type] : null });
     rec.data = merge(rec.data, { all_pass: D.allPass(activeRows(rec, 'stack_review')) });
   }
+  if (id === 'M9-C') rec.data = merge(rec.data, { sheet_status: { Go: 'Can lock', 'Not yet': 'Waiting' }[rec.data.decision] ?? null }); // L43
+  if (id === 'M9-D') { // A11, L48: the foundation lines, links worked out; the status (HK-79)
+    const anchor = await find(ctx, ownerId, 'M2-F', null), anchorV = anchor?.lock && await V.versionRow(ctx, anchor, anchor.lock.versionNo);
+    const kept = activeRows(await find(ctx, ownerId, 'M6-A', null), 'candidates').filter(r => isYes(r.data.kept));
+    const b = await find(ctx, ownerId, 'M7-H', null), decision = (await find(ctx, ownerId, 'M9-C', null))?.data.decision;
+    rec.data = merge(rec.data, { initiative_ref: (await find(ctx, ownerId, 'M9-B', null))?.id ?? null, anchor_ref: anchorV?.id ?? null,
+      flow_ref: kept.length === 1 ? kept[0].code : null, baseline_ref: D.frozen(b) ? b.id : null,
+      status: D.lockedSheet(rec) || filled(rec.data.lock_timestamp) ? 'Locked' : decision === 'Not yet' ? 'Waiting' : 'Draft' }); // the lock writes its time first
+  }
+  if (id === 'M9-F') { // S14: 7 days until chosen; the step-in definition prefilled; L47: a second initiative waits for the gate
+    if (rec.data.window_length_days == null) rec.data.window_length_days = 7;
+    if (!filled(rec.data.owner_stepin_definition)) rec.data.owner_stepin_definition = D.STEPIN;
+    rec.data.second_initiative_blocked = true;
+  }
+  if (id === 'M9-H') { const rows = activeRows(rec, 'strain_log'), x = D.strainRows(rows, (await find(ctx, ownerId, 'M9-E', null))?.data); rows.forEach((r, i) => { r.data = merge(r.data, x[i]); }); } // A10
+  if (id === 'M9-J') { // L50, A10: each locked number beside what was observed; nothing rewritten since the lock
+    const sheet = await find(ctx, ownerId, 'M9-D', null), nums = activeRows(sheet, 'numbers');
+    for (const r of activeRows(rec, 'results')) r.data = merge(r.data, D.resultRow(nums.find(n => n.data.kind === r.data.kind)?.data, r.data.observed_value));
+    rec.data = merge(rec.data, { per_number_rows: activeRows(rec, 'results').map(r => D.resultLine(r.data.kind, r.data)),
+      nothing_rewritten: D.nothingRewritten(sheet, await find(ctx, ownerId, 'M9-E', null)) });
+  }
   if (id === 'M8-A') for (const r of activeRows(rec, 'activities')) r.data = merge(r.data, { kept: D.keptOf(r.data) }); // A10, L38
   if (id === 'M8-B') for (const r of activeRows(rec, 'loops')) r.data = merge(r.data, D.loopChecks(r.data)); // L37
   if (id === 'M8-D') { // S13: 7 days until chosen; his definition prefilled; L39: revisions allowed as versions
@@ -456,6 +481,8 @@ async function flagsFor(ctx, rec, def) {
     if (filled(copied) && filled(rec.data.line1_bottleneck) && rec.data.line1_bottleneck !== copied)
       out.push({ field: 'line1_bottleneck', key: 'L8', coach: true, message: 'Line 1 is not the same as the Bottleneck Note. It is copied from there and changes only to correct a typo.' });
   }
+  if (def.record === 'M9-C' && rec.data.q4_emotional_push === 'No' && !filled(rec.data.q4_note)) // L43: a "no" with no note, B6L2's words
+    out.push({ field: 'q4_emotional_push', key: 'q4_no_note', message: 'A quick No? Ask whether it was the evidence speaking or your pride, and say what shows it.' });
   if (def.record === 'M7-I' && filled(rec.data.person_ref)) { // L36: a reference that names someone in the Person Register, or the coach
     const owner = await ctx.store.get('hk_owners', rec.ownerId), coach = owner?.coachId ? await ctx.store.get('users', owner.coachId) : null;
     if (nameMatchers(await privateNames(ctx, rec.ownerId), coach?.name ?? '').some(re => re.test(rec.data.person_ref)))
@@ -472,8 +499,21 @@ async function flagsFor(ctx, rec, def) {
 // write(ctx, owner, def, instance, apply, { confirmRestart, decision, reason }) -> { rec, out, restartsTest }
 // apply(rec) changes rec.data and rec.rows in memory. Nothing is stored if apply or a guard refuses. The mission's
 // state decides first whether its records can change at all (missions.guardWrite: P3, L15, R4, R7).
+// The prefilled definitions an owner may add to, never weaken: Mission 8's owner involvement (HK-78) and Mission 9's
+// stepping back in (HK-79).
+const KEEP = {
+  'M8-D': { field: 'owner_involvement_definition', text: () => D.DEFINITION, message: 'HK-78 The owner involvement definition may be added to, not weakened. Keep what it says and add to it.' },
+  'M9-F': { field: 'owner_stepin_definition', text: () => D.STEPIN, message: 'HK-79 The definition may be added to, not weakened. Keep what it says and add to it.' },
+};
+// P25: Mission 9's window, logs, pace review and result open once the gate says go and the sheet and card are locked.
+const AFTER_LOCK = ['M9-F', 'M9-G', 'M9-H', 'M9-I', 'M9-J'];
+async function guardAfterLock(ctx, owner, def) {
+  if (AFTER_LOCK.includes(def.record) && !D.lockedSheet(await find(ctx, owner.id, 'M9-D', null)))
+    refuse('rule', 'P25 The window, the logs, the pace review and the result open once the gate says go and you lock your sheet and card together.');
+}
 export async function write(ctx, owner, def, instance, apply, opts = {}) {
   const mission = await M.guardWrite(ctx, owner, def);
+  await guardAfterLock(ctx, owner, def);
   const found = await find(ctx, owner.id, def.record, instance);
   const rec = found || blank(ctx, owner, def, instance);
   V.guardLock(rec, def, opts);
@@ -486,8 +526,8 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
     const w = await D.windowOf(ctx, owner.id);
     if (D.inUse(w, istDate(ctx.now()))) refuse('rule', `L39 Your loops are in use: the observation window started on ${w.start}. A change is a new version with a dated reason. Revise the loop, and say why.`);
   }
-  if (def.record === 'M8-D' && filled(before.data.owner_involvement_definition) && !String(rec.data.owner_involvement_definition ?? '').toLowerCase().includes(D.DEFINITION.toLowerCase().replace(/\.$/, '')))
-    refuse('rule', 'HK-78 The owner involvement definition may be added to, not weakened. Keep what it says and add to it.');
+  const keep = KEEP[def.record]; // a prefilled definition may be added to, not weakened
+  if (keep && filled(before.data[keep.field]) && !String(rec.data[keep.field] ?? '').toLowerCase().includes(keep.text().toLowerCase().replace(/\.$/, ''))) refuse('rule', keep.message);
   if (def.record === 'M7-F' && filled(before.data.expected_npr) && !sameValue(before.data.expected_npr, rec.data.expected_npr))
     refuse('rule', 'HK-59 ' + COPY.expectedTypedOnce); // typed once, from paper
   if (def.record === 'M1-D1') await consent(ctx, rec, found);
@@ -534,6 +574,8 @@ const DEPENDENTS = {
   'M7-A': ['M7-C', 'M7-E'], 'M7-B': ['M7-G'], 'M7-C': ['M7-D', 'M7-G'], 'M7-D': ['M7-G'], 'M7-E': ['M7-F'],
   // Mission 8: the log reads the loops; the summary the loops and the log; the profile the escalations and the summary.
   'M8-B': ['M8-E', 'M8-F', 'M8-G'], 'M8-E': ['M8-F'], 'M8-F': ['M8-G'],
+  // Mission 9: the sheet reads the gate; the result the sheet; the strain log the card.
+  'M9-C': ['M9-D'], 'M9-B': ['M9-D'], 'M9-D': ['M9-J'], 'M9-E': ['M9-H'],
 };
 async function refresh(ctx, owner, def, depth) {
   if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
@@ -685,7 +727,7 @@ export async function getRecord(ctx, args) {
   }
   // For the owner: why the record can't be written now (a Locked mission, one under review, or one not marked for the
   // resubmission), in the words a save would be refused with, so the screen shows it read-only instead.
-  const readOnly = ctx.role === 'owner' ? await M.guardWrite(ctx, owner, def).then(() => null, e => { if (e instanceof Refusal) return e.message; throw e; }) : null;
+  const readOnly = ctx.role === 'owner' ? await M.guardWrite(ctx, owner, def).then(() => guardAfterLock(ctx, owner, def)).then(() => null, e => { if (e instanceof Refusal) return e.message; throw e; }) : null;
   return { ...(await view(ctx, rec, def)), def: publicDef(def), readOnly };
 }
 
@@ -698,6 +740,7 @@ export async function mission(ctx, owner, missionId) {
     missionId, name: m.name, step: m.step, state: row.state, final: !!row.final, standbyUntil: row.standbyUntil,
     ...(missionId === 'M1' ? { day1: await day1Items(ctx, owner) } : {}), // P2: shown, never a block
     ...(missionId === 'M6' ? { standbyOffered: !(await D.candidatePasses(ctx, owner.id)) } : {}), // S10: when no flow candidate passes
+    ...(missionId === 'M9' ? { standbyOffered: !!(await D.climbWindow(ctx, owner.id)) } : {}), // S10: to extend a window that has started
     ...(missionId === 'M8' ? { standbyOffered: (await D.cycle(ctx, owner.id)).perLoop.some(l => Number.isInteger(l.runs) && l.runs < 3) } : {}), // S10: a loop ran fewer than three times
     records: missionRecords(missionId).map(def => ({
       recordId: def.record, title: def.title, cardinality: def.cardinality, store: def.store,

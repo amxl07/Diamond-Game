@@ -123,6 +123,11 @@ const CONSISTENCY = {
     }
     return out;
   },
+  // Mission 9, in B6L2's words: a deliberate change under one driver (L44); F13: a starting value never from memory.
+  'M9-B': rec => [...(rec.data.problem_not_initiative_check === false ? [{ field: 'problem_not_initiative_check', message: 'Rewrite your sentence as a deliberate change you will build, then answer Yes.' }] : []),
+    ...(rec.data.one_driver_check === false ? [{ field: 'one_driver_check', message: 'Choose one change under one driver, then answer Yes.' }] : [])].map(g => ({ rule: 'L44', ...g })),
+  'M9-D': rec => activeRows(rec, 'numbers').filter(r => /\bmemory\b/i.test(String(r.data.starting_value_source ?? '')))
+    .map(r => ({ rule: 'F13', field: 'numbers', rowId: r.rowId, message: `${r.data.kind}: the starting value comes from a record, never from memory. “Memory” is refused.` })),
   'M8-C': rec => activeRows(rec, 'presentations').filter(r => r.data.presented === true && r.data.facts_only_process_before_person === false)
     .map(r => ({ field: 'presentations', rowId: r.rowId, message: `Loop ${r.data.loop_id}: Present facts only, with process before person, then answer Yes. If you did not, present again or answer No above.` })),
   'M8-F': rec => {
@@ -177,13 +182,15 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
 
   // An empty Founder Override Log is a valid log (F14 prompts the coach), so it need not be started. A quiet window's
   // Deviation Log may be absent too (S13), but the rows it has are complete.
-  const optional = missionId === 'M5' ? ['M5-F'] : [], mayBeAbsent = ['M8-E'];
+  // Mission 9: Diamond Interest is never asked for (L53); after a "not yet" gate, nothing past the gate is (P26).
+  const go = one('M9-C')?.data.decision === 'Go';
+  const optional = { M5: ['M5-F'], M9: ['M9-M', ...(go ? [] : ['M9-D', 'M9-E', 'M9-F', 'M9-G', 'M9-H', 'M9-I', 'M9-J'])] }[missionId] || [], mayBeAbsent = ['M8-E', 'M9-H'];
   for (const def of missionRecords(missionId).filter(d => d.store === 'records' && !['M4-G', 'M7-H'].includes(d.record) && !optional.includes(d.record))) { // M4-G: P11; M7-H: P21
     const have = of(def.record);
     for (const n of instancesNeeded(def, have, orders)) {
       const rec = have.find(r => r.instance === n);
       if (rec) gaps.push(...recordGaps(def, rec));
-      else if (!mayBeAbsent.includes(def.record)) gap({ M5: 'P17', M6: 'P19', M7: 'P21', M8: 'P23' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
+      else if (!mayBeAbsent.includes(def.record)) gap({ M5: 'P17', M6: 'P19', M7: 'P21', M8: 'P23', M9: 'P26' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
     }
   }
   const noted = filled(ownerNote);
@@ -224,6 +231,9 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   if (missionId === 'M6') gaps.push(...await truthGaps(ctx, owner, one));
   if (missionId === 'M7') gaps.push(...await freezeGaps(ctx, owner, one));
   if (missionId === 'M8') gaps.push(...await cadenceGaps(ctx, owner, one, { noted, standbyUsed }));
+  // P26, L45: after "go", the sheet and card are locked before the window. lockGap: the lock's own gap, not one it waits on.
+  if (missionId === 'M9' && go && !D.lockedSheet(one('M9-D')))
+    gap('P26', 'M9-D', 'Initiative Lock Sheet: lock your sheet and card together, with the declaration, before your window.', { lockGap: true });
   return gaps;
 }
 

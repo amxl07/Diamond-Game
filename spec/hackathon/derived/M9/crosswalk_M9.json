@@ -1,0 +1,1286 @@
+{
+ "version": "derived-1",
+ "written_on": "2026-12-16",
+ "scope": "Mission 9 (Climb): his records M9-A to M9-J and M9-M, mapped to the Bonus 6 worksheets B6L1, B6L2, B6_D3V3, B6L4 and B6L5, and to D3V5 for Diamond Interest. M9-K and M9-L are not built (HK-65, HK-63).",
+ "about": "Not the client's file. His field dictionary (mission_records_field_dictionary_M5-M9.json, 14 December 2026) is the source for Mission 9's records and fields; he had no Bonus worksheets, so he made no crosswalk (his gap G-k). This file is in the shape of his Missions 1 to 4 crosswalk. Each field names the worksheet field it maps to, for its words, rule text and flags, or none, with his status words. label gives the app's words where the worksheet's do not fit his field or there is no worksheet field; private marks a field kept private; not_rupees marks a figure his dictionary keeps private as money that is not rupees. app_fields lists the app's own fields beside his, each with the rule that needs it. His dictionary wins for what the app stores. See README.md.",
+ "source_spec": [
+  "mission_records_field_dictionary_M5-M9.json",
+  "bonus4_6_worksheet_spec.derived.json",
+  "freedom_sequence_worksheet_spec.json"
+ ],
+ "status_codes": {
+  "MATCH": "Same meaning and same name in the worksheet. No work beyond storing it.",
+  "RENAMED": "Same meaning, different name. Map the name; no behaviour change.",
+  "TYPE_DIFF": "Same meaning, different data type or format (e.g. boolean vs Yes/No choice, date vs text, typed text vs tick box). Developer maps it.",
+  "CHOICES_DIFF": "Same meaning, different choice list. A decision may be needed on which list the app uses.",
+  "GRANULARITY_DIFF": "Same meaning, held at a different level (e.g. one tick for the worksheet vs one per row).",
+  "WS_CALC": "The worksheet calculates and shows this value. The app recomputes it from the stored rows.",
+  "APP_DERIVED": "No worksheet field. The app derives it from other records or fields (links, counts, system flags).",
+  "GAP": "Neither a worksheet field nor derivable. The app must add the field or rule.",
+  "DIAMOND_ONLY": "Diamond only. Stays empty in Silver. No worksheet field.",
+  "NEW_RECORD": "New record. Specified in Deliverable 3 (M1-E, M3-G) or 4 (coach confirmations).",
+  "DROPPED": "Mission field removed by a decision from Manoj. Not built."
+ },
+ "status_counts": {
+  "MATCH": 28,
+  "RENAMED": 17,
+  "CHOICES_DIFF": 7,
+  "TYPE_DIFF": 17,
+  "APP_DERIVED": 7,
+  "DROPPED": 1,
+  "WS_CALC": 3,
+  "GRANULARITY_DIFF": 9,
+  "GAP": 3
+ },
+ "records": [
+  {
+   "record": "M9-A",
+   "mission": "M9",
+   "title": "Ideas and Principle Check",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B6L1"
+   ],
+   "note": "A frozen baseline is needed to go on (P24).",
+   "fields": [
+    {
+     "mission_field": "ideas_alive",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L1:ideas_alive"
+     ],
+     "note": "An honest count, 0 to 99.",
+     "action": "none"
+    },
+    {
+     "mission_field": "ideas_moved_frozen_number",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L1:ideas_moved_frozen"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "principle_most_likely_broken",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B6L1:principle_most_likely_broken"
+     ],
+     "note": "The worksheet says \"One improvement at a time\"; his \"One at a time\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "what_it_would_look_like",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L1:what_it_would_look_like"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M9-B",
+   "mission": "M9",
+   "title": "Initiative Statement",
+   "cardinality": "1 record, versions allowed before the gate",
+   "worksheets": [
+    "B6L2"
+   ],
+   "note": "One initiative; versions until the lock (A9, L47).",
+   "fields": [
+    {
+     "mission_field": "initiative_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:initiative_text"
+     ],
+     "note": "A problem written as an initiative, and \"improve\" with no change named, are flagged (the worksheet's init flag).",
+     "action": "none"
+    },
+    {
+     "mission_field": "profit_driver",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:profit_driver"
+     ],
+     "note": "\"and\" between two drivers is flagged.",
+     "action": "none"
+    },
+    {
+     "mission_field": "source_record",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B6L2:source_of_idea"
+     ],
+     "note": "His choices win, naming M7-C and M8-G.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "source_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L2:source_note"
+     ],
+     "note": "Required: no source, no initiative (L44). The record in a few words, as the worksheet has it.",
+     "action": "dev",
+     "label": "Which leak, improvement or record, in a few words"
+    },
+    {
+     "mission_field": "problem_not_initiative_check",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L2:problem_not_initiative"
+     ],
+     "note": "Yes or No in both; No is rewritten first (B6L2).",
+     "action": "none"
+    },
+    {
+     "mission_field": "one_driver_check",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L2:one_driver"
+     ],
+     "note": "Yes or No in both; No is rewritten first (B6L2).",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M9-C",
+   "mission": "M9",
+   "title": "The Gate",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B6L2"
+   ],
+   "note": "The gate. \"Not yet\" completes the mission honestly (L43, P26).",
+   "fields": [
+    {
+     "mission_field": "q1_absorb",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q1_absorb"
+     ],
+     "note": "The same three answers.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q1_evidence",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q1_evidence"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q2_structural_reason",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q2_structural_reason"
+     ],
+     "note": "His assumed choices (G-f, HK-70) are the worksheet's.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q2_evidence",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q2_evidence"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q3_reversible",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q3_reversible"
+     ],
+     "note": "As question 2.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q3_way_back",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q3_way_back"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "q4_emotional_push",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q4_emotional_push"
+     ],
+     "note": "A \"No\" with no note is flagged (L43).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "q4_note",
+     "mission_type": "text",
+     "mission_required": "If partly or yes",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q4_note"
+     ],
+     "note": "Required for Partly or Yes.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q5_other_major_issue",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q5_other_major_issue"
+     ],
+     "note": "As question 2.",
+     "action": "none"
+    },
+    {
+     "mission_field": "q5_evidence",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L2:q5_evidence"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "decision",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L2:gate_decision"
+     ],
+     "note": "Go or Not yet.",
+     "action": "none"
+    },
+    {
+     "mission_field": "stopped_by_question",
+     "mission_type": "integer",
+     "mission_required": "If not yet",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L2:stopped_by_question"
+     ],
+     "note": "The worksheet chooses the question by its words; his is its number, 1 to 5.",
+     "action": "dev",
+     "label": "If Not yet: the number of the question that stopped it (1 to 5)"
+    },
+    {
+     "mission_field": "sheet_status",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Go: can lock. Not yet: waiting.",
+     "action": "dev",
+     "label": "The lock sheet"
+    }
+   ]
+  },
+  {
+   "record": "M9-D",
+   "mission": "M9",
+   "title": "Initiative Lock Sheet",
+   "cardinality": "3 number rows plus header, versions allowed before lock",
+   "worksheets": [
+    "B6_D3V3"
+   ],
+   "note": "Read-only after the lock; changes are dated notes (L46).",
+   "fields": [
+    {
+     "mission_field": "initiative_ref",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "A link to the initiative statement (A11).",
+     "action": "dev",
+     "label": "My initiative statement"
+    },
+    {
+     "mission_field": "anchor_ref",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:anchor_ref"
+     ],
+     "note": "Text in the worksheet; a link to the locked Anchor version (M2-F) in his (A11).",
+     "action": "dev",
+     "label": "The Anchor this serves (my locked Anchor)"
+    },
+    {
+     "mission_field": "flow_ref",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:flow_ref"
+     ],
+     "note": "Text in the worksheet; a link to the flow kept in Mission 6 (M6-A) in his (A11).",
+     "action": "dev",
+     "label": "The flow it changes (the flow I kept)"
+    },
+    {
+     "mission_field": "seat_ref",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:seat_ref"
+     ],
+     "note": "Text in the worksheet; a link to a Seat Card (M5-C) in his (A11).",
+     "action": "dev",
+     "label": "The Seat Card that holds the decision"
+    },
+    {
+     "mission_field": "baseline_ref",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:baseline_npr"
+     ],
+     "note": "The worksheet types the baseline and its state; his links to the frozen baseline (M7-H), cited and never recalculated (L48).",
+     "action": "dev",
+     "label": "My frozen baseline (cited, never recalculated)"
+    },
+    {
+     "mission_field": "lock_declaration",
+     "mission_type": "text",
+     "mission_required": "If locked",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:locked"
+     ],
+     "note": "The worksheet ticks the sentence; his has the owner type it (DEC-3, L45).",
+     "action": "dev",
+     "label": "The lock declaration"
+    },
+    {
+     "mission_field": "lock_signature",
+     "mission_type": "text",
+     "mission_required": "If locked",
+     "status": "DROPPED",
+     "worksheet_targets": [],
+     "note": "His own drop: no signature fields (DEC-3 extended, his G-b).",
+     "action": "none"
+    },
+    {
+     "mission_field": "lock_timestamp",
+     "mission_type": "datetime auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B6_D3V3:locked_on"
+     ],
+     "note": "The server's time of the lock.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Draft, Waiting (the gate said not yet) or Locked (HK-79).",
+     "action": "dev",
+     "label": "Status"
+    },
+    {
+     "mission_field": "kind",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet has three fixed sets of fields (perf_, health_, learn_); his has a row per number. The app writes the three rows.",
+     "action": "dev",
+     "label": "Number"
+    },
+    {
+     "mission_field": "name",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:perf_name"
+     ],
+     "note": "Per row in his.",
+     "action": "dev",
+     "label": "Its name"
+    },
+    {
+     "mission_field": "starting_value",
+     "mission_type": "decimal",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:perf_start"
+     ],
+     "note": "Private (V14), but a number of any kind, not rupees.",
+     "action": "dev",
+     "label": "Starting value (private)",
+     "not_rupees": true
+    },
+    {
+     "mission_field": "starting_value_source",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:perf_source"
+     ],
+     "note": "A record. \"Memory\" is refused (F13).",
+     "action": "dev",
+     "label": "Where the starting value comes from (a record, never memory)"
+    },
+    {
+     "mission_field": "expected_direction",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:perf_direction"
+     ],
+     "note": "Up, Down or Hold.",
+     "action": "dev",
+     "label": "The direction I expect"
+    },
+    {
+     "mission_field": "first_review",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:perf_first_review"
+     ],
+     "note": "His text; a day in the window, 1 to 10, never a date (A14).",
+     "action": "dev",
+     "label": "The day of the window I first look (1 to 10)"
+    },
+    {
+     "mission_field": "dated_notes",
+     "mission_type": "list",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6_D3V3:dated_note"
+     ],
+     "note": "One note box in the worksheet; his list of notes on each number, added only after the lock (L46).",
+     "action": "dev",
+     "label": "Dated notes after the lock"
+    }
+   ]
+  },
+  {
+   "record": "M9-E",
+   "mission": "M9",
+   "title": "Rollback Trigger Card",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B6_D3V3"
+   ],
+   "note": "Locked together with M9-D.",
+   "fields": [
+    {
+     "mission_field": "condition_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_condition"
+     ],
+     "note": "Feeling words are flagged (F15).",
+     "action": "none"
+    },
+    {
+     "mission_field": "condition_number",
+     "mission_type": "decimal",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_number"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "condition_unit",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_unit"
+     ],
+     "note": "Days, runs or entries.",
+     "action": "none"
+    },
+    {
+     "mission_field": "tied_to_health_number",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet.",
+     "action": "dev",
+     "label": "Is the trigger tied to my health number?"
+    },
+    {
+     "mission_field": "decider_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_decider_seat"
+     ],
+     "note": "One seat.",
+     "action": "none"
+    },
+    {
+     "mission_field": "told_by_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_told_by_seat"
+     ],
+     "note": "One seat.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rollback_means",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_means"
+     ],
+     "note": "The action: back to the previous way.",
+     "action": "none"
+    },
+    {
+     "mission_field": "next_step_after",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6_D3V3:rollback_next"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "locked_with_sheet",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Written by the lock (L45).",
+     "action": "dev",
+     "label": "Locked with the sheet"
+    }
+   ]
+  },
+  {
+   "record": "M9-F",
+   "mission": "M9",
+   "title": "Window Rules",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B6L4"
+   ],
+   "note": "Opens only after the gate says go and the lock (P25).",
+   "fields": [
+    {
+     "mission_field": "window_start",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L4:window_start"
+     ],
+     "note": "Text in the worksheet; a date in his.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "window_length_days",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:window_length_days"
+     ],
+     "note": "7 to 10; 7 until chosen (S14). A standby week extends it (S10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "log_as_it_happens",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:log_as_it_happens"
+     ],
+     "note": "A tick in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "no_midweek_changes",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:no_midweek_changes"
+     ],
+     "note": "A tick in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_stepin_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6L4:owner_stepin_addition"
+     ],
+     "note": "Prefilled; it may be added to, not weakened (HK-79). The worksheet asks only for the addition.",
+     "action": "dev",
+     "label": "Stepping back in means"
+    },
+    {
+     "mission_field": "second_initiative_blocked",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B6L4:no_second_initiative"
+     ],
+     "note": "The worksheet ticks it; his is always true (L47).",
+     "action": "dev",
+     "label": "A second initiative goes through the gate again, later"
+    }
+   ]
+  },
+  {
+   "record": "M9-G",
+   "mission": "M9",
+   "title": "Progress Log",
+   "cardinality": "one row per entry",
+   "worksheets": [
+    "B6L4"
+   ],
+   "note": "Saved as it happens; back-dating is flagged (L49, F14).",
+   "fields": [
+    {
+     "mission_field": "entry_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L4:progress_log.entry_id"
+     ],
+     "note": "PL1, PL2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "entry_datetime",
+     "mission_type": "datetime",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L4:progress_log.logged_when"
+     ],
+     "note": "Text in the worksheet; a date and time in his. The time the row was saved is kept beside it.",
+     "action": "dev",
+     "label": "When I saw it (date and time)"
+    },
+    {
+     "mission_field": "what_changed",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:progress_log.what_changed"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "when",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet, beside its one date.",
+     "action": "dev",
+     "label": "When it changed (a day of the window, or a time)"
+    },
+    {
+     "mission_field": "what_i_saw",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:progress_log.what_i_saw"
+     ],
+     "note": "\"dramatically\", \"improved a lot\" and \"because\" are flagged (the worksheet's saw flag).",
+     "action": "none"
+    },
+    {
+     "mission_field": "linked_number",
+     "mission_type": "enum",
+     "mission_required": "N",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B6L4:progress_log.linked_number"
+     ],
+     "note": "The worksheet adds \"None of the three\"; his is optional instead.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "neutral_language_test",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L4:progress_log.neutral_test"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "early_movement_not_proof",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L4:progress_log.no_cause_claimed"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M9-H",
+   "mission": "M9",
+   "title": "Strain Log",
+   "cardinality": "one row per entry",
+   "worksheets": [
+    "B6L4"
+   ],
+   "note": "Saved as it happens (L49).",
+   "fields": [
+    {
+     "mission_field": "entry_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L4:strain_log.strain_id"
+     ],
+     "note": "SL1, SL2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "entry_datetime",
+     "mission_type": "datetime",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L4:strain_log.logged_when"
+     ],
+     "note": "As the Progress Log.",
+     "action": "dev",
+     "label": "When it happened (date and time)"
+    },
+    {
+     "mission_field": "category",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:strain_log.category"
+     ],
+     "note": "The same six.",
+     "action": "none"
+    },
+    {
+     "mission_field": "what_happened",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:strain_log.what_happened"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "appeared_before",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L4:strain_log.appeared_before"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "occurrence_count",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B6L4:strain_log.occurrence_count"
+     ],
+     "note": "The running count of its category (A10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "once_or_pattern",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B6L4:strain_log.once_or_pattern"
+     ],
+     "note": "A pattern from the third (A10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "rollback_condition_met",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Checked against the card: for a trigger counted in entries, met when the category reaches its number; otherwise the pace review answers (HK-79).",
+     "action": "dev",
+     "label": "Does it meet my rollback trigger?"
+    }
+   ]
+  },
+  {
+   "record": "M9-I",
+   "mission": "M9",
+   "title": "Pace Review",
+   "cardinality": "1 per review, at least at the end",
+   "worksheets": [
+    "B6L5"
+   ],
+   "note": "At least one review, at the end.",
+   "fields": [
+    {
+     "mission_field": "q1_strain_increased",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L5:q1_evidence"
+     ],
+     "note": "The worksheet answers Yes or No with evidence; his is the answer from the Strain Log, in words.",
+     "action": "dev",
+     "label": "Question 1. Has strain increased? What the Strain Log shows"
+    },
+    {
+     "mission_field": "q2_temporary_or_recurring",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B6L5:q2_temporary_or_recurring"
+     ],
+     "note": "The worksheet adds \"No strain to judge\"; his two (G-f).",
+     "action": "decision"
+    },
+    {
+     "mission_field": "q3_adding_new_piece_increases_instability",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B6L5:q3_new_piece_increases_instability"
+     ],
+     "note": "Yes or No in the worksheet; his adds Partly (G-f).",
+     "action": "decision"
+    },
+    {
+     "mission_field": "q4_pace_decision",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L5:q4_pace_decision"
+     ],
+     "note": "Maintain, reduce or pause.",
+     "action": "none"
+    },
+    {
+     "mission_field": "evidence_refs",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B6L5:pace_reason"
+     ],
+     "note": "Text in the worksheet; links to log entries in his (A11).",
+     "action": "dev",
+     "label": "The log entries behind my pace decision"
+    },
+    {
+     "mission_field": "rollback_triggered",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L5:rolled_back"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "rollback_note",
+     "mission_type": "text",
+     "mission_required": "If triggered",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L5:rollback_facts"
+     ],
+     "note": "Facts. Rolling back is not failure.",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M9-J",
+   "mission": "M9",
+   "title": "Result Record",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B6L5"
+   ],
+   "note": "",
+   "fields": [
+    {
+     "mission_field": "per_number_rows",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B6L5:results"
+     ],
+     "note": "His list; worked out from the three result rows (an app table), each locked number beside what was observed (L50).",
+     "action": "dev",
+     "label": "My three numbers, locked against observed",
+     "private": true
+    },
+    {
+     "mission_field": "outcome",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B6L5:outcome"
+     ],
+     "note": "The worksheet says \"Interim (needs longer than my window)\"; his \"Interim\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "why_interim",
+     "mission_type": "text",
+     "mission_required": "If interim",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L5:why_interim"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "review_point",
+     "mission_type": "text",
+     "mission_required": "If interim",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L5:review_later"
+     ],
+     "note": "Plain text, no date (S14, A14).",
+     "action": "none"
+    },
+    {
+     "mission_field": "unexpected_learning",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L5:unexpected_learning"
+     ],
+     "note": "Flagged when it explains a miss.",
+     "action": "none"
+    },
+    {
+     "mission_field": "learning_hidden_in_outcome_check",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B6L5:learning_kept_separate"
+     ],
+     "note": "Yes: kept separate.",
+     "action": "none"
+    },
+    {
+     "mission_field": "nothing_rewritten",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B6L5:nothing_rewritten"
+     ],
+     "note": "The worksheet ticks it; his is calculated: no version of the sheet or card after the lock (L50).",
+     "action": "dev",
+     "label": "Nothing rewritten since the lock"
+    },
+    {
+     "mission_field": "next_gate_decision",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L5:next_gate_decision"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "reflection",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B6L5:reflection"
+     ],
+     "note": "",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M9-M",
+   "mission": "M9",
+   "title": "Diamond Interest",
+   "cardinality": "optional, 1 record",
+   "worksheets": [
+    "D3V5"
+   ],
+   "note": "Optional: never required, scored or reviewed (L53).",
+   "fields": [
+    {
+     "mission_field": "authority_to_move_decisions",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "D3V5:dia_authority"
+     ],
+     "note": "The worksheet adds \"Not sure\"; his Yes or No.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "can_commit_full_period",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "D3V5:dia_commit"
+     ],
+     "note": "As above.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "will_log_honest_evidence",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "D3V5:dia_honest"
+     ],
+     "note": "As above.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "wants_structured_feedback",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "D3V5:dia_feedback"
+     ],
+     "note": "As above.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "next_step",
+     "mission_type": "enum",
+     "mission_required": "N",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "D3V5:dia_next"
+     ],
+     "note": "His shorter choices win.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "contact_consent",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "GAP",
+     "worksheet_targets": [],
+     "note": "Not in the worksheet. Nobody follows up unless it is ticked (L53).",
+     "action": "dev",
+     "label": "I agree to be contacted about the Diamond Game"
+    }
+   ]
+  }
+ ],
+ "app_fields": [
+  {
+   "record": "M9-G",
+   "name": "entry_timestamp",
+   "table": "row",
+   "kind": "datetime",
+   "data_type": "datetime",
+   "label": "Logged at",
+   "rule": "L49",
+   "reason": "The time the row was saved, stamped by the app beside its date and time; a row saved on a later day is back-dated (F14)."
+  },
+  {
+   "record": "M9-H",
+   "name": "entry_timestamp",
+   "table": "row",
+   "kind": "datetime",
+   "data_type": "datetime",
+   "label": "Logged at",
+   "rule": "L49",
+   "reason": "The time the row was saved, stamped by the app beside its date and time; a row saved on a later day is back-dated (F14)."
+  },
+  {
+   "record": "M9-J",
+   "name": "kind",
+   "table": "results",
+   "kind": "short_text",
+   "data_type": "string",
+   "label": "Number",
+   "rule": "L50",
+   "reason": "One result row per locked number, written by the app."
+  },
+  {
+   "record": "M9-J",
+   "name": "locked_start",
+   "table": "results",
+   "kind": "number",
+   "data_type": "decimal",
+   "label": "Locked starting value",
+   "rule": "L50",
+   "reason": "Copied from the locked sheet (M9-D).",
+   "private": true
+  },
+  {
+   "record": "M9-J",
+   "name": "expected_direction",
+   "table": "results",
+   "kind": "short_text",
+   "data_type": "string",
+   "label": "The direction I locked",
+   "rule": "L50",
+   "reason": "Copied from the locked sheet."
+  },
+  {
+   "record": "M9-J",
+   "name": "observed_value",
+   "table": "results",
+   "kind": "number",
+   "data_type": "decimal",
+   "read_only": false,
+   "label": "Observed at the end of my window",
+   "rule": "L50",
+   "reason": "The owner types it, as B6L5 asks.",
+   "private": true
+  },
+  {
+   "record": "M9-J",
+   "name": "observed_direction",
+   "table": "results",
+   "kind": "short_text",
+   "data_type": "string",
+   "label": "Observed direction",
+   "rule": "L50",
+   "reason": "Up, Down or Same, against the locked start (B6L5)."
+  },
+  {
+   "record": "M9-J",
+   "name": "expected_vs_actual",
+   "table": "results",
+   "kind": "short_text",
+   "data_type": "string",
+   "label": "Expected against actual",
+   "rule": "L50",
+   "reason": "As expected when the observed direction is the locked one (Same for Hold)."
+  }
+ ],
+ "worksheet_only_fields": [
+  "B6L1 baseline_frozen, list_ideas, the ideas list, private_staff_names and fact_check: the frozen baseline is read from M7-H (P24); the rest are not in his records.",
+  "B6L2 private_staff_names and fact_check: not in his records.",
+  "B6_D3V3 gate_decision, initiative_text, profit_driver and early_sign: read from the gate and the statement, or not in his records; rollback_action: his rollback_means; rollback_count, baseline_status, fact_check and nothing_rewritten (calculated on the result): not in his records.",
+  "B6L4 any_strain, quiet_strain_note, the log totals, rollback_check (his pace review answers it) and fact_check: not in his records.",
+  "B6L5 q1_strain_increased (his is in words), pace_reason (his evidence links), the read counts, private_staff_names and fact_check: not in his records.",
+  "D3V5 the seven-day plan lines and mission_map_read: Day 1 items, not Diamond Interest."
+ ]
+}

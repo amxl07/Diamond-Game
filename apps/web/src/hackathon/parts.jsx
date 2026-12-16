@@ -165,6 +165,77 @@ function LoopsBody({ v, ownerId }) {
   );
 }
 
+// Mission 9: the climb at a glance. The gate, the sheet and card locked together with each number's dated notes, the
+// window's days, both logs as they arrive, and the result beside the locked numbers (L45, L46, L50). The owner adds a
+// dated note here; owner and coach only (V14).
+export function Climb({ ownerId }) {
+  const q = useHk('climbView', ownerId ? { ownerId } : {});
+  return <Load q={q} what="the initiative">{v => <ClimbBody v={v} mine={!ownerId} reload={q.reload} ownerId={ownerId} />}</Load>;
+}
+const num = x => (x == null ? '–' : x);
+export function ClimbBody({ v, mine, reload, ownerId }) {
+  const s = v.sheet, w = v.window, locked = s?.status === 'Locked';
+  const when = !w ? 'The window has not started' : w.daysLeft == null ? <>The window starts <On d={w.start} /></> : w.daysLeft
+    ? <>Day {w.day} of {w.lengthDays}, to <On d={w.end} /></> : <>The window ended <On d={w.end} /></>;
+  return (
+    <section className="box sect">
+      <div className="card-head"><h2>My initiative</h2><span>{when}{w?.standby ? ', with a standby week' : ''}</span></div>
+      <p className="small">{!v.gate?.decision ? 'The gate has not decided yet.' : v.gate.decision === 'Go' ? 'The gate said go.'
+        : `The gate said not yet${v.gate.stoppedBy ? `, at question ${v.gate.stoppedBy}` : ''}. The sheet waits: not locked and not rewritten.`}
+        {s && <> The sheet is <b>{(s.status || 'Draft').toLowerCase()}</b>{locked && s.lockedAt ? <>, since <On d={s.lockedAt.slice(0, 10)} /></> : ''}.</>}</p>
+      {s?.numbers.length > 0 && (
+        <div className="scroll"><table className="stack-t">
+          <thead><tr><th>Number</th><th>Starting value</th><th>From</th><th>Expected</th><th>First review</th>{v.result && <th>Observed</th>}</tr></thead>
+          <tbody>{s.numbers.map(n => { const r = v.result?.rows.find(x => x.kind === n.kind); return (
+            <tr key={n.kind}><td data-l="Number"><b>{n.kind}</b>{n.name ? `: ${n.name}` : ''}</td><td data-l="Starting value" className="num">{num(n.start)}</td><td data-l="From">{n.source ?? '–'}</td>
+              <td data-l="Expected">{n.direction ?? '–'}</td><td data-l="First review">{n.firstReview ? `Day ${n.firstReview}` : '–'}</td>
+              {v.result && <td data-l="Observed">{r?.observed == null ? '–' : <>{r.observed} ({r.observedDirection}) <Pill t={r.asExpected === 'As expected' ? 'good' : 'wait'}>{r.asExpected}</Pill></>}</td>}</tr>
+          ); })}</tbody>
+        </table></div>
+      )}
+      {v.card && <p className="small" style={{ marginTop: 8 }}>Rollback trigger: {v.card.condition ?? 'not written yet'}{v.card.number != null ? ` (${v.card.number} ${String(v.card.unit || '').toLowerCase()})` : ''}.{v.card.decider ? ` ${v.card.decider} decides.` : ''}</p>}
+      {locked && (
+        <><h3 style={{ marginTop: 12 }}>Dated notes</h3>
+          {s.numbers.some(n => n.notes.length) ? <ul className="ruled">{s.numbers.flatMap(n => n.notes).map(n => (
+            <li key={n.kind + n.no} className="small" style={{ display: 'block' }}><p><b>{n.kind}, note {n.no}</b>, <On d={n.date} />. {n.what}</p><p className="mute">Why: {n.why}</p><Flags list={n.flags} /></li>
+          ))}</ul> : <p className="small mute">None. After the lock a number is never edited: a change is a dated note beside it.</p>}
+          {mine && <SheetNote kinds={s.numbers.map(n => n.kind)} reload={reload} />}</>
+      )}
+      {(v.progress.length > 0 || v.strain.length > 0) && (
+        <><h3 style={{ marginTop: 12 }}>The logs</h3>
+          <ul className="ruled tight">{[...v.progress.map(e => ({ ...e, text: `${e.what ?? ''}${e.number ? ` (${e.number})` : ''}` })),
+            ...v.strain.map(e => ({ ...e, text: `${e.category ?? ''}, ${e.count ?? '–'} so far${e.pattern === 'Pattern' ? ', a pattern' : ''}` }))].map(e => (
+            <li key={e.code} className="small"><span className="grow">{e.code}{e.at ? `, ${fmtWhen(e.at)}` : ''}: {e.text}</span>
+              {e.rollbackMet && <Pill t="bad">Meets the rollback trigger</Pill>}{e.backDated && <Pill t="bad">Saved on a later day</Pill>}</li>
+          ))}</ul></>
+      )}
+      {v.result?.nothingRewritten === false && <p className="note bad"><span>The sheet or card has a version after the lock.</span></p>}
+      {mine && s && !locked && v.gate?.decision === 'Go' && <p style={{ marginTop: 12 }}><a className="btn sm alt" href={recordHref('M9-D', null, ownerId)}>Lock my sheet and card</a></p>}
+    </section>
+  );
+}
+// L46: after the lock, a dated note on one number: what and why. The server dates it; the value is never edited.
+function SheetNote({ kinds, reload }) {
+  const [open, setOpen] = useState(false);
+  const blank = { kind: kinds[0], what: '', why: '' };
+  const [v, setV] = useState(blank);
+  const act = useHkAct();
+  const [busy, run] = useBusy();
+  const set = (k, x) => setV(Object.assign({}, v, { [k]: x }));
+  if (!open) return <p><button className="btn sm alt" onClick={() => setOpen(true)}>Add a dated note</button></p>;
+  const add = e => { e.preventDefault(); run(async () => { if (await act('addSheetNote', v, { ok: 'Added the dated note', after: reload })) { setOpen(false); setV(blank); } }); };
+  return (
+    <form className="formcard" onSubmit={add}>
+      <h3>New dated note</h3>
+      <p className="help">No names and no amounts. The number stays as you locked it, and the note stays beside it.</p>
+      <Field label="Which number" id="sn-k"><select id="sn-k" value={v.kind} onChange={e => set('kind', e.target.value)}>{kinds.map(k => <option key={k}>{k}</option>)}</select></Field>
+      <Field label="What the note says" id="sn-w"><textarea id="sn-w" value={v.what} onChange={e => set('what', e.target.value)} required /></Field>
+      <Field label="Why" id="sn-y"><textarea id="sn-y" value={v.why} onChange={e => set('why', e.target.value)} required /></Field>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Add the dated note'}</button><button type="button" className="btn quiet" onClick={() => setOpen(false)}>Cancel</button></div>
+    </form>
+  );
+}
+
 // Mission 7: the baseline. Until the freeze, the Net Profit Ratio with each recalculation kept as a version (L31); the
 // three figures side by side; once frozen, the number read-only, each version of it with the coach's reason for a
 // reissue, and the correction notes beside it (L33, L34). The owner adds a note here. Owner and coach only (V14).

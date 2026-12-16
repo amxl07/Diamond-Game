@@ -7,7 +7,7 @@ import { hkCall } from '../lib/api.js';
 import { plural, fmtWhen, fmtRupees } from '../lib/format.js';
 import { Head, Load, Pill, Empty, KV, Field, Choices, Confirm, useBusy } from '../components/ui.jsx';
 import { NextStep } from '../components/steady.jsx';
-import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest, RevenueTimeline, Baseline, BaselineBody, Loops } from './parts.jsx';
+import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest, RevenueTimeline, Baseline, BaselineBody, Loops, Climb, ClimbBody } from './parts.jsx';
 import { shown } from './Record.jsx';
 import { RodCard } from './Owner.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
@@ -126,6 +126,7 @@ function Review({ d, reload }) {
       {d.hiddenCosts && <HiddenCosts h={d.hiddenCosts} />}
       {d.baseline && <BaselineBody b={d.baseline} />}
       {d.deviations?.length > 0 && <DeviationsBeside list={d.deviations} />}
+      {d.climb && <ClimbBody v={d.climb} />}
       <div className="split">
         <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} linked={d.linked} />)}</div>
         <aside className="stack" id="checks" tabIndex={-1} aria-label="The checks">
@@ -298,6 +299,7 @@ function OwnerFile({ f, viewer }) {
           {f.missions.some(m => m.missionId === 'M6' && m.state !== 'Locked') && <RevenueTimeline ownerId={f.owner.id} />}
           {viewer === 'coach' && f.missions.some(m => m.missionId === 'M7' && m.state !== 'Locked') && <Baseline ownerId={f.owner.id} />}
           {f.missions.some(m => m.missionId === 'M8' && m.state !== 'Locked') && <Loops ownerId={f.owner.id} />}
+          {f.missions.some(m => m.missionId === 'M9' && m.state !== 'Locked') && <Climb ownerId={f.owner.id} />}
           <OwnerRecords ownerId={f.owner.id} missions={f.missions.filter(m => m.inApp && m.state !== 'Locked')} />
         </div>
         <aside><RodCard missions={f.missions} codes /></aside>
