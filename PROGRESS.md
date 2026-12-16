@@ -491,11 +491,40 @@ On `main`, from `prompts/hackathon/10b-mission-7.md` and `10-method-missions-6-9
 - **Tests:** `mission7.test.js` (16), named by his rule IDs and check names, with the whole journey from M6-J Confirmed to M7-J Confirmed. Earlier tests now treat Mission 7 as in the app and count ten demo owners. Diamond's 30 and the Hackathon's 465 pass on both stores (495 on Postgres). The walk passed: 732 page visits and all 43 flow steps.
 - **Default added:** HK-77.
 
+### Phase 9: Mission 8, Cadence (16 December 2026)
+
+On `main`, from `prompts/hackathon/10c-mission-8.md` and `10-method-missions-6-9.md`. Mission 8 is built from the client's records M8-A to M8-G and his coach record M8-H. Mission 9 stays "not built yet".
+
+- **Crosswalk.** `spec/hackathon/derived/M8/crosswalk_M8.json` maps his 111 Mission 8 fields to B5L1, B5_D3V2, B5L3, B5L4 and B5L5. Eight app fields sit beside his, each with its rule. `check_crosswalk_M8.py` passes. `README.md` lists each difference; his dictionary wins. His last four pending "required when" phrases now have readings, so none are left.
+- **Records.**
+  - Codes: activities 1 to 10, loops L1 to L3, deviations DV1, touchpoints T1.
+  - Links, not copies (A11): presentations and deviations to their loop, loops and touchpoints to Seat Cards, deviations to overrides, touchpoints to earlier records, and the improvement to its touchpoints and records.
+- **Rules.**
+  - L38: three activities chosen, from those that move one of the four things, one at least on the frozen workflow or a Seat Card.
+  - L37: one seat, steps and evidence two lines each, two numbers at least; the worksheet's stranger test and five mistakes. F13: "owner may step in earlier" must be No.
+  - L39: the loops are one versioned record. From the window's start a change is a revision with a dated reason; each deviation keeps its version, and each loop's status (Draft, Presented, In use, Revised) is worked out.
+  - HK-64: a presentation row per loop.
+  - S13: a window of 7 to 10 days, three planned runs a loop; the owner involvement definition prefilled, added to, never weakened.
+  - L40, HK-70: a deviation's agreed time comes from its loop's version; within it and closed are worked out. Rows are stamped and never withdrawn, and a later day is back-dated (F14).
+  - A10: the cycle's counts and the Founder Dependence Profile, with B5L4's and B5L5's calculations. L42: recorded, not implemented, with the override counts read from their records.
+  - P23: every gap with its rule; too few runs need a standby week or a note. S10: a standby week only when a loop ran fewer than three times, extending the window. P24: M8-H Confirmed opens Mission 9.
+- **Flags.** His flag words on activities, loops, deviations and statements; B5L1 to B5L5's hints run on his records. A summary line with no count is flagged, never blocked.
+- **Coach.** His thirteen M8-H checks with their evidence fields. Prompts: back-dated deviations, step-ins outside the condition with the part that failed, quiet loops that ran, closed on time per loop, and the operational share. The review shows each deviation beside its loop's version.
+- **Screens.**
+  - The loops panel on the mission and the owner file: each loop with its deviations and the days left, and L41's line.
+  - The revision box once the loops are in use.
+  - A date-and-time input, typed in India time.
+  - The deviations beside their versions on the review. The Rod's Mission 8 station opens.
+- **Demo cohort:** owner 8 has begun Mission 8. A new owner 11 (Raman Steel Tubes, illustrative) runs Missions 6 to 8 and has Mission 8 Confirmed, so Mission 9 is open. The walk completes owner 8's Mission 8 in the browser: a loop revised in use, a deviation logged with its time, then submitted, and the coach confirms.
+- **Tests:** `mission8.test.js` (16), named by his rule IDs and check names, with the whole journey from M7-J Confirmed to M8-H Confirmed. Earlier tests now treat Mission 8 as in the app and count eleven demo owners. Diamond's 30 and the Hackathon's 481 pass on both stores (511 on Postgres). The walk visited all 848 pages, but the machine ran out of memory during its scripted flows, so the Mission 8 flow has not run yet: run the walk again before relying on the Mission 8 screens.
+- **Default added:** HK-78. D5-1's standby week covers Mission 8.
+
 ### Open
 
 - **A typed declaration in another language** needs the client's approved wording (HK-17).
 - **Worksheet warnings on a choice change.** The F9 prompts reach the coach, and the owner sees "which was it?" and the clean-log question on the Test Log. "A scenario that does not match the log" is not ported yet.
 - **`npm run test:pg` is slow** and memory-hungry (every test file runs its own in-process Postgres). On this machine, run it in chunks with `--test-concurrency=2`.
+- **The Mission 8 walk flow has not run** (16 December: the machine ran out of memory part way). Run the walk again with more memory free.
 - **The walk is not in `npm test`.** It needs Chrome and an installed Playwright (not a dependency of the repository), and a dev server on fresh data. Run it after screen changes (see the script's header).
 - **HK-39 goes back to branches and previews**: real test users enrol from 8 December. Set up a Preview environment with its own Supabase project before the next change.
 - **A way to remove a coach** (Part D found none), so test coaches leave every list.
@@ -507,8 +536,8 @@ On `main`, from `prompts/hackathon/10b-mission-7.md` and `10-method-missions-6-9
 - **The send happens inside the request's transaction.** If a function fails with a bug after an email went, its outbox row rolls back. Rare; send after commit if it matters.
 - **The Emails and Pilot pages read whole tables.** Fine for a pilot; page or aggregate in SQL past a few cohorts.
 - **Mission 5 rows saved on the draft's fields** (any test owner who reached Mission 5 before Phase 8b) stay as they were: nothing is deleted, but his fields start empty for them. Check production for Mission 5 records before this phase is deployed, and decide with the client whether those owners re-enter them.
-- **Missions 8 and 9's fields have no words yet** (HK-35 covers the missions in the app). Each mission's session gives them words and readings for its pending `required_when` phrases (5 left).
+- **Mission 9's fields have no words yet** (HK-35 covers the missions in the app). Its session gives them words; no `required_when` phrase is left pending.
 - **L29 both ways:** if the two Mission 6 instances are no longer among the last five completed, the set cannot be both. The app keeps both instances in the set and the coach sees it; ask the client which wins.
 - **The DR1 and DR4 texts** in the rule matrix are the draft's (empty chair, D1 to D10); HK-75 records what the app does now.
 - **The admin's "Erase an owner's data" form** and the owner's "Email reminders" account page are new screens the walk visits but no flow fills in yet.
-- Next: `10c-mission-8.md`, then `10d-mission-9.md`.
+- Next: `10d-mission-9.md`.

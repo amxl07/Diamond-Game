@@ -1,7 +1,7 @@
 // Small pieces every Hackathon screen shares: state words, flags, gap lists, links to records, and the months.
 import { cloneElement, useState } from 'react';
 import { icons } from '../components/icons.jsx';
-import { fmtDate, plural } from '../lib/format.js';
+import { fmtDate, fmtWhen, plural } from '../lib/format.js';
 import { isOwnerViewer, onHackathonPage } from '../lib/api.js';
 import { useHk, useHkAct } from '../lib/hooks.js';
 import { Load, KV, Pill, Field, useBusy } from '../components/ui.jsx';
@@ -128,6 +128,39 @@ function TimelineBody({ t, ownerId }) {
       ))}
       {m && <KV rows={[['The moment I count as earned', m.chosen ?? '–'], ['Earned on', m.earned ? <On d={m.earned} /> : 'Not proven'], ['Recorded in my books on', m.books ? <On d={m.books} /> : '–'],
         ['Recorded before it was earned?', m.recordedBeforeEarned ?? '–'], ['Gap in days', m.gapDays ?? '–']]} />}
+    </section>
+  );
+}
+
+// Mission 8: the three loops, each with its deviations as they arrive and the days left in the window (L41). The owner
+// sees it on the mission, the coach on the owner's file.
+export function Loops({ ownerId }) {
+  const q = useHk('loopsView', ownerId ? { ownerId } : {});
+  return <Load q={q} what="the loops">{v => <LoopsBody v={v} ownerId={ownerId} />}</Load>;
+}
+const LOOP_TONE = { Draft: '', Presented: 'act', 'In use': 'good', Revised: 'wait' };
+function LoopsBody({ v, ownerId }) {
+  const w = v.window;
+  const when = !w ? 'No observation window yet' : w.daysLeft == null ? <>The window starts <On d={w.start} /></> : w.daysLeft
+    ? <>{plural(w.daysLeft, 'day')} left, to <On d={w.end} /></> : <>The window ended <On d={w.end} /></>;
+  return (
+    <section className="box sect">
+      <div className="card-head"><h2>My loops</h2><span>{when}{w?.standby ? ', with a standby week' : ''}</span></div>
+      <p className="small mute">{v.note}</p>
+      {!v.loops.length && <p className="small mute">No loops yet. Start with the Loop Control Records.</p>}
+      {v.loops.map(l => (
+        <div key={l.code} style={{ marginTop: 12 }}>
+          <p className="f">{l.code}: {l.activity || 'No activity yet'} <Pill t={LOOP_TONE[l.status]}>{l.status}</Pill></p>
+          <p className="small mute">{l.ownerSeat ? `Owned by ${l.ownerSeat}. ` : ''}Version {l.versionNo ?? 1}.</p>
+          {l.deviations.length ? (
+            <ul className="ruled tight">{l.deviations.map(d => (
+              <li key={d.code} className="small"><span className="grow">{d.code}{d.observedAt ? `, ${fmtWhen(d.observedAt)}` : ''}{d.version ? `, against version ${d.version}` : ''}</span>
+                {d.closed ? <Pill t="good">Closed on time</Pill> : <Pill t="wait">Not closed</Pill>}{d.backDated && <Pill t="bad">Saved on a later day</Pill>}</li>
+            ))}</ul>
+          ) : <p className="small mute">No deviations logged. A quiet loop needs checking, not applause.</p>}
+        </div>
+      ))}
+      <p style={{ marginTop: 12 }}><a className="btn sm alt" href={recordHref('M8-E', null, ownerId)}>Open the Deviation Log</a></p>
     </section>
   );
 }

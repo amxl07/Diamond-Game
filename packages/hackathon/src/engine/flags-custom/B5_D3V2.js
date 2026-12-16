@@ -4,6 +4,7 @@
 import { str, lines, hinter } from './_b46.js';
 
 const VW = /\b(promptly|soon|as needed|appropriate|appropriately|regularly|serious enough|on time|timely|quickly|asap|sort it out|handle it)\b/i;
+export const VAGUE = VW; // his flag words for M8-B, found in the record (derived.loopChecks)
 const FEEL = /\b(unsure|uncertain|uncomfortable|risky|feels?|feeling|serious|not sure|if needed)\b/i;
 const MEM = /\b(i['’]m sure|i am sure|i think|memory|remember|trust me|probably)\b/i;
 const TIME = /\b(same day|within|hours?|days?|by|before|today|tomorrow|\d)/i;

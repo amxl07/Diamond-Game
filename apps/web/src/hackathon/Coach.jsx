@@ -7,7 +7,7 @@ import { hkCall } from '../lib/api.js';
 import { plural, fmtWhen, fmtRupees } from '../lib/format.js';
 import { Head, Load, Pill, Empty, KV, Field, Choices, Confirm, useBusy } from '../components/ui.jsx';
 import { NextStep } from '../components/steady.jsx';
-import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest, RevenueTimeline, Baseline, BaselineBody } from './parts.jsx';
+import { Flags, Gaps, StatePill, hkHref, recordHref, On, saveJson, HkField, HandoverTest, RevenueTimeline, Baseline, BaselineBody, Loops } from './parts.jsx';
 import { shown } from './Record.jsx';
 import { RodCard } from './Owner.jsx';
 import { setting } from '@diamond/hackathon/config/settings.js';
@@ -125,6 +125,7 @@ function Review({ d, reload }) {
       {d.handover?.length > 0 && <ByDay days={d.handover} />}
       {d.hiddenCosts && <HiddenCosts h={d.hiddenCosts} />}
       {d.baseline && <BaselineBody b={d.baseline} />}
+      {d.deviations?.length > 0 && <DeviationsBeside list={d.deviations} />}
       <div className="split">
         <div className="stack">{d.records.map(v => <Version key={v.id} v={v} def={d.defs[v.recordId]} linked={d.linked} />)}</div>
         <aside className="stack" id="checks" tabIndex={-1} aria-label="The checks">
@@ -187,6 +188,26 @@ function ByDay({ days }) {
             <td data-l="Date"><On d={day.date} /></td>
             <td data-l="Observed">{day.observed.length ? day.observed.map(o => <div key={o.code} className="small"><b>{o.code}</b> {o.decidedBy}: {o.decision}{tag(o)}</div>) : '–'}</td>
             <td data-l="Overrides">{day.overrides.length ? day.overrides.map(o => <div key={o.code} className="small"><b>{o.code}</b> {o.reason}: {o.decision}{tag(o)}</div>) : '–'}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    </section>
+  );
+}
+
+// Mission 8: each deviation beside its loop as it was in the version it was logged against (L39), with whether it was
+// closed on time (L40) and saved on a later day (F14).
+function DeviationsBeside({ list }) {
+  return (
+    <section className="box" style={{ marginBottom: 16 }}>
+      <h3>Each deviation beside its loop's version</h3>
+      <div className="scroll"><table className="stack-t">
+        <thead><tr><th>Deviation</th><th>Loop</th><th>Version</th><th>The deviation, as defined then</th><th>Agreed time</th><th>Within it</th><th>Closed</th></tr></thead>
+        <tbody>{list.map(d => (
+          <tr key={d.code}>
+            <td data-l="Deviation"><b>{d.code}</b>{d.backDated && <> <Pill t="bad">Saved on a later day</Pill></>}</td><td data-l="Loop">{d.loop ?? '–'}</td><td data-l="Version">{d.versionNo ?? '–'}</td>
+            <td data-l="As defined then">{d.atVersion?.deviation_definition ?? '–'}</td><td data-l="Agreed time">{d.atVersion?.agreed ?? '–'}</td>
+            <td data-l="Within it">{d.within == null ? '–' : d.within ? 'Yes' : 'No'}</td><td data-l="Closed">{d.closed ? 'Yes' : 'No'}</td>
           </tr>
         ))}</tbody>
       </table></div>
@@ -276,6 +297,7 @@ function OwnerFile({ f, viewer }) {
           {f.missions.some(m => m.missionId === 'M5' && m.state !== 'Locked') && <HandoverTest ownerId={f.owner.id} />}
           {f.missions.some(m => m.missionId === 'M6' && m.state !== 'Locked') && <RevenueTimeline ownerId={f.owner.id} />}
           {viewer === 'coach' && f.missions.some(m => m.missionId === 'M7' && m.state !== 'Locked') && <Baseline ownerId={f.owner.id} />}
+          {f.missions.some(m => m.missionId === 'M8' && m.state !== 'Locked') && <Loops ownerId={f.owner.id} />}
           <OwnerRecords ownerId={f.owner.id} missions={f.missions.filter(m => m.inApp && m.state !== 'Locked')} />
         </div>
         <aside><RodCard missions={f.missions} codes /></aside>

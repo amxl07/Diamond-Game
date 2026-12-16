@@ -204,7 +204,7 @@ function prompts(byRecord) {
     out.push({ key: 'rescue_and_escalation', recordId: 'M4-E', code: r.code, owner: true, fields: ['owner_rescue', 'escalated_by_condition'], message: `${r.code}: ${COPY.rescueAndEscalation}` });
   const broke = r => ['owner_rescue', 'escalated_by_condition', 'extra_effort', 'workaround_seen', 'bottleneck_reappeared'].some(k => isYes(r.data[k]));
   if (runs.length && !runs.some(broke)) out.push({ key: 'clean_log', recordId: 'M4-E', owner: true, fields: ['owner_rescue'], message: COPY.cleanLog });
-  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord), ...freezePrompts(byRecord));
+  out.push(...chairPrompts(byRecord), ...truthPrompts(byRecord), ...freezePrompts(byRecord), ...cadencePrompts(byRecord));
   return out;
 }
 
@@ -247,6 +247,28 @@ function freezePrompts(byRecord) {
       message: `${r.data.leak_id}: threat rank ${r.data.threat_rank}, frequency rank ${r.data.frequency_rank}. ${filled(r.data.rank_reason) ? `The reason: “${r.data.rank_reason}”.` : 'No reason given.'}` });
   if (one('M7-I')?.data.person_type === 'Other')
     out.push({ key: 'trusted_person', recordId: 'M7-I', fields: ['person_type'], message: 'The trusted person is of the type “Other”: check it is not a member of staff and not the coach (L36).' });
+  return out;
+}
+
+// F14 and his app hints for M8-H: back-dated deviations; a step-in for a reason other than "condition met", with the part
+// that failed; a quiet loop that ran; the closed-on-time count per loop; the operational share and the recurring category.
+function cadencePrompts(byRecord) {
+  const one = id => byRecord[id]?.[0] || null, live = (v, t) => (v?.rows[t] || []).filter(r => !r.withdrawn), out = [];
+  const log = live(one('M8-E'), 'deviation_log'), f = one('M8-F'), g = one('M8-G');
+  for (const r of log.filter(r => r.backDated))
+    out.push({ key: 'back_dated', recordId: 'M8-E', code: r.code, fields: ['observed_at'], message: `${r.code} was saved on ${istDate(Date.parse(r.data.entry_timestamp))}, a later day than it happened, ${istDate(Date.parse(r.data.observed_at))}.` });
+  for (const r of log.filter(r => r.data.owner_involved === true && r.data.owner_reason !== 'Condition met'))
+    out.push({ key: 'step_in', recordId: 'M8-E', code: r.code, fields: ['owner_involved', 'owner_reason', 'part_that_failed'],
+      message: `${r.code}: you stepped in for “${r.data.owner_reason ?? 'no reason given'}”, not because the condition was met. The part that failed: ${r.data.part_that_failed ?? 'not said'}.` });
+  const runs = [1, 2, 3].map(n => f?.data[`runs_loop_${n}`]), codes = (f?.data.runs_per_loop || []).map(x => x.split(':')[0]);
+  for (const c of f?.data.quiet_loop_loops || [])
+    out.push({ key: 'quiet_loop', recordId: 'M8-F', code: c, fields: ['quiet_loop_loops', 'quiet_loop_check'], message: `${c} ran ${runs[codes.indexOf(c)]} times and logged nothing. A quiet loop needs checking, not applause.` });
+  if (codes.length) out.push({ key: 'closed_per_loop', recordId: 'M8-E', fields: ['closed', 'within_agreed_time'], message: 'Closed on time: ' + codes.map(c => {
+    const rows = log.filter(r => r.data.loop_id === c);
+    return `${c} ${rows.length ? `${rows.filter(r => r.data.closed === true).length} of ${rows.length}` : 'none logged'}`;
+  }).join('; ') + '.' });
+  if (g?.data.operational_share_percent) out.push({ key: 'operational_share', recordId: 'M8-G', fields: ['work_class', 'category'],
+    message: `Operational share: ${g.data.operational_share_percent}. The category that recurs most: ${g.data.top_recurring_operational_category}.` });
   return out;
 }
 
@@ -365,6 +387,7 @@ export async function reviewView(ctx, owner, sub) {
     handover: sub.missionId === 'M5' ? handoverByDay(byRecord) : null,
     hiddenCosts: sub.missionId === 'M6' ? hiddenBesideStepIns(byRecord) : null,
     baseline: sub.missionId === 'M7' ? await D.baselineView(ctx, owner.id) : null, // the number, its versions and its notes
+    deviations: sub.missionId === 'M8' ? await D.deviationsBeside(ctx, await find(ctx, owner.id, 'M8-B', null), one('M8-E')) : null, // each beside its loop's version (L39)
     linked: Object.assign({}, ...await Promise.all(versions.map(v => resolve(ctx, RECORDS[v.recordId], v, true)))), // A4: links read as words
     records: versions.map(v => V.present(v, true)),
     defs: Object.fromEntries(Object.keys(byRecord).map(id => [id, publicDef(RECORDS[id])])), // labels for the records, from the config

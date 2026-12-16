@@ -342,6 +342,86 @@ export async function doM7(a, { freeze = true, set = baselineSet(), leaks = [0, 
   ok(await a('saveRecord', { recordId: 'M7-I', values: trustedPerson() }));
 }
 
+// Mission 8 on his field dictionary: ten activities with three chosen, three loops, a presentation of each, the
+// observation rules, three deviations (L2's ran late with the owner stepping in from habit; L3 stayed quiet), the cycle
+// summary and the Founder Dependence Profile (illustrative).
+const ACTIVITIES = [['Setting the dispatch date for urgent orders', 'Delivery reliability'], ['Confirming the freight rate before dispatch', 'Profit'],
+  ['Checking the packing before dispatch', 'Customer satisfaction'], ['Chasing payments from repeat customers', 'Profit'], ['Printing the labels for each order', 'Operational stability'],
+  ['Ordering board for the next week', 'Operational stability'], ['Answering quotation requests', 'Customer satisfaction'], ['Cleaning the packing floor', 'None'],
+  ['Updating the order book', 'Operational stability'], ['Booking the van for local deliveries', 'Delivery reliability']];
+const CHOSEN = [['An urgent order confirmed before 3 pm has no dispatch date by 5 pm', 'Seat Card (M5-C)', 'SC1, the dispatch date card'],
+  ['The freight rate is not confirmed 4 working hours before the van leaves', 'Frozen workflow (M4-G)', 'Version B of the urgent order flow'],
+  ['A carton leaves without its packing check signed', 'Parked leak (M7-C)', 'LP2, the packing line staying late']];
+export const activities = () => ACTIVITIES.map(([activity_text, moves], i) => ({ activity_text, repeats: 'Yes', moves, selected: i < 3 ? 'Yes' : 'No',
+  ...(i < 3 ? { going_wrong_sentence: CHOSEN[i][0], anchor_link: CHOSEN[i][1], link_ref: CHOSEN[i][2] } : {}) }));
+const LOOPS = [
+  { activity: 'Setting the dispatch date for urgent orders', deviation_definition: 'An urgent order confirmed before 3 pm has no dispatch date in the order book by 5 pm the same day',
+    owner_seat: 'The Dispatch Coordinator', correction_steps: 'Set the date from the production board\nCall the customer with the date', correction_time_number: 2, correction_time_unit: 'Working hours',
+    escalation_condition: 'The production board has no free slot within 2 working days', escalation_threshold_number: 2, escalates_to_seat: 'The Production Supervisor',
+    answer_returns_when: 'Within 1 working hour', evidence_items: 'The dispatch date in the order book\nThe call log entry for the customer', seat_card_ref: 'SC1' },
+  { activity: 'Confirming the freight rate before dispatch', deviation_definition: 'The freight rate is not in the order file 4 working hours before the van leaves',
+    owner_seat: 'The Sales Coordinator', correction_steps: 'Call the transporter for the rate\nWrite the rate in the order file', correction_time_number: 3, correction_time_unit: 'Working hours',
+    escalation_condition: 'The rate is more than 10 percent above the last rate for the route', escalation_threshold_number: 10, escalates_to_seat: 'The Operations Manager',
+    answer_returns_when: 'Within 2 working hours', evidence_items: 'The rate in the order file\nThe transporter quote', seat_card_ref: 'SC2' },
+  { activity: 'Checking the packing before dispatch', deviation_definition: 'A carton is loaded without the packing check signed on its slip',
+    owner_seat: 'The Production Supervisor', correction_steps: 'Stop the loading\nCheck and sign the packing slip', correction_time_number: 1, correction_time_unit: 'Hours',
+    escalation_condition: 'More than 2 cartons in one order fail the check', escalation_threshold_number: 2, escalates_to_seat: 'The Dispatch Coordinator',
+    answer_returns_when: 'Before the van leaves, within 1 hour', evidence_items: 'The signed packing slip\nThe loading register' },
+];
+const NO_MISTAKES = { owner_may_step_in_earlier: 'No', stranger_test_done: 'Yes', mistake_vague_word: 'No', mistake_two_owners: 'No', mistake_escalation_is_feeling: 'No',
+  mistake_correction_sort_it_out: 'No', mistake_evidence_is_memory: 'No' };
+export const loop = (i, extra = {}) => ({ ...LOOPS[i], ...NO_MISTAKES, ...extra });
+export const presentation = (code, start = '2026-12-04', extra = {}) => ({ loop_id: code, presented: 'Yes', presented_date: addDays(start, -1),
+  audience_seats: 'The Dispatch Coordinator, the Sales Coordinator and the Production Supervisor', facts_only_process_before_person: 'Yes', team_corrections: 'None',
+  loop_owner_understood: 'Yes', ...extra });
+export const observationRules = (start = '2026-12-04', extra = {}) => ({ window_start_date: start, planned_runs_per_loop: 3, log_as_it_happens: true, spot_check_planned: true, ...extra });
+const at = (day, time) => `${day}T${time}:00+05:30`;
+export const deviation = (i, day = '2026-12-04', extra = {}) => ({
+  ...[
+    { loop_id: 'L1', observed_at: at(day, '09:30'), what_happened: 'Order 4630 was confirmed at 1 pm and had no dispatch date at 5 pm', standard_broken: 'Yes', noticed_first_by: 'Loop owner',
+      correction_followed_in_order: 'Yes', time_taken: 1.5, escalation_required: 'No', escalated: 'No', owner_involved: 'No', solved_the_problem: 'Yes',
+      evidence_refs: 'The dispatch date in the order book\nThe call log entry for the customer' },
+    { loop_id: 'L2', observed_at: at(day, '10:15'), what_happened: 'The freight rate for order 4631 was not in the order file at 11 am', standard_broken: 'Yes', noticed_first_by: 'The owner',
+      correction_followed_in_order: 'No', time_taken: 5, escalation_required: 'No', escalated: 'No', owner_involved: 'Yes', owner_reason: 'Habit', part_that_failed: 'Owner',
+      solved_the_problem: 'Yes', evidence_refs: 'The transporter quote' },
+    { loop_id: 'L1', observed_at: at(day, '11:00'), what_happened: 'Order 4633 had no dispatch date at 5 pm and the board had no slot for 3 days', standard_broken: 'Yes',
+      noticed_first_by: 'Someone else on the team', correction_followed_in_order: 'Yes', time_taken: 1, escalation_required: 'Yes', escalated: 'Yes', escalated_by_condition: 'Yes',
+      owner_involved: 'No', solved_the_problem: 'Yes', evidence_refs: 'The dispatch date in the order book\nThe Production Supervisor\'s note on the board' },
+  ][i], ...extra });
+export const cycleSummary = (extra = {}) => ({ runs_loop_1: 5, runs_loop_2: 4, runs_loop_3: 3,
+  what_recurs: 'Loop L1 logged 2 deviations, both on urgent orders confirmed after 1 pm',
+  escalation_review: 'One escalation, DV3, went to the Production Supervisor when the board had no slot for 3 days',
+  summary_statements: '2 of 3 deviations were closed on time\nI stepped in 1 time, outside the escalation condition\nLoop L3 ran 3 times and logged 0 deviations',
+  quiet_loop_check: 'Stable', quiet_loop_check_evidence: 'I checked 4 signed packing slips on the loading register', window_honesty_note: true, ...extra });
+export const profileValues = (day = '2026-12-04', extra = {}) => ({
+  touchpoints: [
+    { touchpoint_date: day, description: 'I confirmed the freight rate for order 4631', kind: 'Approval', work_class: 'Operational', category: 'Freight rate',
+      seat_with_authority: 'The Sales Coordinator', cost: ['Work waited'], linked_ids: ['DV2'] },
+    { touchpoint_date: day, description: 'I confirmed the freight rate for order 4634', kind: 'Approval', work_class: 'Operational', category: 'Freight rate',
+      seat_with_authority: 'The Sales Coordinator', cost: ['Decision delayed'] },
+    { touchpoint_date: day, description: 'I met the board supplier about next month\'s prices', kind: 'Meeting', work_class: 'Strategic' },
+  ],
+  seat_loads: [{ seat: 'The owner', reviews_held: 4, approvals_held: 6 }, { seat: 'The Operations Manager', reviews_held: 2, approvals_held: 3 }],
+  ...extra,
+});
+export const profileSummary = (extra = {}) => ({ statement_of_fact: 'I handled 2 of 2 operational touchpoints this period.',
+  structural_improvement_text: 'The Sales Coordinator confirms any freight rate up to 10 percent above the last rate for the route', evidence_links: ['T1', 'T2', 'DV2'],
+  proposed_for_mission9: true, ...extra });
+
+// The whole of Mission 8, for an owner whose Mission 7 is Confirmed. The window starts on `start`; the loops are written
+// before it, so they change after it only by a revision (L39). log: false stops before the deviations.
+export async function doM8(a, { start = '2026-12-04', log = true } = {}) {
+  ok(await a('saveRecord', { recordId: 'M8-A', values: { activities: activities() } }));
+  ok(await a('saveRecord', { recordId: 'M8-B', values: { loops: [0, 1, 2].map(i => loop(i)) } }));
+  ok(await a('saveRecord', { recordId: 'M8-C', values: { presentations: ['L1', 'L2', 'L3'].map(c => presentation(c, start)) } }));
+  ok(await a('saveRecord', { recordId: 'M8-D', values: observationRules(start) }));
+  if (!log) return;
+  ok(await a('saveRecord', { recordId: 'M8-E', values: { deviation_log: [0, 1, 2].map(i => deviation(i, start)) } }));
+  ok(await a('saveRecord', { recordId: 'M8-F', values: cycleSummary() }));
+  ok(await a('saveRecord', { recordId: 'M8-G', values: profileValues(start) }));
+  ok(await a('saveRecord', { recordId: 'M8-G', values: profileSummary() }));
+}
+
 /* ---------------- the coach ---------------- */
 export const passAll = missionId => Object.fromEntries(coachDef(missionId).checks.map(c => [c.name, 'pass']));
 // The coach's record for an owner's waiting submission. Passing "scorecard confirmed" on Mission 3 needs the
@@ -395,7 +475,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
     ['Meera Iyer', 'Meenakshi Spices', 'Kochi', 0], ['Biju Kurian', 'Kurian Furniture Works', 'Thrissur', 0], ['Sreeja Pillai', 'Lakshmi Packaging', 'Kochi', 0],
     ['Anil Menon', 'Menon Steel Traders', 'Palakkad', 1], ['Fathima Rasheed', 'Rasheed Bakes', 'Kozhikode', 1], ['George Mathew', 'Mathew Auto Parts', 'Kottayam', 1],
     ['Nisha Thomas', 'Thomas Printers', 'Kollam', 0], ['Rahul Nambiar', 'Nambiar Cold Storage', 'Kannur', 1], ['Divya Krishnan', 'Krishnan Textiles', 'Alappuzha', 0],
-    ['Arjun Pillai', 'Pillai Cartons', 'Kottayam', 0],
+    ['Arjun Pillai', 'Pillai Cartons', 'Kottayam', 0], ['Kavya Raman', 'Raman Steel Tubes', 'Kochi', 0],
   ];
   const owners = [];
   const enrol = async ([name, business, city, coach]) => {
@@ -405,13 +485,13 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
     return { ...o, coach };
   };
   for (const p of people.slice(1)) owners[people.indexOf(p)] = await enrol(p);
-  const [, o2, o3, o4, o5, o6, o7, o8, o9, o10] = owners.map(o => o && as(o.userId));
+  const [, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11] = owners.map(o => o && as(o.userId));
   const c = o => as(coaches[o.coach]);
 
-  // 7 to 10 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owners 8 to
-  // 10, Confirmed) or is running (owner 7). Owner 8 has Missions 6 and 7 Confirmed, owner 9 is part way through Mission 6
-  // and owner 10 part way through Mission 7.
-  const fast = [[o7, owners[6]], [o8, owners[7]], [o9, owners[8]], [o10, owners[9]]];
+  // 7 to 11 move faster: Missions 1 to 4 confirmed by 20 November, so Mission 5's handover test has run (owners 8 to
+  // 11, Confirmed) or is running (owner 7). Owner 8 has Missions 6 and 7 Confirmed and has begun Mission 8, owner 9 is
+  // part way through Mission 6, owner 10 part way through Mission 7, and owner 11 has Mission 8 Confirmed.
+  const fast = [[o7, owners[6]], [o8, owners[7]], [o9, owners[8]], [o10, owners[9]], [o11, owners[10]]];
   const step = async (day, fn) => { at(day); for (const [o, x] of fast) await fn(o, x); };
   await step('2026-11-05', async o => { await doM1(o); ok(await o('submitMission', { missionId: 'M1' })); });
   await step('2026-11-06', (o, x) => review(c(x), x.ownerId, 'M1'));
@@ -425,14 +505,14 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   await step('2026-11-20', (o, x) => review(c(x), x.ownerId, 'M4'));
   // 8 and 9. The handover test from 24 November: three dates set by the seat, one override from habit. For owner 8 the
   // cut-off moves to 3 pm, so the card is Adjusted (L22); owner 9 makes hers Official. The coach confirms Mission 5.
-  at('2026-11-23'); for (const o of [o8, o9, o10]) await setupM5(o, { start: '2026-11-24' });
+  at('2026-11-23'); for (const o of [o8, o9, o10, o11]) await setupM5(o, { start: '2026-11-24' });
   for (const [d, kind] of [['2026-11-25', 'obs'], ['2026-11-26', 'obs'], ['2026-11-26', 'override'], ['2026-11-27', 'obs']]) {
     at(d, 17);
-    for (const o of [o8, o9, o10])
+    for (const o of [o8, o9, o10, o11])
       ok(await o('addRow', kind === 'obs' ? { recordId: 'M5-G', table: 'observed_decisions', values: observed(d) } : { recordId: 'M5-F', table: 'override_log', values: override(d) }));
   }
   at('2026-11-28');
-  for (const o of [o9, o10]) {
+  for (const o of [o9, o10, o11]) {
     ok(await o('saveRecord', { recordId: 'M5-H', values: result5() }));
     ok(await o('makeCardOfficial', { declaration: OFFICIAL }));
     ok(await o('submitMission', { missionId: 'M5' }));
@@ -445,6 +525,22 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   at('2026-12-01'); await review(c(owners[7]), owners[7].ownerId, 'M5', { checks: { overrides_logged_as_facts: 'flag' } });
   await review(c(owners[8]), owners[8].ownerId, 'M5');
   await review(c(owners[9]), owners[9].ownerId, 'M5');
+  await review(c(owners[10]), owners[10].ownerId, 'M5');
+  // 11. Missions 6 to 8 at a run: Mission 6 Confirmed on 1 December with both instances, Mission 7 on 2 December, and
+  // Mission 8's window from 2 to 8 December (the loops written before it), Confirmed on 10 December: Mission 9 is open.
+  at('2026-12-01', 11); await doM6(o11, { instances: 2 }); ok(await o11('submitMission', { missionId: 'M6' }));
+  at('2026-12-01', 15); await review(c(owners[10]), owners[10].ownerId, 'M6');
+  at('2026-12-02', 9); await doM7(o11); ok(await o11('submitMission', { missionId: 'M7' }));
+  at('2026-12-02', 11); await review(c(owners[10]), owners[10].ownerId, 'M7');
+  at('2026-12-02', 12); await doM8(o11, { start: '2026-12-03', log: false });
+  at('2026-12-03', 18); ok(await o11('saveRecord', { recordId: 'M8-E', values: { deviation_log: [deviation(0, '2026-12-03'), deviation(1, '2026-12-03')] } }));
+  at('2026-12-05', 18); ok(await o11('addRow', { recordId: 'M8-E', table: 'deviation_log', values: deviation(2, '2026-12-05') }));
+  at('2026-12-09');
+  ok(await o11('saveRecord', { recordId: 'M8-F', values: cycleSummary() }));
+  ok(await o11('saveRecord', { recordId: 'M8-G', values: profileValues('2026-12-04') }));
+  ok(await o11('saveRecord', { recordId: 'M8-G', values: profileSummary() }));
+  ok(await o11('submitMission', { missionId: 'M8' }));
+  at('2026-12-10'); await review(c(owners[10]), owners[10].ownerId, 'M8', { checks: { nothing_changed_beyond_loops: 'flag' } });
   // 8. Mission 6, Confirmed on 8 December with one timeline instance: Mission 7 waits for the second (P20).
   at('2026-12-03'); await doM6(o8);
   at('2026-12-07'); ok(await o8('submitMission', { missionId: 'M6' }));
@@ -455,6 +551,11 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await o8('saveRecord', { recordId: 'M6-D', instance: 2, values: { points: points('2026-11-09') } }));
   at('2026-12-09'); await doM7(o8); ok(await o8('submitMission', { missionId: 'M7' }));
   at('2026-12-10'); await review(c(owners[7]), owners[7].ownerId, 'M7', { checks: { nothing_fixed_changed_or_targeted: 'flag' } });
+  // 8. Mission 8 begun the same day: the activities and the three loops written; the presentation, the observation
+  // window and its logs still to come.
+  at('2026-12-10', 12);
+  ok(await o8('saveRecord', { recordId: 'M8-A', values: { activities: activities() } }));
+  ok(await o8('saveRecord', { recordId: 'M8-B', values: { loops: [0, 1, 2].map(i => loop(i)) } }));
   // 10. Mission 6 Confirmed on 4 December with both instances, and Mission 7 part way: the baseline set and the
   // distortions written; the leaks, the number, the freeze and the trusted person still to do.
   at('2026-12-02'); await doM6(o10, { instances: 2 });
@@ -515,7 +616,7 @@ export async function buildDemoCohort({ store, today = istDate(Date.now()) } = {
   ok(await as(owners[0].userId)('importDay1', { file: baselineProfileFile() }));
 
   // Weekly check-ins (HK-1), while they are switched on. Owner 2 has missed the last two weeks, so their coach sees an alert.
-  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8, o9, o10].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
+  if (setting('checkin.enabled')) for (const [i, o] of [o2, o3, o4, o5, o6, o7, o8, o9, o10, o11].entries()) for (const weekStart of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'])
     if (!(i === 0 && weekStart >= '2026-11-23')) ok(await o('saveCheckin', { weekStart, firesThisWeek: 3, overridesThisWeek: 2, slotDaysKept: 5, needFromCoach: '' }));
 
   // HK-44: move the story to today, in whole weeks, and copy it into the target store.

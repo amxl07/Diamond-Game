@@ -66,9 +66,12 @@ async function visit(page, route, who, width) {
 const hkOwners = accounts.filter(a => a.hkRole === 'owner'), hkCoaches = accounts.filter(a => a.hkRole === 'coach'), hkAdmin = person(a => a.hkRole === 'admin', 'Hackathon admin');
 const george = person(a => /Mathew Auto Parts/.test(a.hkLabel || ''), 'owner on Mission 4'), benny = person(a => a.hkRole === 'coach' && /Benny/.test(a.name), 'second coach');
 const nisha = person(a => /Thomas Printers/.test(a.hkLabel || ''), 'owner mid-way through the handover test');
-const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Missions 5 to 7 confirmed');
+const rahul = person(a => /Nambiar Cold Storage/.test(a.hkLabel || ''), 'owner with Missions 5 to 7 confirmed, part way through Mission 8');
 const divya = person(a => /Krishnan Textiles/.test(a.hkLabel || ''), 'owner part way through Mission 6');
 const arjun = person(a => /Pillai Cartons/.test(a.hkLabel || ''), 'owner part way through Mission 7');
+const asha0 = person(a => a.hkRole === 'coach' && /Asha/.test(a.name), 'first coach'), ashaToken0 = await tokenFor(asha0.id);
+const kavyaOwner = (await hk(ashaToken0, 'owners')).find(o => o.business.startsWith('Raman Steel Tubes'));
+const m8Review = (await hk(ashaToken0, 'ownerFile', { ownerId: kavyaOwner.ownerId })).reviews.find(r => r.missionId === 'M8').submissionId; // owner 11, Mission 8 Confirmed
 const bennyToken = await tokenFor(benny.id);
 const queue = await hk(bennyToken, 'queue');
 const ownersOfBenny = await hk(bennyToken, 'owners');
@@ -79,14 +82,15 @@ const hkRoutes = {
     'hk/record/M2-A', 'hk/record/M2-C', 'hk/record/M2-F', 'hk/record/M3-E', 'hk/record/M3-F', 'hk/record/M4-A', 'hk/record/M4-E', 'hk/record/M4-G',
     'hk/mission/M5', ...['M5-A', 'M5-B', 'M5-C', 'M5-D', 'M5-E', 'M5-F', 'M5-G', 'M5-H'].map(id => 'hk/record/' + id),
     'hk/mission/M6', ...['M6-A', 'M6-C/1', 'M6-D/1', 'M6-E', 'M6-F', 'M6-G', 'M6-H'].map(id => 'hk/record/' + id),
-    'hk/mission/M7', ...['M7-A', 'M7-B', 'M7-C', 'M7-D', 'M7-E', 'M7-F', 'M7-G', 'M7-H', 'M7-I'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
+    'hk/mission/M7', ...['M7-A', 'M7-B', 'M7-C', 'M7-D', 'M7-E', 'M7-F', 'M7-G', 'M7-H', 'M7-I'].map(id => 'hk/record/' + id),
+    'hk/mission/M8', ...['M8-A', 'M8-B', 'M8-C', 'M8-D', 'M8-E', 'M8-F', 'M8-G'].map(id => 'hk/record/' + id), 'hk/foundation'], // no check-in (HK-1) and no owner scorecard (HK-55) since 9 December 2026
   coach: ['hk', ...queue.map(q => 'hk/review/' + q.submissionId), 'hk/review/' + m5Review, 'hk/review/' + m6Review, 'hk/review/' + m7Review, 'hk/owners', ...ownersOfBenny.map(o => 'hk/owner/' + o.ownerId), 'hk/record/' + ownersOfBenny[0].ownerId + '/M1-C', 'hk/scorecard/' + ownersOfBenny.at(-1).ownerId + '/checkpoint_1', 'hk/patterns'],
   admin: ['hk', 'hk/people', 'hk/owners', 'hk/owner/' + ownersOfBenny[0].ownerId, 'hk/patterns', 'hk/settings', 'hk/audit'],
 };
 const diamondRoutes = { member: ['', 'steps', 'npr', 'board', 'profile'], coach: ['', 'readiness', 'reports', 'board'], partner: ['', 'witness'], admin: ['', 'people', 'holding', 'integrity', 'settings', 'audit', 'reports', 'board'] };
 const walkers = [
   ...[george, hkOwners[0], hkOwners[1], nisha, rahul, divya, arjun].map(a => ['Hackathon owner ' + a.name, a.id, hkRoutes.owner]),
-  ['Hackathon coach ' + benny.name, benny.id, hkRoutes.coach], ['Hackathon coach ' + hkCoaches[0].name, hkCoaches[0].id, ['hk', 'hk/owners', 'hk/patterns']],
+  ['Hackathon coach ' + benny.name, benny.id, hkRoutes.coach], ['Hackathon coach ' + asha0.name, asha0.id, ['hk', 'hk/owners', 'hk/patterns', 'hk/review/' + m8Review, 'hk/owner/' + kavyaOwner.ownerId]],
   ['Hackathon admin', hkAdmin.id, hkRoutes.admin],
   ...Object.entries(diamondRoutes).map(([role, routes]) => ['Diamond ' + role, person(a => a.role === role, 'Diamond ' + role).id, routes]),
 ];
@@ -360,9 +364,55 @@ if (flows) {
   const aHome = (await aOwner('home', {})).data;
   step('Mission 7 is Confirmed and Mission 8 opens (P22)', aHome.missions.find(m => m.missionId === 'M7').state === 'Confirmed' && aHome.missions.find(m => m.missionId === 'M8').state === 'Open');
 
+  // 9. Mission 8, from part way to Confirmed: the presentations and the observation window (starting today) through the
+  // API the screens use; a loop revised in the browser now that it is in use (L39), and a deviation logged there with its
+  // date and time (L40); the rest through the API; submitted in the browser; the coach confirms there, and Mission 9 opens.
+  const r8 = await session(rahul.id, WIDTHS[1]), rOwner = call(await tokenFor(rahul.id));
+  S.ok(await rOwner('saveRecord', { recordId: 'M8-C', values: { presentations: ['L1', 'L2', 'L3'].map(code => S.presentation(code, today)) } }));
+  S.ok(await rOwner('saveRecord', { recordId: 'M8-D', values: S.observationRules(today) }));
+  await open(r8.page, 'hk/mission/M8');
+  step('The mission shows the three loops and the days left in the window (L41)', /My loops[\s\S]*7 days left[\s\S]*L1: Setting the dispatch date/.test(await r8.page.locator('main').innerText()));
+  await open(r8.page, 'hk/record/M8-B');
+  await r8.page.getByRole('button', { name: 'Revise a loop' }).click();
+  await r8.page.getByLabel('What changes').selectOption({ label: 'Loop L1: Correction: the time allowed (a number greater than 0)' });
+  await r8.page.getByLabel('New value').fill('3');
+  await r8.page.getByLabel('Why').fill('Two working hours was too short for the board to update');
+  await saved(r8.page, 'reviseLoops', () => r8.page.getByRole('button', { name: 'Save the revision' }).click());
+  const loops8 = (await rOwner('getRecord', { recordId: 'M8-B' })).data;
+  step('The owner revises a loop in use in the browser: a new version with a dated reason (L39)', loops8.versionNo === 2 && loops8.rows.loops[0].data.correction_time_number === 3
+    && /Two working hours/.test(loops8.rows.loops[0].data.revision_reason || ''));
+  await open(r8.page, 'hk/record/M8-E');
+  if (!(await r8.page.locator('form.formcard').count())) await r8.page.getByRole('button', { name: /^Add deviation/ }).click();
+  const dev = r8.page.locator('form.formcard'), d0 = S.deviation(0, today);
+  await dev.getByLabel('Which loop?').selectOption('L1');
+  await dev.getByLabel(/^Date and time it happened/).fill(today + 'T09:30');
+  await dev.getByLabel(/^What happened, as a plain fact/).fill(d0.what_happened);
+  await dev.getByLabel(/^The time it actually took/).fill('1.5');
+  await dev.getByLabel(/^Evidence attached/).fill(d0.evidence_refs);
+  for (const [q, a] of [['Was the agreed standard broken?', 'Yes'], ['Who noticed it first?', 'Loop owner'], ['Was the agreed correction followed, in order?', 'Yes'],
+    ['Was escalation required by my stated condition?', 'No'], ['Was it escalated?', 'No'], ['Was I involved?', 'No'], ['Did the correction actually solve the problem?', 'Yes']])
+    await dev.getByRole('radiogroup', { name: q }).getByLabel(a, { exact: true }).check();
+  await saved(r8.page, 'addRow', () => dev.getByRole('button', { name: /^Add/ }).click());
+  const dv1 = (await rOwner('getRecord', { recordId: 'M8-E' })).data.rows.deviation_log[0]?.data;
+  step('The owner logs a deviation in the browser against the revised version; it closes on time with its evidence (L40)', dv1?.lcr_version === 2 && dv1.closed === true
+    && dv1.agreed_time === '3 working hours' && dv1.observed_at === today + 'T09:30:00+05:30');
+  S.ok(await rOwner('addRow', { recordId: 'M8-E', table: 'deviation_log', values: S.deviation(1, today) }));
+  S.ok(await rOwner('saveRecord', { recordId: 'M8-F', values: S.cycleSummary() }));
+  S.ok(await rOwner('saveRecord', { recordId: 'M8-G', values: S.profileValues(today) }));
+  S.ok(await rOwner('saveRecord', { recordId: 'M8-G', values: S.profileSummary() }));
+  await open(r8.page, 'hk/mission/M8');
+  await r8.page.getByRole('button', { name: 'Submit Mission 8' }).click();
+  step('The owner submits Mission 8 in the browser (P23)', /Submitted Mission 8/.test(await toast(r8.page, /Submitted Mission 8/)));
+  const sub9 = (await hk(bennyToken, 'queue')).find(q => q.business.startsWith('Nambiar Cold Storage') && q.missionId === 'M8');
+  await open(bennyPage.page, 'hk/review/' + sub9.submissionId);
+  step('The review shows each deviation beside its loop\'s version (L39)', /Each deviation beside its loop's version[\s\S]*DV1/.test(await bennyPage.page.locator('main').innerText()));
+  step('The coach confirms Mission 8 in the browser (his thirteen checks, M8-H)', /Confirmed Mission 8/.test(await decide(bennyPage.page, sub9.submissionId)));
+  const rHome = (await rOwner('home', {})).data;
+  step('Mission 8 is Confirmed and Mission 9 opens (P24)', rHome.missions.find(m => m.missionId === 'M8').state === 'Confirmed' && rHome.missions.find(m => m.missionId === 'M9').state === 'Open');
+
   // The flows meet refusals on purpose (the sign-in page's first question, the L5 lock, the L9 restart): the browser logs
   // their 401 and 409 answers. Anything else on the console is a problem.
-  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv, ar]) {
+  for (const x of [w, c, s, n, bennyPage, g, f, ni, dv, ar, r8]) {
     const errors = x.page.errors.filter(e => !/status of (401|409)/.test(e));
     if (errors.length) problems.push('Console errors in a flow: ' + errors.join(' | '));
     await x.context.close();

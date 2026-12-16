@@ -7,10 +7,13 @@
 // review can work them out from exactly what was submitted, and as a loader that reads the owner's current records.
 import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { CALC, MIN_RUNS } from './calcs.js';
-import { nprOut, rupeesText, tenths1, pointsGap } from './calcs-bonus4-6.js';
+import { nprOut, rupeesText, tenths1, pointsGap, percent1, profileStats } from './calcs-bonus4-6.js';
+import { numCount } from './flags-custom/B5L5.js';
+import { VAGUE } from './flags-custom/B5_D3V2.js';
+import { latestDay1 } from './day1.js';
 import { filled, isYes, isNo } from './fields.js';
 import { find, findAll } from './records.js';
-import { diffDays, istDate } from '@diamond/core/lib/util.js';
+import { diffDays, istDate, addDays } from '@diamond/core/lib/util.js';
 
 const active = (rec, table) => (rec?.rows?.[table] || []).filter(r => !r.withdrawn);
 
@@ -289,6 +292,103 @@ export async function baselineView(ctx, ownerId) {
     corrections: h?.data.correction_notes || [],
   };
 }
+
+/* ---------------- Mission 8 ---------------- */
+// L38: an activity earns a loop when it moves one of the four things.
+export const keptOf = d => (filled(d.moves) ? d.moves !== 'None' : null);
+// L37: the numbers in a loop (the deviation definition's, the correction time and the threshold) and the vague words his
+// flag words name (B5_D3V2's list), found in the record.
+export function loopChecks(d) {
+  const numbers = numCount(d.deviation_definition) + (Number.isFinite(d.correction_time_number) ? 1 : 0) + (Number.isFinite(d.escalation_threshold_number) ? 1 : 0);
+  const text = ['deviation_definition', 'correction_steps', 'escalation_condition', 'answer_returns_when'].map(k => String(d[k] ?? '')).join('\n');
+  const vague = [...new Set([...text.matchAll(new RegExp(VAGUE.source, 'gi'))].map(m => m[0].toLowerCase()))];
+  return { numbers_count: numbers, vague_words_found: vague.length ? vague.join(', ') : null };
+}
+export const lines = t => String(t ?? '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+// The observation window (M8-D): its start, length (7 until chosen, S13) and end, moved out by a standby week (S10).
+export const DEFINITION = 'Stepping into a loop outside the agreed escalation.';
+export async function windowOf(ctx, ownerId) {
+  const d = (await find(ctx, ownerId, 'M8-D', null))?.data, start = d?.window_start_date ?? null;
+  if (!start) return null;
+  const m = await ctx.store.one('hk_missions', { ownerId, missionId: 'M8' }), length = d.window_length_days ?? 7;
+  const standby = !!m?.standbyUsedAt;
+  return { start, lengthDays: length, end: addDays(start, length - 1 + (standby ? 7 : 0)), standby };
+}
+export const inUse = (w, today) => !!w && today >= w.start; // L39: from the window's start a change is a revision
+// A10: the cycle's counts from the Deviation Log, beside the runs the owner counted, in B5L4's words.
+const yesOf = v => v === true;
+export function cycleFrom({ loops, log, summary, day1, m5 }) {
+  const codes = active(loops, 'loops').map(r => r.code), rows = active(log, 'deviation_log');
+  const runs = codes.map((c, i) => summary?.data[`runs_loop_${i + 1}`] ?? null);
+  const per = codes.map(c => rows.filter(r => r.data.loop_id === c));
+  const closed = rows.filter(r => r.data.closed === true).length, inv = rows.filter(r => yesOf(r.data.owner_involved));
+  const out = inv.filter(r => r.data.owner_reason !== 'Condition met').length;
+  const dir = (a, b) => (a < b ? 'lower than' : a > b ? 'higher than' : 'the same as');
+  return {
+    runs_per_loop: codes.map((c, i) => `${c}: ${runs[i] ?? '–'}`), deviations_per_loop: codes.map((c, i) => `${c}: ${per[i].length}`),
+    closed_on_time_count: closed, closed_on_time_rate: rows.length ? percent1(closed, rows.length) + '%' : 'n/a',
+    noticed_first_by_loop_owner_count: rows.filter(r => r.data.noticed_first_by === 'Loop owner').length,
+    noticed_first_by_owner_count: rows.filter(r => r.data.noticed_first_by === 'The owner').length,
+    owner_involvement_count: inv.length, owner_involvement_outside_condition: out,
+    quiet_loop_loops: codes.filter((c, i) => !per[i].length && runs[i] > 0),
+    compared_with_baseline: `Outside the escalation condition in this window: ${out}.` + (Number.isInteger(m5) ? ` Mission 5 handover test: ${m5} (${dir(out, m5)} the Mission 5 test).` : '')
+      + (Number.isInteger(day1) ? ` Day 1: ${day1} (${dir(out, day1)} Day 1).` : ''),
+    perLoop: codes.map((c, i) => ({ code: c, runs: runs[i], deviations: per[i].length, closed: per[i].filter(r => r.data.closed === true).length })),
+  };
+}
+export async function cycle(ctx, ownerId, summary) {
+  return cycleFrom({ loops: await find(ctx, ownerId, 'M8-B', null), log: await find(ctx, ownerId, 'M8-E', null), summary: summary ?? await find(ctx, ownerId, 'M8-F', null),
+    day1: (await latestDay1(ctx, ownerId, 'D1V3'))?.data.owner_overrides_total, m5: (await find(ctx, ownerId, 'M5-H', null))?.data.overrides_logged });
+}
+// L42, A10: B5L5's profile on his rows: his cost read as its three answers; escalations into a seat counted from the
+// Seat Cards (M5-C) and the loops (M8-B) that escalate to it (HK-78).
+export const seatKey = s => String(s ?? '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z ]/g, '').trim();
+export function profileFrom({ profile, escalations }) {
+  const yn = (c, k) => ((c || []).includes(k) ? 'Yes' : 'No');
+  const touch = active(profile, 'touchpoints').map(r => ({ ...r.data, work_waited: yn(r.data.cost, 'Work waited'), manager_bypassed: yn(r.data.cost, 'Manager bypassed'),
+    decision_delayed: yn(r.data.cost, 'Decision delayed') }));
+  const seats = active(profile, 'seat_loads').map(r => ({ ...r.data, escalation_triggers: escalations.filter(e => e && e === seatKey(r.data.seat)).length }));
+  const s = profileStats({ touchpoints: touch, seat_loads: seats.map(x => ({ ...x, reviews_held: String(x.reviews_held ?? ''), approvals_held: String(x.approvals_held ?? ''),
+    escalation_triggers: String(x.escalation_triggers) })) }, WORKSHEETS.B5L5);
+  return { triggers: seats.map(x => x.escalation_triggers), counts_by_class: ['Strategic', 'Governance', 'Operational'].map(k => `${k}: ${s.cl[k]}`),
+    operational_share_percent: s.n ? s.share : null, top_recurring_operational_category: s.n ? s.top : null };
+}
+export async function escalationSeats(ctx, ownerId) {
+  return [...active(await find(ctx, ownerId, 'M5-C', null), 'seat_cards'), ...active(await find(ctx, ownerId, 'M8-B', null), 'loops')].map(r => seatKey(r.data.escalates_to_seat));
+}
+// A loop's status, worked out when it is read (HK-78): Revised once changed during the window, In use from the window's
+// start, Presented once its row says so, else Draft.
+export function loopStatus(row, { window, today, presented }) {
+  if (inUse(window, today)) return (row.history || []).some(h => istDate(Date.parse(h.at)) >= window.start) ? 'Revised' : 'In use';
+  return presented.has(row.code) ? 'Presented' : 'Draft';
+}
+// The loops at a glance: each with its deviations as they arrive, and the days left in the window (L41: they watch and
+// correct, and change no price, discount or cost).
+export async function loopsView(ctx, ownerId, today, note) {
+  const loops = await find(ctx, ownerId, 'M8-B', null), log = await find(ctx, ownerId, 'M8-E', null), w = await windowOf(ctx, ownerId);
+  const presented = new Set(active(await find(ctx, ownerId, 'M8-C', null), 'presentations').filter(r => r.data.presented === true).map(r => r.data.loop_id));
+  return {
+    window: w && { start: w.start, end: w.end, lengthDays: w.lengthDays, daysLeft: today < w.start ? null : today > w.end ? 0 : diffDays(today, w.end) + 1, standby: w.standby },
+    loops: active(loops, 'loops').map(r => ({ code: r.code, activity: r.data.activity ?? null, ownerSeat: r.data.owner_seat ?? null, versionNo: loops.versionNo,
+      status: loopStatus(r, { window: w, today, presented }),
+      deviations: active(log, 'deviation_log').filter(x => x.data.loop_id === r.code).map(x => ({ code: x.code, observedAt: x.data.observed_at ?? null, closed: x.data.closed ?? null,
+        within: x.data.within_agreed_time ?? null, version: x.data.lcr_version ?? null, backDated: !!x.backDated })) })),
+    note,
+  };
+}
+// On the coach's review, each deviation beside its loop as it was in the version it was logged against (L39).
+export async function deviationsBeside(ctx, loopsRec, log) {
+  const out = [];
+  for (const r of active(log, 'deviation_log')) {
+    const v = loopsRec && r.data.lcr_version ? await ctx.store.one('hk_versions', { recordKey: loopsRec.id, versionNo: r.data.lcr_version }) : null;
+    const l = (v?.rows.loops || []).find(x => x.code === r.data.loop_id)?.data;
+    out.push({ code: r.code, loop: r.data.loop_id ?? null, versionNo: r.data.lcr_version ?? null, observedAt: r.data.observed_at ?? null, backDated: !!r.backDated,
+      within: r.data.within_agreed_time ?? null, closed: r.data.closed ?? null, what: r.data.what_happened ?? null,
+      atVersion: l ? { deviation_definition: l.deviation_definition ?? null, agreed: agreedText(l), escalation_condition: l.escalation_condition ?? null } : null });
+  }
+  return out;
+}
+export const agreedText = l => (Number.isFinite(l?.correction_time_number) && l.correction_time_unit ? `${l.correction_time_number} ${l.correction_time_unit.toLowerCase()}` : null);
 
 // The card's status (Draft, In test, Official, Adjusted, Withdrawn), worked out when it is read: only the card the
 // test hands over leaves Draft, by the test's pin and then by the owner's decision in M5-H.

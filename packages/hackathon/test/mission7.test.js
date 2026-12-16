@@ -327,7 +327,7 @@ test('P20 P21 P22 K7 a whole Mission 7 through the one door: from M6-J Confirmed
   assert.deepEqual([await state(w, 'M7'), await state(w, 'M8')], ['Confirmed', 'Open'], 'P22');
   const cr = await w.store.one('hk_coach_records', { submissionId: sub.id });
   assert.deepEqual([cr.recordCode, cr.status], ['M7-J', 'Confirmed']);
-  refused(await a('submitMission', { missionId: 'M8' }), 'rule', /not in the app yet/);
+  refused(await a('submitMission', { missionId: 'M8' }), 'rule', /^P23 Mission 8 is not ready to submit\./); // Mission 8 is in the app (Phase 9)
 });
 
 test('R9 R8 a resubmission cannot change the frozen number: the records behind it stay read-only, and a correction note is the route', async () => {
@@ -348,7 +348,7 @@ test('R9 R8 a resubmission cannot change the frozen number: the records behind i
 
 test('S10 Mission 7 offers no standby week', async () => {
   const w = await m7World();
-  refused(await w.as('a')('requestStandby', { missionId: 'M7', note: 'The papers are with the accountant' }), 'rule', /^S1 A standby week is for Missions 3, 4, 5 and 6/);
+  refused(await w.as('a')('requestStandby', { missionId: 'M7', note: 'The papers are with the accountant' }), 'rule', /^S1 A standby week is for Missions 3, 4, 5, 6 and 8, where/);
 });
 
 test('K16 V16 V20 Mission 7\'s group patterns are counts only: no figure, no name, no order code and no private text', async () => {

@@ -13,6 +13,7 @@ import { own, ownerFor, seesPrivate } from '../engine/access.js';
 import * as D from '../engine/derived.js';
 import { refuse, istDate } from '@diamond/core/lib/util.js';
 import { setting } from '../config/settings.js';
+import { COPY } from '../config/copy.js';
 
 const READERS = ['owner', 'coach', 'admin'];
 
@@ -29,6 +30,7 @@ export function register(def) {
   def('restoreEntry', ['owner'], async (ctx, a) => R.restoreEntry(ctx, await own(ctx, a), a)); // L3
   def('confirmEntry', ['owner'], async (ctx, a) => R.confirmEntry(ctx, await own(ctx, a), a)); // DEC-4
   def('recordChange', ['owner'], async (ctx, a) => R.recordChange(ctx, await own(ctx, a), a)); // L6, L12
+  def('reviseLoops', ['owner'], async (ctx, a) => R.reviseLoops(ctx, await own(ctx, a), a)); // L39
 
   // Missions (Phase 3). home: every mission's state, the current one's next step and what is missing, and the
   // coach's latest decision as the owner sees it (D4-4).
@@ -50,6 +52,8 @@ export function register(def) {
   def('addCorrectionNote', ['owner'], async (ctx, a) => M.addCorrectionNote(ctx, await own(ctx, a), a)); // L34
   // Mission 7's baseline at a glance: the NPR and its versions, the three figures, the frozen number and its notes.
   // Private figures: the owner and the coach only (V14).
+  // Mission 8's loops at a glance: each with its deviations and the days left in the window (L41).
+  def('loopsView', READERS, async (ctx, a) => D.loopsView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the loops' })).id, istDate(ctx.now()), COPY.loopsWatch));
   def('baselineView', ['owner', 'coach'], async (ctx, a) => D.baselineView(ctx, (await ownerFor(ctx, a, { content: true, what: 'Opened the baseline' })).id));
   def('makeCardOfficial', ['owner'], async (ctx, a) => M.makeCardOfficial(ctx, await own(ctx, a), a)); // L22
   // Mission 5's handover test at a glance: the card under test, both logs, the days left and the result (A10, L21).

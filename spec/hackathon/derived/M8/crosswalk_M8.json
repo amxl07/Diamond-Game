@@ -1,0 +1,1441 @@
+{
+ "version": "derived-1",
+ "written_on": "2026-12-16",
+ "scope": "Mission 8 (Cadence): his records M8-A to M8-G, mapped to the Bonus 5 worksheets B5L1, B5_D3V2, B5L3, B5L4 and B5L5.",
+ "about": "Not the client's file. His field dictionary (mission_records_field_dictionary_M5-M9.json, 14 December 2026) is the source for Mission 8's records and fields; he had no Bonus worksheets, so he made no crosswalk (his gap G-k). This file is in the shape of his Missions 1 to 4 crosswalk. Each field names the worksheet field it maps to, for its words, rule text and flags, or none, with his status words. label gives the app's words where the worksheet's do not fit his field or there is no worksheet field. app_fields lists the app's own fields beside his, each with the rule that needs it. His dictionary wins for what the app stores. See README.md.",
+ "source_spec": [
+  "mission_records_field_dictionary_M5-M9.json",
+  "bonus4_6_worksheet_spec.derived.json"
+ ],
+ "status_codes": {
+  "MATCH": "Same meaning and same name in the worksheet. No work beyond storing it.",
+  "RENAMED": "Same meaning, different name. Map the name; no behaviour change.",
+  "TYPE_DIFF": "Same meaning, different data type or format (e.g. boolean vs Yes/No choice, date vs text, typed text vs tick box). Developer maps it.",
+  "CHOICES_DIFF": "Same meaning, different choice list. A decision may be needed on which list the app uses.",
+  "GRANULARITY_DIFF": "Same meaning, held at a different level (e.g. one tick for the worksheet vs one per row).",
+  "WS_CALC": "The worksheet calculates and shows this value. The app recomputes it from the stored rows.",
+  "APP_DERIVED": "No worksheet field. The app derives it from other records or fields (links, counts, system flags).",
+  "GAP": "Neither a worksheet field nor derivable. The app must add the field or rule.",
+  "DIAMOND_ONLY": "Diamond only. Stays empty in Silver. No worksheet field.",
+  "NEW_RECORD": "New record. Specified in Deliverable 3 (M1-E, M3-G) or 4 (coach confirmations).",
+  "DROPPED": "Mission field removed by a decision from Manoj. Not built."
+ },
+ "status_counts": {
+  "TYPE_DIFF": 19,
+  "MATCH": 44,
+  "CHOICES_DIFF": 5,
+  "WS_CALC": 14,
+  "RENAMED": 5,
+  "GRANULARITY_DIFF": 14,
+  "APP_DERIVED": 10
+ },
+ "records": [
+  {
+   "record": "M8-A",
+   "mission": "M8",
+   "title": "Activity Inventory",
+   "cardinality": "10 rows, 3 selected",
+   "worksheets": [
+    "B5L1"
+   ],
+   "note": "Ten activities, three chosen (L38).",
+   "fields": [
+    {
+     "mission_field": "activity_no",
+     "mission_type": "integer 1 to 10",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L1:activities.activity_no"
+     ],
+     "note": "The worksheet numbers the rows as text; the app numbers activities 1 to 10 in the order they are added (a row code).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "activity_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L1:activities.activity_text"
+     ],
+     "note": "His flag words: a private name. The worksheet also flags a person (he, she).",
+     "action": "none"
+    },
+    {
+     "mission_field": "repeats",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L1:activities.repeats"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "moves",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B5L1:activities.moves"
+     ],
+     "note": "The worksheet says \"None of these\"; his \"None\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "kept",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L1:activities.earns_loop"
+     ],
+     "note": "The worksheet writes \"Earns a loop\" or \"Leave it alone\"; his boolean: false when it moves none of the four things (A10).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "selected",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L1:activities.selected"
+     ],
+     "note": "L38: exactly three, all from kept rows.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "going_wrong_sentence",
+     "mission_type": "text",
+     "mission_required": "If selected",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B5L1:activities.going_wrong"
+     ],
+     "note": "His flag words: words with no measure (the worksheet's vague flag).",
+     "action": "none"
+    },
+    {
+     "mission_field": "anchor_link",
+     "mission_type": "enum",
+     "mission_required": "If selected",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B5L1:activities.anchor_link"
+     ],
+     "note": "His choices win, naming M4-G, M5-C and M7-C. L38: at least one chosen row is the frozen workflow or a Seat Card (HK-78).",
+     "action": "decision"
+    },
+    {
+     "mission_field": "link_ref",
+     "mission_type": "text",
+     "mission_required": "If selected",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B5L1:activities.link_note"
+     ],
+     "note": "Which workflow, Seat Card or leak, in a few words, as the worksheet has it. The link L38 asks for is the choice above (HK-78).",
+     "action": "dev",
+     "label": "Which workflow, Seat Card or leak, in a few words (no names)"
+    }
+   ]
+  },
+  {
+   "record": "M8-B",
+   "mission": "M8",
+   "title": "Loop Control Records",
+   "cardinality": "3 records, versions allowed",
+   "worksheets": [
+    "B5_D3V2"
+   ],
+   "note": "One record of three loops, versioned as a whole (A9, L39, HK-78).",
+   "fields": [
+    {
+     "mission_field": "loop_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5_D3V2:loops.loop_id"
+     ],
+     "note": "L1 to L3: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "version_no",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5_D3V2:loops.version_no"
+     ],
+     "note": "The worksheet picks a version per loop; the app keeps the version of the record of three loops (A9), as for the Seat Cards (HK-78).",
+     "action": "dev",
+     "label": "Version"
+    },
+    {
+     "mission_field": "activity",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.activity"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "deviation_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.deviation_definition"
+     ],
+     "note": "His vague words are flagged (the worksheet's vague flag).",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.owner_seat"
+     ],
+     "note": "\"and\", \"both\", \"mainly\" and a private name are flagged.",
+     "action": "none"
+    },
+    {
+     "mission_field": "correction_steps",
+     "mission_type": "ordered list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5_D3V2:loops.correction_steps"
+     ],
+     "note": "His ordered list; the app keeps the worksheet's one step per line, two at least (B5_D3V2).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "correction_time_number",
+     "mission_type": "decimal",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.correction_time_number"
+     ],
+     "note": "A number greater than 0.",
+     "action": "none"
+    },
+    {
+     "mission_field": "correction_time_unit",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.correction_time_unit"
+     ],
+     "note": "The same three units.",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalation_condition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.escalation_condition"
+     ],
+     "note": "Feeling words are flagged (F15).",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalation_threshold_number",
+     "mission_type": "decimal",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.escalation_threshold_number"
+     ],
+     "note": "The number in the condition.",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalates_to_seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.escalates_to_seat"
+     ],
+     "note": "One seat.",
+     "action": "none"
+    },
+    {
+     "mission_field": "answer_returns_when",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.answer_returns_when"
+     ],
+     "note": "A time.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_may_step_in_earlier",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet asks \"I will not step in earlier than my escalation condition says\"; his asks the other way round, and it must be No (F13, L37). Not mapped: the answers run opposite ways.",
+     "action": "dev",
+     "label": "May I step in earlier than my escalation condition says?"
+    },
+    {
+     "mission_field": "evidence_items",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5_D3V2:loops.evidence_items"
+     ],
+     "note": "His list; the app keeps the worksheet's one item per line, two at least (L37).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "numbers_count",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The numbers in the deviation definition, plus the correction time and the threshold: two at least (L37).",
+     "action": "dev",
+     "label": "Numbers in this loop (two at least)"
+    },
+    {
+     "mission_field": "vague_words_found",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "The vague words his flag words name, found in the record (the worksheet's vague flag).",
+     "action": "dev",
+     "label": "Vague words found"
+    },
+    {
+     "mission_field": "seat_card_ref",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5_D3V2:loops.seat_card_link"
+     ],
+     "note": "Text in the worksheet; a link to a Seat Card (M5-C) in the app (A11).",
+     "action": "dev",
+     "label": "The Seat Card whose escalation rule it copies (optional)"
+    },
+    {
+     "mission_field": "workflow_ref",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B5_D3V2:loops.workflow_link"
+     ],
+     "note": "The frozen workflow (M4-G) it protects, in a few words, as the worksheet has it.",
+     "action": "none",
+     "label": "The frozen workflow it protects, in a few words (optional)"
+    },
+    {
+     "mission_field": "stranger_test_done",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B5_D3V2:loops.stranger_test"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "gaps_found",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.gaps_found"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "mistake_vague_word",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.mistake_vague_word"
+     ],
+     "note": "The five-mistake check: Yes is fixed before submitting (B5_D3V2).",
+     "action": "none"
+    },
+    {
+     "mission_field": "mistake_two_owners",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.mistake_two_owners"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "mistake_escalation_is_feeling",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.mistake_escalation_is_feeling"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "mistake_correction_sort_it_out",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.mistake_correction_sort_it_out"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "mistake_evidence_is_memory",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.mistake_evidence_is_memory"
+     ],
+     "note": "As above.",
+     "action": "none"
+    },
+    {
+     "mission_field": "revision_reason",
+     "mission_type": "text",
+     "mission_required": "If version above 1",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5_D3V2:loops.revision_reason"
+     ],
+     "note": "Written by a revision during the window, with its date (L39).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Draft, Presented, In use or Revised, worked out when the record is read (HK-78).",
+     "action": "dev",
+     "label": "Status"
+    }
+   ]
+  },
+  {
+   "record": "M8-C",
+   "mission": "M8",
+   "title": "Team Presentation",
+   "cardinality": "3 rows, one per loop",
+   "worksheets": [
+    "B5L4"
+   ],
+   "note": "A row per loop: presented, with its date, or not, with a note (HK-64).",
+   "fields": [
+    {
+     "mission_field": "loop_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet asks once for all three loops; his row is per loop, linked to its loop (A11).",
+     "action": "dev",
+     "label": "The loop"
+    },
+    {
+     "mission_field": "presented",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:presented_to_team"
+     ],
+     "note": "Per loop in his; once in the worksheet.",
+     "action": "dev",
+     "label": "Did I present this loop to my team?"
+    },
+    {
+     "mission_field": "presented_date",
+     "mission_type": "date",
+     "mission_required": "If yes",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:presented_date"
+     ],
+     "note": "A date in his; text in the worksheet.",
+     "action": "dev",
+     "label": "The date I presented it"
+    },
+    {
+     "mission_field": "audience_seats",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:audience_seats"
+     ],
+     "note": "Asked when presented (HK-64).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "facts_only_process_before_person",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:facts_only"
+     ],
+     "note": "Asked when presented (HK-64).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "team_corrections",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:team_corrections"
+     ],
+     "note": "Asked when presented (HK-64). \"None\" is allowed.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "loop_owner_understood",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:loop_owner_understood"
+     ],
+     "note": "Asked when presented (HK-64).",
+     "action": "dev",
+     "label": "Did the loop owner say back what they understood?"
+    },
+    {
+     "mission_field": "loop_owner_would_still_ask",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:loop_owner_would_still_ask"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "changes_made_version_ref",
+     "mission_type": "integer",
+     "mission_required": "If changed",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L4:changes_made"
+     ],
+     "note": "Text in the worksheet; the number of the version of the Loop Control Records with the changes in his (A11).",
+     "action": "dev",
+     "label": "The version of my Loop Control Records with the team's changes (optional)"
+    }
+   ]
+  },
+  {
+   "record": "M8-D",
+   "mission": "M8",
+   "title": "Observation Rules",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B5L3"
+   ],
+   "note": "",
+   "fields": [
+    {
+     "mission_field": "window_start_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L3:window_start"
+     ],
+     "note": "Text in the worksheet; a date in his.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "window_length_days",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:window_length_days"
+     ],
+     "note": "7 to 10 (S13); 7 until the owner chooses. A standby week extends it.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "planned_runs_per_loop",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L3:planned_runs_loop1"
+     ],
+     "note": "One number for every loop in his; one per loop in the worksheet. Three or more (S13).",
+     "action": "dev",
+     "label": "How many times I expect each loop to run in the window (3 or more)"
+    },
+    {
+     "mission_field": "owner_involvement_definition",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L3:owner_involvement_addition"
+     ],
+     "note": "Prefilled with his definition; the owner may add to it, not weaken it (HK-78). The worksheet asks only for the addition.",
+     "action": "dev",
+     "label": "Owner involvement means"
+    },
+    {
+     "mission_field": "log_as_it_happens",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:log_as_it_happens"
+     ],
+     "note": "A tick in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "edits_allowed_with_version",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Always true: a record may be revised during the window as a new version, and the window does not restart (L39).",
+     "action": "dev",
+     "label": "A loop may be revised during the window, as a new version with a dated reason"
+    },
+    {
+     "mission_field": "spot_check_planned",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:spot_check_planned"
+     ],
+     "note": "A tick in both (S13).",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M8-E",
+   "mission": "M8",
+   "title": "Deviation Log",
+   "cardinality": "one row per deviation",
+   "worksheets": [
+    "B5L3"
+   ],
+   "note": "Saved as it happens; back-dating is flagged (F14).",
+   "fields": [
+    {
+     "mission_field": "deviation_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.deviation_id"
+     ],
+     "note": "DV1, DV2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "loop_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.loop_id"
+     ],
+     "note": "The worksheet chooses \"Loop 1\" to \"Loop 3\"; his is a link to the loop L1 to L3 (A11).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "lcr_version",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B5L3:deviation_log.lcr_version"
+     ],
+     "note": "The worksheet asks; his is the version of the Loop Control Records in force when the row was saved (L39).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "observed_at",
+     "mission_type": "datetime",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.observed_at"
+     ],
+     "note": "Text in the worksheet; a date and time in his. The time the row was saved is kept beside it.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "what_happened",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.what_happened"
+     ],
+     "note": "Verdict words, emotional wording and \"because\" are flagged (F16).",
+     "action": "none"
+    },
+    {
+     "mission_field": "standard_broken",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.standard_broken"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "noticed_first_by",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.noticed_first_by"
+     ],
+     "note": "The same four choices.",
+     "action": "none"
+    },
+    {
+     "mission_field": "correction_followed_in_order",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.correction_followed_in_order"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "agreed_time",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B5L3:deviation_log.agreed_time_number"
+     ],
+     "note": "Copied from the loop's version in force, with its unit (HK-70).",
+     "action": "dev",
+     "label": "The agreed correction time, from my loop"
+    },
+    {
+     "mission_field": "time_taken",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.time_taken_number"
+     ],
+     "note": "His text; a number in the loop's own unit (HK-70).",
+     "action": "dev",
+     "label": "The time it actually took, in the loop's unit"
+    },
+    {
+     "mission_field": "within_agreed_time",
+     "mission_type": "boolean",
+     "mission_required": "auto or Y",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L3:deviation_log.within_agreed_time"
+     ],
+     "note": "Always calculated (HK-70).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "escalation_required",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.escalation_required"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalated",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.escalated"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalated_by_condition",
+     "mission_type": "boolean",
+     "mission_required": "If escalated",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.escalated_by_condition"
+     ],
+     "note": "The worksheet has three answers, one \"not applicable\"; his is Yes or No, asked only when escalated.",
+     "action": "decision",
+     "label": "If escalated: was the stated condition actually met?"
+    },
+    {
+     "mission_field": "owner_involved",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.owner_involved"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_reason",
+     "mission_type": "enum",
+     "mission_required": "If involved",
+     "status": "CHOICES_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.owner_reason"
+     ],
+     "note": "The worksheet says \"Low confidence in the person\"; his \"Low confidence\" wins.",
+     "action": "decision"
+    },
+    {
+     "mission_field": "part_that_failed",
+     "mission_type": "enum",
+     "mission_required": "If involved or late",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.part_that_failed"
+     ],
+     "note": "Asked when the owner stepped in for a reason other than \"condition met\", or it ran late (F14).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "solved_the_problem",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L3:deviation_log.solved_the_problem"
+     ],
+     "note": "Yes or No in both.",
+     "action": "none"
+    },
+    {
+     "mission_field": "evidence_refs",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.evidence_refs"
+     ],
+     "note": "His list; the worksheet's one item per line. Needed to close (L40).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "closed",
+     "mission_type": "boolean auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L3:deviation_log.closed"
+     ],
+     "note": "Within the agreed time and evidence attached (L40).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "linked_override_id",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L3:deviation_log.linked_override"
+     ],
+     "note": "Text in the worksheet; a link to the Founder Override Log (M5-F) in his (A11).",
+     "action": "dev",
+     "label": "The matching entry in my Founder Override Log (optional)"
+    }
+   ]
+  },
+  {
+   "record": "M8-F",
+   "mission": "M8",
+   "title": "Observation Cycle Summary",
+   "cardinality": "1 record",
+   "worksheets": [
+    "B5L4"
+   ],
+   "note": "Rhythm Observation Cycle: group by loop, find what recurs, review escalation, review owner involvement, write the summary.",
+   "fields": [
+    {
+     "mission_field": "runs_per_loop",
+     "mission_type": "list auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Each loop's runs, from the owner's entries below (HK-78).",
+     "action": "dev",
+     "label": "Runs per loop"
+    },
+    {
+     "mission_field": "deviations_per_loop",
+     "mission_type": "list auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Counted from the Deviation Log (A10).",
+     "action": "dev",
+     "label": "Deviations per loop"
+    },
+    {
+     "mission_field": "closed_on_time_count",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:closed_on_time_total"
+     ],
+     "note": "Counted from the Deviation Log (A10, L40).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "closed_on_time_rate",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:closed_on_time_rate"
+     ],
+     "note": "One decimal, or n/a.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "noticed_first_by_loop_owner_count",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:noticed_first_loop_owner_total"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "noticed_first_by_owner_count",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:noticed_first_owner_total"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "what_recurs",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L4:what_recurs"
+     ],
+     "note": "A reading with no count is flagged.",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalation_review",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L4:escalation_review"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "owner_involvement_count",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:owner_involved_total"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "owner_involvement_outside_condition",
+     "mission_type": "integer auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:owner_outside_total"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "compared_with_baseline",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:compared_with_baseline"
+     ],
+     "note": "Against Day 1 (D1V3) and the Mission 5 test's overrides (M5-H), read from their records.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "summary_statements",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L4:summary_statements"
+     ],
+     "note": "His list; the worksheet's one per line. Three to five; a line with no count is flagged, never blocked (his flag words).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "quiet_loop_loops",
+     "mission_type": "list auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L4:quiet_loops"
+     ],
+     "note": "The loops that ran and logged no deviation.",
+     "action": "dev",
+     "label": "Quiet loops"
+    },
+    {
+     "mission_field": "quiet_loop_check",
+     "mission_type": "enum",
+     "mission_required": "If quiet",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:loops.quiet_loop_check"
+     ],
+     "note": "One answer for the quiet loops in his; one per loop in the worksheet. His choices.",
+     "action": "decision",
+     "label": "If a loop was quiet: my honest reading of the silence"
+    },
+    {
+     "mission_field": "quiet_loop_check_evidence",
+     "mission_type": "text",
+     "mission_required": "If quiet",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [
+      "B5L4:loops.quiet_loop_check_evidence"
+     ],
+     "note": "As above.",
+     "action": "dev",
+     "label": "If a loop was quiet: what I checked to find out (a spot check)"
+    },
+    {
+     "mission_field": "window_honesty_note",
+     "mission_type": "boolean",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L4:window_honesty_note"
+     ],
+     "note": "A tick in both.",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "record": "M8-G",
+   "mission": "M8",
+   "title": "Founder Dependence Profile",
+   "cardinality": "1 record plus touchpoint lines and review overload lines",
+   "worksheets": [
+    "B5L5"
+   ],
+   "note": "Touchpoints, review overload by seat, and the profile (L42).",
+   "fields": [
+    {
+     "mission_field": "touchpoint_id",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L5:touchpoints.touchpoint_id"
+     ],
+     "note": "T1, T2: a row code.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "touchpoint_date",
+     "mission_type": "date",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L5:touchpoints.touchpoint_date"
+     ],
+     "note": "Text in the worksheet; a date in his.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "description",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:touchpoints.description"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "kind",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:touchpoints.kind"
+     ],
+     "note": "The same five choices.",
+     "action": "none"
+    },
+    {
+     "mission_field": "work_class",
+     "mission_type": "enum",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:touchpoints.work_class"
+     ],
+     "note": "The same three choices.",
+     "action": "none"
+    },
+    {
+     "mission_field": "category",
+     "mission_type": "text",
+     "mission_required": "If operational",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:touchpoints.category"
+     ],
+     "note": "If operational.",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_with_authority",
+     "mission_type": "text",
+     "mission_required": "If operational",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:touchpoints.seat_with_authority"
+     ],
+     "note": "If operational.",
+     "action": "none"
+    },
+    {
+     "mission_field": "seat_card_ref",
+     "mission_type": "text",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L5:touchpoints.seat_card_ref"
+     ],
+     "note": "Text in the worksheet; a link to a Seat Card (M5-C) in his (A11).",
+     "action": "dev",
+     "label": "The Seat Card it relates to (optional)"
+    },
+    {
+     "mission_field": "cost",
+     "mission_type": "multi-enum",
+     "mission_required": "If operational",
+     "status": "GRANULARITY_DIFF",
+     "worksheet_targets": [],
+     "note": "The worksheet asks three Yes or No questions (work waited, manager bypassed, decision delayed); his one multi-select, read as the three for B5L5's calculation.",
+     "action": "dev",
+     "label": "If operational: what it cost"
+    },
+    {
+     "mission_field": "linked_ids",
+     "mission_type": "list",
+     "mission_required": "N",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L5:touchpoints.linked_ids"
+     ],
+     "note": "Text in the worksheet; links to rows of M3-D, M5-F or M8-E in his (A11).",
+     "action": "dev",
+     "label": "The matching events, overrides or deviations (optional)"
+    },
+    {
+     "mission_field": "seat",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:seat_loads.seat"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "reviews_held",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:seat_loads.reviews_held"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "approvals_held",
+     "mission_type": "integer",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:seat_loads.approvals_held"
+     ],
+     "note": "",
+     "action": "none"
+    },
+    {
+     "mission_field": "escalation_triggers_into_seat",
+     "mission_type": "integer",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [
+      "B5L5:seat_loads.escalation_triggers"
+     ],
+     "note": "Typed in the worksheet; counted from the Seat Cards (M5-C) and the loops (M8-B) that escalate to the seat (HK-78).",
+     "action": "dev"
+    },
+    {
+     "mission_field": "counts_by_class",
+     "mission_type": "list auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [],
+     "note": "B5L5 profile's three counts by kind of work.",
+     "action": "dev",
+     "label": "Touchpoints by kind of work"
+    },
+    {
+     "mission_field": "operational_share_percent",
+     "mission_type": "decimal auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L5:operational_share"
+     ],
+     "note": "One decimal.",
+     "action": "dev"
+    },
+    {
+     "mission_field": "top_recurring_operational_category",
+     "mission_type": "text auto",
+     "mission_required": "N",
+     "status": "WS_CALC",
+     "worksheet_targets": [
+      "B5L5:top_recurring_category"
+     ],
+     "note": "",
+     "action": "dev"
+    },
+    {
+     "mission_field": "statement_of_fact",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:statement_of_fact"
+     ],
+     "note": "Two counts, no verdict (flagged).",
+     "action": "none"
+    },
+    {
+     "mission_field": "structural_improvement_text",
+     "mission_type": "text",
+     "mission_required": "Y",
+     "status": "MATCH",
+     "worksheet_targets": [
+      "B5L5:structural_improvement_text"
+     ],
+     "note": "Recorded, not done (L42).",
+     "action": "none"
+    },
+    {
+     "mission_field": "evidence_links",
+     "mission_type": "list",
+     "mission_required": "Y",
+     "status": "TYPE_DIFF",
+     "worksheet_targets": [
+      "B5L5:evidence_links"
+     ],
+     "note": "Text in the worksheet; links to the touchpoints and the records behind them in his (A11).",
+     "action": "dev",
+     "label": "The touchpoints and records that support it"
+    },
+    {
+     "mission_field": "status",
+     "mission_type": "enum auto",
+     "mission_required": "N",
+     "status": "APP_DERIVED",
+     "worksheet_targets": [],
+     "note": "Always \"Recorded, not implemented\" (L42).",
+     "action": "dev",
+     "label": "Status"
+    },
+    {
+     "mission_field": "proposed_for_mission9",
+     "mission_type": "boolean",
+     "mission_required": "N",
+     "status": "RENAMED",
+     "worksheet_targets": [
+      "B5L5:may_become_initiative"
+     ],
+     "note": "A tick in both; it still goes through the gate.",
+     "action": "none"
+    }
+   ]
+  }
+ ],
+ "app_fields": [
+  {
+   "record": "M8-C",
+   "name": "not_presented_note",
+   "table": "row",
+   "kind": "long_text",
+   "data_type": "string",
+   "read_only": false,
+   "label": "If not presented: what stopped me, or when I plan to",
+   "rule": "HK-64",
+   "reason": "Each loop has a row: presented, with a date, or not presented, with a note (HK-64). His record has no note field; B5L4 has it."
+  },
+  {
+   "record": "M8-E",
+   "name": "entry_timestamp",
+   "table": "row",
+   "kind": "datetime",
+   "data_type": "datetime",
+   "label": "Logged at",
+   "rule": "F14",
+   "reason": "The time the row was saved, stamped by the app beside observed_at; a row saved on a later day is back-dated (F14)."
+  },
+  {
+   "record": "M8-F",
+   "name": "runs_loop_1",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "read_only": false,
+   "label": "How many times loop L1 actually ran in the window",
+   "rule": "P23",
+   "reason": "His runs_per_loop comes \"from owner entries\": the owner counts each loop's runs, as B5L4 asks. P23, S10 and the quiet-loop check read them."
+  },
+  {
+   "record": "M8-F",
+   "name": "runs_loop_2",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "read_only": false,
+   "label": "How many times loop L2 actually ran in the window",
+   "rule": "P23",
+   "reason": "His runs_per_loop comes \"from owner entries\": the owner counts each loop's runs, as B5L4 asks. P23, S10 and the quiet-loop check read them."
+  },
+  {
+   "record": "M8-F",
+   "name": "runs_loop_3",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "read_only": false,
+   "label": "How many times loop L3 actually ran in the window",
+   "rule": "P23",
+   "reason": "His runs_per_loop comes \"from owner entries\": the owner counts each loop's runs, as B5L4 asks. P23, S10 and the quiet-loop check read them."
+  },
+  {
+   "record": "M8-G",
+   "name": "day1_override_count",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "label": "My Day 1 count of owner overrides",
+   "rule": "L42",
+   "reason": "Read from D1V3, not typed again."
+  },
+  {
+   "record": "M8-G",
+   "name": "bonus3_override_count",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "label": "Overrides logged in my Mission 5 handover test",
+   "rule": "L42",
+   "reason": "Read from M5-H, not typed again."
+  },
+  {
+   "record": "M8-G",
+   "name": "window_outside_condition_count",
+   "table": null,
+   "kind": "number",
+   "data_type": "integer",
+   "label": "Times I was involved outside the escalation condition in my window",
+   "rule": "L42",
+   "reason": "Read from the cycle summary (M8-F)."
+  }
+ ],
+ "worksheet_only_fields": [
+  "B5L1 kept_count, cut_count, chosen_count, private_staff_names and fact_check: counted on the record, or not in his records.",
+  "B5_D3V2 no_early_stepin: his owner_may_step_in_earlier asks it the other way round (F13). private_staff_names and fact_check: not in his records.",
+  "B5L3 rules_confirmed, spot_check_note, any_deviation, quiet_note, correction_done, time_unit and the log totals: his records hold the unit on the loop (HK-70), the quiet check in M8-F and the totals in M8-F.",
+  "B5L4 the per-loop count table: counted from the Deviation Log, with the runs typed (HK-78); l3_deviations_total, day1_override_count and bonus3_override_count: read from their records; involvement_review, loops_presented and fact_check: not in his records; not_presented_note: an app field (HK-64).",
+  "B5L5 the three cost answers (his cost), recurs, total_load, the counts beside the share, dependency_reading, the four Bringing it together answers and fact_check: not in his records."
+ ]
+}

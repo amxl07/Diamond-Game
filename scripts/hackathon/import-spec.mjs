@@ -28,7 +28,7 @@ const FILES = {
 // Each mission's crosswalk: his fields to the worksheet fields, words for fields no worksheet holds, and the app's own
 // fields beside his (HK-71, HK-75; Missions 6 to 9 one per session, 10-method-missions-6-9.md). Not the client's files.
 // Mission 5's is a flat map; Mission 6's on is in the shape of his Missions 1 to 4 crosswalk.
-const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json', M7: 'M7/crosswalk_M7.json' };
+const CROSSWALKS = { M5: 'M5/crosswalk_M5.json', M6: 'M6/crosswalk_M6.json', M7: 'M7/crosswalk_M7.json', M8: 'M8/crosswalk_M8.json' };
 // percent: a figure his dictionary keeps private as money (V14) that is a percentage, so not rupees (Mission 7).
 function crosswalkOf(x) { // { fields: {key: target}, labels, words (that win over the worksheet's), private, percent, app_fields }
   if (!x.records) return { fields: x.fields, labels: x.labels, words: {}, private: {}, percent: {}, app_fields: x.app_fields };
@@ -128,7 +128,7 @@ const TABLE_OF = {
   'M8-A': 'activities', 'M8-B': 'loops', 'M8-C': 'presentations', 'M8-E': 'deviation_log', 'M8-G': { touchpoint: 'touchpoints', overload: 'seat_loads' },
   'M9-D': { number_row: 'numbers' }, 'M9-G': 'progress_log', 'M9-H': 'strain_log', 'M9-I': 'reviews',
 };
-const ON_RECORD = ['M5-B.workflow_version_ref', 'M5-C.version_no', 'M7-G.all_pass']; // a row record's field that belongs to the record
+const ON_RECORD = ['M5-B.workflow_version_ref', 'M5-C.version_no', 'M7-G.all_pass', 'M8-B.version_no']; // a row record's field that belongs to the record
 const tableOf = (record, f) => {
   const t = TABLE_OF[record];
   if (!t || ON_RECORD.includes(`${record}.${f.name}`)) return null;
@@ -168,6 +168,13 @@ export const WHEN_M59 = {
   'If under 5': { never: true }, // M7-A set_size_reason: complete.js counts the set's rows
   'If it differs from frequency': { differs: ['threat_rank', 'frequency_rank'] },
   'If any fail': { any: [no('complete'), no('dated'), no('consistent_with_others')] },
+  // Mission 8 (HK-70, HK-78). The version a team's changes made is optional; within the agreed time is always worked
+  // out; the six parts are asked of a step-in outside the condition or a late correction (F14); the quiet check of a
+  // quiet loop (S13).
+  'If changed': { never: true },
+  'auto or Y': { never: true },
+  'If involved or late': { any: [{ all: [yes('owner_involved'), { field: 'owner_reason', notIn: ['Condition met'] }] }, no('within_agreed_time')] },
+  'If quiet': { filled: 'quiet_loop_loops' },
 };
 // His auto fields the owner answers instead (HK-77): a hidden cost is not tied to an instance of the set, so the app
 // cannot tell how far the hidden costs reach; the owner answers, as in B4L5.

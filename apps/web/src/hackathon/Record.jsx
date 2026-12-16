@@ -22,12 +22,17 @@ export function RecordPage({ recordId, instance, ownerId, viewer }) {
 /* ---------------- values in and out of inputs ---------------- */
 const yesNoWord = (f, v) => (typeof v === 'boolean' ? (f.choices || []).find(c => YES_NO[c] === v) ?? (v ? 'Yes' : 'No') : v ?? '');
 // Money (V14) is whole paise: shown and typed as rupees, sent as typed for the server to read (parseRupees).
+// A date and time is typed in India time (IST) and kept with its offset, so the server reads the moment it meant.
+const IST = 330 * 60000;
+const toLocal = v => { const t = Date.parse(v); return Number.isNaN(t) ? '' : new Date(t + IST).toISOString().slice(0, 16); };
 const toInput = (f, v) => (f.kind === 'checkbox' ? v === true : f.kind === 'multi_select' || f.kind === 'link_list' ? v || [] : f.kind === 'yes_no' ? yesNoWord(f, v)
+  : f.kind === 'datetime' && v ? toLocal(v)
   : f.money && typeof v === 'number' ? paiseToInput(v) : v == null ? '' : String(v));
 const fromInput = (f, x) => {
   if (f.kind === 'checkbox' || f.kind === 'multi_select' || f.kind === 'link_list') return x;
   if (x === '' || x == null) return null;
   if (f.money) return x;
+  if (f.kind === 'datetime') return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x) ? x + ':00+05:30' : x;
   if (f.kind === 'number') return Number.isFinite(Number(x)) ? Number(x) : x;
   return x;
 };
@@ -100,6 +105,7 @@ function Input({ f, id, value, set, commit, options, disabled, a11y = {} }) {
       </div>
     );
   }
+  if (f.kind === 'datetime') return <input id={id} {...a11y} type="datetime-local" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 260 }} />;
   if (f.kind === 'long_text') return <textarea id={id} {...a11y} value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
   if (f.kind === 'number') return <input id={id} {...a11y} type={f.money ? 'text' : 'number'} inputMode="decimal" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} style={{ maxWidth: 220 }} />;
   return <input id={id} {...a11y} type="text" value={value} disabled={disabled} onChange={e => set(e.target.value)} onBlur={e => commit(e.target.value)} />;
@@ -154,7 +160,7 @@ function Editor({ first, viewer, ownerId }) {
   const where = { recordId: def.record, ...(rec.instance ? { instance: rec.instance } : {}) };
   // first.readOnly: the server's reason the owner can't write now (a Locked mission, one under review, or one not
   // marked for the resubmission). Shown instead of fields that would refuse every save.
-  const write = mine && !rec.lock && !first.readOnly;
+  const write = mine && !rec.lock && !first.readOnly && !rec.inUse; // L39: loops in use change only by a revision
   const apply = out => {
     const r = out.record || out;
     setRec(Object.assign({}, r, { def }));
@@ -208,6 +214,8 @@ function Editor({ first, viewer, ownerId }) {
           {def.record === 'M7-H' && mine && !rec.lock && <Declare kind="baseline" rec={rec} apply={apply} />}
           {def.record === 'M5-D' && mine && !rec.lock && <AddPerson reload={async () => apply(await hkCall('getRecord', where))} />}
           {rec.lock && mine && rec.lock.kind !== 'baseline' && <Decision def={def} top={top} rec={rec} save={save} lock={rec.lock} />}
+          {rec.inUse && mine && !first.readOnly && <Decision def={def} top={top} rec={rec} save={save} fn="reviseLoops" title="In use: the observation window has started"
+            note="A change is a revision: a new version with a dated reason. Each deviation keeps the version it was logged against, and the window does not restart." button="Revise a loop" />}
           {rec.lock?.kind === 'baseline' && <section className="box"><h3>Frozen on {fmtDate(rec.lock.at.slice(0, 10))}</h3><p className="small">{COPY.baselineFrozen} {mine ? <a href={hkHref('mission/M7')}>Add a correction note on Mission 7.</a> : ''}</p></section>}
           {(def.versioned || rec.versionNo != null) && <Versions where={Object.assign({}, where, ownerId ? { ownerId } : {})} def={def} n={rec.versionNo} />}
           {(rec.changeLog || []).length > 0 && <section className="box"><h3>Change log</h3><ul className="ruled tight">{rec.changeLog.map(c => <li key={c.versionNo} className="small"><span className="grow">Version {c.versionNo}: {c.reason}</span><span className="mute">{fmtDate(c.on)}</span></li>)}</ul></section>}
@@ -364,7 +372,7 @@ function Declare({ kind, rec, apply }) {
 
 // L6, L12, L22: after a lock, a freeze or an Official card, a change is a new, dated decision with a reason. Never a
 // quiet edit. A change can be to the record's own fields or to a row's (a Seat Card's limit, for example).
-function Decision({ def, top, rec, save, lock }) {
+function Decision({ def, top, rec, save, lock, fn = 'recordChange', title, note, button = 'Record a change' }) {
   const editable = [...top.filter(f => !f.system).map(f => ({ key: f.name, f, label: f.label })),
     ...def.tables.flatMap(t => (rec.rows[t.name] || []).filter(r => !r.withdrawn).flatMap(r => def.fields.filter(f => f.table === t.name && !f.system)
       .map(f => ({ key: `${t.name}:${r.rowId}:${f.name}`, f, label: `${t.itemLabel} ${r.code ?? ''}: ${f.label}`, table: t.name, rowId: r.rowId }))))];
@@ -377,14 +385,14 @@ function Decision({ def, top, rec, save, lock }) {
   const values = () => (c.table ? { [c.table]: [{ rowId: c.rowId, [f.name]: fromInput(f, value) }] } : { [f.name]: fromInput(f, value) });
   return (
     <section className="box">
-      <h3>{LOCKED[lock.kind]} on {fmtDate(lock.at.slice(0, 10))}</h3>
-      <p className="small">Version {lock.versionNo}. A later change is a new, dated decision with a reason, in the change log.</p>
-      {!open ? <button className="btn sm alt" onClick={() => setOpen(true)}>Record a change</button> : (
-        <form onSubmit={e => { e.preventDefault(); run(async () => { if (await save('recordChange', { values: values(), reason })) setOpen(false); }); }}>
+      <h3>{title || `${LOCKED[lock.kind]} on ${fmtDate(lock.at.slice(0, 10))}`}</h3>
+      <p className="small">{note || `Version ${lock.versionNo}. A later change is a new, dated decision with a reason, in the change log.`}</p>
+      {!open ? <button className="btn sm alt" onClick={() => setOpen(true)}>{button}</button> : (
+        <form onSubmit={e => { e.preventDefault(); run(async () => { if (await save(fn, { values: values(), reason })) setOpen(false); }); }}>
           <Field label="What changes" id="dz-f"><select id="dz-f" value={key} onChange={e => { setKey(e.target.value); setValue(''); }}>{editable.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select></Field>
           {f && <div className="field"><label className="f" id="dz-v-l" htmlFor="dz-v">New value</label><Input f={f} id="dz-v" value={value} set={setValue} commit={() => {}} /></div>}
           <Field label="Why" id="dz-r"><textarea id="dz-r" value={reason} onChange={e => setReason(e.target.value)} required /></Field>
-          <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Record the change'}</button>
+          <button className="btn" disabled={busy}>{busy ? 'Saving…' : fn === 'reviseLoops' ? 'Save the revision' : 'Record the change'}</button>
         </form>
       )}
     </section>

@@ -31,7 +31,9 @@ const ENTRIES = ['M1-D2', 'entries']; // L3: an entry is never overwritten; it i
 const RUNS = ['M4-E', 'test_log'];    // L10: a run stays on the log; it is edited, never withdrawn
 // The logs and the date each row is for. A row is added as it happens and is never withdrawn (L10, L24); the system
 // stamps it (A3, L24, G6, G20) and one saved on a later day than its date is back-dated.
-const LOGS = { 'M4-E.test_log': 'log_date', 'M5-F.override_log': 'override_date', 'M5-G.observed_decisions': 'obs_date' };
+const LOGS = { 'M4-E.test_log': 'log_date', 'M5-F.override_log': 'override_date', 'M5-G.observed_decisions': 'obs_date', 'M8-E.deviation_log': 'observed_at' };
+// A log's date: a date, or the IST day of a date and time (M8-E observed_at).
+const dayOf = v => (typeof v === 'string' && v.length > 10 ? istDate(Date.parse(v)) : v);
 const logDate = (def, t) => LOGS[`${def.record}.${t.name}`];
 const is = (def, t, [r, n]) => def.record === r && t.name === n;
 const label = f => f.label || f.name;
@@ -61,9 +63,9 @@ export const findAll = (ctx, ownerId, recordId) => ctx.store.find('hk_records', 
 
 // L32: the Evidence Stack Review starts with its six rows, one per record of the stack (B4L5), so they always have the
 // same rowIds; the owner answers each.
-const SEEDED = { 'M7-G': { stack_review: D.STACK.map(type => ({ record_type: type })) } };
+const SEEDED = { 'M7-G': () => ({ stack_review: D.STACK.map(type => ({ record_type: type })) }) }; // read when used: derived.js may still be loading
 function blank(ctx, owner, def, instance) {
-  const at = nowIso(ctx), seed = SEEDED[def.record] || {};
+  const at = nowIso(ctx), seed = SEEDED[def.record]?.() || {};
   const rows = Object.fromEntries(Object.keys(def.tables).map(t => [t, (seed[t] || []).map((data, i) => ({ rowId: 'r' + (i + 1), data, history: [], withdrawn: null, createdAt: at, updatedAt: at }))]));
   return {
     id: newId('hk_records'), ownerId: owner.id, cohortId: owner.cohortId, missionId: def.mission, recordId: def.record, instance,
@@ -151,7 +153,7 @@ const rowAt = (rec, t, rowId) => rec.rows[t.name].find(r => r.rowId === rowId) |
 const rowWhere = (t, row) => (row ? `${t.itemLabel} ${row.code ?? ''}`.trim() : 'New ' + t.itemLabel.toLowerCase()) + ', ';
 function stamp(def, t, row) { // A3, L24: a log row saved on a later day than its date is back-dated
   const d = logDate(def, t);
-  if (d) row.backDated = !!(row.data[d] && istDate(Date.parse(row.data.entry_timestamp)) > row.data[d]);
+  if (d) row.backDated = !!(row.data[d] && istDate(Date.parse(row.data.entry_timestamp)) > dayOf(row.data[d]));
 }
 // HK-52: a table that grows once its mission is Confirmed (the Person Register, for Mission 5's seat holder).
 async function grows(ctx, rec, def, t) {
@@ -188,7 +190,8 @@ export async function editRowIn(ctx, rec, def, t, rowId, input) {
 export function withdrawRowIn(ctx, rec, def, t, rowId, reason) {
   const row = rowAt(rec, t, rowId);
   if (is(def, t, RUNS)) refuse('rule', 'L10 A run stays on the test log, breaks as well as passes. If it was logged wrong, edit it: your coach still sees what it said before.');
-  if (logDate(def, t)) refuse('rule', `L24 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
+  if (logDate(def, t)) refuse('rule', def.record === 'M8-E' ? 'S13 A deviation stays on its log. If it was logged wrong, edit it: your coach still sees what it said before. Never invent a deviation.'
+    : `L24 ${t.itemLabel === 'Override' ? 'An override' : 'An observed decision'} stays on its log. If it was logged wrong, edit it: your coach still sees what it said before.`); // HK-50
   if (def.record === 'M7-G') refuse('rule', 'L32 The six records are fixed: answer the three questions for each.');
   if (row.withdrawn) refuse('rule', `${rowWhere(t, row)}this row was withdrawn already.`);
   if (!filled(reason)) refuse('input', 'Say why you are withdrawing it. The row stays, with your reason, for your coach.');
@@ -330,6 +333,32 @@ async function derive(ctx, rec, def) {
     for (const r of activeRows(rec, 'stack_review')) r.data = merge(r.data, { record_links: links[r.data.record_type]?.length ? links[r.data.record_type] : null });
     rec.data = merge(rec.data, { all_pass: D.allPass(activeRows(rec, 'stack_review')) });
   }
+  if (id === 'M8-A') for (const r of activeRows(rec, 'activities')) r.data = merge(r.data, { kept: D.keptOf(r.data) }); // A10, L38
+  if (id === 'M8-B') for (const r of activeRows(rec, 'loops')) r.data = merge(r.data, D.loopChecks(r.data)); // L37
+  if (id === 'M8-D') { // S13: 7 days until chosen; his definition prefilled; L39: revisions allowed as versions
+    if (rec.data.window_length_days == null) rec.data.window_length_days = 7;
+    if (!filled(rec.data.owner_involvement_definition)) rec.data.owner_involvement_definition = D.DEFINITION;
+    rec.data.edits_allowed_with_version = true;
+  }
+  if (id === 'M8-E') { // L39: the version in force when a row is saved, kept; HK-70, L40: its agreed time, within it, closed
+    const loops = await find(ctx, ownerId, 'M8-B', null), versions = {};
+    for (const r of activeRows(rec, 'deviation_log')) {
+      if (r.data.lcr_version == null && loops?.versionNo != null) r.data.lcr_version = loops.versionNo;
+      const v = r.data.lcr_version == null ? null : (versions[r.data.lcr_version] ??= await ctx.store.one('hk_versions', { recordKey: loops?.id, versionNo: r.data.lcr_version }));
+      const l = (v?.rows.loops || []).find(x => x.code === r.data.loop_id)?.data, agreed = l?.correction_time_number;
+      const within = Number.isFinite(agreed) && Number.isFinite(r.data.time_taken) ? r.data.time_taken <= agreed : null;
+      r.data = merge(r.data, { agreed_time: D.agreedText(l), within_agreed_time: within, closed: within == null ? null : within && filled(r.data.evidence_refs) });
+    }
+  }
+  if (id === 'M8-F') { const { perLoop, ...c } = await D.cycle(ctx, ownerId, rec); rec.data = merge(rec.data, c); } // A10
+  if (id === 'M8-G') { // A10, L42: B5L5's profile; the override counts read from their records
+    const p = D.profileFrom({ profile: rec, escalations: await D.escalationSeats(ctx, ownerId) });
+    activeRows(rec, 'seat_loads').forEach((r, i) => { r.data = merge(r.data, { escalation_triggers_into_seat: p.triggers[i] }); });
+    const { triggers, ...x } = p;
+    rec.data = merge(rec.data, { ...x, status: 'Recorded, not implemented', day1_override_count: (await latestDay1(ctx, ownerId, 'D1V3'))?.data.owner_overrides_total ?? null,
+      bonus3_override_count: (await find(ctx, ownerId, 'M5-H', null))?.data.overrides_logged ?? null,
+      window_outside_condition_count: (await find(ctx, ownerId, 'M8-F', null))?.data.owner_involvement_outside_condition ?? null });
+  }
 }
 const NOT_STAFF = 'It cannot be a member of your staff or a coach.'; // B4L5's words (L36)
 const RESULT_M5 = ['decisions_observed', 'decided_without_owner', 'inside_limit_count', 'escalated_by_condition', 'correct_escalations',
@@ -453,6 +482,12 @@ export async function write(ctx, owner, def, instance, apply, opts = {}) {
   await derive(ctx, rec, def);
   if (def.record === 'M1-E') Object.assign(out, await slotRules(ctx, rec, before));
   M.guardChange(mission, def, before, rec);
+  if (def.record === 'M8-B' && !opts.revision && !sameValue(owned(def, before), owned(def, rec))) { // L39
+    const w = await D.windowOf(ctx, owner.id);
+    if (D.inUse(w, istDate(ctx.now()))) refuse('rule', `L39 Your loops are in use: the observation window started on ${w.start}. A change is a new version with a dated reason. Revise the loop, and say why.`);
+  }
+  if (def.record === 'M8-D' && filled(before.data.owner_involvement_definition) && !String(rec.data.owner_involvement_definition ?? '').toLowerCase().includes(D.DEFINITION.toLowerCase().replace(/\.$/, '')))
+    refuse('rule', 'HK-78 The owner involvement definition may be added to, not weakened. Keep what it says and add to it.');
   if (def.record === 'M7-F' && filled(before.data.expected_npr) && !sameValue(before.data.expected_npr, rec.data.expected_npr))
     refuse('rule', 'HK-59 ' + COPY.expectedTypedOnce); // typed once, from paper
   if (def.record === 'M1-D1') await consent(ctx, rec, found);
@@ -497,6 +532,8 @@ const DEPENDENTS = {
   // figures the NPR; the ranks the leaks; the stack the records it reviews.
   'M6-C': ['M7-A', 'M7-G'], 'M6-E': ['M7-A'], 'M6-F': ['M7-E', 'M7-G'], 'M6-H': ['M7-G'],
   'M7-A': ['M7-C', 'M7-E'], 'M7-B': ['M7-G'], 'M7-C': ['M7-D', 'M7-G'], 'M7-D': ['M7-G'], 'M7-E': ['M7-F'],
+  // Mission 8: the log reads the loops; the summary the loops and the log; the profile the escalations and the summary.
+  'M8-B': ['M8-E', 'M8-F', 'M8-G'], 'M8-E': ['M8-F'], 'M8-F': ['M8-G'],
 };
 async function refresh(ctx, owner, def, depth) {
   if (depth >= 3) return; // ponytail: a fixed depth; each derived value settles in one or two passes
@@ -554,6 +591,13 @@ export async function resolve(ctx, def, rec, keepPrivate) { // A4: show linked v
   return linked;
 }
 // M5-C status: worked out when the card is read, so a pinned or Official card never changes for it (L21, L22).
+// M8-B: each loop's status, worked out when read (HK-78), and whether the loops are in use (L39).
+async function withLoopStatus(ctx, rec, def) {
+  if (def.record !== 'M8-B' || !rec.ownerId) return rec;
+  const w = await D.windowOf(ctx, rec.ownerId), today = istDate(ctx.now());
+  const presented = new Set(activeRows(await find(ctx, rec.ownerId, 'M8-C', null), 'presentations').filter(r => r.data.presented === true).map(r => r.data.loop_id));
+  return { ...rec, inUse: D.inUse(w, today), rows: { ...rec.rows, loops: rec.rows.loops.map(r => ({ ...r, data: { ...r.data, status: D.loopStatus(r, { window: w, today, presented }) } })) } };
+}
 async function withCardStatus(ctx, rec, def) {
   if (def.record !== 'M5-C' || !rec.ownerId) return rec;
   const { card } = await D.handoverCard(ctx, rec.ownerId), decided = (await find(ctx, rec.ownerId, 'M5-H', null))?.data.card_status;
@@ -571,7 +615,7 @@ async function leftOn(ctx, rec, def) {
 }
 
 export async function view(ctx, rec, def) {
-  rec = await withCardStatus(ctx, rec, def);
+  rec = await withLoopStatus(ctx, await withCardStatus(ctx, rec, def), def);
   const keep = seesPrivate(ctx);
   const rows = Object.fromEntries(Object.entries(rec.rows).map(([t, list]) => [t, list.map(r => ({
     ...r, data: strip(def, r.data, keep), history: r.history.map(h => ({ ...h, data: strip(def, h.data, keep) })) }))]));
@@ -654,6 +698,7 @@ export async function mission(ctx, owner, missionId) {
     missionId, name: m.name, step: m.step, state: row.state, final: !!row.final, standbyUntil: row.standbyUntil,
     ...(missionId === 'M1' ? { day1: await day1Items(ctx, owner) } : {}), // P2: shown, never a block
     ...(missionId === 'M6' ? { standbyOffered: !(await D.candidatePasses(ctx, owner.id)) } : {}), // S10: when no flow candidate passes
+    ...(missionId === 'M8' ? { standbyOffered: (await D.cycle(ctx, owner.id)).perLoop.some(l => Number.isInteger(l.runs) && l.runs < 3) } : {}), // S10: a loop ran fewer than three times
     records: missionRecords(missionId).map(def => ({
       recordId: def.record, title: def.title, cardinality: def.cardinality, store: def.store,
       instance: def.instance ? { kind: def.instance.kind, count: def.instance.count } : null,
@@ -680,6 +725,19 @@ export async function recordChange(ctx, owner, a) { // L6, L12: a new, dated dec
   const { def, instance } = target(a);
   if (!filled(a.reason)) refuse('input', 'Say why you are changing it. The change is saved as a new, dated decision with your reason.');
   return result(ctx, def, await write(ctx, owner, def, instance, async rec => { await applyValues(ctx, rec, def, a.values); return {}; }, { decision: true, reason: String(a.reason).trim() }));
+}
+// L39: during the observation window a loop changes only by a revision: a new version of the Loop Control Records with a
+// dated reason, written on each loop it changes. The window does not restart, and each deviation keeps its version.
+export async function reviseLoops(ctx, owner, a) {
+  const def = defFor('M8-B');
+  if (!filled(a.reason)) refuse('input', 'L39 Say why you are revising it. The revision is a new version, dated, with your reason.');
+  const reason = String(a.reason).trim(), today = istDate(ctx.now());
+  return result(ctx, def, await write(ctx, owner, def, null, async rec => {
+    const was = clone(rec.rows.loops);
+    await applyValues(ctx, rec, def, a.values);
+    for (const r of rec.rows.loops) if (!sameValue(r.data, was.find(x => x.rowId === r.rowId)?.data)) r.data.revision_reason = `${today}: ${reason}`;
+    return {};
+  }, { revision: true, reason }));
 }
 export async function addRow(ctx, owner, a) {
   const { def, instance } = target(a), t = tableOf(def, a.table);

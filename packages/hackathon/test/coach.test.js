@@ -232,5 +232,5 @@ test('K9 V9 patterns count fix and flag per check across the cohort, with no own
   refused(await w.as('a')('patterns', { cohortId: 'coh_1', missionId: 'M1' }), 'role');
   await w.store.insert('hk_cohorts', { id: 'coh_2', name: 'Cohort 2 (illustrative)', startDate: '2027-01-04', status: 'Planned' });
   refused(await w.as('asha')('patterns', { cohortId: 'coh_2', missionId: 'M1' }), 'assign', /no one in this cohort/);
-  refused(await w.as('asha')('patterns', { cohortId: 'coh_1', missionId: 'M8' }), 'input');
+  refused(await w.as('asha')('patterns', { cohortId: 'coh_1', missionId: 'M9' }), 'input');
 });

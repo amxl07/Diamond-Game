@@ -15,6 +15,8 @@ import { WORKSHEETS } from '../config/generated/worksheets.js';
 import { filled, isYes, isNo } from './fields.js';
 import { contradictionResult, chainRowComplete } from './calcs.js';
 import * as B3L2 from './flags-custom/B3L2.js';
+import * as B5_D3V2 from './flags-custom/B5_D3V2.js';
+import { loopProblem } from './calcs-bonus4-6.js';
 import * as D from './derived.js';
 
 // HK-16: how each required_when condition in the crosswalk reads, by condition, or by record.table.field where the
@@ -39,6 +41,7 @@ export const WHEN = {
 // has no reading until its mission's session; those missions are locked, so nothing asks for one.
 const holds = (c, v) => (c.always ? true : c.never ? false : c.all ? c.all.every(x => holds(x, v)) : c.any ? c.any.some(x => holds(x, v))
   : c.differs ? filled(v[c.differs[0]]) && filled(v[c.differs[1]]) && String(v[c.differs[0]]) !== String(v[c.differs[1]])
+  : c.filled ? filled(v[c.filled]) : c.notIn ? filled(v[c.field]) && !c.notIn.includes(v[c.field])
   : c.is === 'yes' ? isYes(v[c.field]) : c.is === 'no' ? isNo(v[c.field]) : c.in ? c.in.includes(v[c.field])
   : c.starts ? String(v[c.field] ?? '').startsWith(c.starts) : c.gt != null ? Number(v[c.field]) > c.gt : false);
 export const whenOf = (def, f) => (f.when ? ({ data, row }) => holds(f.when, row ?? data)
@@ -97,7 +100,37 @@ const CONSISTENCY = {
     return [...(Number.isInteger(c) && c < n ? [{ ...at, message: `Leak ${r.code}: the count (${c}) cannot be lower than the number of instances (${n}).` }] : []),
       ...(filled(r.data.incident_or_pattern) && r.data.incident_or_pattern !== kind ? [{ ...at, message: `Leak ${r.code} appears in ${n} instance${n === 1 ? '' : 's'} of your set, so it is ${kind === 'Pattern' ? 'a Pattern' : 'an Incident'}.` }] : [])];
   }),
+  // Mission 8, in B5L1's, B5_D3V2's and B5L4's words. L38: three chosen, from rows that move one of the four things, one
+  // at least on the frozen workflow or a Seat Card (his anchor_link, HK-78).
+  'M8-A': rec => {
+    const chosen = activeRows(rec, 'activities').filter(r => r.data.selected === true), out = [];
+    if (activeRows(rec, 'activities').length && chosen.length !== 3) out.push({ rule: 'L38', field: 'activities', message: `Choose exactly three. You have chosen ${chosen.length}.` });
+    for (const r of chosen.filter(r => r.data.kept === false)) out.push({ rule: 'L38', field: 'activities', rowId: r.rowId, message: `Activity ${r.code}: it moves none of the four things, so it cannot be one of your three.` });
+    if (chosen.length && !chosen.some(r => ['Frozen workflow (M4-G)', 'Seat Card (M5-C)'].includes(r.data.anchor_link)))
+      out.push({ rule: 'L38', field: 'activities', message: 'link at least one of your three to the frozen workflow (M4-G) or a Seat Card (M5-C).' });
+    return out;
+  },
+  // L37: each loop's steps and evidence, the stranger test and the five mistakes (B5_D3V2), two numbers at least; F13:
+  // "owner may step in earlier" must be No.
+  'M8-B': rec => {
+    const rows = activeRows(rec, 'loops'), yn = v => (v === true ? 'Yes' : v === false ? 'No' : '');
+    const ws = rows.map(r => ({ ...r.data, stranger_test: yn(r.data.stranger_test_done), ...Object.fromEntries(B5_D3V2.MISTAKES.map(k => [k, yn(r.data[k])])), no_early_stepin: 'Yes', version_no: '1' }));
+    const out = B5_D3V2.extra({ loops: ws }).missing.map(g => ({ rule: 'L37', field: 'loops', rowId: rows[g.row]?.rowId, message: g.message.replace(/^Loop (\d+): /, (m, n) => `Loop ${rows[n - 1]?.code}: `) }));
+    for (const r of rows) {
+      if (Number.isInteger(r.data.numbers_count) && r.data.numbers_count < 2) out.push({ rule: 'L37', field: 'loops', rowId: r.rowId, message: `Loop ${r.code}: at least two numbers in total. Replace a vague word with a number.` });
+      if (r.data.owner_may_step_in_earlier === true) out.push({ rule: 'F13', field: 'loops', rowId: r.rowId,
+        message: `Loop ${r.code}: “May I step in earlier than my escalation condition says?” must be No. The loop only works if you do not step in earlier than your escalation condition says.` });
+    }
+    return out;
+  },
+  'M8-C': rec => activeRows(rec, 'presentations').filter(r => r.data.presented === true && r.data.facts_only_process_before_person === false)
+    .map(r => ({ field: 'presentations', rowId: r.rowId, message: `Loop ${r.data.loop_id}: Present facts only, with process before person, then answer Yes. If you did not, present again or answer No above.` })),
+  'M8-F': rec => {
+    const n = lines(rec.data.summary_statements).length;
+    return filled(rec.data.summary_statements) && (n < 3 || n > 5) ? [{ field: 'summary_statements', message: `Write three to five lines, one statement per line. You have ${n}.` }] : [];
+  },
 };
+const lines = t => String(t ?? '').split(/\n+/).map(x => x.trim()).filter(Boolean);
 // A worksheet's own consistency rule run on a Mission record's rows; "Seat Card 2" reads as the card's code, SC2.
 function onRows(rec, table, extra, specId) {
   const rows = activeRows(rec, table);
@@ -142,14 +175,15 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   const orders = of('M3-B').map(r => r.instance);
   if (!orders.length) orders.push(1);
 
-  // An empty Founder Override Log is a valid log (F14 prompts the coach), so it need not be started.
-  const optional = missionId === 'M5' ? ['M5-F'] : [];
+  // An empty Founder Override Log is a valid log (F14 prompts the coach), so it need not be started. A quiet window's
+  // Deviation Log may be absent too (S13), but the rows it has are complete.
+  const optional = missionId === 'M5' ? ['M5-F'] : [], mayBeAbsent = ['M8-E'];
   for (const def of missionRecords(missionId).filter(d => d.store === 'records' && !['M4-G', 'M7-H'].includes(d.record) && !optional.includes(d.record))) { // M4-G: P11; M7-H: P21
     const have = of(def.record);
     for (const n of instancesNeeded(def, have, orders)) {
       const rec = have.find(r => r.instance === n);
       if (rec) gaps.push(...recordGaps(def, rec));
-      else gap({ M5: 'P17', M6: 'P19', M7: 'P21' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
+      else if (!mayBeAbsent.includes(def.record)) gap({ M5: 'P17', M6: 'P19', M7: 'P21', M8: 'P23' }[missionId] || 'P14', def.record, `${place(def, n)}: not started.`, { instance: n });
     }
   }
   const noted = filled(ownerNote);
@@ -189,7 +223,34 @@ export async function missionGaps(ctx, owner, missionId, { ownerNote = null, sta
   if (missionId === 'M5') gaps.push(...await chairGaps(ctx, owner, one, { noted, standbyUsed }));
   if (missionId === 'M6') gaps.push(...await truthGaps(ctx, owner, one));
   if (missionId === 'M7') gaps.push(...await freezeGaps(ctx, owner, one));
+  if (missionId === 'M8') gaps.push(...await cadenceGaps(ctx, owner, one, { noted, standbyUsed }));
   return gaps;
+}
+
+// P23: beyond each record being complete (P27): a presentation row for each loop (HK-64); a team's version that exists;
+// no more deviations than runs (B5L4); each loop ran its planned runs, or a standby week or a note says why.
+async function cadenceGaps(ctx, owner, one, { noted, standbyUsed }) {
+  const out = [], gap = (rule, recordId, message, extra = {}) => out.push({ rule, recordId, instance: null, ...extra, message });
+  const loops = one('M8-B'), codes = loops ? activeRows(loops, 'loops').map(r => r.code) : [], pres = one('M8-C');
+  if (loops && pres) {
+    const rows = activeRows(pres, 'presentations');
+    for (const c of codes) if (!rows.some(r => r.data.loop_id === c)) gap('P23', 'M8-C', `Team Presentation: add a row for loop ${c}.`);
+    for (const c of codes) if (rows.filter(r => r.data.loop_id === c).length > 1) gap('P23', 'M8-C', `Team Presentation: loop ${c} has more than one row. One row for each loop.`);
+    for (const r of rows.filter(r => Number.isInteger(r.data.changes_made_version_ref) && !(r.data.changes_made_version_ref >= 1 && r.data.changes_made_version_ref <= (loops.versionNo ?? 0))))
+      gap('P23', 'M8-C', `Team Presentation: Loop ${r.data.loop_id}: version ${r.data.changes_made_version_ref} of your Loop Control Records does not exist.`, { rowId: r.rowId });
+  }
+  const summary = one('M8-F'), planned = one('M8-D')?.data.planned_runs_per_loop;
+  if (summary) {
+    const c = await D.cycle(ctx, owner.id, summary);
+    c.perLoop.forEach((l, i) => {
+      if (!Number.isInteger(l.runs)) return;
+      const p = loopProblem({ runs: String(l.runs), deviations: String(l.deviations), closed_on_time: '0', noticed_first_loop_owner: '0', noticed_first_owner: '0', owner_involved: '0', owner_outside_condition: '0' }, i);
+      if (p) gap('P27', 'M8-F', `Observation Cycle Summary: ${p.replace(/^Loop \d+: /, `Loop ${l.code}: `)}`);
+      if (Number.isInteger(planned) && l.runs < planned && !standbyUsed && !noted)
+        gap('P23', 'M8-F', `Observation Cycle Summary: loop ${l.code} ran ${l.runs} time${l.runs === 1 ? '' : 's'}, fewer than the ${planned} you planned. Submit after a standby week, or with a note to your coach saying why. Do not invent runs.`, { noteResolves: true });
+    });
+  }
+  return out;
 }
 
 // P21: what a Mission 7 submission needs beyond each record being complete (P27): the set holds both Mission 6

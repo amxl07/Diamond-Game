@@ -29,6 +29,8 @@ export const COPY = {
   expectedTypedOnce: 'Your expected figure is typed once, exactly as you wrote it on paper. A guess only teaches you something if you never edit it.',
   correctionBeforeFreeze: 'A correction note is for after the freeze. Before it, fix the evidence itself.',
   parkedFix: 'When you name a gap, you will want to fix it. Park it. This worksheet records. It does not repair. Change no price, discount or cost.',
+  // L41, B5_D3V2's own words: what a loop is for.
+  loopsWatch: 'Each loop watches and corrects. None of them changes a price, a discount or a cost.',
   // E9, Deliverable 3: shown when a person declines a Pain Scan.
   declined: SCAN_PLAN.behaviours.find(b => b.id === 'E9').text,
   // S6, Mission 3 Block 7: a standby week is never a penalty.

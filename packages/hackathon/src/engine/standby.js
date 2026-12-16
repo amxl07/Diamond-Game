@@ -21,10 +21,13 @@ import * as D from './derived.js';
 // The test window of Mission 4 (Test Rules) or Mission 5 (Handover Rules): the start date and length the owner set
 // (7 to 10 days, S7, S12), plus the standby week if one was used (S4, S10). Null until the rules give a start date
 // and a length.
-const RULES = { M4: 'M4-D', M5: 'M5-E' };
+const RULES = { M4: 'M4-D', M5: 'M5-E', M8: 'M8-D' };
+// The window's start and length on each rules record (Mission 8's observation window, S10).
+const WINDOW = { M8: ['window_start_date', 'window_length_days'] };
 export async function practiceWindow(ctx, owner, missionId = 'M4') {
   const rules = await find(ctx, owner.id, RULES[missionId], null);
-  const start = rules?.data.test_start_date, length = rules?.data.test_length_days;
+  const [s, l] = WINDOW[missionId] || ['test_start_date', 'test_length_days'];
+  const start = rules?.data[s], length = rules?.data[l];
   if (!start || !length) return null;
   const m = await missionRow(ctx, owner, missionId), end = addDays(start, length - 1);
   const standbyDays = m.standbyUsedAt ? setting('standby.days') : 0;
@@ -40,6 +43,8 @@ export async function requestStandby(ctx, owner, { missionId, note }) {
   if (used >= setting('standby.perMission')) refuse('rule', `S3 You have used the standby week for Mission ${missionId.slice(1)}. It is one extra ${setting('standby.days')}-day period, once per mission.`);
   if (missionId === 'M6' && (await D.candidatePasses(ctx, owner.id)))
     refuse('rule', 'S10 In Mission 6 a standby week is for when none of your flow candidates passes its three tests. One of yours passes them.');
+  if (missionId === 'M8' && !(await D.cycle(ctx, owner.id)).perLoop.some(l => Number.isInteger(l.runs) && l.runs < 3))
+    refuse('rule', 'S10 In Mission 8 a standby week is for when a loop ran fewer than three times. Count each loop\'s runs on your Observation Cycle Summary first.');
   if (!filled(note) || typeof note !== 'string') refuse('input', 'S2 Write a short note to your coach saying why you need the standby week. Orders and runs must be real: never invent them.');
   const days = setting('standby.days'), today = istDate(ctx.now());
   const window = RULES[missionId] ? await practiceWindow(ctx, owner, missionId) : null;

@@ -120,7 +120,7 @@ async function followsResult(ctx, owner, def) {
   return def.record === 'M4-A' && (await D.testResult(ctx, owner.id)).result === 'Did not hold';
 }
 // The test logs: a resubmission adds no rows to them, except in a standby week (R7, S10).
-const LOG_TABLE = { 'M4-E': 'test_log', 'M5-F': 'override_log', 'M5-G': 'observed_decisions' };
+const LOG_TABLE = { 'M4-E': 'test_log', 'M5-F': 'override_log', 'M5-G': 'observed_decisions', 'M8-E': 'deviation_log' };
 // After the change (nothing is stored yet): a resubmission adds no runs to the Test Log, except in a standby week (R7).
 export function guardChange(g, def, before, rec) {
   const table = LOG_TABLE[def.record];

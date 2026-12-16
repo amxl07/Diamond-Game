@@ -53,6 +53,10 @@ Mission 6's crosswalk, in the shape of his Missions 1 to 4 crosswalk, with his s
 
 Mission 7's crosswalk, in the same shape: his Mission 7 fields against B4L4 and B4L5. `percent` marks a private figure that is a percentage, not rupees. `M7/README.md` lists every difference; `M7/check_crosswalk_M7.py` checks the file against his.
 
+## `M8/crosswalk_M8.json` (Phase 9, HK-78)
+
+Mission 8's crosswalk, in the same shape: his Mission 8 fields against the five Bonus 5 worksheets, with the app's own fields beside his in `app_fields`. `M8/README.md` lists every difference; `M8/check_crosswalk_M8.py` checks the file against his.
+
 ## `M5/crosswalk_M5.json` (HK-71, HK-75)
 
 Mission 5's crosswalk, written by hand on 16 December 2026: not the client's file. His field dictionary names Mission 5's fields; this file says which Bonus 3 worksheet field each one is (`fields`), so it takes the worksheet's words, checks and flags. `labels` gives words to his fields no worksheet holds (the card ID, the limit forms, the person, the five points). `app_fields` lists the app's own read-only fields beside his, each with the rule that needs it (L21, L22, L24, S10, S12, A10). The import hashes it with the client's files and fails if a target does not resolve. When the client sends his own Mission 5 crosswalk, his replaces this file.
